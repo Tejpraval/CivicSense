@@ -1,0 +1,56 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const authRoutes = require('./routes/authRoutes');
+const reportRoutes = require('./routes/reportRoutes');
+const errorHandler = require('./middleware/errorHandler');
+
+const app = express();
+
+// Security HTTP headers
+app.use(helmet());
+
+// Enable CORS
+app.use(cors());
+
+// Express rate limiting for API protection
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 200, // limit each IP to 200 requests per windowMs
+  message: {
+    success: false,
+    error: 'Too many requests from this IP, please try again after 15 minutes'
+  }
+});
+app.use('/api', limiter);
+
+// Body parser
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Health Check Route
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'CivicSense Backend Engine is operational',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/reports', reportRoutes);
+
+// 404 Route Handler
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    error: `Resource not found: ${req.originalUrl}`
+  });
+});
+
+// Global Error Handler Middleware
+app.use(errorHandler);
+
+module.exports = app;

@@ -1,1 +1,362 @@
+# ============================================================
+# CivicSense - Global Git Ignore
+# React + Node.js/Express + Python/FastAPI + AI/ML
+# ============================================================
 
+
+# ============================================================
+# ENVIRONMENT / SECRETS
+# ============================================================
+
+.env
+.env.*
+!.env.example
+!.env.sample
+
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+secrets/
+credentials/
+config/secrets/
+
+
+# ============================================================
+# NODE.JS / NPM
+# ============================================================
+
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+.npm/
+.yarn/
+.pnpm-store/
+
+package-lock.json
+# NOTE: Keep package-lock.json if your team uses npm.
+# Do NOT ignore it in normal application development.
+
+
+# ============================================================
+# FRONTEND - REACT / VITE
+# ============================================================
+
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+frontend/.vite/
+frontend/.cache/
+
+frontend/coverage/
+
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+
+# ============================================================
+# BACKEND - NODE / EXPRESS
+# ============================================================
+
+backend/node_modules/
+
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+backend/logs/
+backend/tmp/
+backend/uploads/
+backend/coverage/
+
+
+# ============================================================
+# PYTHON / FASTAPI / AI SERVICES
+# ============================================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+.pyre/
+.pytype/
+
+.venv/
+venv/
+env/
+ENV/
+
+ai-services/.venv/
+ai-services/venv/
+ai-services/env/
+
+ai-services/__pycache__/
+ai-services/.pytest_cache/
+ai-services/.mypy_cache/
+
+ai-services/.env
+ai-services/.env.*
+!ai-services/.env.example
+
+ai-services/logs/
+ai-services/tmp/
+ai-services/coverage/
+
+
+# ============================================================
+# AI / ML GENERATED FILES
+# ============================================================
+
+models/
+checkpoints/
+weights/
+
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.bin
+
+# Local AI/model caches
+.cache/
+.huggingface/
+.transformers/
+sentence_transformers/
+
+# Local vector database / embedding data
+vectorstore/
+vector_db/
+qdrant_storage/
+chroma/
+chroma_db/
+
+# AI experiment outputs
+experiments/
+mlruns/
+wandb/
+
+
+# ============================================================
+# OLLAMA
+# ============================================================
+
+# Do not commit local Ollama/model storage
+ollama/
+ollama_models/
+models/ollama/
+
+
+# ============================================================
+# DATABASE / LOCAL DATA
+# ============================================================
+
+data/
+local-data/
+database/
+db/
+
+*.sqlite
+*.sqlite3
+*.db
+
+# MongoDB local files
+mongodb-data/
+mongo-data/
+
+
+# ============================================================
+# LOGS
+# ============================================================
+
+*.log
+logs/
+log/
+
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+
+# ============================================================
+# TESTING / COVERAGE
+# ============================================================
+
+coverage/
+.nyc_output/
+.pytest_cache/
+
+test-results/
+playwright-report/
+blob-report/
+
+*.lcov
+
+
+# ============================================================
+# BUILD / TEMPORARY FILES
+# ============================================================
+
+dist/
+build/
+out/
+.tmp/
+temp/
+tmp/
+
+*.tmp
+*.temp
+
+
+# ============================================================
+# UPLOADED / GENERATED FILES
+# ============================================================
+
+uploads/
+uploaded-files/
+generated-files/
+
+# Do not commit potentially large user-uploaded files
+*.zip
+*.tar
+*.tar.gz
+
+
+# ============================================================
+# IDE / EDITOR
+# ============================================================
+
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Keep shared VS Code configuration only if intentionally committed
+# !.vscode/extensions.json
+# !.vscode/settings.json
+
+
+# ============================================================
+# OPERATING SYSTEM FILES
+# ============================================================
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+*~
+.directory
+
+
+# ============================================================
+# DOCKER
+# ============================================================
+
+docker-compose.override.yml
+docker-compose.local.yml
+
+# Docker environment files
+docker/.env
+docker/.env.*
+
+
+# ============================================================
+# CLOUD / DEPLOYMENT LOCAL FILES
+# ============================================================
+
+.vercel/
+.netlify/
+.render/
+
+# Terraform local files, if Terraform is introduced later
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+
+
+# ============================================================
+# GENERATED DOCUMENTATION / EXPORTS
+# ============================================================
+
+*.pdf
+*.docx
+
+# IMPORTANT:
+# Remove the above rules if PDFs/DOCX files are intended
+# to be committed to the repository.
+
+
+# ============================================================
+# LARGE MEDIA / DEVELOPMENT ASSETS
+# ============================================================
+
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+
+*.psd
+*.ai
+
+
+# ============================================================
+# LOCAL DEVELOPMENT SCRIPTS / FILES
+# ============================================================
+
+.local/
+.local.*
+*.local
+
+# Local scratch files
+scratch/
+sandbox/
+
+
+# ============================================================
+# SECURITY / PRIVATE FILES
+# ============================================================
+
+*.secret
+*.secrets
+*.credentials
+
+private/
+private-data/
+
+
+# ============================================================
+# BACKUP FILES
+# ============================================================
+
+*.bak
+*.backup
+*.old
+*.orig
+
+
+# ============================================================
+# END
+# ============================================================
