@@ -74,8 +74,8 @@ export default function Register() {
   };
 
   return (
-    <div style={{ maxWidth: '480px', margin: '2.5rem auto', width: '100%' }}>
-      <div className="card" style={{ padding: '2rem 2.25rem' }}>
+    <div className="auth-container">
+      <div className="card auth-card">
         <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
           <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 800 }}>Create Citizen Account</h2>
           <p style={{ marginTop: '0.4rem' }}>

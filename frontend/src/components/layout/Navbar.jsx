@@ -1,17 +1,24 @@
-import React from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import { isMockMode } from '../../services/apiClient';
-import { ShieldCheck, PlusCircle, FileText, LogOut, User, Database } from 'lucide-react';
+import { ShieldCheck, PlusCircle, FileText, LogOut, User, Database, Menu, X } from 'lucide-react';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const mockActive = isMockMode();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   const handleLogout = () => {
     logout();
+    setMobileMenuOpen(false);
     navigate(ROUTES.LOGIN);
   };
 
@@ -58,9 +65,18 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Navigation & Controls */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-          {/* Explicit Mock Mode Badge */}
+        {/* Mobile Navigation Toggle */}
+        <button
+          type="button"
+          className="nav-mobile-toggle"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label={mobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+        >
+          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+
+        {/* Desktop Navigation */}
+        <nav className="nav-desktop">
           {mockActive && (
             <div
               className="badge"
@@ -159,7 +175,106 @@ export default function Navbar() {
             </div>
           )}
         </nav>
+
+        {/* Mobile Navigation Drawer */}
+        <div className={`nav-mobile-menu ${mobileMenuOpen ? 'open' : ''}`}>
+          {mockActive && (
+            <div
+              className="badge"
+              style={{
+                backgroundColor: '#fef3c7',
+                color: '#92400e',
+                border: '1px solid #fde68a',
+                padding: '0.4rem 0.75rem',
+                fontSize: 'var(--font-size-xs)',
+                alignSelf: 'flex-start'
+              }}
+            >
+              <Database size={14} />
+              <span>Mock Mode Active</span>
+            </div>
+          )}
+
+          {isAuthenticated ? (
+            <>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  padding: '0.625rem 0.875rem',
+                  backgroundColor: 'var(--color-surface-muted)',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--color-border)',
+                  marginBottom: '0.25rem'
+                }}
+              >
+                <div
+                  style={{
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '50%',
+                    backgroundColor: 'var(--color-primary-light)',
+                    color: 'var(--color-primary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  <User size={18} />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                    {user?.name || 'Citizen'}
+                  </span>
+                  <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', textTransform: 'capitalize' }}>
+                    {user?.role || 'Citizen'}
+                  </span>
+                </div>
+              </div>
+
+              <NavLink
+                to={ROUTES.REPORTS}
+                end
+                className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                style={{ textDecoration: 'none', width: '100%', justifyContent: 'flex-start' }}
+              >
+                <FileText size={18} />
+                <span>My Reports</span>
+              </NavLink>
+
+              <Link
+                to={ROUTES.CREATE_REPORT}
+                className="btn btn-primary"
+                style={{ textDecoration: 'none', width: '100%', justifyContent: 'flex-start' }}
+              >
+                <PlusCircle size={18} />
+                <span>New Civic Report</span>
+              </Link>
+
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={handleLogout}
+                style={{ width: '100%', justifyContent: 'flex-start', marginTop: '0.5rem' }}
+              >
+                <LogOut size={18} />
+                <span>Logout Account</span>
+              </button>
+            </>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
+              <Link to={ROUTES.LOGIN} className="btn btn-secondary" style={{ textDecoration: 'none', width: '100%' }}>
+                Log In
+              </Link>
+              <Link to={ROUTES.REGISTER} className="btn btn-primary" style={{ textDecoration: 'none', width: '100%' }}>
+                Register Account
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
 }
+

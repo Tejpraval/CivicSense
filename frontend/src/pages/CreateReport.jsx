@@ -263,14 +263,7 @@ export default function CreateReport() {
                 <span>Category <span style={{ color: 'var(--color-danger)' }}>*</span></span>
               </label>
 
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-                  gap: '0.75rem',
-                  marginTop: '0.25rem'
-                }}
-              >
+              <div className="category-grid">
                 {REPORT_CATEGORIES.map((cat) => {
                   const isSelected = category === cat.id;
                   return (
@@ -370,7 +363,7 @@ export default function CreateReport() {
                 </div>
               )}
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="coords-grid">
                 <Input
                   label="Latitude"
                   id="report-lat"
@@ -418,7 +411,7 @@ export default function CreateReport() {
             </div>
 
             {/* Action Buttons */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
+            <div className="form-actions">
               <Link to={ROUTES.REPORTS} className="btn btn-secondary">
                 Cancel
               </Link>
@@ -437,7 +430,7 @@ export default function CreateReport() {
 
         {/* Right Column: Live Summary & Submission Guide */}
         <div>
-          <div className="card" style={{ position: 'sticky', top: '90px' }}>
+          <div className="card summary-preview-card">
             <h3 style={{ fontSize: 'var(--font-size-lg)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <FileText size={18} style={{ color: 'var(--color-primary)' }} />
               <span>Report Summary Preview</span>
