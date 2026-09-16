@@ -6,7 +6,7 @@ const { reportValidationRules } = require('../middleware/validate');
 
 router.use(protect); // All report routes require authentication
 
-router.post('/', reportValidationRules, createReport);
+router.post('/', ...reportValidationRules, createReport);
 router.get('/', getUserReports);
 router.get('/:id', getReportById);
 
