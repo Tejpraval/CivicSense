@@ -183,17 +183,7 @@ export default function MyReports() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div
-        className="card"
-        style={{
-          padding: '1.25rem 1.5rem',
-          marginBottom: '2rem',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '1rem',
-          flexWrap: 'wrap'
-        }}
-      >
+      <div className="card filter-bar-responsive">
         {/* Search Input */}
         <div style={{ flex: '2', minWidth: '240px', position: 'relative' }}>
           <Search
@@ -288,18 +278,11 @@ export default function MyReports() {
           {filteredReports.map((report) => (
             <div
               key={report._id}
-              className="card card-hover"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1.8fr 1fr 1fr auto',
-                gap: '1.5rem',
-                alignItems: 'center',
-                padding: '1.25rem 1.5rem'
-              }}
+              className="card card-hover report-item-card"
             >
               {/* Title & Reference ID */}
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
                   <span
                     style={{
                       fontFamily: 'monospace',
@@ -323,7 +306,7 @@ export default function MyReports() {
               {/* Location Snippet */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-xs)' }}>
                 <MapPin size={16} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span className="text-break">
                   {report.location?.address || 'Location provided'}
                 </span>
               </div>
@@ -338,7 +321,7 @@ export default function MyReports() {
               </div>
 
               {/* Action Button */}
-              <div>
+              <div className="report-item-action">
                 <Link
                   to={ROUTES.REPORT_DETAIL(report._id)}
                   className="btn btn-secondary btn-sm"

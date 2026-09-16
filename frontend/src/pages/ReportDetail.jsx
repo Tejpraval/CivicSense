@@ -168,14 +168,7 @@ export default function ReportDetail() {
             Resolution Lifecycle Status
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(4, 1fr)',
-              gap: '0.75rem',
-              position: 'relative'
-            }}
-          >
+          <div className="stepper-grid">
             {STEPS.map((s) => {
               const isPastOrCurrent = currentStep >= s.step;
               const isCurrent = currentStep === s.step;
