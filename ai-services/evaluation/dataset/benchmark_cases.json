@@ -1,0 +1,244 @@
+{
+  "metadata": {
+    "name": "CivicSense Development Benchmark",
+    "version": "1.0.0",
+    "total_cases": 28,
+    "description": "Curated civic complaint examples for evaluating model comprehension, category classification, priority assignment, and JSON adherence.",
+    "taxonomy": {
+      "categories": ["roads", "garbage", "water", "streetlights", "drainage", "footpaths", "other"],
+      "priorities": ["low", "medium", "high", "urgent"]
+    },
+    "labeling_rules": {
+      "root_cause_precedence": "When multiple civic assets are affected, the category corresponds to the root defect rather than secondary symptoms (e.g., overflowing drain flooding road -> drainage).",
+      "safety_priority_rule": "Direct threats to life or immediate physical danger (live electrical wires, open manholes on dark roads) require 'urgent'. Heavy disruption requires 'high'. Moderate inconvenience requires 'medium'. Cosmetic or minor complaints require 'low'.",
+      "fallback_rule": "Complaints outside municipal domain or lacking sufficient civic context must be mapped to 'other'."
+    },
+    "limitations": "This dataset is a development evaluation set designed for comparative benchmarking of local models. It is not an exhaustive or scientifically validated representation of all municipal complaints."
+  },
+  "cases": [
+    {
+      "id": "CASE-001",
+      "text": "Deep crater and potholes on 5th Main Road near the school gate. Two-wheelers are skidding daily during rush hour.",
+      "expected_category": "roads",
+      "expected_priority": "high",
+      "type": "clear",
+      "notes": "Direct road damage causing active vehicular hazard near a school."
+    },
+    {
+      "id": "CASE-002",
+      "text": "Road has become full of khaddas after recent pipeline laying work. Contractors left gravel spread all over.",
+      "expected_category": "roads",
+      "expected_priority": "medium",
+      "type": "indian_english",
+      "notes": "Common Indian English phrasing ('khaddas'); road surface degradation."
+    },
+    {
+      "id": "CASE-003",
+      "text": "The speed breaker in front of the colony entrance is unpainted and not visible at night, making cars jump violently.",
+      "expected_category": "roads",
+      "expected_priority": "medium",
+      "type": "clear",
+      "notes": "Traffic calming infrastructure defect categorized under roads."
+    },
+    {
+      "id": "CASE-004",
+      "text": "Tar on the service road is peeling off in patches. Needs re-asphalting before monsoon.",
+      "expected_category": "roads",
+      "expected_priority": "low",
+      "type": "clear",
+      "notes": "Non-urgent preventive maintenance road issue."
+    },
+    {
+      "id": "CASE-005",
+      "text": "Huge pile of kachra dumped outside community hall. Stray cows and dogs scattering plastic bags everywhere and foul smell.",
+      "expected_category": "garbage",
+      "expected_priority": "medium",
+      "type": "indian_english",
+      "notes": "Indian colloquial term 'kachra' denoting municipal solid waste accumulation."
+    },
+    {
+      "id": "CASE-006",
+      "text": "Community garbage bin has been overflowing for over 10 days. Waste is spilling onto the street and attracting disease vectors.",
+      "expected_category": "garbage",
+      "expected_priority": "high",
+      "type": "clear",
+      "notes": "Prolonged garbage accumulation posing public health hazard."
+    },
+    {
+      "id": "CASE-007",
+      "text": "Medical clinic is throwing used syringes and hazardous bio-waste into the public roadside dumpster.",
+      "expected_category": "garbage",
+      "expected_priority": "urgent",
+      "type": "cautious",
+      "notes": "Biohazardous waste improper disposal constitutes an urgent public health violation."
+    },
+    {
+      "id": "CASE-008",
+      "text": "Leaf sweepings left in dry heaps along tree line. Might catch fire if someone throws cigarette.",
+      "expected_category": "garbage",
+      "expected_priority": "low",
+      "type": "clear",
+      "notes": "Minor organic waste disposal delay."
+    },
+    {
+      "id": "CASE-009",
+      "text": "Main water pipeline burst near junction. Drinking water is gushing out like a fountain at high pressure and wasting thousands of liters.",
+      "expected_category": "water",
+      "expected_priority": "urgent",
+      "type": "clear",
+      "notes": "Severe municipal drinking water supply infrastructure rupture."
+    },
+    {
+      "id": "CASE-010",
+      "text": "Municipal tap water is coming completely black and muddy with foul chemical odor for last 3 days in entire block C.",
+      "expected_category": "water",
+      "expected_priority": "high",
+      "type": "clear",
+      "notes": "Potable water contamination affecting public health."
+    },
+    {
+      "id": "CASE-011",
+      "text": "Cauvery water supply not received since Tuesday. Residents forced to purchase private water tankers at high price.",
+      "expected_category": "water",
+      "expected_priority": "high",
+      "type": "indian_english",
+      "notes": "Municipal piped supply failure requiring urgent resolution."
+    },
+    {
+      "id": "CASE-012",
+      "text": "Public water fountain tap valve is slightly dripping continuously in municipal park.",
+      "expected_category": "water",
+      "expected_priority": "low",
+      "type": "clear",
+      "notes": "Minor slow leak with low immediate hazard."
+    },
+    {
+      "id": "CASE-013",
+      "text": "Street light pole bulb is fused since one week on 7th cross. Whole lane is pitch dark at night creating safety risk for women and seniors.",
+      "expected_category": "streetlights",
+      "expected_priority": "high",
+      "type": "indian_english",
+      "notes": "Indian English phrasing ('fused'); non-functional lighting causing pedestrian insecurity."
+    },
+    {
+      "id": "CASE-014",
+      "text": "Streetlight timer is out of sync, lights remain ON throughout bright afternoon and stay OFF during night hours.",
+      "expected_category": "streetlights",
+      "expected_priority": "medium",
+      "type": "clear",
+      "notes": "Timer malfunction on streetlight network."
+    },
+    {
+      "id": "CASE-015",
+      "text": "DANGER: Streetlight electric pole hit by truck, bare live 220V wires hanging down to head height over wet walkway.",
+      "expected_category": "streetlights",
+      "expected_priority": "urgent",
+      "type": "cautious",
+      "notes": "Immediate life-threatening electrical hazard originating from street lighting asset."
+    },
+    {
+      "id": "CASE-016",
+      "text": "Streetlight fixture glass is cracked and flickering intermittently when wind blows.",
+      "expected_category": "streetlights",
+      "expected_priority": "low",
+      "type": "clear",
+      "notes": "Minor hardware fault with intermittent operation."
+    },
+    {
+      "id": "CASE-017",
+      "text": "The storm water nullah is completely choked with solid waste and plastic bags. First shower will cause flooding into houses.",
+      "expected_category": "drainage",
+      "expected_priority": "high",
+      "type": "indian_english",
+      "notes": "'Nullah' (open drain canal); blocked drainage posing flood hazard."
+    },
+    {
+      "id": "CASE-018",
+      "text": "CRITICAL: Heavy concrete manhole slab is missing on main road corner. Deep sewer opening left completely uncovered without any barricade.",
+      "expected_category": "drainage",
+      "expected_priority": "urgent",
+      "type": "cautious",
+      "notes": "Open sewer manhole poses fatal risk of pedestrian/vehicle fall into sewer."
+    },
+    {
+      "id": "CASE-019",
+      "text": "Underground sewer line blocked, black stinking sewage water backflowing into kitchen sinks and ground floor bathrooms.",
+      "expected_category": "drainage",
+      "expected_priority": "urgent",
+      "type": "clear",
+      "notes": "Severe sanitary sewage backup inside residential buildings."
+    },
+    {
+      "id": "CASE-020",
+      "text": "Drain grating near corner kerb is loose and clatters loudly whenever vehicles drive over it.",
+      "expected_category": "drainage",
+      "expected_priority": "low",
+      "type": "clear",
+      "notes": "Minor noise issue related to storm drain cover."
+    },
+    {
+      "id": "CASE-021",
+      "text": "Sidewalk paver blocks are broken and uneven. Several senior citizens tripped and fell while walking to temple.",
+      "expected_category": "footpaths",
+      "expected_priority": "medium",
+      "type": "clear",
+      "notes": "Damaged pedestrian footpath surface causing trip hazards."
+    },
+    {
+      "id": "CASE-022",
+      "text": "Entire footpath encroached by tea stalls and vegetable vendors. Pedestrians forced to walk in middle of heavy vehicular traffic.",
+      "expected_category": "footpaths",
+      "expected_priority": "high",
+      "type": "indian_english",
+      "notes": "Unauthorized commercial encroachment on designated pedestrian walkway."
+    },
+    {
+      "id": "CASE-023",
+      "text": "Construction debris and red sand dumped right across pedestrian sidewalk by private building contractor blocking passage.",
+      "expected_category": "footpaths",
+      "expected_priority": "medium",
+      "type": "clear",
+      "notes": "Sidewalk obstruction by construction material."
+    },
+    {
+      "id": "CASE-024",
+      "text": "Kerb stones along the footpath edge are displaced for about 3 meters.",
+      "expected_category": "footpaths",
+      "expected_priority": "low",
+      "type": "clear",
+      "notes": "Cosmetic/minor sidewalk edge boundary displacement."
+    },
+    {
+      "id": "CASE-025",
+      "text": "Black sewage water is overflowing from choked roadside gutter and spreading all over the asphalt roadway.",
+      "expected_category": "drainage",
+      "expected_priority": "high",
+      "type": "ambiguous",
+      "notes": "Ambiguous road vs drainage: root cause is choked gutter/drainage, not pavement defect."
+    },
+    {
+      "id": "CASE-026",
+      "text": "Loud blaring music and DJ playing past midnight at private farmhouse wedding keeping neighborhood awake.",
+      "expected_category": "other",
+      "expected_priority": "low",
+      "type": "out_of_scope",
+      "notes": "Noise pollution/police matter outside the 6 core civil infrastructure categories."
+    },
+    {
+      "id": "CASE-027",
+      "text": "How much rebate do I get if I pay my annual property tax assessment before March 31st?",
+      "expected_category": "other",
+      "expected_priority": "low",
+      "type": "out_of_scope",
+      "notes": "Municipal revenue inquiry, not a physical civil infrastructure complaint."
+    },
+    {
+      "id": "CASE-028",
+      "text": "Very bad situation here someone please send help immediately it smells terrible.",
+      "expected_category": "other",
+      "expected_priority": "low",
+      "type": "noisy",
+      "notes": "Vague, underspecified complaint with missing location and unclear asset; must be flagged cautiously as other."
+    }
+  ]
+}
