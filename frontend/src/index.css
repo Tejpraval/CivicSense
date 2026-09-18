@@ -577,10 +577,108 @@ p {
   }
 }
 
+/* ==========================================================================
+   AI Report Analysis Section Styles (Phase 2)
+   ========================================================================== */
 
+.ai-analysis-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: 1.75rem;
+  margin-top: 2rem;
+  position: relative;
+  overflow: hidden;
+}
 
+.ai-analysis-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4);
+}
 
+.ai-advisory-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  background-color: #f5f3ff;
+  color: #6d28d9;
+  border: 1px solid #ddd6fe;
+}
 
+.ai-category-comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin: 1.25rem 0;
+}
 
+@media (max-width: 640px) {
+  .ai-category-comparison-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
 
+.ai-category-box {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-muted);
+}
 
+.ai-category-box.citizen {
+  border-left: 3px solid var(--color-primary);
+}
+
+.ai-category-box.ai-suggested {
+  border-left: 3px solid #8b5cf6;
+}
+
+.ai-confidence-track {
+  width: 100%;
+  height: 8px;
+  background-color: var(--color-border);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-top: 0.4rem;
+}
+
+.ai-confidence-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.4s ease;
+}
+
+.ai-normalized-quote {
+  background-color: var(--color-surface-muted);
+  border-left: 3px solid #8b5cf6;
+  padding: 0.875rem 1rem;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  margin-top: 0.5rem;
+}
+
+.ai-meta-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: monospace;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}

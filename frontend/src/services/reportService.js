@@ -1,9 +1,5 @@
-/**
- * Report Service
- * Communicates with real backend (/api/reports) OR explicit mock service if VITE_USE_MOCK_API=true.
- */
 import { request, isMockMode } from './apiClient';
-import { mockCreateReport, mockGetUserReports, mockGetReportById } from './mock/mockReports';
+import { mockCreateReport, mockGetUserReports, mockGetReportById, mockAnalyzeReport } from './mock/mockReports';
 
 export const reportService = {
   /**
@@ -62,6 +58,23 @@ export const reportService = {
     }
 
     const response = await request(`/reports/${id}`);
+    return response.data.report;
+  },
+
+  /**
+   * Request AI analysis for an existing report
+   * Contract: POST /api/reports/:id/analyze
+   */
+  async analyzeReport(id) {
+    if (isMockMode()) {
+      const response = await mockAnalyzeReport(id);
+      return response.data.report;
+    }
+
+    const response = await request(`/reports/${id}/analyze`, {
+      method: 'POST'
+    });
+
     return response.data.report;
   }
 };

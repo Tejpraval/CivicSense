@@ -100,3 +100,48 @@ export const mockGetReportById = async (id) => {
     }
   };
 };
+
+export const mockAnalyzeReport = async (id) => {
+  await delay(700);
+  const reports = getMockReports();
+  const reportIndex = reports.findIndex(r => r._id === id || r.referenceId === id);
+
+  if (reportIndex === -1) {
+    const error = new Error(`Report not found with id ${id}`);
+    error.status = 404;
+    throw error;
+  }
+
+  const report = reports[reportIndex];
+
+  // Citizen category is strictly preserved
+  const classification = {
+    category: report.category || 'roads',
+    confidence: 0.94,
+    normalizedDescription: `AI summary: ${report.title}. The report details civic infrastructure concern requiring municipal triage and review.`,
+    attributes: {
+      urgencyAssessment: 'moderate',
+      safetyImpact: 'advisory'
+    },
+    model: 'llama3.2:3b',
+    promptVersion: 'classification-v1'
+  };
+
+  report.aiMetadata = {
+    status: 'completed',
+    classification,
+    analyzedAt: new Date().toISOString(),
+    errorMessage: null
+  };
+
+  reports[reportIndex] = report;
+  saveMockReports(reports);
+
+  return {
+    success: true,
+    message: 'Report AI analysis completed successfully (Mock Mode)',
+    data: {
+      report
+    }
+  };
+};
