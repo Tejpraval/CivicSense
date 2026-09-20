@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import { reportService } from '../services/reportService';
 import { ROUTES } from '../constants/routes';
-import { getStatusMeta, REPORT_STATUSES } from '../constants/reportStatus';
+import { getStatusMeta } from '../constants/reportStatus';
 import StatusBadge from '../components/common/StatusBadge';
 import CategoryBadge from '../components/common/CategoryBadge';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ErrorAlert from '../components/common/ErrorAlert';
+import AiAnalysisSection from '../components/reports/AiAnalysisSection';
 import {
   ArrowLeft,
   Copy,
@@ -16,20 +17,20 @@ import {
   ExternalLink,
   Shield,
   FileText,
-  Clock,
   CheckCircle2
 } from 'lucide-react';
 
 export default function ReportDetail() {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisError, setAnalysisError] = useState(null);
 
-  const fetchReport = async () => {
+  const fetchReport = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -41,11 +42,26 @@ export default function ReportDetail() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     fetchReport();
-  }, [id]);
+  }, [fetchReport]);
+
+  const handleAnalyze = async () => {
+    if (isAnalyzing || !report?._id) return;
+    setIsAnalyzing(true);
+    setAnalysisError(null);
+    try {
+      const updatedReport = await reportService.analyzeReport(report._id);
+      setReport(updatedReport);
+    } catch (err) {
+      console.error('Failed to analyze report with AI', err);
+      setAnalysisError(err);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
 
   const handleCopyReference = () => {
     const textToCopy = report?.referenceId || report?._id || '';
@@ -315,6 +331,14 @@ export default function ReportDetail() {
           </div>
         </div>
       </div>
+
+      {/* CivicFix AI Analysis Section */}
+      <AiAnalysisSection
+        report={report}
+        isAnalyzing={isAnalyzing}
+        analysisError={analysisError}
+        onAnalyze={handleAnalyze}
+      />
     </div>
   );
 }
