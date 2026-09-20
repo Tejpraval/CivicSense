@@ -165,19 +165,82 @@ const analyzeReport = async (req, res, next) => {
     await report.save();
 
     try {
-      // Invoke Python FastAPI AI Service
-      const analysis = await aiService.classifyReport(report);
+      // Invoke Python FastAPI AI Service with CivicFix as the primary intelligence pipeline
+      const aiResponse = await aiService.analyzeReportWithCivicFix(report);
+      const { analysis: civicfix, classification } = aiResponse;
 
       // On Success: Persist validated AI analysis without touching citizen category or report status
       report.aiMetadata.status = 'completed';
       report.aiMetadata.classification = {
-        category: analysis.category,
-        confidence: analysis.confidence,
-        normalizedDescription: analysis.normalizedDescription,
-        attributes: analysis.attributes || {},
-        model: analysis.model,
-        promptVersion: analysis.promptVersion
+        category: classification.category,
+        confidence: classification.confidence,
+        normalizedDescription: classification.normalizedDescription,
+        attributes: classification.attributes || {},
+        model: classification.model,
+        promptVersion: classification.promptVersion
       };
+
+      report.aiMetadata.civicfix = {
+        recommendation: civicfix.recommendation,
+        finalReason: civicfix.final_reason,
+        category: civicfix.category,
+        complaintUnderstanding: {
+          categoryHint: civicfix.complaint_understanding?.category_hint,
+          summary: civicfix.complaint_understanding?.complaint_summary,
+          location: civicfix.complaint_understanding?.location_information,
+          issue: civicfix.complaint_understanding?.issue_information,
+          previousComplaintMentioned: Boolean(civicfix.complaint_understanding?.previous_complaint_mentioned),
+          previousComplaintUnresolved: Boolean(civicfix.complaint_understanding?.previous_complaint_unresolved),
+          missingInformation: civicfix.complaint_understanding?.missing_information || [],
+          ambiguityDetected: Boolean(civicfix.complaint_understanding?.ambiguity_detected),
+          unsupportedClaimDetected: Boolean(civicfix.complaint_understanding?.unsupported_claim_detected)
+        },
+        boundary: {
+          status: civicfix.boundary?.boundary_status,
+          action: civicfix.boundary?.action,
+          reason: civicfix.boundary?.reason,
+          allowRag: Boolean(civicfix.boundary?.allow_rag)
+        },
+        retrieval: civicfix.retrieval ? {
+          workflowDocument: civicfix.retrieval.workflow_document,
+          score: civicfix.retrieval.score
+        } : null,
+        evidenceAssessment: civicfix.evidence_assessment ? {
+          sufficiency: civicfix.evidence_assessment.evidence_sufficiency,
+          missingInformation: civicfix.evidence_assessment.missing_information || [],
+          conflictingInformation: civicfix.evidence_assessment.conflicting_information || [],
+          evidenceSupported: Boolean(civicfix.evidence_assessment.evidence_supported),
+          rationale: civicfix.evidence_assessment.rationale
+        } : null,
+        evidenceGuard: civicfix.evidence_guard ? {
+          applied: Boolean(civicfix.evidence_guard.applied),
+          reason: civicfix.evidence_guard.reason,
+          originalSufficiency: civicfix.evidence_guard.original_sufficiency,
+          finalSufficiency: civicfix.evidence_guard.final_sufficiency
+        } : null,
+        decision: civicfix.decision ? {
+          action: civicfix.decision.action,
+          rationale: civicfix.decision.rationale
+        } : null,
+        decisionGuard: civicfix.decision_guard ? {
+          applied: Boolean(civicfix.decision_guard.applied),
+          reason: civicfix.decision_guard.reason,
+          originalAction: civicfix.decision_guard.original_action,
+          finalAction: civicfix.decision_guard.final_action
+        } : null,
+        taxonomyMapping: {
+          civicfixCategory: civicfix.taxonomy_mapping?.civicfix_category,
+          civicSenseCategory: civicfix.taxonomy_mapping?.civicsense_category,
+          isExactMatch: Boolean(civicfix.taxonomy_mapping?.is_exact_match)
+        },
+        executionMetadata: {
+          model: civicfix.execution_metadata?.model,
+          pipelineVersion: civicfix.execution_metadata?.pipeline_version || '1.0.0',
+          latencyMs: civicfix.execution_metadata?.latency_ms,
+          analyzedAt: civicfix.execution_metadata?.analyzed_at ? new Date(civicfix.execution_metadata.analyzed_at) : new Date()
+        }
+      };
+
       report.aiMetadata.analyzedAt = new Date();
       report.aiMetadata.errorMessage = null;
 

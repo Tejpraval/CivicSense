@@ -5,9 +5,12 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 jest.setTimeout(90000);
 
 const connectTestDB = async () => {
+  const os = require('os');
   if (process.env.TEST_MONGODB_URI) {
     if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(process.env.TEST_MONGODB_URI);
+      await mongoose.connect(process.env.TEST_MONGODB_URI, {
+        runtimeAdapters: { os }
+      });
     }
     return;
   }
@@ -18,7 +21,9 @@ const connectTestDB = async () => {
   }
   const mongoUri = global.__MONGO_INSTANCE__.getUri();
   if (mongoose.connection.readyState === 0) {
-    await mongoose.connect(mongoUri);
+    await mongoose.connect(mongoUri, {
+      runtimeAdapters: { os }
+    });
   }
 };
 
@@ -34,6 +39,10 @@ const clearTestDB = async () => {
 const disconnectTestDB = async () => {
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
+  }
+  if (global.__MONGO_INSTANCE__) {
+    await global.__MONGO_INSTANCE__.stop();
+    global.__MONGO_INSTANCE__ = null;
   }
 };
 

@@ -120,6 +120,7 @@ ai-services/coverage/
 # ============================================================
 
 models/
+!server/src/models/
 checkpoints/
 weights/
 
