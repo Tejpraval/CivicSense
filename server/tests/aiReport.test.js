@@ -67,17 +67,80 @@ describe('AI Report Analysis API - POST /api/reports/:id/analyze', () => {
     reportId = createRes.body.data.report._id;
   });
 
-  it('should successfully analyze report and persist AI metadata when AI service responds', async () => {
-    // Mock aiService.classifyReport
-    const mockAnalysis = {
+  const mockAiResponse = {
+    success: true,
+    analysis: {
+      recommendation: 'PROCEED',
+      final_reason: 'Evidence is sufficient to proceed.',
+      category: 'Roads/Potholes',
+      complaint_understanding: {
+        category_hint: 'Roads/Potholes',
+        complaint_summary: 'Large pothole near bus stop.',
+        location_information: 'Sector 3',
+        issue_information: 'Pothole',
+        previous_complaint_mentioned: false,
+        previous_complaint_unresolved: false,
+        missing_information: [],
+        ambiguity_detected: false,
+        unsupported_claim_detected: false
+      },
+      boundary: {
+        boundary_status: 'WITHIN_SCOPE',
+        action: 'CONTINUE',
+        reason: 'Valid civic issue',
+        allow_rag: true
+      },
+      retrieval: {
+        workflow_document: 'roads_potholes.md',
+        score: 0.88
+      },
+      evidence_assessment: {
+        evidence_sufficiency: 'SUFFICIENT',
+        missing_information: [],
+        conflicting_information: [],
+        evidence_supported: true,
+        rationale: 'Location and issue are clearly described.'
+      },
+      evidence_guard: {
+        applied: false,
+        reason: 'Consistent',
+        original_sufficiency: 'SUFFICIENT',
+        final_sufficiency: 'SUFFICIENT'
+      },
+      decision: {
+        action: 'PROCEED',
+        rationale: 'All checks passed'
+      },
+      decision_guard: {
+        applied: false,
+        reason: 'Consistent',
+        original_action: 'PROCEED',
+        final_action: 'PROCEED'
+      },
+      taxonomy_mapping: {
+        civicfix_category: 'Roads/Potholes',
+        civicsense_category: 'roads',
+        is_exact_match: true
+      },
+      execution_metadata: {
+        model: 'llama3.2:3b',
+        pipeline_version: '1.0.0',
+        latency_ms: 120,
+        analyzed_at: new Date().toISOString()
+      }
+    },
+    classification: {
       category: 'roads',
       confidence: 0.95,
       normalizedDescription: 'Large pothole near bus stop posing vehicle traffic hazard.',
       attributes: {},
       model: 'llama3.2:3b',
       promptVersion: 'classification-v1'
-    };
-    jest.spyOn(aiService, 'classifyReport').mockResolvedValue(mockAnalysis);
+    }
+  };
+
+  it('should successfully analyze report and persist AI metadata when AI service responds', async () => {
+    jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockResolvedValue(mockAiResponse);
 
     const res = await request(app)
       .post(`/api/reports/${reportId}/analyze`)
@@ -90,6 +153,8 @@ describe('AI Report Analysis API - POST /api/reports/:id/analyze', () => {
     expect(res.body.data.report.aiMetadata.classification.category).toEqual('roads');
     expect(res.body.data.report.aiMetadata.classification.confidence).toEqual(0.95);
     expect(res.body.data.report.aiMetadata.classification.model).toEqual('llama3.2:3b');
+    expect(res.body.data.report.aiMetadata.civicfix.recommendation).toEqual('PROCEED');
+    expect(res.body.data.report.aiMetadata.civicfix.category).toEqual('Roads/Potholes');
     expect(res.body.data.report.aiMetadata.errorMessage).toBeNull();
   });
 
@@ -104,15 +169,7 @@ describe('AI Report Analysis API - POST /api/reports/:id/analyze', () => {
   });
 
   it('should allow authority officer to analyze any citizen report', async () => {
-    const mockAnalysis = {
-      category: 'roads',
-      confidence: 0.92,
-      normalizedDescription: 'Road damage assessment.',
-      attributes: {},
-      model: 'llama3.2:3b',
-      promptVersion: 'classification-v1'
-    };
-    jest.spyOn(aiService, 'classifyReport').mockResolvedValue(mockAnalysis);
+    jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockResolvedValue(mockAiResponse);
 
     const res = await request(app)
       .post(`/api/reports/${reportId}/analyze`)
@@ -121,6 +178,7 @@ describe('AI Report Analysis API - POST /api/reports/:id/analyze', () => {
     expect(res.statusCode).toEqual(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.report.aiMetadata.status).toEqual('completed');
+    expect(res.body.data.report.aiMetadata.civicfix.recommendation).toEqual('PROCEED');
   });
 
   it('should return 404 for non-existent report ID', async () => {
@@ -136,7 +194,7 @@ describe('AI Report Analysis API - POST /api/reports/:id/analyze', () => {
   it('should handle AI service connection failure gracefully without deleting report or modifying citizen category', async () => {
     const offlineError = new Error('Unable to connect to AI Service at http://localhost:8000/api/v1');
     offlineError.statusCode = 503;
-    jest.spyOn(aiService, 'classifyReport').mockRejectedValue(offlineError);
+    jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockRejectedValue(offlineError);
 
     const res = await request(app)
       .post(`/api/reports/${reportId}/analyze`)
@@ -152,9 +210,9 @@ describe('AI Report Analysis API - POST /api/reports/:id/analyze', () => {
   });
 
   it('should handle AI timeout gracefully', async () => {
-    const timeoutError = new Error('AI Classification Service request timed out after 15 seconds');
+    const timeoutError = new Error('CivicFix AI Intelligence request timed out after 60 seconds');
     timeoutError.statusCode = 504;
-    jest.spyOn(aiService, 'classifyReport').mockRejectedValue(timeoutError);
+    jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockRejectedValue(timeoutError);
 
     const res = await request(app)
       .post(`/api/reports/${reportId}/analyze`)
