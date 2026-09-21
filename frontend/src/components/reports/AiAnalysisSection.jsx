@@ -231,6 +231,7 @@ export default function AiAnalysisSection({
 
               {/* Category Alignment / Taxonomy Mapping */}
               <div
+                className="category-alignment-responsive"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -238,7 +239,8 @@ export default function AiAnalysisSection({
                   backgroundColor: 'var(--color-surface)',
                   padding: '0.5rem 0.85rem',
                   borderRadius: 'var(--radius-md)',
-                  border: '1px solid var(--color-border)'
+                  border: '1px solid var(--color-border)',
+                  flexWrap: 'wrap'
                 }}
               >
                 <div>
@@ -248,7 +250,7 @@ export default function AiAnalysisSection({
                   <CategoryBadge category={report.category} />
                 </div>
 
-                <ArrowRight size={14} style={{ color: 'var(--color-text-muted)' }} />
+                <ArrowRight size={14} className="alignment-arrow" style={{ color: 'var(--color-text-muted)' }} />
 
                 <div>
                   <div className="text-xs text-muted" style={{ fontSize: '0.65rem', textTransform: 'uppercase', fontWeight: 600 }}>

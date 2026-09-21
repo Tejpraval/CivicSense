@@ -24,6 +24,7 @@ export default function ReportReviewModal({
 
   return (
     <div
+      className="report-review-overlay"
       style={{
         position: 'fixed',
         inset: 0,
@@ -77,13 +78,21 @@ export default function ReportReviewModal({
             type="button"
             onClick={onClose}
             disabled={loading}
+            aria-label="Close review modal"
             style={{
               background: 'none',
               border: 'none',
               color: 'var(--color-text-muted)',
               cursor: loading ? 'not-allowed' : 'pointer',
-              padding: '0.4rem',
-              borderRadius: 'var(--radius-sm)'
+              width: '44px',
+              height: '44px',
+              minWidth: '44px',
+              minHeight: '44px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 'var(--radius-sm)',
+              padding: 0
             }}
           >
             <X size={20} />
@@ -223,6 +232,7 @@ export default function ReportReviewModal({
 
         {/* Modal Footer Actions */}
         <div
+          className="modal-footer-responsive"
           style={{
             padding: '1rem 1.5rem',
             borderTop: '1px solid var(--color-border)',
