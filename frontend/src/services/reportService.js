@@ -10,23 +10,47 @@ export const reportService = {
    * Submit a new civic report
    * Contract: POST /api/reports
    */
-  async createReport({ title, description, category, location }) {
+  async createReport({ title, description, category, location, images = [] }) {
     if (isMockMode()) {
-      const response = await mockCreateReport({ title, description, category, location });
+      const response = await mockCreateReport({ title, description, category, location, images });
       return response.data.report;
     }
 
+    const locationData = {
+      address: location.address,
+      coordinates: {
+        latitude: location.coordinates?.latitude ? Number(location.coordinates.latitude) : null,
+        longitude: location.coordinates?.longitude ? Number(location.coordinates.longitude) : null
+      }
+    };
+
+    // If files are attached, submit as multipart/form-data
+    if (images && images.length > 0) {
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('description', description);
+      formData.append('category', category);
+      formData.append('location', JSON.stringify(locationData));
+
+      images.forEach((file) => {
+        if (file instanceof File || file instanceof Blob) {
+          formData.append('images', file);
+        }
+      });
+
+      const response = await request('/reports', {
+        method: 'POST',
+        body: formData
+      });
+      return response.data.report;
+    }
+
+    // Otherwise submit as standard JSON
     const payload = {
       title,
       description,
       category,
-      location: {
-        address: location.address,
-        coordinates: {
-          latitude: location.coordinates?.latitude ? Number(location.coordinates.latitude) : null,
-          longitude: location.coordinates?.longitude ? Number(location.coordinates.longitude) : null
-        }
-      }
+      location: locationData
     };
 
     const response = await request('/reports', {

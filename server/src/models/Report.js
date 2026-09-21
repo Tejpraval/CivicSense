@@ -81,6 +81,31 @@ const reportSchema = new mongoose.Schema(
         }
       }
     },
+    images: [
+      {
+        url: {
+          type: String,
+          required: [true, 'Image URL is required'],
+          trim: true
+        },
+        originalName: {
+          type: String,
+          default: ''
+        },
+        mimeType: {
+          type: String,
+          default: ''
+        },
+        size: {
+          type: Number,
+          default: 0
+        },
+        uploadedAt: {
+          type: Date,
+          default: Date.now
+        }
+      }
+    ],
     status: {
       type: String,
       enum: {

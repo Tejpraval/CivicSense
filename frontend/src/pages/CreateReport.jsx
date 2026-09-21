@@ -1,35 +1,34 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { reportService } from '../services/reportService';
 import { REPORT_CATEGORIES } from '../constants/categories';
 import { ROUTES } from '../constants/routes';
 import Input from '../components/common/Input';
 import Textarea from '../components/common/Textarea';
-import Select from '../components/common/Select';
 import Button from '../components/common/Button';
 import ErrorAlert from '../components/common/ErrorAlert';
 import CategoryBadge from '../components/common/CategoryBadge';
+import ImageUploader from '../components/reports/ImageUploader';
+import ReportReviewModal from '../components/reports/ReportReviewModal';
 import {
   MapPin,
-  Send,
   Navigation,
   CheckCircle2,
-  AlertCircle,
   FileText,
-  Image as ImageIcon,
   ArrowRight,
+  Eye,
   Plus
 } from 'lucide-react';
 
 export default function CreateReport() {
-  const navigate = useNavigate();
-
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
   const [address, setAddress] = useState('');
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
+  const [images, setImages] = useState([]);
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
 
   const [geoLoading, setGeoLoading] = useState(false);
   const [geoNotice, setGeoNotice] = useState(null);
@@ -104,10 +103,13 @@ export default function CreateReport() {
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleOpenReview = (e) => {
+    if (e) e.preventDefault();
     if (!validateForm()) return;
+    setIsReviewOpen(true);
+  };
 
+  const handleConfirmSubmit = async () => {
     setLoading(true);
     setError(null);
     setErrorDetails(null);
@@ -123,15 +125,18 @@ export default function CreateReport() {
             latitude: latitude ? Number(latitude) : null,
             longitude: longitude ? Number(longitude) : null
           }
-        }
+        },
+        images
       };
 
       const created = await reportService.createReport(reportPayload);
+      setIsReviewOpen(false);
       setSubmittedReport(created);
     } catch (err) {
       console.error('Failed to create report', err);
       setError(err.message || 'Failed to submit report. Please check the form and try again.');
       if (err.details) setErrorDetails(err.details);
+      setIsReviewOpen(false);
     } finally {
       setLoading(false);
     }
@@ -144,6 +149,10 @@ export default function CreateReport() {
     setAddress('');
     setLatitude('');
     setLongitude('');
+    images.forEach((img) => {
+      if (img && img.previewUrl) URL.revokeObjectURL(img.previewUrl);
+    });
+    setImages([]);
     setFieldErrors({});
     setError(null);
     setSubmittedReport(null);
@@ -240,7 +249,7 @@ export default function CreateReport() {
       <div className="grid-2col">
         {/* Left Column: Form */}
         <div className="card" style={{ padding: '2rem' }}>
-          <form onSubmit={handleSubmit} noValidate>
+          <form onSubmit={handleOpenReview} noValidate>
             {/* Title */}
             <Input
               label="Issue Title"
@@ -389,26 +398,12 @@ export default function CreateReport() {
               </div>
             </div>
 
-            {/* Future Integration Note: Evidence / Photos */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.875rem 1rem',
-                backgroundColor: 'var(--color-surface)',
-                border: '1px dashed var(--color-border-strong)',
-                borderRadius: 'var(--radius-md)',
-                marginBottom: '1.5rem',
-                color: 'var(--color-text-muted)',
-                fontSize: 'var(--font-size-xs)'
-              }}
-            >
-              <ImageIcon size={20} style={{ flexShrink: 0 }} />
-              <div>
-                <strong>Evidence & Photo Upload:</strong> Planned for Phase 2 integration with backend storage and AI visual verification. (Not required for Phase 1).
-              </div>
-            </div>
+            {/* Photo Evidence Upload */}
+            <ImageUploader
+              images={images}
+              onImagesChange={setImages}
+              disabled={loading}
+            />
 
             {/* Action Buttons */}
             <div className="form-actions">
@@ -420,9 +415,9 @@ export default function CreateReport() {
                 variant="primary"
                 size="lg"
                 loading={loading}
-                icon={Send}
+                icon={Eye}
               >
-                Submit Civic Report
+                Review & Submit Report
               </Button>
             </div>
           </form>
@@ -470,6 +465,19 @@ export default function CreateReport() {
                   </div>
                 </div>
               )}
+
+              <div>
+                <span className="text-xs text-muted" style={{ textTransform: 'uppercase', fontWeight: 600 }}>Evidence Photos</span>
+                <div style={{ fontSize: 'var(--font-size-sm)', marginTop: '0.2rem' }}>
+                  {images.length > 0 ? (
+                    <span style={{ fontWeight: 600, color: 'var(--color-primary)' }}>
+                      {images.length} {images.length === 1 ? 'photo' : 'photos'} attached
+                    </span>
+                  ) : (
+                    <span className="text-muted" style={{ fontStyle: 'italic' }}>None attached</span>
+                  )}
+                </div>
+              </div>
             </div>
 
             {/* Reporting Guidance */}
@@ -488,6 +496,7 @@ export default function CreateReport() {
               </div>
               <ul style={{ paddingLeft: '1.1rem', lineHeight: 1.4 }}>
                 <li>Identify exact physical landmarks.</li>
+                <li>Attach clear photos showing the defect and surroundings.</li>
                 <li>Avoid duplicate submissions for ongoing maintenance.</li>
                 <li>Report accurate location to assist incident grouping.</li>
               </ul>
@@ -495,6 +504,23 @@ export default function CreateReport() {
           </div>
         </div>
       </div>
+
+      {/* Review Before Submit Modal */}
+      <ReportReviewModal
+        isOpen={isReviewOpen}
+        onClose={() => setIsReviewOpen(false)}
+        onSubmit={handleConfirmSubmit}
+        loading={loading}
+        reportData={{
+          title,
+          description,
+          category,
+          address,
+          latitude,
+          longitude,
+          images
+        }}
+      />
     </div>
   );
 }

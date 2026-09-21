@@ -55,6 +55,10 @@ export default function App() {
               }
             />
             <Route
+              path="/reports/create"
+              element={<Navigate to={ROUTES.CREATE_REPORT} replace />}
+            />
+            <Route
               path="/reports/:id"
               element={
                 <ProtectedRoute>
