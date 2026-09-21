@@ -231,7 +231,7 @@ export default function ImageUploader({ images, onImagesChange, disabled = false
                   </div>
                 )}
 
-                {/* Remove Button */}
+                {/* Remove Button (44x44px accessible touch target) */}
                 {!disabled && (
                   <button
                     type="button"
@@ -240,24 +240,40 @@ export default function ImageUploader({ images, onImagesChange, disabled = false
                       handleRemoveImage(index);
                     }}
                     title="Remove this photo"
+                    aria-label={`Remove photo ${index + 1}`}
                     style={{
                       position: 'absolute',
-                      top: '6px',
-                      right: '6px',
-                      width: '24px',
-                      height: '24px',
-                      borderRadius: '50%',
-                      backgroundColor: 'rgba(0, 0, 0, 0.7)',
-                      color: '#ffffff',
+                      top: '0',
+                      right: '0',
+                      width: '44px',
+                      height: '44px',
+                      minWidth: '44px',
+                      minHeight: '44px',
+                      padding: '0',
+                      backgroundColor: 'transparent',
                       border: 'none',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       cursor: 'pointer',
-                      transition: 'background-color 0.15s ease'
+                      zIndex: 10
                     }}
                   >
-                    <X size={14} />
+                    <span
+                      style={{
+                        width: '24px',
+                        height: '24px',
+                        borderRadius: '50%',
+                        backgroundColor: 'rgba(0, 0, 0, 0.75)',
+                        color: '#ffffff',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        transition: 'background-color 0.15s ease'
+                      }}
+                    >
+                      <X size={14} />
+                    </span>
                   </button>
                 )}
 
