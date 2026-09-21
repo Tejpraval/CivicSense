@@ -20,7 +20,7 @@ const generateMockReferenceId = () => {
 export const mockCreateReport = async (reportData) => {
   await delay(450);
 
-  const { title, description, category, location } = reportData;
+  const { title, description, category, location, images = [] } = reportData;
 
   // Validation mirroring backend
   const errors = [];
@@ -38,6 +38,25 @@ export const mockCreateReport = async (reportData) => {
     throw err;
   }
 
+  const mockImages = Array.isArray(images)
+    ? images.map((img, idx) => {
+        if (typeof img === 'string') {
+          return {
+            url: img,
+            originalName: `evidence_${idx + 1}.jpg`,
+            mimeType: 'image/jpeg',
+            size: 102400
+          };
+        }
+        return {
+          url: img.previewUrl || (img instanceof File ? URL.createObjectURL(img) : `https://images.unsplash.com/photo-1515260268569-9271009adfdb?w=600&auto=format&fit=crop&q=80`),
+          originalName: img.name || `evidence_${idx + 1}.jpg`,
+          mimeType: img.type || 'image/jpeg',
+          size: img.size || 204800
+        };
+      })
+    : [];
+
   const currentUser = getStoredUser();
   const newReport = {
     _id: `rep_${Date.now()}`,
@@ -53,6 +72,7 @@ export const mockCreateReport = async (reportData) => {
         longitude: location.coordinates?.longitude || null
       }
     },
+    images: mockImages,
     status: 'submitted',
     createdAt: new Date().toISOString()
   };

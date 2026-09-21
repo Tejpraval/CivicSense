@@ -1,6 +1,7 @@
 const Report = require('../models/Report');
 const { generateReferenceId } = require('../utils/referenceIdGenerator');
 const aiService = require('../services/aiService');
+const { cleanupUploadedFiles } = require('../middleware/upload');
 
 /**
  * @desc    Submit a new civic report
@@ -27,6 +28,27 @@ const createReport = async (req, res, next) => {
       };
     }
 
+    // Process uploaded evidence images
+    let images = [];
+    if (req.files && Array.isArray(req.files) && req.files.length > 0) {
+      images = req.files.map((file) => ({
+        url: `/uploads/reports/${file.filename}`,
+        originalName: file.originalname,
+        mimeType: file.mimetype,
+        size: file.size
+      }));
+    } else if (req.body.images) {
+      try {
+        images = Array.isArray(req.body.images)
+          ? req.body.images
+          : typeof req.body.images === 'string'
+          ? JSON.parse(req.body.images)
+          : [];
+      } catch (e) {
+        images = [];
+      }
+    }
+
     const report = await Report.create({
       userId: req.user._id,
       referenceId,
@@ -41,6 +63,7 @@ const createReport = async (req, res, next) => {
         },
         geo
       },
+      images,
       aiMetadata: aiMetadata || { status: 'not_analyzed' }
     });
 
@@ -52,6 +75,9 @@ const createReport = async (req, res, next) => {
       }
     });
   } catch (error) {
+    if (req.files && req.files.length > 0) {
+      await cleanupUploadedFiles(req.files);
+    }
     next(error);
   }
 };

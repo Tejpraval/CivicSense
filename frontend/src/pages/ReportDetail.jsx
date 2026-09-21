@@ -17,8 +17,19 @@ import {
   ExternalLink,
   Shield,
   FileText,
-  CheckCircle2
+  CheckCircle2,
+  Image as ImageIcon
 } from 'lucide-react';
+
+const SERVER_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+
+const getImageUrl = (url) => {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('blob:') || url.startsWith('data:')) {
+    return url;
+  }
+  return `${SERVER_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+};
 
 export default function ReportDetail() {
   const { id } = useParams();
@@ -331,6 +342,71 @@ export default function ReportDetail() {
           </div>
         </div>
       </div>
+
+      {/* Photo Evidence Gallery */}
+      {report.images && report.images.length > 0 && (
+        <div className="card" style={{ padding: '1.75rem', marginBottom: '2rem' }}>
+          <h3 style={{ fontSize: 'var(--font-size-lg)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <ImageIcon size={18} style={{ color: 'var(--color-primary)' }} />
+            <span>Photo Evidence ({report.images.length})</span>
+          </h3>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+              gap: '1rem'
+            }}
+          >
+            {report.images.map((img, idx) => (
+              <div
+                key={idx}
+                style={{
+                  borderRadius: 'var(--radius-md)',
+                  overflow: 'hidden',
+                  border: '1px solid var(--color-border)',
+                  backgroundColor: 'var(--color-surface-muted)',
+                  boxShadow: 'var(--shadow-sm)'
+                }}
+              >
+                <a
+                  href={getImageUrl(img.url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: 'block', textDecoration: 'none' }}
+                  title="Click to view full image in new tab"
+                >
+                  <img
+                    src={getImageUrl(img.url)}
+                    alt={img.originalName || `Evidence photo ${idx + 1}`}
+                    style={{
+                      width: '100%',
+                      height: '170px',
+                      objectFit: 'cover',
+                      display: 'block'
+                    }}
+                  />
+                </a>
+                {img.originalName && (
+                  <div
+                    style={{
+                      padding: '0.5rem 0.75rem',
+                      fontSize: 'var(--font-size-xs)',
+                      color: 'var(--color-text-secondary)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis'
+                    }}
+                    title={img.originalName}
+                  >
+                    {img.originalName}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* CivicFix AI Analysis Section */}
       <AiAnalysisSection
