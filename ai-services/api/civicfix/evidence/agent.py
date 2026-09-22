@@ -14,13 +14,14 @@ Applies C2 deterministic routing-context corrections and validates structured ou
 
 import json
 import re
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from api.civicfix.client import CivicFixLLMClient
 from api.civicfix.schemas.models import (
     StructuredComplaint,
     EvidenceAssessment,
     EvidenceSufficiencyLabel,
 )
+from api.civicfix.evidence.normalization import NormalizedVisualEvidence
 from api.utils.json_parser import parse_llm_json
 
 BASE_SYSTEM_PROMPT = """
@@ -108,7 +109,18 @@ Do not claim photographs, videos, exact addresses, dates, or contact info are ma
 5. PRESERVE HIERARCHY
 Clearly supported and safely routable -> SUFFICIENT
 Limited non-blocking uncertainty -> PARTIALLY_SUFFICIENT
-Clearly unsupported domain -> UNSUPPORTED
+Blocking uncertainty or missing essential routing context -> INSUFFICIENT
+Explicit material contradiction -> CONFLICTING
+Unsupported domain -> UNSUPPORTED
+
+6. MULTIMODAL VISUAL EVIDENCE HANDLING
+When visual observations from uploaded photographs are present:
+- Distinguish CITIZEN CLAIM from VISUAL MODEL OBSERVATION from OFFICIAL RETRIEVED WORKFLOW.
+- Visual observations are candidate sensory perceptions from an AI vision model (llava:7b), NOT authoritative ground truth.
+- Relevant and usable visual evidence can corroborate a citizen complaint (e.g. verifying physical defect presence). Corroboration alone does NOT force SUFFICIENT if essential routing context (such as location) is missing.
+- An IRRELEVANT image cannot substantiate the complaint, but does not automatically make the complaint require clarification if the citizen text is already sufficient.
+- If visual evidence is UNUSABLE or confidence is low (< 0.60), ignore visual claims and evaluate text evidence normally.
+- If visual evidence clearly contradicts the complaint with high confidence (>= 0.75), classify as CONFLICTING.
 """
 
 VALID_LABELS = {
@@ -200,9 +212,23 @@ def has_material_alternative_cause(structured: StructuredComplaint, full_text: s
 def apply_c2_deterministic_rules(
     structured: StructuredComplaint,
     data: Dict[str, Any],
-    full_text: str
+    full_text: str,
+    visual_evidence: Optional[NormalizedVisualEvidence] = None
 ) -> Dict[str, Any]:
-    """Applies C2 deterministic corrections for alternative causes and localized infrastructure."""
+    """Applies C2 deterministic corrections for alternative causes, localized infrastructure, and visual contradictions."""
+    # Visual Contradiction rule (Rule F: confidence >= 0.75, usable, contradiction_detected == True)
+    if visual_evidence and visual_evidence.is_eligible_contradiction:
+        data["evidence_sufficiency"] = "CONFLICTING"
+        conflicts = data.get("conflicting_information", [])
+        if not isinstance(conflicts, list):
+            conflicts = []
+        reason = f"Visual evidence contradiction: {visual_evidence.contradiction_reason or 'Image evidence contradicts reported complaint.'}"
+        if not any("Visual evidence" in str(c) for c in conflicts):
+            conflicts.append(reason)
+        data["conflicting_information"] = conflicts
+        data["rationale"] = f"Visual evidence directly contradicts complaint claims ({visual_evidence.contradiction_reason or 'defect mismatch'})."
+        return data
+
     if has_material_alternative_cause(structured, full_text):
         conflicts = data.get("conflicting_information", [])
         if not isinstance(conflicts, list) or not conflicts:
@@ -240,14 +266,33 @@ class EvidenceAgentC2:
         self,
         structured_complaint: StructuredComplaint,
         retrieved_document_content: str,
-        full_complaint_text: str = ""
+        full_complaint_text: str = "",
+        visual_evidence: Optional[NormalizedVisualEvidence] = None
     ) -> EvidenceAssessment:
         """
-        Submits structured complaint and retrieved document to LLM.
+        Submits structured complaint, retrieved document, and optional normalized visual evidence to LLM.
         Strictly validates evidence sufficiency label.
         Raises ValueError on malformed output.
         """
         combined_text = full_complaint_text or f"{structured_complaint.complaint_summary} {structured_complaint.issue_information}"
+
+        visual_section = ""
+        if visual_evidence and visual_evidence.is_usable:
+            visual_section = f"""
+VISUAL PERCEPTION EVIDENCE (OBSERVATIONS FROM UPLOADED PHOTOGRAPHS)
+===================================================================
+NOTE: Visual observations are candidate sensory perceptions from an AI vision model (llava:7b), NOT authoritative ground truth.
+- Usability: {visual_evidence.usability}
+- Relevance: {visual_evidence.relevance}
+- Visual Summary: {visual_evidence.summary}
+- Detected Physical Issue: {visual_evidence.detected_issue or "None"}
+- Suggested Category: {visual_evidence.suggested_category or "None"}
+- Category Matches Report: {visual_evidence.category_matches_report}
+- Contradiction Detected: {visual_evidence.contradiction_detected}
+- Contradiction Reason: {visual_evidence.contradiction_reason or "None"}
+- Perception Certainty: {visual_evidence.confidence:.2f}
+- Physical Attributes: {json.dumps(visual_evidence.attributes)}
+"""
 
         user_prompt = f"""
 STRUCTURED COMPLAINT
@@ -257,7 +302,7 @@ STRUCTURED COMPLAINT
 RETRIEVED OFFICIAL WORKFLOW
 ===========================
 {retrieved_document_content}
-
+{visual_section}
 TASK
 ====
 Assess ONLY the sufficiency of the available evidence.
@@ -286,8 +331,8 @@ Return ONLY valid JSON.
         parsed_data.setdefault("evidence_supported", label in {"SUFFICIENT", "PARTIALLY_SUFFICIENT"})
         parsed_data.setdefault("rationale", "")
 
-        # Apply C2 deterministic edge rules
-        normalized = apply_c2_deterministic_rules(structured_complaint, parsed_data, combined_text)
+        # Apply C2 deterministic edge rules (including visual contradiction guard)
+        normalized = apply_c2_deterministic_rules(structured_complaint, parsed_data, combined_text, visual_evidence)
 
         return EvidenceAssessment(
             evidence_sufficiency=normalized["evidence_sufficiency"],

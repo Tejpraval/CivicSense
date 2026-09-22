@@ -31,7 +31,9 @@ from api.civicfix.schemas.models import (
     CivicFixAnalysisResult,
     ExecutionMetadata,
     WorkflowAction,
+    VisualEvidencePayload,
 )
+from api.civicfix.evidence.normalization import normalize_visual_evidence
 
 
 class CivicFixPipeline:
@@ -56,16 +58,20 @@ class CivicFixPipeline:
         self,
         complaint_text: str,
         category_hint: Optional[str] = None,
-        location: Optional[Dict[str, Any]] = None
+        location: Optional[Dict[str, Any]] = None,
+        visual_evidence: Optional[VisualEvidencePayload] = None
     ) -> CivicFixAnalysisResult:
         """
-        Executes end-to-end analysis on report text.
+        Executes end-to-end analysis on report text and optional visual evidence.
         """
         start_time = time.perf_counter()
         analyzed_at = datetime.now(timezone.utc).isoformat()
 
         if not complaint_text or not complaint_text.strip():
             raise ValueError("Complaint text cannot be empty")
+
+        # Deterministically normalize visual evidence
+        normalized_visual = normalize_visual_evidence(visual_evidence)
 
         # Stage 1: Complaint Understanding
         structured = self.complaint_agent.analyze_complaint(complaint_text)
@@ -129,14 +135,16 @@ class CivicFixPipeline:
         raw_evidence = self.evidence_agent.assess_evidence(
             structured_complaint=structured,
             retrieved_document_content=top_doc.content,
-            full_complaint_text=complaint_text
+            full_complaint_text=complaint_text,
+            visual_evidence=normalized_visual
         )
 
         # Stage 5: Evidence Consistency Guard
         guarded_evidence, evidence_guard_result = apply_evidence_consistency_guard(
             structured_complaint=structured,
             evidence_assessment=raw_evidence,
-            complaint_text=complaint_text
+            complaint_text=complaint_text,
+            visual_evidence=normalized_visual
         )
 
         # Stage 6: Workflow Decision
