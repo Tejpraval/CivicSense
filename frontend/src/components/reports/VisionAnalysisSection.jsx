@@ -46,7 +46,6 @@ export default function VisionAnalysisSection({
           border: '1px solid var(--color-warning-border, #fde68a)',
           backgroundColor: 'var(--color-warning-bg, #fffbeb)',
           borderRadius: 'var(--radius-md, 8px)',
-          padding: '1.5rem',
           marginTop: '1.5rem'
         }}
       >
@@ -128,7 +127,6 @@ export default function VisionAnalysisSection({
       className="card vision-analysis-card"
       style={{
         marginTop: '1.75rem',
-        padding: '1.75rem',
         border: '1px solid var(--color-border)',
         borderRadius: 'var(--radius-lg, 12px)',
         backgroundColor: 'var(--color-surface, #ffffff)',
@@ -250,7 +248,10 @@ export default function VisionAnalysisSection({
                 backgroundColor: 'rgba(255, 255, 255, 0.75)',
                 padding: '0.4rem 0.65rem',
                 borderRadius: 'var(--radius-sm, 6px)',
-                display: 'inline-block'
+                display: 'inline-block',
+                maxWidth: '100%',
+                wordBreak: 'break-word',
+                lineHeight: 1.5
               }}
             >
               ⚠ <strong>Policy Rule:</strong> CivicSense does <em>not</em> automatically reject or discard reports. A municipal officer must conduct a manual inspection to verify this discrepancy.
@@ -313,19 +314,7 @@ export default function VisionAnalysisSection({
               Category Alignment Comparison
             </div>
 
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '1rem',
-                padding: '0.85rem 1rem',
-                borderRadius: 'var(--radius-sm, 6px)',
-                backgroundColor: 'var(--color-surface-muted, #f8fafc)',
-                border: '1px solid var(--color-border)'
-              }}
-            >
+            <div className="category-alignment-comparison">
               <div>
                 <span className="text-xs text-muted" style={{ display: 'block', fontSize: '0.7rem', textTransform: 'uppercase', marginBottom: '0.2rem' }}>
                   Citizen Selected
@@ -388,23 +377,13 @@ export default function VisionAnalysisSection({
                   return (
                     <div
                       key={idx}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '0.5rem 0.75rem',
-                        borderRadius: 'var(--radius-sm, 6px)',
-                        backgroundColor: 'var(--color-surface-muted, #f8fafc)',
-                        border: '1px solid var(--color-border)',
-                        fontSize: 'var(--font-size-xs, 0.75rem)',
-                        gap: '0.5rem'
-                      }}
+                      className="vision-attribute-item"
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', minWidth: 0, wordBreak: 'break-word' }}>
                         <strong style={{ color: 'var(--color-text-primary)', textTransform: 'capitalize' }}>
                           {attr.name ? attr.name.replace(/_/g, ' ') : `Attribute ${idx + 1}`}:
                         </strong>
-                        <span style={{ color: 'var(--color-text-secondary)' }}>
+                        <span style={{ color: 'var(--color-text-secondary)', wordBreak: 'break-word' }}>
                           {String(attr.value)}
                         </span>
                       </div>
@@ -490,15 +469,7 @@ export default function VisionAnalysisSection({
               </div>
 
               {/* Degradation Flags */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(3, 1fr)',
-                  gap: '0.5rem',
-                  paddingTop: '0.5rem',
-                  borderTop: '1px solid var(--color-border)'
-                }}
-              >
+              <div className="quality-flags-grid">
                 <QualityFlag label="Blurry" isDegraded={quality.isBlurry} />
                 <QualityFlag label="Low Light" isDegraded={quality.isLowLight} />
                 <QualityFlag label="Obstructed" isDegraded={quality.isObstructed} />
@@ -551,13 +522,7 @@ export default function VisionAnalysisSection({
                 </span>
               </div>
 
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: report.images.length > 1 ? 'repeat(2, 1fr)' : '1fr',
-                  gap: '0.75rem'
-                }}
-              >
+              <div className="vision-evidence-grid">
                 {report.images.map((img, idx) => (
                   <div
                     key={idx}
@@ -581,6 +546,7 @@ export default function VisionAnalysisSection({
                         cursor: onImageClick ? 'pointer' : 'default',
                         textAlign: 'left'
                       }}
+                      aria-label={onImageClick ? `View full photo: ${img.originalName || `Evidence ${idx + 1}`}` : `Evaluated photo evidence ${idx + 1}`}
                       title={onImageClick ? 'Click to inspect full photo' : 'Evaluated photo evidence'}
                     >
                       <AuthenticatedImage
