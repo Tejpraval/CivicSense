@@ -85,13 +85,39 @@ const classifyReport = async (report) => {
 
 /**
  * Sends a report to the FastAPI AI microservice for full CivicFix workflow intelligence analysis.
+ * Optionally includes normalized visual evidence for multimodal perception fusion.
  * @param {Object} report - Mongoose Report document or plain object
+ * @param {Object|null} visualEvidence - Optional visual perception analysis result
  * @returns {Promise<Object>} { analysis: CivicFixAnalysisResult, classification: ClassificationAnalysis }
  */
-const analyzeReportWithCivicFix = async (report) => {
+const analyzeReportWithCivicFix = async (report, visualEvidence = null) => {
   const serviceUrl = getAiServiceUrl();
   const endpoint = `${serviceUrl}/civicfix/analyze`;
   const token = process.env.AI_SERVICE_TOKEN || null;
+
+  let formattedVisualEvidence = null;
+  if (visualEvidence && typeof visualEvidence === 'object' && visualEvidence.summary) {
+    formattedVisualEvidence = {
+      status: visualEvidence.status || 'completed',
+      summary: visualEvidence.summary,
+      relevance: visualEvidence.relevance || 'RELEVANT',
+      detected_issue: visualEvidence.detectedIssue || visualEvidence.detected_issue || null,
+      suggested_category: visualEvidence.suggestedCategory || visualEvidence.suggested_category || null,
+      category_matches_report: visualEvidence.categoryMatchesReport ?? visualEvidence.category_matches_report ?? null,
+      contradiction_detected: Boolean(visualEvidence.contradictionDetected ?? visualEvidence.contradiction_detected),
+      contradiction_reason: visualEvidence.contradictionReason || visualEvidence.contradiction_reason || null,
+      attributes: Array.isArray(visualEvidence.attributes) ? visualEvidence.attributes : [],
+      quality: visualEvidence.quality ? {
+        usability: visualEvidence.quality.usability || 'USABLE',
+        is_blurry: Boolean(visualEvidence.quality.isBlurry ?? visualEvidence.quality.is_blurry),
+        is_low_light: Boolean(visualEvidence.quality.isLowLight ?? visualEvidence.quality.is_low_light),
+        is_obstructed: Boolean(visualEvidence.quality.isObstructed ?? visualEvidence.quality.is_obstructed),
+        quality_notes: visualEvidence.quality.qualityNotes || visualEvidence.quality.quality_notes || null
+      } : null,
+      confidence: typeof visualEvidence.confidence === 'number' ? visualEvidence.confidence : 1.0,
+      uncertainty_notes: visualEvidence.uncertaintyNotes || visualEvidence.uncertainty_notes || null
+    };
+  }
 
   const payload = {
     report_id: report._id ? report._id.toString() : null,
@@ -101,7 +127,8 @@ const analyzeReportWithCivicFix = async (report) => {
     location: {
       latitude: report.location?.coordinates?.latitude || null,
       longitude: report.location?.coordinates?.longitude || null
-    }
+    },
+    visual_evidence: formattedVisualEvidence
   };
 
   const headers = {

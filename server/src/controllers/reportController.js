@@ -269,6 +269,164 @@ const analyzeReport = async (req, res, next) => {
     }
 
     // --------------------------------------------------------------------------
+    // Comprehensive Analysis Flow (Vision Perception + Trust Normalization + CivicFix)
+    // --------------------------------------------------------------------------
+    if (analysisType === 'comprehensive') {
+      report.aiMetadata = report.aiMetadata || {};
+      report.aiMetadata.status = 'processing';
+
+      let visionAnalysis = null;
+      if (report.images && report.images.length > 0) {
+        report.aiMetadata.vision = report.aiMetadata.vision || {};
+        report.aiMetadata.vision.status = 'processing';
+        await report.save();
+
+        try {
+          visionAnalysis = await aiService.analyzeReportVision(report);
+          report.aiMetadata.vision = {
+            status: 'completed',
+            summary: visionAnalysis.summary,
+            relevance: visionAnalysis.relevance,
+            detectedIssue: visionAnalysis.detected_issue,
+            suggestedCategory: visionAnalysis.suggested_category,
+            categoryMatchesReport: visionAnalysis.category_matches_report,
+            contradictionDetected: Boolean(visionAnalysis.contradiction_detected),
+            contradictionReason: visionAnalysis.contradiction_reason,
+            attributes: (visionAnalysis.attributes || []).map(a => ({
+              name: a.name,
+              value: a.value,
+              confidence: a.confidence
+            })),
+            quality: {
+              usability: visionAnalysis.quality?.usability || 'USABLE',
+              isBlurry: Boolean(visionAnalysis.quality?.is_blurry),
+              isLowLight: Boolean(visionAnalysis.quality?.is_low_light),
+              isObstructed: Boolean(visionAnalysis.quality?.is_obstructed),
+              qualityNotes: visionAnalysis.quality?.quality_notes || null
+            },
+            confidence: visionAnalysis.confidence,
+            uncertaintyNotes: visionAnalysis.uncertainty_notes || null,
+            model: visionAnalysis.model,
+            promptVersion: visionAnalysis.prompt_version,
+            analyzedAt: visionAnalysis.analyzed_at ? new Date(visionAnalysis.analyzed_at) : new Date(),
+            errorMessage: null
+          };
+          await report.save();
+        } catch (visionError) {
+          // Graceful degradation: log warning, mark vision failed, but continue with text-only CivicFix!
+          console.warn('[ReportController] Vision analysis failed in comprehensive mode, degrading to text-only:', visionError.message);
+          report.aiMetadata.vision = report.aiMetadata.vision || {};
+          report.aiMetadata.vision.status = 'failed';
+          report.aiMetadata.vision.errorMessage = visionError.message || 'Vision AI analysis failed';
+          await report.save();
+          visionAnalysis = null;
+        }
+      }
+
+      try {
+        const aiResponse = await aiService.analyzeReportWithCivicFix(report, visionAnalysis);
+        const { analysis: civicfix, classification } = aiResponse;
+
+        report.aiMetadata.status = 'completed';
+        report.aiMetadata.classification = {
+          category: classification.category,
+          confidence: classification.confidence,
+          normalizedDescription: classification.normalizedDescription,
+          attributes: classification.attributes || {},
+          model: classification.model,
+          promptVersion: classification.promptVersion
+        };
+
+        report.aiMetadata.civicfix = {
+          recommendation: civicfix.recommendation,
+          finalReason: civicfix.final_reason,
+          category: civicfix.category,
+          complaintUnderstanding: {
+            categoryHint: civicfix.complaint_understanding?.category_hint,
+            summary: civicfix.complaint_understanding?.complaint_summary,
+            location: civicfix.complaint_understanding?.location_information,
+            issue: civicfix.complaint_understanding?.issue_information,
+            previousComplaintMentioned: Boolean(civicfix.complaint_understanding?.previous_complaint_mentioned),
+            previousComplaintUnresolved: Boolean(civicfix.complaint_understanding?.previous_complaint_unresolved),
+            missingInformation: civicfix.complaint_understanding?.missing_information || [],
+            ambiguityDetected: Boolean(civicfix.complaint_understanding?.ambiguity_detected),
+            unsupportedClaimDetected: Boolean(civicfix.complaint_understanding?.unsupported_claim_detected)
+          },
+          boundary: {
+            status: civicfix.boundary?.boundary_status,
+            action: civicfix.boundary?.action,
+            reason: civicfix.boundary?.reason,
+            allowRag: Boolean(civicfix.boundary?.allow_rag)
+          },
+          retrieval: civicfix.retrieval ? {
+            workflowDocument: civicfix.retrieval.workflow_document,
+            score: civicfix.retrieval.score
+          } : null,
+          evidenceAssessment: civicfix.evidence_assessment ? {
+            sufficiency: civicfix.evidence_assessment.evidence_sufficiency,
+            missingInformation: civicfix.evidence_assessment.missing_information || [],
+            conflictingInformation: civicfix.evidence_assessment.conflicting_information || [],
+            evidenceSupported: Boolean(civicfix.evidence_assessment.evidence_supported),
+            rationale: civicfix.evidence_assessment.rationale
+          } : null,
+          evidenceGuard: civicfix.evidence_guard ? {
+            applied: Boolean(civicfix.evidence_guard.applied),
+            reason: civicfix.evidence_guard.reason,
+            originalSufficiency: civicfix.evidence_guard.original_sufficiency,
+            finalSufficiency: civicfix.evidence_guard.final_sufficiency
+          } : null,
+          decision: civicfix.decision ? {
+            action: civicfix.decision.action,
+            rationale: civicfix.decision.rationale
+          } : null,
+          decisionGuard: civicfix.decision_guard ? {
+            applied: Boolean(civicfix.decision_guard.applied),
+            reason: civicfix.decision_guard.reason,
+            originalAction: civicfix.decision_guard.original_action,
+            finalAction: civicfix.decision_guard.final_action
+          } : null,
+          taxonomyMapping: {
+            civicfixCategory: civicfix.taxonomy_mapping?.civicfix_category,
+            civicSenseCategory: civicfix.taxonomy_mapping?.civicsense_category,
+            isExactMatch: Boolean(civicfix.taxonomy_mapping?.is_exact_match)
+          },
+          executionMetadata: {
+            model: civicfix.execution_metadata?.model,
+            pipelineVersion: civicfix.execution_metadata?.pipeline_version || '1.0.0',
+            latencyMs: civicfix.execution_metadata?.latency_ms,
+            analyzedAt: civicfix.execution_metadata?.analyzed_at ? new Date(civicfix.execution_metadata.analyzed_at) : new Date()
+          }
+        };
+
+        report.aiMetadata.analyzedAt = new Date();
+        report.aiMetadata.errorMessage = null;
+        await report.save();
+
+        return res.status(200).json({
+          success: true,
+          message: 'Comprehensive AI analysis completed successfully',
+          data: {
+            report
+          }
+        });
+      } catch (civicfixError) {
+        report.aiMetadata.status = 'failed';
+        report.aiMetadata.errorMessage = civicfixError.message || 'CivicFix analysis failed';
+        await report.save();
+
+        const statusCode = civicfixError.statusCode || 503;
+        return res.status(statusCode).json({
+          success: false,
+          error: 'Comprehensive AI Analysis Failed in CivicFix Reasoning',
+          details: civicfixError.message,
+          data: {
+            report
+          }
+        });
+      }
+    }
+
+    // --------------------------------------------------------------------------
     // Default: CivicFix Intelligence Analysis Flow (100% Backward Compatible)
     // --------------------------------------------------------------------------
     report.aiMetadata = report.aiMetadata || {};

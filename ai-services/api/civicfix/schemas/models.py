@@ -116,12 +116,36 @@ class CivicFixAnalysisResult(BaseModel):
     execution_metadata: ExecutionMetadata
 
 
+class VisualEvidenceQuality(BaseModel):
+    usability: str = Field(default="USABLE", description="'USABLE', 'DEGRADED', or 'UNUSABLE'")
+    is_blurry: bool = Field(default=False)
+    is_low_light: bool = Field(default=False)
+    is_obstructed: bool = Field(default=False)
+    quality_notes: Optional[str] = None
+
+
+class VisualEvidencePayload(BaseModel):
+    status: str = Field(default="completed", description="'completed' or 'failed'")
+    summary: str = Field(..., description="Concise visual observation of physical scene and defect")
+    relevance: str = Field(..., description="'RELEVANT', 'IRRELEVANT', or 'AMBIGUOUS'")
+    detected_issue: Optional[str] = None
+    suggested_category: Optional[str] = None
+    category_matches_report: Optional[bool] = None
+    contradiction_detected: bool = Field(default=False)
+    contradiction_reason: Optional[str] = None
+    attributes: List[Dict[str, Any]] = Field(default_factory=list)
+    quality: Optional[VisualEvidenceQuality] = None
+    confidence: float = Field(default=1.0, ge=0.0, le=1.0)
+    uncertainty_notes: Optional[str] = None
+
+
 class CivicFixRequest(BaseModel):
     report_id: Optional[str] = Field(default=None, description="CivicSense Report ObjectId if available")
     title: str = Field(..., min_length=1, max_length=150, description="Report title")
     description: str = Field(..., min_length=1, max_length=2000, description="Detailed complaint description")
     category: Optional[str] = Field(default=None, description="Citizen-selected category")
     location: Optional[Dict[str, Any]] = Field(default=None, description="Location information")
+    visual_evidence: Optional[VisualEvidencePayload] = Field(default=None, description="Optional normalized visual evidence from Vision AI perception")
 
 
 class CivicFixResponse(BaseModel):

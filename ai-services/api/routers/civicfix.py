@@ -50,7 +50,8 @@ async def analyze_report(
         analysis_result = pipeline.analyze_complaint(
             complaint_text=full_text,
             category_hint=request.category,
-            location=request.location
+            location=request.location,
+            visual_evidence=request.visual_evidence
         )
 
         # Derive backwards-compatible ClassificationAnalysis

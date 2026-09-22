@@ -10,13 +10,14 @@ Detects:
 """
 
 import re
-from typing import Tuple, List
+from typing import Tuple, List, Optional
 from api.civicfix.schemas.models import (
     StructuredComplaint,
     EvidenceAssessment,
     EvidenceGuardResult,
     EvidenceSufficiencyLabel,
 )
+from api.civicfix.evidence.normalization import NormalizedVisualEvidence
 
 
 def contains_any(text: str, phrases: List[str]) -> bool:
@@ -97,10 +98,12 @@ def has_routing_blocking_missing_info(
 def apply_evidence_consistency_guard(
     structured_complaint: StructuredComplaint,
     evidence_assessment: EvidenceAssessment,
-    complaint_text: str = ""
+    complaint_text: str = "",
+    visual_evidence: Optional[NormalizedVisualEvidence] = None
 ) -> Tuple[EvidenceAssessment, EvidenceGuardResult]:
     """
     Deterministic consistency layer after Agent 2.
+    Validates evidence assessment against complaint text, domain boundaries, and visual evidence.
     Returns (guarded_assessment, guard_result).
     """
     original_label = evidence_assessment.evidence_sufficiency
@@ -121,6 +124,31 @@ def apply_evidence_consistency_guard(
             reason="Agent 1 identified an explicitly unsupported claim/domain.",
             original_sufficiency=original_label,
             final_sufficiency="UNSUPPORTED"
+        )
+
+    # 2. Visual Contradiction Guard (Rules B, E, F)
+    # Only triggered if visual evidence is usable, non-low-confidence, and meets contradiction threshold
+    if visual_evidence and visual_evidence.is_eligible_contradiction:
+        changed = original_label != "CONFLICTING"
+        conflicts = list(evidence_assessment.conflicting_information)
+        guard_reason = (
+            f"Deterministic guard: Visual evidence directly contradicts complaint claims "
+            f"({visual_evidence.contradiction_reason or 'visual defect mismatch'})."
+        )
+        if not any("Visual evidence" in str(c) for c in conflicts):
+            conflicts.append(guard_reason)
+        new_assessment = evidence_assessment.model_copy(
+            update={
+                "evidence_sufficiency": "CONFLICTING",
+                "conflicting_information": conflicts,
+                "rationale": f"Guard override: {guard_reason}"
+            }
+        )
+        return new_assessment, EvidenceGuardResult(
+            applied=changed,
+            reason=guard_reason,
+            original_sufficiency=original_label,
+            final_sufficiency="CONFLICTING"
         )
 
     # 2. Material contradiction in complaint text
