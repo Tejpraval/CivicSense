@@ -6,7 +6,7 @@ Reuses CivicSense's OllamaClient and environment configuration (OLLAMA_BASE_URL,
 """
 
 from typing import Optional, Protocol
-from evaluation.clients.ollama_client import OllamaClient
+from api.clients.ollama_client import ProductionOllamaClient as OllamaClient
 from api.config import OLLAMA_BASE_URL, OLLAMA_MODEL
 
 

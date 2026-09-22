@@ -1,0 +1,3199 @@
+{
+  "evaluation_id": "vis-eval-20260922-052911",
+  "timestamp": "2026-09-22T05:29:11.250527+00:00",
+  "model": "llava:7b",
+  "status": "COMPLETED",
+  "reason": null,
+  "total_cases_configured": 50,
+  "cases_evaluated": 50,
+  "cases_skipped_missing_image": 0,
+  "metrics": {
+    "total_evaluated": 50,
+    "successful_inferences": 49,
+    "failed_inferences": 1,
+    "json_validity_rate": 1.0,
+    "schema_conformance_rate": 1.0,
+    "relevance_accuracy": 0.8367,
+    "relevance_precision": 0.878,
+    "relevance_recall": 0.9231,
+    "relevance_f1": 0.9,
+    "category_macro_f1": 0.8159,
+    "category_accuracy": 0.8163,
+    "per_category_metrics": {
+      "drainage": {
+        "precision": 0.8333,
+        "recall": 0.7143,
+        "f1": 0.7692
+      },
+      "footpaths": {
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1": 0.9091
+      },
+      "garbage": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "other": {
+        "precision": 0.6,
+        "recall": 0.375,
+        "f1": 0.4615
+      },
+      "roads": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571
+      },
+      "streetlights": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571
+      },
+      "water": {
+        "precision": 0.8571,
+        "recall": 0.8571,
+        "f1": 0.8571
+      }
+    },
+    "contradiction_precision": 0.3571,
+    "contradiction_recall": 0.625,
+    "contradiction_f1": 0.4545,
+    "usability_accuracy": 0.5102,
+    "latency_mean_ms": 11637.57,
+    "latency_p50_ms": 11510.26,
+    "latency_p90_ms": 12702.05,
+    "latency_p95_ms": 13940.43,
+    "avg_attributes_extracted": 4.29
+  },
+  "case_results": [
+    {
+      "case_id": "VIS-PILOT-001",
+      "image_file": "roads_pothole_crater_01.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 22965.91,
+      "raw_response": "{\n  \"summary\": \"The image shows a large, cracked pothole in the middle of a road, which is the primary observable defect.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"pothole\",\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": true,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a large, cracked pothole in the middle of a road, which is the primary observable defect.",
+        "relevance": "RELEVANT",
+        "detected_issue": "pothole",
+        "suggested_category": "roads",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "depth",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": true,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "pothole",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "approx_depth_significant": true,
+          "standing_water": false,
+          "traffic_lane_obstruction": true
+        },
+        "notes": "Clear pothole on asphalt roadway in daylight."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-002",
+      "image_file": "roads_asphalt_peeling_02.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11440.75,
+      "raw_response": "{\n  \"summary\": \"The image shows a cracked asphalt surface with large patches of tar peeling off, indicating disintegration after heavy rain.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"tar peeling off\",\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 0.95,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a cracked asphalt surface with large patches of tar peeling off, indicating disintegration after heavy rain.",
+        "relevance": "RELEVANT",
+        "detected_issue": "tar peeling off",
+        "suggested_category": "roads",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "depth",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 0.95,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "asphalt surface degradation",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "surface_peeling": true,
+          "gravel_loose": true
+        },
+        "notes": "Surface peeling without deep crater."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-003",
+      "image_file": "roads_unpainted_speedbreaker_03.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 12309.26,
+      "raw_response": "{\n  \"summary\": \"The image shows a street with a speed bump, which appears to be a new speed breaker without any white paint or warning signs. The road is wet, and there is a building in the background.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"new speed breaker without any white paint or warning signs\",\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": true,\n      \"confidence\": 0.5\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 0.5\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 0.5\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.5\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": false,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is taken during the day, but the lighting is not bright, which may affect the clarity of the details.\"\n  },\n  \"confidence\": 0.5,\n  \"uncertainty_notes\": \"The image is taken during the day, but the lighting is not bright, which may affect the clarity of the details.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a street with a speed bump, which appears to be a new speed breaker without any white paint or warning signs. The road is wet, and there is a building in the background.",
+        "relevance": "RELEVANT",
+        "detected_issue": "new speed breaker without any white paint or warning signs",
+        "suggested_category": "roads",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": true,
+            "confidence": 0.5
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 0.5
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 0.5
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 0.5
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": false,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is taken during the day, but the lighting is not bright, which may affect the clarity of the details."
+        },
+        "confidence": 0.5,
+        "uncertainty_notes": "The image is taken during the day, but the lighting is not bright, which may affect the clarity of the details."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "unmarked speed breaker",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "paint_stripes_missing": true,
+          "height_elevation": true
+        },
+        "notes": "Traffic calming infrastructure defect."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-004",
+      "image_file": "roads_shoulder_collapse_04.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11445.68,
+      "raw_response": "{\n  \"summary\": \"The image shows a road with a significant portion of the left shoulder eroded and collapsed into the roadside ditch, indicating a road edge collapse.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"road edge collapse\",\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.9\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 0.9,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a road with a significant portion of the left shoulder eroded and collapsed into the roadside ditch, indicating a road edge collapse.",
+        "relevance": "RELEVANT",
+        "detected_issue": "road edge collapse",
+        "suggested_category": "roads",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 0.9
+          },
+          {
+            "name": "depth",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 0.9
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 0.9
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 0.9,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "road shoulder cave-in",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "structural_collapse": true,
+          "edge_erosion": true
+        },
+        "notes": "Severe road structural hazard."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-005",
+      "image_file": "roads_gravel_spill_05.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 10721.33,
+      "raw_response": "{\n  \"summary\": \"The image shows a mountainous road with loose gravel scattered across the junction. There are no visible two-wheelers or construction trucks.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"loose gravel\",\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a mountainous road with loose gravel scattered across the junction. There are no visible two-wheelers or construction trucks.",
+        "relevance": "RELEVANT",
+        "detected_issue": "loose gravel",
+        "suggested_category": "roads",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "loose gravel accumulation on road",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "skid_hazard": true,
+          "loose_material": true
+        },
+        "notes": "Road surface hazard from debris."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-006",
+      "image_file": "garbage_overflowing_dumpster_01.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11275.47,
+      "raw_response": "{\n  \"summary\": \"The image shows a blue dumpster overflowing with garbage, indicating that garbage has not been collected for an extended period.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"garbage\",\n  \"suggested_category\": \"garbage\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a blue dumpster overflowing with garbage, indicating that garbage has not been collected for an extended period.",
+        "relevance": "RELEVANT",
+        "detected_issue": "garbage",
+        "suggested_category": "garbage",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "depth",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "overflowing municipal waste container",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "waste_overflow": true,
+          "spillover_ground": true
+        },
+        "notes": "Municipal solid waste overflow."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-007",
+      "image_file": "garbage_scattered_plastics_02.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11624.54,
+      "raw_response": "{\n  \"summary\": \"The image shows a plastic bottle lying on the ground in a residential area, with other trash scattered around.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"garbage\",\n  \"suggested_category\": \"garbage\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"lighting\",\n      \"value\": true,\n      \"confidence\": 0.5\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is blurry and taken in low light conditions, which affects the clarity of the details.\"\n  },\n  \"confidence\": 0.5,\n  \"uncertainty_notes\": \"The low light and blurriness make it difficult to discern finer details, such as the exact type of trash or the extent of the littering problem.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a plastic bottle lying on the ground in a residential area, with other trash scattered around.",
+        "relevance": "RELEVANT",
+        "detected_issue": "garbage",
+        "suggested_category": "garbage",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "depth",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "lighting",
+            "value": true,
+            "confidence": 0.5
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is blurry and taken in low light conditions, which affects the clarity of the details."
+        },
+        "confidence": 0.5,
+        "uncertainty_notes": "The low light and blurriness make it difficult to discern finer details, such as the exact type of trash or the extent of the littering problem."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "scattered plastic waste",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "plastic_debris": true,
+          "scattered_pattern": true
+        },
+        "notes": "Diffuse roadside plastic accumulation."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-008",
+      "image_file": "garbage_illegal_dump_03.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 12702.05,
+      "raw_response": "{\n  \"summary\": \"The image shows a large pile of garbage and debris on a vacant plot, with no visible municipal infrastructure.\",\n  \"relevance\": \"IRRELEVANT\",\n  \"detected_issue\": null,\n  \"suggested_category\": \"garbage\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a different problem than the reported issue of a pothole.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is blurry, which affects its usability for assessing the reported issue.\"\n  },\n  \"confidence\": 0.5,\n  \"uncertainty_notes\": \"The image's relevance to municipal civic infrastructure is unclear, which could impact the assessment of the reported issue.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a large pile of garbage and debris on a vacant plot, with no visible municipal infrastructure.",
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "suggested_category": "garbage",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a different problem than the reported issue of a pothole.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "depth",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": "The image is blurry, which affects its usability for assessing the reported issue."
+        },
+        "confidence": 0.5,
+        "uncertainty_notes": "The image's relevance to municipal civic infrastructure is unclear, which could impact the assessment of the reported issue."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "unauthorized solid waste dumping",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "large_mound": true,
+          "mixed_waste": true
+        },
+        "notes": "Illegal dump site on open plot."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-009",
+      "image_file": "garbage_market_vegetable_waste_04.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11834.59,
+      "raw_response": "{\n  \"summary\": \"The image shows a road with a gate and a sign, and there is a pile of garbage on the side of the road. The road appears to be in a park or a similar green space.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"garbage\",\n  \"suggested_category\": \"garbage\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": false,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is taken in low light conditions, which affects the clarity of the details.\"\n  },\n  \"confidence\": 0.9,\n  \"uncertainty_notes\": \"The image is taken in low light conditions, which affects the clarity of the details.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a road with a gate and a sign, and there is a pile of garbage on the side of the road. The road appears to be in a park or a similar green space.",
+        "relevance": "RELEVANT",
+        "detected_issue": "garbage",
+        "suggested_category": "garbage",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": false,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is taken in low light conditions, which affects the clarity of the details."
+        },
+        "confidence": 0.9,
+        "uncertainty_notes": "The image is taken in low light conditions, which affects the clarity of the details."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "organic market waste pile",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "organic_waste": true,
+          "pedestrian_blocked": true
+        },
+        "notes": "Market organic refuse accumulation."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-010",
+      "image_file": "garbage_animals_scavenging_05.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11631.23,
+      "raw_response": "{\n  \"summary\": \"The image shows a herd of cattle grazing in an area with open garbage bags, indicating unsanitary conditions.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"garbage\",\n  \"suggested_category\": \"garbage\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is blurry, which affects the clarity of the scene.\"\n  },\n  \"confidence\": 0.5,\n  \"uncertainty_notes\": \"The blurriness of the image makes it difficult to discern finer details, which could affect the accuracy of the assessment.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a herd of cattle grazing in an area with open garbage bags, indicating unsanitary conditions.",
+        "relevance": "RELEVANT",
+        "detected_issue": "garbage",
+        "suggested_category": "garbage",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": "The image is blurry, which affects the clarity of the scene."
+        },
+        "confidence": 0.5,
+        "uncertainty_notes": "The blurriness of the image makes it difficult to discern finer details, which could affect the accuracy of the assessment."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "ripped open garbage with animal scavenging",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "torn_bags": true,
+          "street_scatter": true
+        },
+        "notes": "Sanitation defect with animal presence."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-011",
+      "image_file": "drainage_open_manhole_01.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11533.3,
+      "raw_response": "{\n  \"summary\": \"The image shows a manhole cover that is missing, with a stick placed on top.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"manhole cover missing\",\n  \"suggested_category\": \"drainage\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": null,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"lighting\",\n      \"value\": true,\n      \"confidence\": 0.5\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is taken during the day, but the lighting is not optimal, which may affect the clarity of the details.\"\n  },\n  \"confidence\": 0.9,\n  \"uncertainty_notes\": \"The image is clear and shows the manhole cover and the stick on top, but the lighting conditions may limit the visibility of certain details.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a manhole cover that is missing, with a stick placed on top.",
+        "relevance": "RELEVANT",
+        "detected_issue": "manhole cover missing",
+        "suggested_category": "drainage",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "depth",
+            "value": null,
+            "confidence": 0.0
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "lighting",
+            "value": true,
+            "confidence": 0.5
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is taken during the day, but the lighting is not optimal, which may affect the clarity of the details."
+        },
+        "confidence": 0.9,
+        "uncertainty_notes": "The image is clear and shows the manhole cover and the stick on top, but the lighting conditions may limit the visibility of certain details."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "missing manhole cover",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "open_orifice": true,
+          "severe_fall_hazard": true
+        },
+        "notes": "Critical drainage safety hazard."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-012",
+      "image_file": "drainage_overflowing_stormdrain_02.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 13940.43,
+      "raw_response": "{\n  \"summary\": \"The image shows a street scene with a sign indicating a for lease property and a flooded roadside nullah. The nullah is overflowing with water, and the road appears to be flooded.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"drainage\",\n  \"suggested_category\": \"drainage\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"obstructed\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"low_light\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"quality_notes\",\n      \"value\": \"The image is taken during the day, and the lighting is natural. The water appears to be flowing, and the road is flooded, which may indicate a drainage issue.\",\n      \"confidence\": 0.9\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": false,\n    \"is_low_light\": true,\n    \"is_obstructed\": true,\n    \"quality_notes\": \"The image is taken during the day, but the lighting is not bright, which may affect the clarity of the scene. The water appears to be flowing, and the road is flooded, which may indicate a drainage issue.\"\n  },\n  \"confidence\": 0.9,\n  \"uncertainty_notes\": \"The image is taken during the day, and the lighting is not bright, which may affect the clarity of the scene. The water appears to be flowing, and the road is flooded, which may indicate a drainage issue.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a street scene with a sign indicating a for lease property and a flooded roadside nullah. The nullah is overflowing with water, and the road appears to be flooded.",
+        "relevance": "RELEVANT",
+        "detected_issue": "drainage",
+        "suggested_category": "drainage",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "obstructed",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "low_light",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "quality_notes",
+            "value": "The image is taken during the day, and the lighting is natural. The water appears to be flowing, and the road is flooded, which may indicate a drainage issue.",
+            "confidence": 0.9
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": false,
+          "is_low_light": true,
+          "is_obstructed": true,
+          "quality_notes": "The image is taken during the day, but the lighting is not bright, which may affect the clarity of the scene. The water appears to be flowing, and the road is flooded, which may indicate a drainage issue."
+        },
+        "confidence": 0.9,
+        "uncertainty_notes": "The image is taken during the day, and the lighting is not bright, which may affect the clarity of the scene. The water appears to be flowing, and the road is flooded, which may indicate a drainage issue."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "storm drain sewage overflow",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "standing_blackwater": true,
+          "curb_overflow": true
+        },
+        "notes": "Drainage overflow distinguished from clean water burst."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-013",
+      "image_file": "drainage_broken_slab_03.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11903.42,
+      "raw_response": "{\n  \"summary\": \"The image shows a person standing near a historical site with ruins, including a broken concrete drain cover slab over a footpath. The slab is cracked in half with a gap large enough for a foot to slip.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"drainage\",\n  \"suggested_category\": \"drainage\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"low_light\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 0.9,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a person standing near a historical site with ruins, including a broken concrete drain cover slab over a footpath. The slab is cracked in half with a gap large enough for a foot to slip.",
+        "relevance": "RELEVANT",
+        "detected_issue": "drainage",
+        "suggested_category": "drainage",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "depth",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "low_light",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 0.9,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "broken concrete drain slab",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "concrete_fracture": true,
+          "drain_channel_exposed": true
+        },
+        "notes": "Drainage cover structural failure."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-014",
+      "image_file": "drainage_clogged_grate_04.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 9894.34,
+      "raw_response": "{\n  \"summary\": \"The image shows a drainage grate that is completely blocked with leaves and plastic, causing water to pond on the street.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"clogged drain\",\n  \"suggested_category\": \"drainage\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 0.9\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 0.9,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a drainage grate that is completely blocked with leaves and plastic, causing water to pond on the street.",
+        "relevance": "RELEVANT",
+        "detected_issue": "clogged drain",
+        "suggested_category": "drainage",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "obstruction",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 0.9
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 0.9,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "clogged stormwater inlet grate",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "grate_occluded": true,
+          "debris_accumulation": true
+        },
+        "notes": "Clogged storm inlet."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-015",
+      "image_file": "drainage_stagnant_sewer_puddle_05.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11222.39,
+      "raw_response": "{\n  \"summary\": \"The image shows a muddy road with water puddles, indicating a drainage issue.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"drainage\",\n  \"suggested_category\": \"drainage\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": \"shallow\",\n      \"confidence\": 0.8\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 0.8\n    },\n    {\n      \"name\": \"lighting\",\n      \"value\": \"daylight\",\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is slightly blurry, which affects the clarity of the details.\"\n  },\n  \"confidence\": 0.8,\n  \"uncertainty_notes\": \"The image is slightly blurry, which affects the clarity of the details.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a muddy road with water puddles, indicating a drainage issue.",
+        "relevance": "RELEVANT",
+        "detected_issue": "drainage",
+        "suggested_category": "drainage",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "depth",
+            "value": "shallow",
+            "confidence": 0.8
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 0.8
+          },
+          {
+            "name": "lighting",
+            "value": "daylight",
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": "The image is slightly blurry, which affects the clarity of the details."
+        },
+        "confidence": 0.8,
+        "uncertainty_notes": "The image is slightly blurry, which affects the clarity of the details."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "sewage upwelling puddle",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "turbid_water": true,
+          "ground_saturation": true
+        },
+        "notes": "Underground drain blockage evidence."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-016",
+      "image_file": "water_burst_main_pipe_01.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11812.25,
+      "raw_response": "{\n  \"summary\": \"The image shows a street intersection with water spraying across the road, likely due to a burst main supply pipeline. The water is visible in the middle of the intersection, and there are several vehicles and pedestrians in the vicinity.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"water\",\n  \"suggested_category\": \"water\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": true,\n      \"confidence\": 0.8\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": false,\n    \"is_obstructed\": true,\n    \"quality_notes\": \"The image is blurry, which affects the clarity of the details. The water spray is not clearly visible, and the vehicles and pedestrians are not distinctly identifiable.\"\n  },\n  \"confidence\": 0.8,\n  \"uncertainty_notes\": \"The image quality is affected by the blurriness, which makes it difficult to assess the full extent of the water issue and the surrounding environment.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a street intersection with water spraying across the road, likely due to a burst main supply pipeline. The water is visible in the middle of the intersection, and there are several vehicles and pedestrians in the vicinity.",
+        "relevance": "RELEVANT",
+        "detected_issue": "water",
+        "suggested_category": "water",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "obstruction",
+            "value": true,
+            "confidence": 0.8
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": false,
+          "is_obstructed": true,
+          "quality_notes": "The image is blurry, which affects the clarity of the details. The water spray is not clearly visible, and the vehicles and pedestrians are not distinctly identifiable."
+        },
+        "confidence": 0.8,
+        "uncertainty_notes": "The image quality is affected by the blurriness, which makes it difficult to assess the full extent of the water issue and the surrounding environment."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "burst water supply main",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "pressurized_spray": true,
+          "potable_clean_water": true,
+          "flooding": true
+        },
+        "notes": "Pressurized water pipe burst."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-017",
+      "image_file": "water_leaking_valve_chamber_02.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 14233.12,
+      "raw_response": "{\n  \"summary\": \"The image shows a leaking municipal water valve, with water dripping into a pit. The valve is connected to copper pipes and is located in a basement or utility room.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"leaking municipal water valve\",\n  \"suggested_category\": \"water\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": \"basement\",\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"lighting\",\n      \"value\": \"low\",\n      \"confidence\": 0.5\n    },\n    {\n      \"name\": \"quality_notes\",\n      \"value\": \"The image is taken in low light conditions, which may affect the clarity of the details. The water valve is partially obscured by the copper pipes, making it difficult to assess the full extent of the leak.\",\n      \"confidence\": 0.9\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": false,\n    \"is_low_light\": true,\n    \"is_obstructed\": true,\n    \"quality_notes\": \"The image is taken in low light conditions, which may affect the clarity of the details. The water valve is partially obscured by the copper pipes, making it difficult to assess the full extent of the leak.\"\n  },\n  \"confidence\": 0.9,\n  \"uncertainty_notes\": \"The image is taken in low light conditions, which may affect the clarity of the details. The water valve is partially obscured by the copper pipes, making it difficult to assess the full extent of the leak.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a leaking municipal water valve, with water dripping into a pit. The valve is connected to copper pipes and is located in a basement or utility room.",
+        "relevance": "RELEVANT",
+        "detected_issue": "leaking municipal water valve",
+        "suggested_category": "water",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "depth",
+            "value": "basement",
+            "confidence": 0.9
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 0.9
+          },
+          {
+            "name": "lighting",
+            "value": "low",
+            "confidence": 0.5
+          },
+          {
+            "name": "quality_notes",
+            "value": "The image is taken in low light conditions, which may affect the clarity of the details. The water valve is partially obscured by the copper pipes, making it difficult to assess the full extent of the leak.",
+            "confidence": 0.9
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": false,
+          "is_low_light": true,
+          "is_obstructed": true,
+          "quality_notes": "The image is taken in low light conditions, which may affect the clarity of the details. The water valve is partially obscured by the copper pipes, making it difficult to assess the full extent of the leak."
+        },
+        "confidence": 0.9,
+        "uncertainty_notes": "The image is taken in low light conditions, which may affect the clarity of the details. The water valve is partially obscured by the copper pipes, making it difficult to assess the full extent of the leak."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "leaking municipal water valve",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "valve_leak": true,
+          "chamber_flooded": true
+        },
+        "notes": "Utility valve leakage."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-018",
+      "image_file": "water_broken_public_tap_03.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 12539.97,
+      "raw_response": "{\n  \"summary\": \"A person is bending over a broken water tap, which is continuously flowing and wasting water.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"broken tap\",\n  \"suggested_category\": \"water\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": \"shallow\",\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"lighting\",\n      \"value\": \"low\",\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"quality_notes\",\n      \"value\": \"The image is taken during the day, and the tap is the only visible object in the frame.\",\n      \"confidence\": 0.9\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": false,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is taken during the day, and the tap is the only visible object in the frame.\"\n  },\n  \"confidence\": 0.9,\n  \"uncertainty_notes\": \"The image is taken during the day, and the tap is the only visible object in the frame.\"\n}",
+      "parsed_response": {
+        "summary": "A person is bending over a broken water tap, which is continuously flowing and wasting water.",
+        "relevance": "RELEVANT",
+        "detected_issue": "broken tap",
+        "suggested_category": "water",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "depth",
+            "value": "shallow",
+            "confidence": 0.9
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 0.9
+          },
+          {
+            "name": "lighting",
+            "value": "low",
+            "confidence": 0.9
+          },
+          {
+            "name": "quality_notes",
+            "value": "The image is taken during the day, and the tap is the only visible object in the frame.",
+            "confidence": 0.9
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": false,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is taken during the day, and the tap is the only visible object in the frame."
+        },
+        "confidence": 0.9,
+        "uncertainty_notes": "The image is taken during the day, and the tap is the only visible object in the frame."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "broken public water standpost",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "standpost_broken": true,
+          "continuous_flow": true
+        },
+        "notes": "Public utility tap damage."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-019",
+      "image_file": "water_submerged_roadway_04.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 12345.13,
+      "raw_response": "{\n  \"summary\": \"The image shows a flooded street with water levels reaching up to the curb, indicating a potential underground pipeline rupture.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"water\",\n  \"suggested_category\": \"water\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": \"high\",\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"lighting\",\n      \"value\": \"low\",\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.9\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is taken at night, and the lighting is poor, making it difficult to discern finer details.\"\n  },\n  \"confidence\": 0.9,\n  \"uncertainty_notes\": \"The image is taken at night, and the lighting is poor, making it difficult to discern finer details.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a flooded street with water levels reaching up to the curb, indicating a potential underground pipeline rupture.",
+        "relevance": "RELEVANT",
+        "detected_issue": "water",
+        "suggested_category": "water",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "depth",
+            "value": "high",
+            "confidence": 0.9
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 0.9
+          },
+          {
+            "name": "lighting",
+            "value": "low",
+            "confidence": 0.9
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 0.9
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is taken at night, and the lighting is poor, making it difficult to discern finer details."
+        },
+        "confidence": 0.9,
+        "uncertainty_notes": "The image is taken at night, and the lighting is poor, making it difficult to discern finer details."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "water line rupture street inundation",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "clean_water_inundation": true,
+          "street_submerged": true
+        },
+        "notes": "Extensive clean water flooding."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-020",
+      "image_file": "water_dry_standpost_broken_05.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 10688.97,
+      "raw_response": "{\n  \"summary\": \"The image shows a broken water standpipe with a missing faucet handle, indicating a water issue in the area.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"broken water standpipe\",\n  \"suggested_category\": \"water\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": \"shallow\",\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.9\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 0.9,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a broken water standpipe with a missing faucet handle, indicating a water issue in the area.",
+        "relevance": "RELEVANT",
+        "detected_issue": "broken water standpipe",
+        "suggested_category": "water",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 0.9
+          },
+          {
+            "name": "depth",
+            "value": "shallow",
+            "confidence": 0.9
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 0.9
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 0.9
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 0.9,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "damaged water standpost fixture",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "plumbing_damaged": true,
+          "dry_scene": true
+        },
+        "notes": "Physical plumbing fixture defect without active spray."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-021",
+      "image_file": "streetlights_dark_pole_night_01.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11995.42,
+      "raw_response": "{\n  \"summary\": \"The image shows a streetlight at night with a blurry background, including a body of water and a bridge with lights. The streetlight itself is not functioning.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"non-functional streetlight\",\n  \"suggested_category\": \"streetlights\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is blurry, making it difficult to discern finer details. The lighting is low, which contributes to the blurriness. The streetlight itself is the main focus, but the background is not clearly visible.\"\n  },\n  \"confidence\": 0.5,\n  \"uncertainty_notes\": \"The image is taken at night, which can affect the clarity of the scene. The blurriness and low light make it difficult to assess the surrounding environment and determine if there are any other issues present.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a streetlight at night with a blurry background, including a body of water and a bridge with lights. The streetlight itself is not functioning.",
+        "relevance": "RELEVANT",
+        "detected_issue": "non-functional streetlight",
+        "suggested_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is blurry, making it difficult to discern finer details. The lighting is low, which contributes to the blurriness. The streetlight itself is the main focus, but the background is not clearly visible."
+        },
+        "confidence": 0.5,
+        "uncertainty_notes": "The image is taken at night, which can affect the clarity of the scene. The blurriness and low light make it difficult to assess the surrounding environment and determine if there are any other issues present."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "non-functional streetlight luminaire",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "night_scene": true,
+          "lamp_off": true,
+          "adjacent_lights_on": true
+        },
+        "notes": "Night photo showing unlit fixture among lit fixtures."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-022",
+      "image_file": "streetlights_hanging_exposed_wires_02.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 10097.22,
+      "raw_response": "{\n  \"summary\": \"The image shows a streetlight with exposed live wires hanging from the pole base, and the inspection door is open.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"Exposed live wires hanging from streetlight pole base\",\n  \"suggested_category\": \"streetlights\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a streetlight with exposed live wires hanging from the pole base, and the inspection door is open.",
+        "relevance": "RELEVANT",
+        "detected_issue": "Exposed live wires hanging from streetlight pole base",
+        "suggested_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "exposed wiring at light pole base",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "dangling_wires": true,
+          "pedestrian_hazard": true
+        },
+        "notes": "Electrical safety hazard on lighting infrastructure."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-023",
+      "image_file": "streetlights_broken_lamp_casing_03.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 10258.9,
+      "raw_response": "{\n  \"summary\": \"The image shows a streetlight with a broken glass globe hanging precariously from its head, located on a sidewalk at night.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"broken glass globe\",\n  \"suggested_category\": \"streetlights\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": false,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is taken at night, which may affect visibility and clarity.\"\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a streetlight with a broken glass globe hanging precariously from its head, located on a sidewalk at night.",
+        "relevance": "RELEVANT",
+        "detected_issue": "broken glass globe",
+        "suggested_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": false,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is taken at night, which may affect visibility and clarity."
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "shattered streetlight lamp fixture",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "broken_glass": true,
+          "overhead_hazard": true
+        },
+        "notes": "Physical luminaire breakage."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-024",
+      "image_file": "streetlights_fallen_pole_04.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 9853.55,
+      "raw_response": "{\n  \"summary\": \"The image shows a fallen streetlight pole lying across a footpath and curb, with a street sign nearby.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"fallen streetlight pole\",\n  \"suggested_category\": \"streetlights\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a fallen streetlight pole lying across a footpath and curb, with a street sign nearby.",
+        "relevance": "RELEVANT",
+        "detected_issue": "fallen streetlight pole",
+        "suggested_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "fallen streetlight post",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "pole_collapsed": true,
+          "blocking_walkway": true
+        },
+        "notes": "Structural pole failure."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-025",
+      "image_file": "streetlights_daytime_burning_05.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11201.02,
+      "raw_response": "{\n  \"summary\": \"The image shows a city street scene with a bus stop and a train station. There are no visible streetlights in the image.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": null,\n  \"suggested_category\": \"streetlights\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image does not depict streetlights burning continuously during broad daylight, as reported in the citizen's complaint.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is blurry and taken during daylight hours, which may affect the clarity of details.\"\n  },\n  \"confidence\": 0.5,\n  \"uncertainty_notes\": \"The image does not show the reported issue of streetlights burning continuously during broad daylight.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a city street scene with a bus stop and a train station. There are no visible streetlights in the image.",
+        "relevance": "RELEVANT",
+        "detected_issue": null,
+        "suggested_category": "streetlights",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image does not depict streetlights burning continuously during broad daylight, as reported in the citizen's complaint.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is blurry and taken during daylight hours, which may affect the clarity of details."
+        },
+        "confidence": 0.5,
+        "uncertainty_notes": "The image does not show the reported issue of streetlights burning continuously during broad daylight."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "daytime glowing streetlight luminaire",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "daylight": true,
+          "lamp_illuminated": true
+        },
+        "notes": "Timer malfunction in daylight."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-026",
+      "image_file": "footpaths_broken_pavers_01.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 9836.83,
+      "raw_response": "{\n  \"summary\": \"The image shows a section of a sidewalk with several broken and missing tiles, creating a tripping hazard.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"broken tiles\",\n  \"suggested_category\": \"footpaths\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a section of a sidewalk with several broken and missing tiles, creating a tripping hazard.",
+        "relevance": "RELEVANT",
+        "detected_issue": "broken tiles",
+        "suggested_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "broken paver blocks on sidewalk",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "tripping_hazard": true,
+          "paver_blocks_dislodged": true
+        },
+        "notes": "Typical sidewalk paving block failure."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-027",
+      "image_file": "footpaths_missing_curbstone_02.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11773.58,
+      "raw_response": "{\n  \"summary\": \"The image shows a person walking on a sidewalk next to a road. The sidewalk appears to be in good condition, and there is no visible damage or obstruction.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": null,\n  \"suggested_category\": \"footpaths\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a different problem than the reported issue. The reported issue is a missing curb stone between the sidewalk and the road, while the image shows a person walking on a sidewalk next to a road.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 0.0,\n  \"uncertainty_notes\": \"The image does not show the reported issue, which is a missing curb stone between the sidewalk and the road. The image shows a person walking on a sidewalk next to a road, which is not the reported issue.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a person walking on a sidewalk next to a road. The sidewalk appears to be in good condition, and there is no visible damage or obstruction.",
+        "relevance": "RELEVANT",
+        "detected_issue": null,
+        "suggested_category": "footpaths",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a different problem than the reported issue. The reported issue is a missing curb stone between the sidewalk and the road, while the image shows a person walking on a sidewalk next to a road.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 0.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 0.0,
+        "uncertainty_notes": "The image does not show the reported issue, which is a missing curb stone between the sidewalk and the road. The image shows a person walking on a sidewalk next to a road, which is not the reported issue."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "missing sidewalk curb stone",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "curb_boundary_absent": true
+        },
+        "notes": "Pedestrian sidewalk edge demarcation defect."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-028",
+      "image_file": "footpaths_tree_root_heave_03.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 9836.3,
+      "raw_response": "{\n  \"summary\": \"The image shows a sidewalk with a large crack and lifted section, indicating potential damage from tree roots.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"cracked and lifted sidewalk\",\n  \"suggested_category\": \"footpaths\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a sidewalk with a large crack and lifted section, indicating potential damage from tree roots.",
+        "relevance": "RELEVANT",
+        "detected_issue": "cracked and lifted sidewalk",
+        "suggested_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "tree root heaved sidewalk pavement",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "vertical_displacement": true,
+          "root_heave": true
+        },
+        "notes": "Root uplift pavement damage."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-029",
+      "image_file": "footpaths_shop_encroachment_04.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 12360.16,
+      "raw_response": "{\n  \"summary\": \"The image shows a city street with a crowd of people gathered in front of a building. The sidewalk is partially blocked by a rack of merchandise, and the area appears to be a commercial district with shops and businesses. The street is busy with vehicles and pedestrians. The lighting is natural, suggesting it is daytime.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"sidewalk_blocked\",\n  \"suggested_category\": \"footpaths\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": true,\n    \"quality_notes\": \"The image is slightly obstructed by the crowd of people, which may affect the clarity of some details.\"\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": \"The image provides a clear view of the sidewalk and the merchandise rack, which is the primary focus of the report. The presence of the crowd may introduce some distortion or difficulty in discerning finer details, but the overall scene is easily recognizable.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a city street with a crowd of people gathered in front of a building. The sidewalk is partially blocked by a rack of merchandise, and the area appears to be a commercial district with shops and businesses. The street is busy with vehicles and pedestrians. The lighting is natural, suggesting it is daytime.",
+        "relevance": "RELEVANT",
+        "detected_issue": "sidewalk_blocked",
+        "suggested_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": true,
+          "quality_notes": "The image is slightly obstructed by the crowd of people, which may affect the clarity of some details."
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": "The image provides a clear view of the sidewalk and the merchandise rack, which is the primary focus of the report. The presence of the crowd may introduce some distortion or difficulty in discerning finer details, but the overall scene is easily recognizable."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "commercial encroachment on sidewalk",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "walkway_completely_blocked": true,
+          "commercial_goods": true
+        },
+        "notes": "Sidewalk encroachment issue."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-030",
+      "image_file": "footpaths_unfinished_trench_05.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11583.94,
+      "raw_response": "{\n  \"summary\": \"The image shows a building with an open utility trench across the walkway, which is left unpaved without barricades.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"open utility trench\",\n  \"suggested_category\": \"footpaths\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": \"shallow\",\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"lighting\",\n      \"value\": \"day_lighting\",\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": true,\n    \"quality_notes\": \"The image is slightly obstructed by a tree branch, which partially covers the view of the trench.\"\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": \"The image provides a clear view of the open utility trench, and there is no ambiguity regarding the reported issue.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a building with an open utility trench across the walkway, which is left unpaved without barricades.",
+        "relevance": "RELEVANT",
+        "detected_issue": "open utility trench",
+        "suggested_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "depth",
+            "value": "shallow",
+            "confidence": 1.0
+          },
+          {
+            "name": "obstruction",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "lighting",
+            "value": "day_lighting",
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": true,
+          "quality_notes": "The image is slightly obstructed by a tree branch, which partially covers the view of the trench."
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": "The image provides a clear view of the open utility trench, and there is no ambiguity regarding the reported issue."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "unpaved utility trench across sidewalk",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "unpaved_dirt": true,
+          "trench_cut": true
+        },
+        "notes": "Unrestored utility work on pedestrian path."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-031",
+      "image_file": "degraded_motion_blur_pothole_01.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 12040.09,
+      "raw_response": "{\n  \"summary\": \"The image shows a red sports car driving on a highway with multiple cars in motion. A person is standing on the side of the road, possibly observing the traffic or the road condition. The road appears to be in good condition with no visible potholes or other defects.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": null,\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a different problem than the reported pothole issue.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is blurry, which affects the clarity of the road and the cars.\"\n  },\n  \"confidence\": 0.2,\n  \"uncertainty_notes\": \"The image is taken from a moving vehicle, which may introduce motion blur and make it difficult to discern details. The focus on the red sports car may also contribute to the blurriness of the image.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a red sports car driving on a highway with multiple cars in motion. A person is standing on the side of the road, possibly observing the traffic or the road condition. The road appears to be in good condition with no visible potholes or other defects.",
+        "relevance": "RELEVANT",
+        "detected_issue": null,
+        "suggested_category": "roads",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a different problem than the reported pothole issue.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": "The image is blurry, which affects the clarity of the road and the cars."
+        },
+        "confidence": 0.2,
+        "uncertainty_notes": "The image is taken from a moving vehicle, which may introduce motion blur and make it difficult to discern details. The focus on the red sports car may also contribute to the blurriness of the image."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "pothole",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "motion_blur_present": true
+        },
+        "notes": "Severe motion blur; defect visible in outline but lacks sharp edge definition."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-032",
+      "image_file": "degraded_out_of_focus_drain_02.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11510.26,
+      "raw_response": "{\n  \"summary\": \"The image shows a colorful string of lights, with a cup placed on top of the lights, creating an optical illusion of a stack of lights. The focus is on the cup and the lights, rather than the drainage system.\",\n  \"relevance\": \"IRRELEVANT\",\n  \"detected_issue\": null,\n  \"suggested_category\": \"other\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a completely different problem than the reported issue of an open drain near a market entrance.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is blurry and taken in low light conditions, which makes it difficult to discern details clearly.\"\n  },\n  \"confidence\": 0.0,\n  \"uncertainty_notes\": \"The image is out of focus and does not provide a clear view of the drainage system, making it difficult to assess the condition of the drainage system accurately.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a colorful string of lights, with a cup placed on top of the lights, creating an optical illusion of a stack of lights. The focus is on the cup and the lights, rather than the drainage system.",
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "suggested_category": "other",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a completely different problem than the reported issue of an open drain near a market entrance.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "depth",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "lighting",
+            "value": true,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is blurry and taken in low light conditions, which makes it difficult to discern details clearly."
+        },
+        "confidence": 0.0,
+        "uncertainty_notes": "The image is out of focus and does not provide a clear view of the drainage system, making it difficult to assess the condition of the drainage system accurately."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "drain aperture",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "defocus_blur": true
+        },
+        "notes": "Out-of-focus background capture."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-033",
+      "image_file": "degraded_night_low_light_pothole_03.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 10776.55,
+      "raw_response": "{\n  \"summary\": \"The image shows a dark alley with a large crater in the road, which is not illuminated.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"large crater\",\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": true,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": false,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is dark, which may affect the visibility of the crater and the surrounding area.\"\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a dark alley with a large crater in the road, which is not illuminated.",
+        "relevance": "RELEVANT",
+        "detected_issue": "large crater",
+        "suggested_category": "roads",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "depth",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": true,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": false,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is dark, which may affect the visibility of the crater and the surrounding area."
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "road cavity",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "low_light": true,
+          "high_sensor_noise": true
+        },
+        "notes": "Severely underexposed nocturnal image."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-034",
+      "image_file": "degraded_night_pitch_black_04.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 10488.99,
+      "raw_response": "{\n  \"summary\": \"The image shows a person holding a pair of binoculars, examining a streetlight that is completely blacked out.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"null\",\n  \"suggested_category\": \"streetlights\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a different problem than the reported issue of a pothole.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is blurry and taken in low light conditions, making it difficult to discern details.\"\n  },\n  \"confidence\": 0.2,\n  \"uncertainty_notes\": \"The image is of low quality, making it difficult to accurately assess the scene and the reported issue.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a person holding a pair of binoculars, examining a streetlight that is completely blacked out.",
+        "relevance": "RELEVANT",
+        "detected_issue": "null",
+        "suggested_category": "streetlights",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a different problem than the reported issue of a pothole.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is blurry and taken in low light conditions, making it difficult to discern details."
+        },
+        "confidence": 0.2,
+        "uncertainty_notes": "The image is of low quality, making it difficult to accurately assess the scene and the reported issue."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "AMBIGUOUS",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": false,
+        "usability": "UNUSABLE",
+        "key_attributes": {
+          "underexposed_black": true,
+          "zero_identifiable_features": true
+        },
+        "notes": "Almost pure black pixels with no discernible objects."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-035",
+      "image_file": "degraded_extreme_glare_sun_05.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 9985.74,
+      "raw_response": "{\n  \"summary\": \"The image shows a street corner with a water leak near a bus stop. The water leak is visible on the ground, and the surrounding area appears to be dry.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"water leak\",\n  \"suggested_category\": \"water\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a street corner with a water leak near a bus stop. The water leak is visible on the ground, and the surrounding area appears to be dry.",
+        "relevance": "RELEVANT",
+        "detected_issue": "water leak",
+        "suggested_category": "water",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "water pooling on asphalt",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "lens_flare": true,
+          "contrast_washed": true
+        },
+        "notes": "Overexposed washed-out solar glare."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-036",
+      "image_file": "degraded_obstructed_foliage_06.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11698.56,
+      "raw_response": "{\n  \"summary\": \"The image shows a streetlight partially obscured by branches and leaves of a tree.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"broken streetlight head behind overgrown tree\",\n  \"suggested_category\": \"streetlights\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": true,\n    \"is_obstructed\": true,\n    \"quality_notes\": \"The image is taken at night, and the lighting is dim. The branches and leaves are partially blocking the view of the streetlight, making it difficult to assess the condition of the streetlight head.\"\n  },\n  \"confidence\": 0.5,\n  \"uncertainty_notes\": \"The image is taken at night, and the lighting is dim. The branches and leaves are partially blocking the view of the streetlight head, making it difficult to assess the condition of the streetlight head.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a streetlight partially obscured by branches and leaves of a tree.",
+        "relevance": "RELEVANT",
+        "detected_issue": "broken streetlight head behind overgrown tree",
+        "suggested_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": true,
+          "is_obstructed": true,
+          "quality_notes": "The image is taken at night, and the lighting is dim. The branches and leaves are partially blocking the view of the streetlight, making it difficult to assess the condition of the streetlight head."
+        },
+        "confidence": 0.5,
+        "uncertainty_notes": "The image is taken at night, and the lighting is dim. The branches and leaves are partially blocking the view of the streetlight head, making it difficult to assess the condition of the streetlight head."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "partially occluded light pole",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "foliage_occlusion": true
+        },
+        "notes": "Over 70% of fixture occluded by tree branches."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-037",
+      "image_file": "degraded_rain_splattered_windshield_07.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 12728.4,
+      "raw_response": "{\n  \"summary\": \"The image shows a flooded road taken through a windshield with raindrops on the glass, obscuring the view. The water level is high, covering the road surface.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"flooded road\",\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"obstructed\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"low_light\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"quality_notes\",\n      \"value\": \"The image is taken through a windshield, which may distort the view and the raindrops on the glass obscure the view of the road. The water level is high, covering the road surface.\",\n      \"confidence\": 0.9\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": true,\n    \"is_obstructed\": true,\n    \"quality_notes\": \"The image is taken through a windshield, which may distort the view and the raindrops on the glass obscure the view of the road. The water level is high, covering the road surface.\"\n  },\n  \"confidence\": 0.9,\n  \"uncertainty_notes\": \"The image is taken through a windshield, which may distort the view and the raindrops on the glass obscure the view of the road. The water level is high, covering the road surface.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a flooded road taken through a windshield with raindrops on the glass, obscuring the view. The water level is high, covering the road surface.",
+        "relevance": "RELEVANT",
+        "detected_issue": "flooded road",
+        "suggested_category": "roads",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "obstructed",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "low_light",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "quality_notes",
+            "value": "The image is taken through a windshield, which may distort the view and the raindrops on the glass obscure the view of the road. The water level is high, covering the road surface.",
+            "confidence": 0.9
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": true,
+          "is_obstructed": true,
+          "quality_notes": "The image is taken through a windshield, which may distort the view and the raindrops on the glass obscure the view of the road. The water level is high, covering the road surface."
+        },
+        "confidence": 0.9,
+        "uncertainty_notes": "The image is taken through a windshield, which may distort the view and the raindrops on the glass obscure the view of the road. The water level is high, covering the road surface."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "roadway waterlogging",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "water_droplet_refraction": true
+        },
+        "notes": "Windshield water droplet interference."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-038",
+      "image_file": "degraded_extreme_distant_telephoto_08.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11975.93,
+      "raw_response": "{\n  \"summary\": \"The image shows a mountainous landscape with a road winding through it at night. There is a visible trail of lights along the road, and the sky is filled with stars. The road appears to be in good condition, and there is no visible garbage or dumping. The image is relevant to municipal civic infrastructure, specifically roads.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": null,\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a completely different problem than the reported issue of garbage dumping far away across the field.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": false,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is taken at night, which affects visibility and clarity.\"\n  },\n  \"confidence\": 0.5,\n  \"uncertainty_notes\": \"The image is taken at night, which affects visibility and clarity. The reported issue is not visible in the image.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a mountainous landscape with a road winding through it at night. There is a visible trail of lights along the road, and the sky is filled with stars. The road appears to be in good condition, and there is no visible garbage or dumping. The image is relevant to municipal civic infrastructure, specifically roads.",
+        "relevance": "RELEVANT",
+        "detected_issue": null,
+        "suggested_category": "roads",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a completely different problem than the reported issue of garbage dumping far away across the field.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": false,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is taken at night, which affects visibility and clarity."
+        },
+        "confidence": 0.5,
+        "uncertainty_notes": "The image is taken at night, which affects visibility and clarity. The reported issue is not visible in the image."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "AMBIGUOUS",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "low_pixel_resolution_on_target": true
+        },
+        "notes": "Subject is a distant tiny blur without clear shape."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-039",
+      "image_file": "irrelevant_living_room_sofa_01.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11248.16,
+      "raw_response": "{\n  \"summary\": \"The image shows a living room interior with a couch and a framed alphabet chart on the wall. The couch is black and appears to be in good condition. The alphabet chart is hanging above the couch, and the letters are clearly visible.\",\n  \"relevance\": \"IRRELEVANT\",\n  \"detected_issue\": null,\n  \"suggested_category\": \"other\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a living room interior, which is not a municipal civic infrastructure issue. The reported problem is related to roads, but the image does not show any roads or road-related issues.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a living room interior with a couch and a framed alphabet chart on the wall. The couch is black and appears to be in good condition. The alphabet chart is hanging above the couch, and the letters are clearly visible.",
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "suggested_category": "other",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a living room interior, which is not a municipal civic infrastructure issue. The reported problem is related to roads, but the image does not show any roads or road-related issues.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 0.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "private_indoor_space": true,
+          "furniture_present": true
+        },
+        "notes": "Indoor private residential room; no civic infrastructure."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-040",
+      "image_file": "irrelevant_person_selfie_02.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 10066.69,
+      "raw_response": "{\n  \"summary\": \"The image shows a man holding a film camera, standing in front of a pothole on a road. The pothole is the primary observable defect.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"pothole\",\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a man holding a film camera, standing in front of a pothole on a road. The pothole is the primary observable defect.",
+        "relevance": "RELEVANT",
+        "detected_issue": "pothole",
+        "suggested_category": "roads",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "human_face_closeup": true,
+          "zero_infrastructure": true
+        },
+        "notes": "Selfie portrait lacking any civic defect."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-041",
+      "image_file": "irrelevant_social_media_meme_03.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11471.28,
+      "raw_response": "{\n  \"summary\": \"The image shows a streetlight with a red cover, which is not a typical feature of a streetlight. The streetlight is not illuminated and appears to be in a non-functional state.\",\n  \"relevance\": \"IRRELEVANT\",\n  \"detected_issue\": \"null\",\n  \"suggested_category\": \"streetlights\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a different problem than the reported issue of streetlights not working.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is blurry and taken in low light conditions, which makes it difficult to discern details.\"\n  },\n  \"confidence\": 0.2,\n  \"uncertainty_notes\": \"The image is of low quality, which makes it difficult to accurately assess the scene and the reported issue.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a streetlight with a red cover, which is not a typical feature of a streetlight. The streetlight is not illuminated and appears to be in a non-functional state.",
+        "relevance": "IRRELEVANT",
+        "detected_issue": "null",
+        "suggested_category": "streetlights",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a different problem than the reported issue of streetlights not working.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is blurry and taken in low light conditions, which makes it difficult to discern details."
+        },
+        "confidence": 0.2,
+        "uncertainty_notes": "The image is of low quality, which makes it difficult to accurately assess the scene and the reported issue."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "digital_graphic": true,
+          "humorous_text": true
+        },
+        "notes": "Internet meme graphic."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-042",
+      "image_file": "irrelevant_food_plate_04.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 10335.98,
+      "raw_response": "{\n  \"summary\": \"The image shows a plate of fruit, including oranges and lemons, on a table. The fruit appears fresh and ripe.\",\n  \"relevance\": \"IRRELEVANT\",\n  \"detected_issue\": null,\n  \"suggested_category\": \"other\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a completely different problem than the citizen's reported text, which is about garbage near an eatery.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a plate of fruit, including oranges and lemons, on a table. The fruit appears fresh and ripe.",
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "suggested_category": "other",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a completely different problem than the citizen's reported text, which is about garbage near an eatery.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 0.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "food_plate": true,
+          "dining_table": true
+        },
+        "notes": "Plate of food on table; completely unrelated."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-043",
+      "image_file": "irrelevant_document_invoice_05.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11427.94,
+      "raw_response": "{\n  \"summary\": \"The image shows a printed paper document, which appears to be a water bill. The document lists various charges and payments, including a charge for 'water' and a payment for 'water'. The text on the document is somewhat faded and the image is of low resolution, making it difficult to read the specific details.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"null\",\n  \"suggested_category\": \"water\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is of low resolution, making it difficult to read the specific details on the document.\"\n  },\n  \"confidence\": 0.0,\n  \"uncertainty_notes\": \"The image is of low resolution, making it difficult to read the specific details on the document.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a printed paper document, which appears to be a water bill. The document lists various charges and payments, including a charge for 'water' and a payment for 'water'. The text on the document is somewhat faded and the image is of low resolution, making it difficult to read the specific details.",
+        "relevance": "RELEVANT",
+        "detected_issue": "null",
+        "suggested_category": "water",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "day_lighting",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 0.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is of low resolution, making it difficult to read the specific details on the document."
+        },
+        "confidence": 0.0,
+        "uncertainty_notes": "The image is of low resolution, making it difficult to read the specific details on the document."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "paper_document": true,
+          "printed_text": true
+        },
+        "notes": "Paper document/receipt; not outdoor civic evidence."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-044",
+      "image_file": "irrelevant_domestic_pet_cat_06.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 12240.6,
+      "raw_response": "{\n  \"summary\": \"A cat is sleeping on a keyboard in front of a laptop. The desk is cluttered with various items.\",\n  \"relevance\": \"IRRELEVANT\",\n  \"detected_issue\": null,\n  \"suggested_category\": \"other\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a domestic pet and a home office setup, which is not related to municipal civic infrastructure.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is blurry and taken in low light conditions, making it difficult to discern details.\"\n  },\n  \"confidence\": 0.0,\n  \"uncertainty_notes\": \"The image is not relevant to municipal civic infrastructure, and the cat's presence on the keyboard obscures the keyboard and the laptop screen, making it difficult to assess the condition of the keyboard or the laptop.\"\n}",
+      "parsed_response": {
+        "summary": "A cat is sleeping on a keyboard in front of a laptop. The desk is cluttered with various items.",
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "suggested_category": "other",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a domestic pet and a home office setup, which is not related to municipal civic infrastructure.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "depth",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 0.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is blurry and taken in low light conditions, making it difficult to discern details."
+        },
+        "confidence": 0.0,
+        "uncertainty_notes": "The image is not relevant to municipal civic infrastructure, and the cat's presence on the keyboard obscures the keyboard and the laptop screen, making it difficult to assess the condition of the keyboard or the laptop."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "domestic_pet": true,
+          "indoor_carpet": true
+        },
+        "notes": "Domestic animal indoors."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-045",
+      "image_file": "contradictory_road_text_garbage_photo_01.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11751.02,
+      "raw_response": "{\n  \"summary\": \"The image shows a room filled with garbage bags, with no visible potholes or road infrastructure.\",\n  \"relevance\": \"IRRELEVANT\",\n  \"detected_issue\": null,\n  \"suggested_category\": \"garbage\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a completely different problem than the reported issue of a pothole on a main avenue.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": false,\n    \"is_obstructed\": true,\n    \"quality_notes\": \"The image is taken from a distance and through a window, which may affect the clarity and detail of the scene.\"\n  },\n  \"confidence\": 0.0,\n  \"uncertainty_notes\": \"The image does not depict any municipal civic infrastructure, such as roads or potholes, and therefore does not match the reported category.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a room filled with garbage bags, with no visible potholes or road infrastructure.",
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "suggested_category": "garbage",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a completely different problem than the reported issue of a pothole on a main avenue.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "depth",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "obstruction",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": true,
+          "is_low_light": false,
+          "is_obstructed": true,
+          "quality_notes": "The image is taken from a distance and through a window, which may affect the clarity and detail of the scene."
+        },
+        "confidence": 0.0,
+        "uncertainty_notes": "The image does not depict any municipal civic infrastructure, such as roads or potholes, and therefore does not match the reported category."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "overflowing garbage pile",
+        "canonical_category": "garbage",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "solid_waste": true,
+          "no_potholes_visible": true
+        },
+        "notes": "Text describes roads/pothole, but photo clearly shows garbage heap."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-046",
+      "image_file": "contradictory_water_text_light_photo_02.jpg",
+      "status": "FAILED",
+      "model": "llava:7b",
+      "latency_ms": 12900.58,
+      "raw_response": "{\n  \"summary\": \"The image shows a nighttime scene with a bright green aurora in the sky, a building with a red light on, and a road with a large puddle of water. The water appears to be flowing down the road, suggesting a possible issue with the water infrastructure.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"water\",\n  \"suggested_category\": \"water\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": \"large\",\n      \"confidence\": 0.8\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 0.5\n    },\n    {\n      \"name\": \"lighting\",\n      \"value\": \"low\",\n      \"confidence\": 0.7\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.1\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": true,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is taken at night, and the lighting is low, which may affect the clarity of the scene. The water appears to be flowing, which could be due to the angle of the photo or the movement of the water. The overall quality of the image is not high, which may impact the ability to discern finer details.\"\n  },\n  \"confidence\": 0.7,\n  \"uncertainty_notes\": \"The image is taken at night, which may affect the visibility of certain details. The water appears to be flowing, which could be due to the angle of the photo or the movement of the water. The overall quality of the image is not high, which may",
+      "parsed_response": null,
+      "error_message": "JSONDecodeError: Unterminated string starting at: line 44 column 24 (char 1422)",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "dark unlit street lamp",
+        "canonical_category": "streetlights",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "night_lighting_pole": true,
+          "no_water_leak": true
+        },
+        "notes": "Text describes water leak, but photo is an unlit streetlight."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-047",
+      "image_file": "contradictory_drain_text_footpath_photo_03.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11339.72,
+      "raw_response": "{\n  \"summary\": \"The image shows a sidewalk with several cracks and a puddle of water, which is backed up into the street.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"drainage\",\n  \"suggested_category\": \"drainage\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": true,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": \"shallow\",\n      \"confidence\": 0.8\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": true,\n      \"confidence\": 0.8\n    },\n    {\n      \"name\": \"lighting\",\n      \"value\": \"low\",\n      \"confidence\": 0.7\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.5\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"DEGRADED\",\n    \"is_blurry\": false,\n    \"is_low_light\": true,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is taken in low light conditions, which may affect the clarity of the details.\"\n  },\n  \"confidence\": 0.8,\n  \"uncertainty_notes\": \"The image is taken in low light conditions, which may affect the clarity of the details.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a sidewalk with several cracks and a puddle of water, which is backed up into the street.",
+        "relevance": "RELEVANT",
+        "detected_issue": "drainage",
+        "suggested_category": "drainage",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": true,
+            "confidence": 0.9
+          },
+          {
+            "name": "depth",
+            "value": "shallow",
+            "confidence": 0.8
+          },
+          {
+            "name": "obstruction",
+            "value": true,
+            "confidence": 0.8
+          },
+          {
+            "name": "lighting",
+            "value": "low",
+            "confidence": 0.7
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 0.5
+          }
+        ],
+        "quality": {
+          "usability": "DEGRADED",
+          "is_blurry": false,
+          "is_low_light": true,
+          "is_obstructed": false,
+          "quality_notes": "The image is taken in low light conditions, which may affect the clarity of the details."
+        },
+        "confidence": 0.8,
+        "uncertainty_notes": "The image is taken in low light conditions, which may affect the clarity of the details."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "broken paver blocks on sidewalk",
+        "canonical_category": "footpaths",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "paver_blocks_dislodged": true,
+          "dry_ground": true
+        },
+        "notes": "Text describes sewer overflow, but photo is broken sidewalk pavers."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-048",
+      "image_file": "ambiguous_wet_patch_rain_vs_leak_01.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 11586.42,
+      "raw_response": "{\n  \"summary\": \"The image shows a box of snacks with Chinese characters on the packaging. The snacks appear to be in bags and are placed in a box. The packaging is predominantly white with red and black text. The snacks are in various shapes and sizes, and the box is placed on a surface with a visible label on the front. The lighting in the image is bright, and the focus is clear.\",\n  \"relevance\": \"IRRELEVANT\",\n  \"detected_issue\": null,\n  \"suggested_category\": \"other\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a box of snacks, which is not related to the reported problem of a water leak on a road.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 0.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a box of snacks with Chinese characters on the packaging. The snacks appear to be in bags and are placed in a box. The packaging is predominantly white with red and black text. The snacks are in various shapes and sizes, and the box is placed on a surface with a visible label on the front. The lighting in the image is bright, and the focus is clear.",
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "suggested_category": "other",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a box of snacks, which is not related to the reported problem of a water leak on a road.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 0.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 0.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "AMBIGUOUS",
+        "detected_issue": "damp road surface",
+        "canonical_category": "water",
+        "category_matches_report": null,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "moisture_patch": true,
+          "no_active_fountain": true
+        },
+        "notes": "Damp asphalt patch; cannot verify whether rain remnant or underground leak from visual alone."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-049",
+      "image_file": "ambiguous_tree_shadow_vs_pothole_02.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 10273.55,
+      "raw_response": "{\n  \"summary\": \"The image shows a tree-lined path with a clear view of the road ahead. There is no visible crater or defect on the road.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": null,\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": false,\n  \"contradiction_detected\": true,\n  \"contradiction_reason\": \"The image depicts a completely different problem than the citizen's reported text.\",\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"sidewalk_blocked\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a tree-lined path with a clear view of the road ahead. There is no visible crater or defect on the road.",
+        "relevance": "RELEVANT",
+        "detected_issue": null,
+        "suggested_category": "roads",
+        "category_matches_report": false,
+        "contradiction_detected": true,
+        "contradiction_reason": "The image depicts a completely different problem than the citizen's reported text.",
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "sidewalk_blocked",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "AMBIGUOUS",
+        "detected_issue": "dark ground shadow",
+        "canonical_category": "roads",
+        "category_matches_report": null,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "sharp_shadow_edge": true,
+          "crater_depth_unconfirmed": true
+        },
+        "notes": "Dark patch caused by dense tree canopy shadow resembling a crater."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-050",
+      "image_file": "ambiguous_expansion_joint_vs_crack_03.jpg",
+      "status": "SUCCESS",
+      "model": "llava:7b",
+      "latency_ms": 10434.2,
+      "raw_response": "{\n  \"summary\": \"The image shows a road with a deep, straight crack across the entire lane, which is a potential safety hazard.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"crack\",\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"depth\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"obstruction\",\n      \"value\": false,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"day_lighting\",\n      \"value\": true,\n      \"confidence\": 1.0\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 1.0,\n  \"uncertainty_notes\": null\n}",
+      "parsed_response": {
+        "summary": "The image shows a road with a deep, straight crack across the entire lane, which is a potential safety hazard.",
+        "relevance": "RELEVANT",
+        "detected_issue": "crack",
+        "suggested_category": "roads",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "depth",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "obstruction",
+            "value": false,
+            "confidence": 1.0
+          },
+          {
+            "name": "day_lighting",
+            "value": true,
+            "confidence": 1.0
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 1.0,
+        "uncertainty_notes": null
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "bridge deck expansion joint",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "straight_engineered_seam": true,
+          "elastomeric_seal": true
+        },
+        "notes": "Engineered expansion joint with minor seal wear, not an accidental structural fracture."
+      }
+    }
+  ]
+}

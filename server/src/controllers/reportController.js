@@ -185,7 +185,92 @@ const analyzeReport = async (req, res, next) => {
       });
     }
 
-    // Update status to processing
+    const analysisType = req.body?.analysisType || 'civicfix';
+
+
+    // --------------------------------------------------------------------------
+    // Vision AI Analysis Flow
+    // --------------------------------------------------------------------------
+    if (analysisType === 'vision') {
+      if (!report.images || report.images.length === 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'Report contains no image evidence for Vision AI analysis'
+        });
+      }
+
+      report.aiMetadata = report.aiMetadata || {};
+      report.aiMetadata.vision = report.aiMetadata.vision || {};
+      report.aiMetadata.vision.status = 'processing';
+      await report.save();
+
+      try {
+        const visionAnalysis = await aiService.analyzeReportVision(report);
+
+        report.aiMetadata.vision = {
+          status: 'completed',
+          summary: visionAnalysis.summary,
+          relevance: visionAnalysis.relevance,
+          detectedIssue: visionAnalysis.detected_issue,
+          suggestedCategory: visionAnalysis.suggested_category,
+          categoryMatchesReport: visionAnalysis.category_matches_report,
+          contradictionDetected: Boolean(visionAnalysis.contradiction_detected),
+          contradictionReason: visionAnalysis.contradiction_reason,
+          attributes: (visionAnalysis.attributes || []).map(a => ({
+            name: a.name,
+            value: a.value,
+            confidence: a.confidence
+          })),
+          quality: {
+            usability: visionAnalysis.quality?.usability || 'USABLE',
+            isBlurry: Boolean(visionAnalysis.quality?.is_blurry),
+            isLowLight: Boolean(visionAnalysis.quality?.is_low_light),
+            isObstructed: Boolean(visionAnalysis.quality?.is_obstructed),
+            qualityNotes: visionAnalysis.quality?.quality_notes || null
+          },
+          confidence: visionAnalysis.confidence,
+          uncertaintyNotes: visionAnalysis.uncertainty_notes || null,
+          model: visionAnalysis.model,
+          promptVersion: visionAnalysis.prompt_version,
+          analyzedAt: visionAnalysis.analyzed_at ? new Date(visionAnalysis.analyzed_at) : new Date(),
+          errorMessage: null
+        };
+
+        if (report.aiMetadata.status !== 'completed') {
+          report.aiMetadata.status = 'completed';
+        }
+        report.aiMetadata.analyzedAt = new Date();
+
+        await report.save();
+
+        return res.status(200).json({
+          success: true,
+          message: 'Vision AI analysis completed successfully',
+          data: {
+            report
+          }
+        });
+      } catch (visionError) {
+        report.aiMetadata.vision = report.aiMetadata.vision || {};
+        report.aiMetadata.vision.status = 'failed';
+        report.aiMetadata.vision.errorMessage = visionError.message || 'Vision AI analysis failed';
+        await report.save();
+
+        const statusCode = visionError.statusCode || 503;
+        return res.status(statusCode).json({
+          success: false,
+          error: 'Vision AI Analysis Failed',
+          details: visionError.message,
+          data: {
+            report
+          }
+        });
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // Default: CivicFix Intelligence Analysis Flow (100% Backward Compatible)
+    // --------------------------------------------------------------------------
     report.aiMetadata = report.aiMetadata || {};
     report.aiMetadata.status = 'processing';
     await report.save();
@@ -197,6 +282,7 @@ const analyzeReport = async (req, res, next) => {
 
       // On Success: Persist validated AI analysis without touching citizen category or report status
       report.aiMetadata.status = 'completed';
+
       report.aiMetadata.classification = {
         category: classification.category,
         confidence: classification.confidence,

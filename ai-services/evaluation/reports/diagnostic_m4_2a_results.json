@@ -1,0 +1,480 @@
+[
+  {
+    "case_id": "VIS-PILOT-001",
+    "test_label": "TEST_A (Official Benchmark)",
+    "format": "json",
+    "options": {
+      "temperature": 0.1,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "http_status": 200,
+    "latency_ms": 15627.85,
+    "done_reason": "stop",
+    "prompt_tokens": 3309,
+    "eval_tokens": 204,
+    "raw_response_len": 690,
+    "raw_response_preview": "{\n  \"summary\": \"A deep pothole crater on a road, causing vehicles to brake suddenly.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"severe pothole crater\",\n  \"suggested_category\": \"roads\",\n  \"categ",
+    "ollama_error": null,
+    "is_valid_json": true,
+    "schema_ok": true,
+    "schema_errs": []
+  },
+  {
+    "case_id": "VIS-PILOT-001",
+    "test_label": "TEST_B (No Format / No GBNF)",
+    "format": null,
+    "options": {
+      "temperature": 0.1,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "http_status": 200,
+    "latency_ms": 5084.38,
+    "done_reason": "stop",
+    "prompt_tokens": 3309,
+    "eval_tokens": 204,
+    "raw_response_len": 690,
+    "raw_response_preview": "{\n  \"summary\": \"A deep pothole crater on a road, causing vehicles to brake suddenly.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"severe pothole crater\",\n  \"suggested_category\": \"roads\",\n  \"categ",
+    "ollama_error": null,
+    "is_valid_json": true,
+    "schema_ok": true,
+    "schema_errs": []
+  },
+  {
+    "case_id": "VIS-PILOT-001",
+    "test_label": "TEST_C1 (No Format, Temp=0.2)",
+    "format": null,
+    "options": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "http_status": 200,
+    "latency_ms": 5080.29,
+    "done_reason": "stop",
+    "prompt_tokens": 3309,
+    "eval_tokens": 208,
+    "raw_response_len": 719,
+    "raw_response_preview": "{\n  \"summary\": \"A deep pothole crater on a road, causing vehicles to brake suddenly.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"severe pothole crater\",\n  \"suggested_category\": \"roads\",\n  \"categ",
+    "ollama_error": null,
+    "is_valid_json": true,
+    "schema_ok": true,
+    "schema_errs": []
+  },
+  {
+    "case_id": "VIS-PILOT-001",
+    "test_label": "TEST_C2 (No Format, Temp=0.2, RepPenalty=1.1)",
+    "format": null,
+    "options": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512,
+      "repeat_penalty": 1.1
+    },
+    "http_status": 200,
+    "latency_ms": 5081.78,
+    "done_reason": "stop",
+    "prompt_tokens": 3309,
+    "eval_tokens": 202,
+    "raw_response_len": 696,
+    "raw_response_preview": "{\n  \"summary\": \"A deep pothole crater on a road with exposed soil and broken asphalt.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"severe pothole crater\",\n  \"suggested_category\": \"roads\",\n  \"cate",
+    "ollama_error": null,
+    "is_valid_json": true,
+    "schema_ok": true,
+    "schema_errs": []
+  },
+  {
+    "case_id": "VIS-PILOT-001",
+    "test_label": "TEST_C3 (Format=json, Temp=0.2, RepPenalty=1.1)",
+    "format": "json",
+    "options": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512,
+      "repeat_penalty": 1.1
+    },
+    "http_status": 200,
+    "latency_ms": 5147.62,
+    "done_reason": "stop",
+    "prompt_tokens": 3309,
+    "eval_tokens": 202,
+    "raw_response_len": 696,
+    "raw_response_preview": "{\n  \"summary\": \"A deep pothole crater on a road with exposed soil and broken asphalt.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"severe pothole crater\",\n  \"suggested_category\": \"roads\",\n  \"cate",
+    "ollama_error": null,
+    "is_valid_json": true,
+    "schema_ok": true,
+    "schema_errs": []
+  },
+  {
+    "case_id": "VIS-PILOT-003",
+    "test_label": "TEST_A (Official Benchmark)",
+    "format": "json",
+    "options": {
+      "temperature": 0.1,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "http_status": 200,
+    "latency_ms": 4804.87,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": null,
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-003",
+    "test_label": "TEST_B (No Format / No GBNF)",
+    "format": null,
+    "options": {
+      "temperature": 0.1,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "http_status": 500,
+    "latency_ms": 3562.17,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": "prediction aborted, token repeat limit reached",
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-003",
+    "test_label": "TEST_C1 (No Format, Temp=0.2)",
+    "format": null,
+    "options": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "http_status": 500,
+    "latency_ms": 3550.64,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": "prediction aborted, token repeat limit reached",
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-003",
+    "test_label": "TEST_C2 (No Format, Temp=0.2, RepPenalty=1.1)",
+    "format": null,
+    "options": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512,
+      "repeat_penalty": 1.1
+    },
+    "http_status": 500,
+    "latency_ms": 3600.26,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": "prediction aborted, token repeat limit reached",
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-003",
+    "test_label": "TEST_C3 (Format=json, Temp=0.2, RepPenalty=1.1)",
+    "format": "json",
+    "options": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512,
+      "repeat_penalty": 1.1
+    },
+    "http_status": 200,
+    "latency_ms": 2181.87,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": null,
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-006",
+    "test_label": "TEST_A (Official Benchmark)",
+    "format": "json",
+    "options": {
+      "temperature": 0.1,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "http_status": 200,
+    "latency_ms": 4857.76,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": null,
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-006",
+    "test_label": "TEST_B (No Format / No GBNF)",
+    "format": null,
+    "options": {
+      "temperature": 0.1,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "http_status": 500,
+    "latency_ms": 3556.9,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": "prediction aborted, token repeat limit reached",
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-006",
+    "test_label": "TEST_C1 (No Format, Temp=0.2)",
+    "format": null,
+    "options": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "http_status": 500,
+    "latency_ms": 3571.02,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": "prediction aborted, token repeat limit reached",
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-006",
+    "test_label": "TEST_C2 (No Format, Temp=0.2, RepPenalty=1.1)",
+    "format": null,
+    "options": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512,
+      "repeat_penalty": 1.1
+    },
+    "http_status": 500,
+    "latency_ms": 3642.0,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": "prediction aborted, token repeat limit reached",
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-006",
+    "test_label": "TEST_C3 (Format=json, Temp=0.2, RepPenalty=1.1)",
+    "format": "json",
+    "options": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512,
+      "repeat_penalty": 1.1
+    },
+    "http_status": 200,
+    "latency_ms": 2184.08,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": null,
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-041",
+    "test_label": "TEST_A (Official Benchmark)",
+    "format": "json",
+    "options": {
+      "temperature": 0.1,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "http_status": 200,
+    "latency_ms": 3716.23,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": null,
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-041",
+    "test_label": "TEST_B (No Format / No GBNF)",
+    "format": null,
+    "options": {
+      "temperature": 0.1,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "http_status": 500,
+    "latency_ms": 3501.7,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": "prediction aborted, token repeat limit reached",
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-041",
+    "test_label": "TEST_C1 (No Format, Temp=0.2)",
+    "format": null,
+    "options": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "http_status": 500,
+    "latency_ms": 3511.11,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": "prediction aborted, token repeat limit reached",
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-041",
+    "test_label": "TEST_C2 (No Format, Temp=0.2, RepPenalty=1.1)",
+    "format": null,
+    "options": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512,
+      "repeat_penalty": 1.1
+    },
+    "http_status": 500,
+    "latency_ms": 3545.1,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": "prediction aborted, token repeat limit reached",
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  },
+  {
+    "case_id": "VIS-PILOT-041",
+    "test_label": "TEST_C3 (Format=json, Temp=0.2, RepPenalty=1.1)",
+    "format": "json",
+    "options": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 42,
+      "num_predict": 512,
+      "repeat_penalty": 1.1
+    },
+    "http_status": 200,
+    "latency_ms": 2162.87,
+    "done_reason": null,
+    "prompt_tokens": 0,
+    "eval_tokens": 0,
+    "raw_response_len": 0,
+    "raw_response_preview": "",
+    "ollama_error": null,
+    "is_valid_json": false,
+    "schema_ok": false,
+    "schema_errs": [
+      "Not valid JSON"
+    ]
+  }
+]

@@ -1,0 +1,72 @@
+"""
+FastAPI Router for Civic Report Vision AI Perception
+
+Mounts POST /api/v1/vision/analyze endpoint with input validation,
+service-to-service authorization, and structured vision analysis.
+"""
+
+from fastapi import APIRouter, HTTPException, Depends, status
+from api.routers.classify import verify_service_token
+from api.schemas import (
+    VisionAnalysisRequest,
+    VisionAnalysisResponse,
+    ErrorResponse,
+)
+from api.services.vision_analyzer import ProductionVisionAnalyzer
+
+router = APIRouter(prefix="/api/v1/vision", tags=["Vision"])
+
+# Shared vision analyzer instance
+analyzer = ProductionVisionAnalyzer()
+
+
+@router.post(
+    "/analyze",
+    response_model=VisionAnalysisResponse,
+    status_code=status.HTTP_200_OK,
+    responses={
+        400: {"model": ErrorResponse, "description": "Invalid image payload or request parameters"},
+        401: {"model": ErrorResponse, "description": "Missing authorization token"},
+        403: {"model": ErrorResponse, "description": "Invalid service token"},
+        422: {"model": ErrorResponse, "description": "AI output schema validation failure"},
+        503: {"model": ErrorResponse, "description": "Ollama or VLM inference service unavailable"},
+        504: {"model": ErrorResponse, "description": "VLM inference request timed out"},
+    },
+    dependencies=[Depends(verify_service_token)],
+)
+async def analyze_report_vision(request: VisionAnalysisRequest):
+    """
+    Analyzes citizen-uploaded civic report images using multimodal VLM (llava:7b).
+    Returns structured perception analysis with physical attributes, usability,
+    relevance, and potential contradiction detection.
+    """
+    try:
+        analysis = analyzer.analyze(request)
+        return VisionAnalysisResponse(success=True, analysis=analysis)
+    except ValueError as val_err:
+        # Check if validation error is from image input or model output
+        err_msg = str(val_err)
+        if "Image" in err_msg or "image" in err_msg or "Base64" in err_msg:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid Image Input: {err_msg}",
+            )
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Vision Output Validation Error: {err_msg}",
+        )
+    except TimeoutError as time_err:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail=f"Vision Service Timeout: {str(time_err)}",
+        )
+    except RuntimeError as run_err:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Vision Service Unavailable: {str(run_err)}",
+        )
+    except Exception as err:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Unexpected Vision Error: {str(err)}",
+        )
