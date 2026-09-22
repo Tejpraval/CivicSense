@@ -28,7 +28,7 @@ class GenerationResult(BaseModel):
 class ProductionOllamaClient:
     """Production client for local or remote Ollama HTTP daemon."""
 
-    def __init__(self, base_url: str = "http://localhost:11434", timeout: int = 45):
+    def __init__(self, base_url: str = "http://localhost:11434", timeout: int = 25):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
 

@@ -3,7 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const app = require('../src/app');
 const { connectTestDB, clearTestDB, disconnectTestDB } = require('./setup');
-const { UPLOAD_DIR } = require('../src/middleware/upload');
+const { UPLOAD_DIR, PRIVATE_UPLOAD_DIR } = require('../src/middleware/upload');
+const sharp = require('sharp');
 
 beforeAll(async () => {
   await connectTestDB();
@@ -16,13 +17,15 @@ afterEach(async () => {
 afterAll(async () => {
   await disconnectTestDB();
   // Cleanup test uploads
-  if (fs.existsSync(UPLOAD_DIR)) {
-    const files = fs.readdirSync(UPLOAD_DIR);
-    for (const file of files) {
-      if (file.startsWith('evidence-')) {
-        try {
-          fs.unlinkSync(path.join(UPLOAD_DIR, file));
-        } catch (e) {}
+  for (const dir of [UPLOAD_DIR, PRIVATE_UPLOAD_DIR]) {
+    if (fs.existsSync(dir)) {
+      const files = fs.readdirSync(dir);
+      for (const file of files) {
+        if (file.startsWith('evidence-')) {
+          try {
+            fs.unlinkSync(path.join(dir, file));
+          } catch (e) {}
+        }
       }
     }
   }
@@ -133,7 +136,9 @@ describe('Report Lifecycle API - /api/reports', () => {
     });
 
     it('should create a report with uploaded image evidence using multipart/form-data', async () => {
-      const fakeImageBuffer = Buffer.from('fake-jpeg-image-content-for-testing');
+      const validImageBuffer = await sharp({
+        create: { width: 10, height: 10, channels: 3, background: { r: 255, g: 0, b: 0 } }
+      }).jpeg().toBuffer();
 
       const res = await request(app)
         .post('/api/reports')
@@ -148,7 +153,7 @@ describe('Report Lifecycle API - /api/reports', () => {
             coordinates: { latitude: 12.9352, longitude: 77.6245 }
           })
         )
-        .attach('images', fakeImageBuffer, {
+        .attach('images', validImageBuffer, {
           filename: 'pipe_burst.jpg',
           contentType: 'image/jpeg'
         });
@@ -157,13 +162,13 @@ describe('Report Lifecycle API - /api/reports', () => {
       expect(res.body.success).toBe(true);
       expect(res.body.data.report.title).toEqual('Water Pipe Burst with Photo');
       expect(res.body.data.report.images).toHaveLength(1);
-      expect(res.body.data.report.images[0].url).toMatch(/^\/uploads\/reports\/evidence-/);
+      expect(res.body.data.report.images[0].url).toMatch(/^\/api\/reports\/[a-f0-9]{24}\/images\/evidence-/);
       expect(res.body.data.report.images[0].originalName).toEqual('pipe_burst.jpg');
-      expect(res.body.data.report.images[0].mimeType).toEqual('image/jpeg');
+      expect(res.body.data.report.images[0].mimeType).toEqual('image/webp');
 
-      // Verify file actually exists in UPLOAD_DIR
+      // Verify file actually exists in PRIVATE_UPLOAD_DIR
       const filename = path.basename(res.body.data.report.images[0].url);
-      const filePath = path.join(UPLOAD_DIR, filename);
+      const filePath = path.join(PRIVATE_UPLOAD_DIR, filename);
       expect(fs.existsSync(filePath)).toBe(true);
 
       // Cleanup
@@ -215,10 +220,13 @@ describe('Report Lifecycle API - /api/reports', () => {
     });
 
     it('should clean up uploaded files if validation fails on mandatory report fields', async () => {
-      const fakeBuffer = Buffer.from('test image to cleanup');
+      const validBuffer = await sharp({
+        create: { width: 10, height: 10, channels: 3, background: { r: 255, g: 0, b: 0 } }
+      }).jpeg().toBuffer();
 
       // Count files before
-      const filesBefore = fs.existsSync(UPLOAD_DIR) ? fs.readdirSync(UPLOAD_DIR).length : 0;
+      const countFiles = (dir) => fs.existsSync(dir) ? fs.readdirSync(dir).length : 0;
+      const filesBefore = countFiles(PRIVATE_UPLOAD_DIR);
 
       const res = await request(app)
         .post('/api/reports')
@@ -227,14 +235,14 @@ describe('Report Lifecycle API - /api/reports', () => {
         .field('description', 'Valid description')
         .field('category', 'roads')
         .field('location', JSON.stringify({ address: 'Some place' }))
-        .attach('images', fakeBuffer, { filename: 'temp.jpg', contentType: 'image/jpeg' });
+        .attach('images', validBuffer, { filename: 'temp.jpg', contentType: 'image/jpeg' });
 
       expect(res.statusCode).toEqual(400);
       expect(res.body.success).toBe(false);
       expect(res.body.error).toEqual('Validation Error');
 
       // File must be cleaned up from disk
-      const filesAfter = fs.existsSync(UPLOAD_DIR) ? fs.readdirSync(UPLOAD_DIR).length : 0;
+      const filesAfter = countFiles(PRIVATE_UPLOAD_DIR);
       expect(filesAfter).toEqual(filesBefore);
     });
   });

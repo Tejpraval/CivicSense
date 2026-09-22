@@ -7,7 +7,7 @@ Reuses CivicSense's OllamaClient and environment configuration (OLLAMA_BASE_URL,
 
 from typing import Optional, Protocol
 from api.clients.ollama_client import ProductionOllamaClient as OllamaClient
-from api.config import OLLAMA_BASE_URL, OLLAMA_MODEL
+from api.config import OLLAMA_BASE_URL, OLLAMA_MODEL, CIVICFIX_OLLAMA_CALL_TIMEOUT
 
 
 class LLMClientProtocol(Protocol):
@@ -23,7 +23,7 @@ class CivicFixLLMClient:
         self,
         base_url: str = OLLAMA_BASE_URL,
         model_name: str = OLLAMA_MODEL,
-        timeout: int = 60,
+        timeout: int = CIVICFIX_OLLAMA_CALL_TIMEOUT,
         custom_client: Optional[OllamaClient] = None
     ):
         self.base_url = base_url

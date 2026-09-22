@@ -1,6 +1,12 @@
 const express = require('express');
 const router = express.Router();
-const { createReport, getUserReports, getReportById, analyzeReport } = require('../controllers/reportController');
+const {
+  createReport,
+  getUserReports,
+  getReportById,
+  getReportImage,
+  analyzeReport
+} = require('../controllers/reportController');
 const { protect } = require('../middleware/auth');
 const { reportValidationRules, parseMultipartReportBody } = require('../middleware/validate');
 const { handleReportUpload } = require('../middleware/upload');
@@ -15,6 +21,8 @@ router.post(
   createReport
 );
 router.get('/', getUserReports);
+router.get('/:id/images/:filename', getReportImage);
+router.get('/:reportId/images/:filename', getReportImage);
 router.get('/:id', getReportById);
 router.post('/:id/analyze', analyzeReport);
 

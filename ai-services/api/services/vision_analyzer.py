@@ -19,6 +19,7 @@ from api.config import (
     VISION_SEED,
     VISION_NUM_PREDICT,
     VISION_TIMEOUT_SECONDS,
+    VISION_OLLAMA_CALL_TIMEOUT,
     VISION_PROMPT_VERSION,
     VISION_ALLOWED_CATEGORIES,
 )
@@ -101,7 +102,7 @@ class ProductionVisionAnalyzer:
         self.base_url = base_url
         self.model_name = model_name
         self.timeout = timeout
-        self.client = custom_client or ProductionOllamaClient(base_url=self.base_url, timeout=self.timeout)
+        self.client = custom_client or ProductionOllamaClient(base_url=self.base_url, timeout=VISION_OLLAMA_CALL_TIMEOUT)
 
     def analyze(self, request: VisionAnalysisRequest) -> VisionAnalysis:
         """

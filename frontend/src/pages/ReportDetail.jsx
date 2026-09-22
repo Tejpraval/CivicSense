@@ -18,18 +18,10 @@ import {
   Shield,
   FileText,
   CheckCircle2,
-  Image as ImageIcon
+  Image as ImageIcon,
+  X
 } from 'lucide-react';
-
-const SERVER_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
-
-const getImageUrl = (url) => {
-  if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('blob:') || url.startsWith('data:')) {
-    return url;
-  }
-  return `${SERVER_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
-};
+import AuthenticatedImage from '../components/common/AuthenticatedImage';
 
 export default function ReportDetail() {
   const { id } = useParams();
@@ -40,6 +32,7 @@ export default function ReportDetail() {
   const [copied, setCopied] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(null);
 
   const fetchReport = useCallback(async () => {
     setLoading(true);
@@ -369,15 +362,23 @@ export default function ReportDetail() {
                   boxShadow: 'var(--shadow-sm)'
                 }}
               >
-                <a
-                  href={getImageUrl(img.url)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ display: 'block', textDecoration: 'none' }}
-                  title="Click to view full image in new tab"
+                <button
+                  type="button"
+                  onClick={() => setSelectedImage({ url: img.url, name: img.originalName || `Evidence photo ${idx + 1}` })}
+                  style={{
+                    display: 'block',
+                    width: '100%',
+                    padding: 0,
+                    border: 'none',
+                    background: 'none',
+                    cursor: 'pointer',
+                    textAlign: 'left'
+                  }}
+                  title="Click to view full-size image"
                 >
-                  <img
-                    src={getImageUrl(img.url)}
+                  <AuthenticatedImage
+                    src={img.url}
+                    reportId={report._id}
                     alt={img.originalName || `Evidence photo ${idx + 1}`}
                     style={{
                       width: '100%',
@@ -386,7 +387,7 @@ export default function ReportDetail() {
                       display: 'block'
                     }}
                   />
-                </a>
+                </button>
                 {img.originalName && (
                   <div
                     style={{
@@ -404,6 +405,84 @@ export default function ReportDetail() {
                 )}
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Authenticated Full-Size Image Preview Modal */}
+      {selectedImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full-size evidence preview"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.75)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1.5rem',
+            backdropFilter: 'blur(4px)'
+          }}
+          onClick={() => setSelectedImage(null)}
+        >
+          <div
+            style={{
+              position: 'relative',
+              maxWidth: '90vw',
+              maxHeight: '90vh',
+              backgroundColor: 'var(--color-surface, #ffffff)',
+              borderRadius: 'var(--radius-lg, 0.75rem)',
+              overflow: 'hidden',
+              boxShadow: 'var(--shadow-xl, 0 20px 25px -5px rgba(0,0,0,0.3))'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '0.75rem 1rem',
+                borderBottom: '1px solid var(--color-border, #e2e8f0)',
+                backgroundColor: 'var(--color-surface-muted, #f8fafc)'
+              }}
+            >
+              <span style={{ fontSize: 'var(--font-size-sm, 0.875rem)', fontWeight: 600, color: 'var(--color-text, #1e293b)' }}>
+                {selectedImage.name}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedImage(null)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'var(--color-text-secondary, #64748b)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '0.25rem'
+                }}
+                title="Close"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <div style={{ padding: '0.5rem', display: 'flex', justifyContent: 'center', backgroundColor: '#000000' }}>
+              <AuthenticatedImage
+                src={selectedImage.url}
+                reportId={report._id}
+                alt={selectedImage.name}
+                style={{
+                  maxWidth: '85vw',
+                  maxHeight: '75vh',
+                  objectFit: 'contain',
+                  display: 'block'
+                }}
+              />
+            </div>
           </div>
         </div>
       )}

@@ -193,11 +193,18 @@ const reportSchema = new mongoose.Schema(
           civicSenseCategory: { type: String, default: null },
           isExactMatch: { type: Boolean, default: false }
         },
+        isStale: { type: Boolean, default: false },
         executionMetadata: {
           model: { type: String, default: null },
           pipelineVersion: { type: String, default: '1.0.0' },
           latencyMs: { type: Number, default: null },
-          analyzedAt: { type: Date, default: null }
+          analyzedAt: { type: Date, default: null },
+          runId: { type: String, default: null },
+          visualEvidenceMode: {
+            type: String,
+            enum: ['consumed', 'degraded_text_only', 'text_only', 'none', null],
+            default: null
+          }
         }
       },
       vision: {
@@ -207,6 +214,8 @@ const reportSchema = new mongoose.Schema(
           default: 'not_analyzed',
           index: true
         },
+        runId: { type: String, default: null },
+        isStale: { type: Boolean, default: false },
         summary: { type: String, default: null },
         relevance: {
           type: String,
@@ -241,6 +250,13 @@ const reportSchema = new mongoose.Schema(
         analyzedAt: { type: Date, default: null },
         errorMessage: { type: String, default: null }
       },
+      analysisRunId: { type: String, default: null, index: true },
+      analysisMode: {
+        type: String,
+        enum: ['civicfix', 'vision', 'comprehensive', null],
+        default: null
+      },
+      processingStartedAt: { type: Date, default: null },
       analyzedAt: { type: Date, default: null },
       errorMessage: { type: String, default: null }
     }

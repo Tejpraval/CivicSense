@@ -17,8 +17,11 @@ app.use(helmet({
 // Enable CORS
 app.use(cors());
 
-// Serve uploaded static files
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+const { protect } = require('./middleware/auth');
+const { getLegacyReportImage } = require('./controllers/reportController');
+
+// Authenticated legacy report image serving (JWT + Report RBAC protected, no public static exposure)
+app.get('/uploads/reports/:filename', protect, getLegacyReportImage);
 
 // Express rate limiting for API protection
 const limiter = rateLimit({
