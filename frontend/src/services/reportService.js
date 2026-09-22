@@ -92,15 +92,18 @@ export const reportService = {
   /**
    * Request AI analysis for a report
    * Contract: POST /api/reports/:id/analyze
+   * @param {string} id - Report ID
+   * @param {string} [analysisType='civicfix'] - 'vision' | 'civicfix' | 'comprehensive'
    */
-  async analyzeReport(id) {
+  async analyzeReport(id, analysisType = 'civicfix') {
     if (isMockMode()) {
-      const response = await mockAnalyzeReport(id);
+      const response = await mockAnalyzeReport(id, analysisType);
       return response.data.report;
     }
 
     const response = await request(`/reports/${id}/analyze`, {
-      method: 'POST'
+      method: 'POST',
+      body: JSON.stringify({ analysisType })
     });
 
     return response.data.report;
