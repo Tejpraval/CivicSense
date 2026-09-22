@@ -22,3 +22,13 @@ CANONICAL_CATEGORIES = [
 ]
 
 PROMPT_VERSION = "classification-v1"
+
+# Vision AI Configuration (Selected primary: llava:7b; Documented fallback candidate: qwen2.5vl:7b)
+VISION_MODEL = os.getenv("VISION_MODEL", "llava:7b")
+VISION_TEMPERATURE = float(os.getenv("VISION_TEMPERATURE", "0.1"))
+VISION_TOP_P = float(os.getenv("VISION_TOP_P", "0.9"))
+VISION_SEED = int(os.getenv("VISION_SEED", "42"))
+VISION_NUM_PREDICT = int(os.getenv("VISION_NUM_PREDICT", "768"))
+VISION_TIMEOUT_SECONDS = int(os.getenv("VISION_TIMEOUT_SECONDS", "45"))
+VISION_PROMPT_VERSION = "vision-v1"
+VISION_ALLOWED_CATEGORIES = CANONICAL_CATEGORIES + ["other"]

@@ -5,8 +5,7 @@ Orchestrates model inference using OllamaClient and Vignesh's evaluated prompt t
 Enforces strict category validation, JSON parsing, and confidence scoring.
 """
 
-from typing import Dict, Any, Optional
-from evaluation.clients.ollama_client import OllamaClient
+from api.clients.ollama_client import ProductionOllamaClient as OllamaClient
 from evaluation.prompts.classification_prompts import SYSTEM_PROMPT, build_evaluation_prompt
 from api.config import OLLAMA_BASE_URL, OLLAMA_MODEL, PROMPT_VERSION
 from api.schemas import ClassificationRequest, ClassificationAnalysis

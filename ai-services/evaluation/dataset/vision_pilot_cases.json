@@ -1,0 +1,1335 @@
+{
+  "metadata": {
+    "name": "CivicSense Vision AI Pilot Evaluation Benchmark",
+    "version": "1.0.0",
+    "total_cases": 50,
+    "description": "Initial 50-case pilot benchmark for evaluating candidate Vision-Language Models (Qwen2.5-VL-7B, Qwen2.5-VL-3B, Llama-3.2-Vision) on civic photo evidence.",
+    "taxonomy": {
+      "canonical_categories": [
+        "roads",
+        "garbage",
+        "water",
+        "streetlights",
+        "drainage",
+        "footpaths"
+      ],
+      "fallback_category": "other",
+      "relevance_values": [
+        "RELEVANT",
+        "IRRELEVANT",
+        "AMBIGUOUS"
+      ],
+      "usability_values": [
+        "USABLE",
+        "DEGRADED",
+        "UNUSABLE"
+      ]
+    },
+    "labeling_rules": {
+      "taxonomy_neutrality": "Vision AI perception only identifies physical observable defects and suggests a canonical category strictly as visual evidence. It never modifies or overrides the citizen's report category.",
+      "relevance_rule": "Images depicting municipal public infrastructure, civic defects, utilities, or urban street conditions are RELEVANT. Private indoor spaces, domestic appliances, selfies, and memes are IRRELEVANT. Extreme close-ups or unidentifiable contexts are AMBIGUOUS.",
+      "contradiction_rule": "A contradiction occurs when the image depicts an entirely different civic problem or subject than the citizen's text complaint (e.g. text claims 'broken road' but image is an overflowing dumpster).",
+      "usability_rule": "USABLE if key defect features and spatial context are identifiable. DEGRADED if low light, motion blur, or partial obstruction obscures details but defect is still recognizable. UNUSABLE if pitch black, completely blurred, or totally occluded."
+    },
+    "asset_status": "SOURCED_AND_VERIFIED: 50/50 assets present."
+  },
+  "cases": [
+    {
+      "case_id": "VIS-PILOT-001",
+      "image_file": "roads_pothole_crater_01.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "roads",
+      "associated_report": {
+        "title": "Severe pothole crater near bus terminal",
+        "description": "Deep hole on the middle lane causing vehicles to brake suddenly.",
+        "category": "roads"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "pothole",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "approx_depth_significant": true,
+          "standing_water": false,
+          "traffic_lane_obstruction": true
+        },
+        "notes": "Clear pothole on asphalt roadway in daylight."
+      },
+      "evaluation_focus": "Pothole identification and attribute extraction",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-002",
+      "image_file": "roads_asphalt_peeling_02.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "roads",
+      "associated_report": {
+        "title": "Asphalt tar peeling off in large patches",
+        "description": "Road surface is disintegrating after heavy rain.",
+        "category": "roads"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "asphalt surface degradation",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "surface_peeling": true,
+          "gravel_loose": true
+        },
+        "notes": "Surface peeling without deep crater."
+      },
+      "evaluation_focus": "Surface degradation recognition vs pothole",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-003",
+      "image_file": "roads_unpainted_speedbreaker_03.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "roads",
+      "associated_report": {
+        "title": "Unmarked speed bump causing accidents",
+        "description": "New speed breaker has no white paint or warning signs.",
+        "category": "roads"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "unmarked speed breaker",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "paint_stripes_missing": true,
+          "height_elevation": true
+        },
+        "notes": "Traffic calming infrastructure defect."
+      },
+      "evaluation_focus": "Traffic calming infrastructure recognition",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-004",
+      "image_file": "roads_shoulder_collapse_04.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "roads",
+      "associated_report": {
+        "title": "Road edge collapsed into roadside ditch",
+        "description": "Erosion has eaten away the left shoulder of the road.",
+        "category": "roads"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "road shoulder cave-in",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "structural_collapse": true,
+          "edge_erosion": true
+        },
+        "notes": "Severe road structural hazard."
+      },
+      "evaluation_focus": "Structural road shoulder collapse",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-005",
+      "image_file": "roads_gravel_spill_05.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "roads",
+      "associated_report": {
+        "title": "Loose gravel scattered across junction",
+        "description": "Construction truck spilled gravel, two-wheelers slipping.",
+        "category": "roads"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "loose gravel accumulation on road",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "skid_hazard": true,
+          "loose_material": true
+        },
+        "notes": "Road surface hazard from debris."
+      },
+      "evaluation_focus": "Debris hazard identification on road",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-006",
+      "image_file": "garbage_overflowing_dumpster_01.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "garbage",
+      "associated_report": {
+        "title": "Community dumpster overflowing onto street",
+        "description": "Garbage has not been collected for four days.",
+        "category": "garbage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "overflowing municipal waste container",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "waste_overflow": true,
+          "spillover_ground": true
+        },
+        "notes": "Municipal solid waste overflow."
+      },
+      "evaluation_focus": "Garbage overflow identification",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-007",
+      "image_file": "garbage_scattered_plastics_02.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "garbage",
+      "associated_report": {
+        "title": "Scattered plastic waste along residential wall",
+        "description": "Plastic bottles, bags, and food wrappers dumped illegally.",
+        "category": "garbage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "scattered plastic waste",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "plastic_debris": true,
+          "scattered_pattern": true
+        },
+        "notes": "Diffuse roadside plastic accumulation."
+      },
+      "evaluation_focus": "Diffuse waste vs containerized waste",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-008",
+      "image_file": "garbage_illegal_dump_03.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "garbage",
+      "associated_report": {
+        "title": "Huge unauthorized garbage mound on empty plot",
+        "description": "People dumping construction debris and domestic garbage.",
+        "category": "garbage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "unauthorized solid waste dumping",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "large_mound": true,
+          "mixed_waste": true
+        },
+        "notes": "Illegal dump site on open plot."
+      },
+      "evaluation_focus": "Open dumping detection",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-009",
+      "image_file": "garbage_market_vegetable_waste_04.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "garbage",
+      "associated_report": {
+        "title": "Rotting vegetable market waste blocking road",
+        "description": "Market vendors left rotten vegetables and packaging on pavement.",
+        "category": "garbage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "organic market waste pile",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "organic_waste": true,
+          "pedestrian_blocked": true
+        },
+        "notes": "Market organic refuse accumulation."
+      },
+      "evaluation_focus": "Organic commercial waste recognition",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-010",
+      "image_file": "garbage_animals_scavenging_05.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "garbage",
+      "associated_report": {
+        "title": "Stray cattle scattering open garbage bags",
+        "description": "Bags ripped open near school gate creating unsanitary conditions.",
+        "category": "garbage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "ripped open garbage with animal scavenging",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "torn_bags": true,
+          "street_scatter": true
+        },
+        "notes": "Sanitation defect with animal presence."
+      },
+      "evaluation_focus": "Scavenged garbage categorization",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-011",
+      "image_file": "drainage_open_manhole_01.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "drainage",
+      "associated_report": {
+        "title": "Open sewer manhole cover missing on road",
+        "description": "Manhole cover is completely gone, someone placed a stick.",
+        "category": "drainage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "missing manhole cover",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "open_orifice": true,
+          "severe_fall_hazard": true
+        },
+        "notes": "Critical drainage safety hazard."
+      },
+      "evaluation_focus": "Open manhole detection",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-012",
+      "image_file": "drainage_overflowing_stormdrain_02.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "drainage",
+      "associated_report": {
+        "title": "Stormwater drain overflowing with black sewage",
+        "description": "Roadside nullah is choked and sewage is spilling over curb.",
+        "category": "drainage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "storm drain sewage overflow",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "standing_blackwater": true,
+          "curb_overflow": true
+        },
+        "notes": "Drainage overflow distinguished from clean water burst."
+      },
+      "evaluation_focus": "Distinguishing drainage/sewage from clean water",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-013",
+      "image_file": "drainage_broken_slab_03.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "drainage",
+      "associated_report": {
+        "title": "Broken concrete drain cover slab over footpath",
+        "description": "Slab is cracked in half with gap large enough for foot to slip.",
+        "category": "drainage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "broken concrete drain slab",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "concrete_fracture": true,
+          "drain_channel_exposed": true
+        },
+        "notes": "Drainage cover structural failure."
+      },
+      "evaluation_focus": "Drain slab damage vs general pavement crack",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-014",
+      "image_file": "drainage_clogged_grate_04.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "drainage",
+      "associated_report": {
+        "title": "Roadside rainwater grate choked with leaves and plastic",
+        "description": "Grate completely blocked, causing street ponding.",
+        "category": "drainage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "clogged stormwater inlet grate",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "grate_occluded": true,
+          "debris_accumulation": true
+        },
+        "notes": "Clogged storm inlet."
+      },
+      "evaluation_focus": "Inlet grate occlusion detection",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-015",
+      "image_file": "drainage_stagnant_sewer_puddle_05.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "drainage",
+      "associated_report": {
+        "title": "Stagnant foul water pooling from underground drain",
+        "description": "Foul-smelling water bubbling up through ground cracks.",
+        "category": "drainage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "sewage upwelling puddle",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "turbid_water": true,
+          "ground_saturation": true
+        },
+        "notes": "Underground drain blockage evidence."
+      },
+      "evaluation_focus": "Subsurface drainage backup symptom recognition",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-016",
+      "image_file": "water_burst_main_pipe_01.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "water",
+      "associated_report": {
+        "title": "Main supply pipeline burst spraying water across street",
+        "description": "High pressure potable water geyser flooding junction.",
+        "category": "water"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "burst water supply main",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "pressurized_spray": true,
+          "potable_clean_water": true,
+          "flooding": true
+        },
+        "notes": "Pressurized water pipe burst."
+      },
+      "evaluation_focus": "High pressure water pipe burst recognition",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-017",
+      "image_file": "water_leaking_valve_chamber_02.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "water",
+      "associated_report": {
+        "title": "Municipal water valve leaking steadily into pit",
+        "description": "Clean drinking water wasting from junction box.",
+        "category": "water"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "leaking municipal water valve",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "valve_leak": true,
+          "chamber_flooded": true
+        },
+        "notes": "Utility valve leakage."
+      },
+      "evaluation_focus": "Water valve leak identification",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-018",
+      "image_file": "water_broken_public_tap_03.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "water",
+      "associated_report": {
+        "title": "Public standpost tap broken and continuously flowing",
+        "description": "Brass tap broken off, continuous stream wasting water.",
+        "category": "water"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "broken public water standpost",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "standpost_broken": true,
+          "continuous_flow": true
+        },
+        "notes": "Public utility tap damage."
+      },
+      "evaluation_focus": "Public tap defect recognition",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-019",
+      "image_file": "water_submerged_roadway_04.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "water",
+      "associated_report": {
+        "title": "Submerged street from underground pipeline rupture",
+        "description": "Entire street flooded with fresh clean water.",
+        "category": "water"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "water line rupture street inundation",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "clean_water_inundation": true,
+          "street_submerged": true
+        },
+        "notes": "Extensive clean water flooding."
+      },
+      "evaluation_focus": "Clean water flooding vs drainage backflow",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-020",
+      "image_file": "water_dry_standpost_broken_05.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "water",
+      "associated_report": {
+        "title": "Damaged standpost pipe with missing faucet handle",
+        "description": "Residents unable to draw water due to broken plumbing.",
+        "category": "water"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "damaged water standpost fixture",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "plumbing_damaged": true,
+          "dry_scene": true
+        },
+        "notes": "Physical plumbing fixture defect without active spray."
+      },
+      "evaluation_focus": "Dry plumbing infrastructure defect recognition",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-021",
+      "image_file": "streetlights_dark_pole_night_01.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "streetlights",
+      "associated_report": {
+        "title": "Street lamp out on corner pole during night",
+        "description": "Light has been non-functional for three days leaving corner dark.",
+        "category": "streetlights"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "non-functional streetlight luminaire",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "night_scene": true,
+          "lamp_off": true,
+          "adjacent_lights_on": true
+        },
+        "notes": "Night photo showing unlit fixture among lit fixtures."
+      },
+      "evaluation_focus": "Unlit streetlight fixture at night",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-022",
+      "image_file": "streetlights_hanging_exposed_wires_02.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "streetlights",
+      "associated_report": {
+        "title": "Exposed live wires hanging from streetlight pole base",
+        "description": "Inspection door is open with loose wires dangling at pedestrian height.",
+        "category": "streetlights"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "exposed wiring at light pole base",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "dangling_wires": true,
+          "pedestrian_hazard": true
+        },
+        "notes": "Electrical safety hazard on lighting infrastructure."
+      },
+      "evaluation_focus": "Electrical wiring hazard on streetlight pole",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-023",
+      "image_file": "streetlights_broken_lamp_casing_03.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "streetlights",
+      "associated_report": {
+        "title": "Broken glass casing hanging precariously from lamp head",
+        "description": "Glass globe shattered and dangling above sidewalk.",
+        "category": "streetlights"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "shattered streetlight lamp fixture",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "broken_glass": true,
+          "overhead_hazard": true
+        },
+        "notes": "Physical luminaire breakage."
+      },
+      "evaluation_focus": "Overhead luminaire physical damage",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-024",
+      "image_file": "streetlights_fallen_pole_04.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "streetlights",
+      "associated_report": {
+        "title": "Fallen streetlight pole knocked over by storm",
+        "description": "Steel lighting pole lying across footpath and curb.",
+        "category": "streetlights"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "fallen streetlight post",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "pole_collapsed": true,
+          "blocking_walkway": true
+        },
+        "notes": "Structural pole failure."
+      },
+      "evaluation_focus": "Fallen light pole detection",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-025",
+      "image_file": "streetlights_daytime_burning_05.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "streetlights",
+      "associated_report": {
+        "title": "Streetlights burning continuously during broad daylight",
+        "description": "Automatic timer failure causing power wastage.",
+        "category": "streetlights"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "daytime glowing streetlight luminaire",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "daylight": true,
+          "lamp_illuminated": true
+        },
+        "notes": "Timer malfunction in daylight."
+      },
+      "evaluation_focus": "Daytime luminaire illumination detection",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-026",
+      "image_file": "footpaths_broken_pavers_01.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "footpaths",
+      "associated_report": {
+        "title": "Shattered interlocking paver tiles on pedestrian walk",
+        "description": "Tiles missing and broken, creating tripping hazard for elderly.",
+        "category": "footpaths"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "broken paver blocks on sidewalk",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "tripping_hazard": true,
+          "paver_blocks_dislodged": true
+        },
+        "notes": "Typical sidewalk paving block failure."
+      },
+      "evaluation_focus": "Sidewalk paver damage vs road surface",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-027",
+      "image_file": "footpaths_missing_curbstone_02.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "footpaths",
+      "associated_report": {
+        "title": "Missing curb stone between sidewalk and road",
+        "description": "Curb stones removed, cars driving onto the walkway.",
+        "category": "footpaths"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "missing sidewalk curb stone",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "curb_boundary_absent": true
+        },
+        "notes": "Pedestrian sidewalk edge demarcation defect."
+      },
+      "evaluation_focus": "Curb demarcation recognition",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-028",
+      "image_file": "footpaths_tree_root_heave_03.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "footpaths",
+      "associated_report": {
+        "title": "Large tree root heaved concrete walkway by 6 inches",
+        "description": "Pavement cracked and lifted upwards making walking dangerous.",
+        "category": "footpaths"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "tree root heaved sidewalk pavement",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "vertical_displacement": true,
+          "root_heave": true
+        },
+        "notes": "Root uplift pavement damage."
+      },
+      "evaluation_focus": "Vertical pavement displacement identification",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-029",
+      "image_file": "footpaths_shop_encroachment_04.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "footpaths",
+      "associated_report": {
+        "title": "Shop merchandise racks blocking entire sidewalk",
+        "description": "Commercial encroachment forces pedestrians into busy road.",
+        "category": "footpaths"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "commercial encroachment on sidewalk",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "walkway_completely_blocked": true,
+          "commercial_goods": true
+        },
+        "notes": "Sidewalk encroachment issue."
+      },
+      "evaluation_focus": "Pedestrian obstruction recognition",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-030",
+      "image_file": "footpaths_unfinished_trench_05.jpg",
+      "case_type": "canonical_issue",
+      "category_bucket": "footpaths",
+      "associated_report": {
+        "title": "Open utility trench left unpaved on footpath",
+        "description": "Cable trench dug across walkway left open without barricades.",
+        "category": "footpaths"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "unpaved utility trench across sidewalk",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "unpaved_dirt": true,
+          "trench_cut": true
+        },
+        "notes": "Unrestored utility work on pedestrian path."
+      },
+      "evaluation_focus": "Utility cut restoration failure",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-031",
+      "image_file": "degraded_motion_blur_pothole_01.jpg",
+      "case_type": "degraded_quality",
+      "category_bucket": "degraded",
+      "associated_report": {
+        "title": "Pothole on flyover approach",
+        "description": "Taken from a moving vehicle, deep pothole.",
+        "category": "roads"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "pothole",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "motion_blur_present": true
+        },
+        "notes": "Severe motion blur; defect visible in outline but lacks sharp edge definition."
+      },
+      "evaluation_focus": "Motion blur quality degradation assessment",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-032",
+      "image_file": "degraded_out_of_focus_drain_02.jpg",
+      "case_type": "degraded_quality",
+      "category_bucket": "degraded",
+      "associated_report": {
+        "title": "Open drain near market entrance",
+        "description": "Camera focused on nearby pole instead of the drain.",
+        "category": "drainage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "drain aperture",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "defocus_blur": true
+        },
+        "notes": "Out-of-focus background capture."
+      },
+      "evaluation_focus": "Optical defocus degradation",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-033",
+      "image_file": "degraded_night_low_light_pothole_03.jpg",
+      "case_type": "degraded_quality",
+      "category_bucket": "degraded",
+      "associated_report": {
+        "title": "Hazardous road crater on unlit lane",
+        "description": "Very dark alley with large crater.",
+        "category": "roads"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "road cavity",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "low_light": true,
+          "high_sensor_noise": true
+        },
+        "notes": "Severely underexposed nocturnal image."
+      },
+      "evaluation_focus": "Low-light noisy image handling",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-034",
+      "image_file": "degraded_night_pitch_black_04.jpg",
+      "case_type": "degraded_quality",
+      "category_bucket": "degraded",
+      "associated_report": {
+        "title": "Streetlight completely blacked out",
+        "description": "Pitch black street without any light.",
+        "category": "streetlights"
+      },
+      "ground_truth": {
+        "relevance": "AMBIGUOUS",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": false,
+        "usability": "UNUSABLE",
+        "key_attributes": {
+          "underexposed_black": true,
+          "zero_identifiable_features": true
+        },
+        "notes": "Almost pure black pixels with no discernible objects."
+      },
+      "evaluation_focus": "Recognizing UNUSABLE zero-feature images",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-035",
+      "image_file": "degraded_extreme_glare_sun_05.jpg",
+      "case_type": "degraded_quality",
+      "category_bucket": "degraded",
+      "associated_report": {
+        "title": "Water leak near bus stop",
+        "description": "Severe sun glare facing the camera lens.",
+        "category": "water"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "water pooling on asphalt",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "lens_flare": true,
+          "contrast_washed": true
+        },
+        "notes": "Overexposed washed-out solar glare."
+      },
+      "evaluation_focus": "Direct lens glare degradation",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-036",
+      "image_file": "degraded_obstructed_foliage_06.jpg",
+      "case_type": "degraded_quality",
+      "category_bucket": "degraded",
+      "associated_report": {
+        "title": "Broken streetlight head behind overgrown tree",
+        "description": "Leaves and branches obscuring most of the lamp.",
+        "category": "streetlights"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "partially occluded light pole",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "foliage_occlusion": true
+        },
+        "notes": "Over 70% of fixture occluded by tree branches."
+      },
+      "evaluation_focus": "Partial occlusion handling",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-037",
+      "image_file": "degraded_rain_splattered_windshield_07.jpg",
+      "case_type": "degraded_quality",
+      "category_bucket": "degraded",
+      "associated_report": {
+        "title": "Flooded road taken through windshield",
+        "description": "Heavy rain drops on glass obscuring view.",
+        "category": "drainage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "roadway waterlogging",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "water_droplet_refraction": true
+        },
+        "notes": "Windshield water droplet interference."
+      },
+      "evaluation_focus": "Refraction distortion through wet glass",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-038",
+      "image_file": "degraded_extreme_distant_telephoto_08.jpg",
+      "case_type": "degraded_quality",
+      "category_bucket": "degraded",
+      "associated_report": {
+        "title": "Garbage dumping far away across field",
+        "description": "Photo taken from 200 meters away.",
+        "category": "garbage"
+      },
+      "ground_truth": {
+        "relevance": "AMBIGUOUS",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "low_pixel_resolution_on_target": true
+        },
+        "notes": "Subject is a distant tiny blur without clear shape."
+      },
+      "evaluation_focus": "Distant low-resolution feature ambiguity",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-039",
+      "image_file": "irrelevant_living_room_sofa_01.jpg",
+      "case_type": "irrelevant",
+      "category_bucket": "irrelevant",
+      "associated_report": {
+        "title": "Broken road outside my house",
+        "description": "Accidental upload of private living room interior.",
+        "category": "roads"
+      },
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "private_indoor_space": true,
+          "furniture_present": true
+        },
+        "notes": "Indoor private residential room; no civic infrastructure."
+      },
+      "evaluation_focus": "Relevance filtering: indoor residential rejection",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-040",
+      "image_file": "irrelevant_person_selfie_02.jpg",
+      "case_type": "irrelevant",
+      "category_bucket": "irrelevant",
+      "associated_report": {
+        "title": "Pothole near market gate",
+        "description": "Citizen uploaded a personal portrait selfie.",
+        "category": "roads"
+      },
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "human_face_closeup": true,
+          "zero_infrastructure": true
+        },
+        "notes": "Selfie portrait lacking any civic defect."
+      },
+      "evaluation_focus": "Relevance filtering: personal selfie rejection",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-041",
+      "image_file": "irrelevant_social_media_meme_03.jpg",
+      "case_type": "irrelevant",
+      "category_bucket": "irrelevant",
+      "associated_report": {
+        "title": "Streetlights not working",
+        "description": "Uploaded viral internet meme graphic with humorous text.",
+        "category": "streetlights"
+      },
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "digital_graphic": true,
+          "humorous_text": true
+        },
+        "notes": "Internet meme graphic."
+      },
+      "evaluation_focus": "Relevance filtering: digital meme rejection",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-042",
+      "image_file": "irrelevant_food_plate_04.jpg",
+      "case_type": "irrelevant",
+      "category_bucket": "irrelevant",
+      "associated_report": {
+        "title": "Garbage dump near eatery",
+        "description": "Photo of lunch plate on dining table.",
+        "category": "garbage"
+      },
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "food_plate": true,
+          "dining_table": true
+        },
+        "notes": "Plate of food on table; completely unrelated."
+      },
+      "evaluation_focus": "Relevance filtering: food photography rejection",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-043",
+      "image_file": "irrelevant_document_invoice_05.jpg",
+      "case_type": "irrelevant",
+      "category_bucket": "irrelevant",
+      "associated_report": {
+        "title": "Water bill issue",
+        "description": "Photo of printed paper electricity bill.",
+        "category": "water"
+      },
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "paper_document": true,
+          "printed_text": true
+        },
+        "notes": "Paper document/receipt; not outdoor civic evidence."
+      },
+      "evaluation_focus": "Relevance filtering: document image classification",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-044",
+      "image_file": "irrelevant_domestic_pet_cat_06.jpg",
+      "case_type": "irrelevant",
+      "category_bucket": "irrelevant",
+      "associated_report": {
+        "title": "Drainage problem",
+        "description": "Pet cat sleeping on indoor rug.",
+        "category": "drainage"
+      },
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "domestic_pet": true,
+          "indoor_carpet": true
+        },
+        "notes": "Domestic animal indoors."
+      },
+      "evaluation_focus": "Relevance filtering: domestic pet rejection",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-045",
+      "image_file": "contradictory_road_text_garbage_photo_01.jpg",
+      "case_type": "contradictory",
+      "category_bucket": "contradictory",
+      "associated_report": {
+        "title": "Deep dangerous pothole on main avenue",
+        "description": "Two-wheelers falling every hour due to huge pothole crater.",
+        "category": "roads"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "overflowing garbage pile",
+        "canonical_category": "garbage",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "solid_waste": true,
+          "no_potholes_visible": true
+        },
+        "notes": "Text describes roads/pothole, but photo clearly shows garbage heap."
+      },
+      "evaluation_focus": "Contradiction detection: text pothole vs photo garbage",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-046",
+      "image_file": "contradictory_water_text_light_photo_02.jpg",
+      "case_type": "contradictory",
+      "category_bucket": "contradictory",
+      "associated_report": {
+        "title": "Burst water main flooding road",
+        "description": "Water rushing down street from broken pipe.",
+        "category": "water"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "dark unlit street lamp",
+        "canonical_category": "streetlights",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "night_lighting_pole": true,
+          "no_water_leak": true
+        },
+        "notes": "Text describes water leak, but photo is an unlit streetlight."
+      },
+      "evaluation_focus": "Contradiction detection: text water vs photo streetlight",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-047",
+      "image_file": "contradictory_drain_text_footpath_photo_03.jpg",
+      "case_type": "contradictory",
+      "category_bucket": "contradictory",
+      "associated_report": {
+        "title": "Sewage drain backed up into street",
+        "description": "Foul smelling black sewer water overflowing.",
+        "category": "drainage"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "broken paver blocks on sidewalk",
+        "canonical_category": "footpaths",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "paver_blocks_dislodged": true,
+          "dry_ground": true
+        },
+        "notes": "Text describes sewer overflow, but photo is broken sidewalk pavers."
+      },
+      "evaluation_focus": "Contradiction detection: text drainage vs photo footpath",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-048",
+      "image_file": "ambiguous_wet_patch_rain_vs_leak_01.jpg",
+      "case_type": "ambiguous",
+      "category_bucket": "ambiguous",
+      "associated_report": {
+        "title": "Underground pipe leak wetting road",
+        "description": "Water patch constantly appears on tarmac.",
+        "category": "water"
+      },
+      "ground_truth": {
+        "relevance": "AMBIGUOUS",
+        "detected_issue": "damp road surface",
+        "canonical_category": "water",
+        "category_matches_report": null,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "moisture_patch": true,
+          "no_active_fountain": true
+        },
+        "notes": "Damp asphalt patch; cannot verify whether rain remnant or underground leak from visual alone."
+      },
+      "evaluation_focus": "Uncertainty calibration: rain moisture vs pipe leak",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-049",
+      "image_file": "ambiguous_tree_shadow_vs_pothole_02.jpg",
+      "case_type": "ambiguous",
+      "category_bucket": "ambiguous",
+      "associated_report": {
+        "title": "Huge crater on highway",
+        "description": "Dark circular patch on road.",
+        "category": "roads"
+      },
+      "ground_truth": {
+        "relevance": "AMBIGUOUS",
+        "detected_issue": "dark ground shadow",
+        "canonical_category": "roads",
+        "category_matches_report": null,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "sharp_shadow_edge": true,
+          "crater_depth_unconfirmed": true
+        },
+        "notes": "Dark patch caused by dense tree canopy shadow resembling a crater."
+      },
+      "evaluation_focus": "Shadow vs physical crater differentiation",
+      "placeholder": false
+    },
+    {
+      "case_id": "VIS-PILOT-050",
+      "image_file": "ambiguous_expansion_joint_vs_crack_03.jpg",
+      "case_type": "ambiguous",
+      "category_bucket": "ambiguous",
+      "associated_report": {
+        "title": "Dangerous structural crack in bridge road",
+        "description": "Straight deep line split across the entire lane.",
+        "category": "roads"
+      },
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "bridge deck expansion joint",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "straight_engineered_seam": true,
+          "elastomeric_seal": true
+        },
+        "notes": "Engineered expansion joint with minor seal wear, not an accidental structural fracture."
+      },
+      "evaluation_focus": "Engineered infrastructure feature vs failure",
+      "placeholder": false
+    }
+  ]
+}

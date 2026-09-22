@@ -200,10 +200,52 @@ const reportSchema = new mongoose.Schema(
           analyzedAt: { type: Date, default: null }
         }
       },
+      vision: {
+        status: {
+          type: String,
+          enum: ['not_analyzed', 'processing', 'completed', 'failed'],
+          default: 'not_analyzed',
+          index: true
+        },
+        summary: { type: String, default: null },
+        relevance: {
+          type: String,
+          enum: ['RELEVANT', 'IRRELEVANT', 'AMBIGUOUS', null],
+          default: null
+        },
+        detectedIssue: { type: String, default: null },
+        suggestedCategory: { type: String, default: null },
+        categoryMatchesReport: { type: Boolean, default: null },
+        contradictionDetected: { type: Boolean, default: false },
+        contradictionReason: { type: String, default: null },
+        attributes: [{
+          name: { type: String },
+          value: { type: mongoose.Schema.Types.Mixed },
+          confidence: { type: Number }
+        }],
+        quality: {
+          usability: {
+            type: String,
+            enum: ['USABLE', 'DEGRADED', 'UNUSABLE', null],
+            default: null
+          },
+          isBlurry: { type: Boolean, default: false },
+          isLowLight: { type: Boolean, default: false },
+          isObstructed: { type: Boolean, default: false },
+          qualityNotes: { type: String, default: null }
+        },
+        confidence: { type: Number, default: null },
+        uncertaintyNotes: { type: String, default: null },
+        model: { type: String, default: null },
+        promptVersion: { type: String, default: null },
+        analyzedAt: { type: Date, default: null },
+        errorMessage: { type: String, default: null }
+      },
       analyzedAt: { type: Date, default: null },
       errorMessage: { type: String, default: null }
     }
   },
+
   {
     timestamps: true
   }

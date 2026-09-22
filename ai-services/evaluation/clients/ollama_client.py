@@ -91,10 +91,12 @@ class OllamaClient:
         system_prompt: Optional[str] = None,
         format_type: str = "json",
         options: Optional[Dict[str, Any]] = None,
+        images: Optional[List[str]] = None,
     ) -> GenerationResult:
         """
         Submits a non-streaming generation request to Ollama /api/generate.
         Captures wall-clock latency, token usage, and handles network or parse failures.
+        Supports optional multimodal images list (base64-encoded strings).
         """
         endpoint = f"{self.base_url}/api/generate"
         payload = {
@@ -106,6 +108,8 @@ class OllamaClient:
         }
         if system_prompt:
             payload["system"] = system_prompt
+        if images:
+            payload["images"] = images
 
         start_time = time.perf_counter()
         try:
@@ -159,3 +163,25 @@ class OllamaClient:
                 latency_ms=round(duration_ms, 2),
                 error_message=f"Unexpected client exception: {str(e)}",
             )
+
+    def generate_vision(
+        self,
+        model: str,
+        prompt: str,
+        images: List[str],
+        system_prompt: Optional[str] = None,
+        format_type: str = "json",
+        options: Optional[Dict[str, Any]] = None,
+    ) -> GenerationResult:
+        """
+        Multimodal vision generation helper.
+        Submits prompt alongside one or more base64-encoded images to Ollama.
+        """
+        return self.generate(
+            model=model,
+            prompt=prompt,
+            system_prompt=system_prompt,
+            format_type=format_type,
+            options=options,
+            images=images,
+        )
