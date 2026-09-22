@@ -57,7 +57,7 @@ export default function AiAnalysisSection({
   );
 
   return (
-    <div className="card ai-analysis-section" style={{ marginTop: '2rem', padding: '2rem' }}>
+    <div className="card ai-analysis-section" style={{ marginTop: '2rem' }}>
       {/* Top Header */}
       <div
         style={{
@@ -119,7 +119,7 @@ export default function AiAnalysisSection({
         </div>
 
         {/* 3 Explicit Analysis Actions (Always accessible in header) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div className="ai-header-actions">
           {/* Action 1: Comprehensive */}
           <Button
             variant="primary"
@@ -337,13 +337,7 @@ export default function AiAnalysisSection({
             </p>
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-              gap: '1.25rem'
-            }}
-          >
+          <div className="ai-mode-cards-grid">
             {/* Card 1: Comprehensive Analysis (Recommended) */}
             <div
               style={{
@@ -663,7 +657,7 @@ export default function AiAnalysisSection({
                       Integrity & Ambiguity Checks
                     </span>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                    <div className="integrity-checks-grid">
                       <CheckItem
                         label="Previous Complaint"
                         flag={civicfix.complaintUnderstanding?.previousComplaintMentioned}
@@ -1118,15 +1112,7 @@ function StagedAnalysisLoading({ activeAnalysisType }) {
   ];
 
   return (
-    <div
-      style={{
-        padding: '2.5rem 1.5rem',
-        backgroundColor: 'var(--color-surface-muted, #f8fafc)',
-        borderRadius: 'var(--radius-lg, 12px)',
-        border: '1px solid var(--color-border)',
-        marginTop: '1rem'
-      }}
-    >
+    <div className="staged-loading-container">
       <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
         <div
           style={{
@@ -1207,17 +1193,13 @@ function StagedAnalysisLoading({ activeAnalysisType }) {
 
               <div style={{ flex: 1 }}>
                 <div
+                  className="staged-step-header"
                   style={{
-                    fontSize: 'var(--font-size-sm)',
-                    fontWeight: 700,
                     color: isActive
                       ? 'var(--color-primary)'
                       : isDone
                       ? 'var(--color-text-primary)'
-                      : 'var(--color-text-muted)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem'
+                      : 'var(--color-text-muted)'
                   }}
                 >
                   <span>{s.title}</span>

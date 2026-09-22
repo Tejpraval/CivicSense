@@ -35,6 +35,17 @@ export default function ReportDetail() {
   const [analysisError, setAnalysisError] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
 
+  useEffect(() => {
+    if (!selectedImage) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedImage(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedImage]);
+
   const fetchReport = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -341,19 +352,13 @@ export default function ReportDetail() {
 
       {/* Photo Evidence Gallery */}
       {report.images && report.images.length > 0 && (
-        <div className="card" style={{ padding: '1.75rem', marginBottom: '2rem' }}>
+        <div className="card photo-evidence-card">
           <h3 style={{ fontSize: 'var(--font-size-lg)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <ImageIcon size={18} style={{ color: 'var(--color-primary)' }} />
             <span>Photo Evidence ({report.images.length})</span>
           </h3>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-              gap: '1rem'
-            }}
-          >
+          <div className="photo-evidence-grid">
             {report.images.map((img, idx) => (
               <div
                 key={idx}
@@ -377,6 +382,7 @@ export default function ReportDetail() {
                     cursor: 'pointer',
                     textAlign: 'left'
                   }}
+                  aria-label={`View full-size photo: ${img.originalName || `Evidence photo ${idx + 1}`}`}
                   title="Click to view full-size image"
                 >
                   <AuthenticatedImage
@@ -418,29 +424,11 @@ export default function ReportDetail() {
           role="dialog"
           aria-modal="true"
           aria-label="Full-size evidence preview"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.75)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: '1.5rem',
-            backdropFilter: 'blur(4px)'
-          }}
+          className="vision-modal-overlay"
           onClick={() => setSelectedImage(null)}
         >
           <div
-            style={{
-              position: 'relative',
-              maxWidth: '90vw',
-              maxHeight: '90vh',
-              backgroundColor: 'var(--color-surface, #ffffff)',
-              borderRadius: 'var(--radius-lg, 0.75rem)',
-              overflow: 'hidden',
-              boxShadow: 'var(--shadow-xl, 0 20px 25px -5px rgba(0,0,0,0.3))'
-            }}
+            className="vision-modal-content"
             onClick={(e) => e.stopPropagation()}
           >
             <div
@@ -450,37 +438,42 @@ export default function ReportDetail() {
                 justifyContent: 'space-between',
                 padding: '0.75rem 1rem',
                 borderBottom: '1px solid var(--color-border, #e2e8f0)',
-                backgroundColor: 'var(--color-surface-muted, #f8fafc)'
+                backgroundColor: 'var(--color-surface-muted, #f8fafc)',
+                gap: '0.75rem'
               }}
             >
-              <span style={{ fontSize: 'var(--font-size-sm, 0.875rem)', fontWeight: 600, color: 'var(--color-text, #1e293b)' }}>
+              <span
+                style={{
+                  fontSize: 'var(--font-size-sm, 0.875rem)',
+                  fontWeight: 600,
+                  color: 'var(--color-text, #1e293b)',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  maxWidth: 'calc(100% - 48px)'
+                }}
+                title={selectedImage.name}
+              >
                 {selectedImage.name}
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedImage(null)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: 'var(--color-text-secondary, #64748b)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  padding: '0.25rem'
-                }}
+                className="vision-modal-close-btn"
+                aria-label="Close image preview"
                 title="Close"
               >
                 <X size={20} />
               </button>
             </div>
-            <div style={{ padding: '0.5rem', display: 'flex', justifyContent: 'center', backgroundColor: '#000000' }}>
+            <div style={{ padding: '0.5rem', display: 'flex', justifyContent: 'center', alignItems: 'center', backgroundColor: '#000000', overflow: 'hidden' }}>
               <AuthenticatedImage
                 src={selectedImage.url}
                 reportId={report._id}
                 alt={selectedImage.name}
                 style={{
-                  maxWidth: '85vw',
-                  maxHeight: '75vh',
+                  maxWidth: '100%',
+                  maxHeight: 'calc(80vh - 60px)',
                   objectFit: 'contain',
                   display: 'block'
                 }}
