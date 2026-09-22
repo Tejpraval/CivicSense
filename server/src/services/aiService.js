@@ -194,7 +194,8 @@ const analyzeReportVision = async (report) => {
     throw err;
   }
 
-  const uploadDir = path.resolve(__dirname, '../../uploads/reports');
+  const privateUploadDir = path.resolve(__dirname, '../../uploads/private/reports');
+  const legacyUploadDir = path.resolve(__dirname, '../../uploads/reports');
   const allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp'];
   const maxSizeBytes = 5 * 1024 * 1024; // 5 MB
 
@@ -206,18 +207,23 @@ const analyzeReportVision = async (report) => {
 
     // Sanitize and safely resolve path against uploadDir to prevent path traversal
     const filename = path.basename(img.url);
-    const safePath = path.resolve(uploadDir, filename);
+    let safePath = path.resolve(privateUploadDir, filename);
 
-    if (!safePath.startsWith(uploadDir)) {
+    if (!safePath.startsWith(privateUploadDir)) {
       const secErr = new Error('Invalid image path: Path traversal detected');
       secErr.statusCode = 400;
       throw secErr;
     }
 
     if (!fs.existsSync(safePath)) {
-      const notFoundErr = new Error(`Report image file not found on server: ${filename}`);
-      notFoundErr.statusCode = 400;
-      throw notFoundErr;
+      const legacyPath = path.resolve(legacyUploadDir, filename);
+      if (legacyPath.startsWith(legacyUploadDir) && fs.existsSync(legacyPath)) {
+        safePath = legacyPath;
+      } else {
+        const notFoundErr = new Error(`Report image file not found on server: ${filename}`);
+        notFoundErr.statusCode = 400;
+        throw notFoundErr;
+      }
     }
 
     const ext = path.extname(safePath).toLowerCase();
@@ -271,7 +277,7 @@ const analyzeReportVision = async (report) => {
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s timeout for VLM inference
+  const timeoutId = setTimeout(() => controller.abort(), 32000); // 32s timeout for VLM inference
 
   try {
     const response = await fetch(endpoint, {
@@ -300,7 +306,7 @@ const analyzeReportVision = async (report) => {
   } catch (error) {
     clearTimeout(timeoutId);
     if (error.name === 'AbortError') {
-      const timeoutErr = new Error('Vision AI perception request timed out after 45 seconds');
+      const timeoutErr = new Error('Vision AI perception request timed out after 32 seconds');
       timeoutErr.statusCode = 504;
       throw timeoutErr;
     }

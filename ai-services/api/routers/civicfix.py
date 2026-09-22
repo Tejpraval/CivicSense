@@ -95,10 +95,21 @@ async def analyze_report(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"AI Output Validation Error: {str(val_err)}"
         )
+    except TimeoutError as time_err:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail=f"CivicFix Service Timeout: {str(time_err)}"
+        )
     except RuntimeError as run_err:
+        err_str = str(run_err)
+        if "timed out" in err_str.lower() or "timeout" in err_str.lower():
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail=f"CivicFix Service Timeout: {err_str}"
+            )
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"AI Service Error: {str(run_err)}"
+            detail=f"AI Service Error: {err_str}"
         )
     except Exception as err:
         raise HTTPException(
