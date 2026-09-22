@@ -121,7 +121,7 @@ export const mockGetReportById = async (id) => {
   };
 };
 
-export const mockAnalyzeReport = async (id) => {
+export const mockAnalyzeReport = async (id, analysisType = 'civicfix') => {
   await delay(600);
   const reports = getMockReports();
   const index = reports.findIndex(r => r._id === id || r.referenceId === id);
@@ -133,88 +133,143 @@ export const mockAnalyzeReport = async (id) => {
   }
 
   const report = reports[index];
+  const now = new Date().toISOString();
 
-  // Populate mock AI metadata strictly mirroring Express & CivicFix schema
-  report.aiMetadata = {
+  const mockVisionData = {
     status: 'completed',
-    classification: {
+    runId: `mock-vis-${Date.now()}`,
+    isStale: false,
+    summary: `Visual analysis confirms observable physical characteristics consistent with ${report.category}. Surface defect and surroundings clearly visible.`,
+    relevance: 'RELEVANT',
+    detectedIssue: report.title || 'Observable infrastructure condition',
+    suggestedCategory: report.category,
+    categoryMatchesReport: true,
+    contradictionDetected: false,
+    contradictionReason: null,
+    attributes: [
+      { name: 'defect_type', value: report.category, confidence: 0.92 },
+      { name: 'visibility', value: 'High contrast daylight', confidence: 0.95 },
+      { name: 'hazard_level', value: 'Medium', confidence: 0.86 }
+    ],
+    quality: {
+      usability: 'USABLE',
+      isBlurry: false,
+      isLowLight: false,
+      isObstructed: false,
+      qualityNotes: 'Image clarity is adequate for visual feature identification.'
+    },
+    confidence: 0.91,
+    uncertaintyNotes: null,
+    model: 'llava:7b',
+    promptVersion: 'vision-v1',
+    analyzedAt: now,
+    errorMessage: null
+  };
+
+  const mockCivicfixData = {
+    isStale: false,
+    recommendation: 'PROCEED',
+    finalReason: 'Location and issue description are sufficiently verified for dispatch.',
+    category: report.category,
+    complaintUnderstanding: {
+      categoryHint: report.category,
+      summary: report.title,
+      location: report.location?.address || 'Reported Location',
+      issue: report.description,
+      previousComplaintMentioned: false,
+      previousComplaintUnresolved: false,
+      missingInformation: [],
+      ambiguityDetected: false,
+      unsupportedClaimDetected: false
+    },
+    boundary: {
+      status: 'WITHIN_SCOPE',
+      action: 'CONTINUE',
+      reason: 'Within civic jurisdiction',
+      allowRag: true
+    },
+    retrieval: {
+      workflowDocument: `${report.category}_standard_operating_procedure.md`,
+      score: 0.89
+    },
+    evidenceAssessment: {
+      sufficiency: 'SUFFICIENT',
+      missingInformation: [],
+      conflictingInformation: [],
+      evidenceSupported: true,
+      rationale: 'Detailed description and physical location provided.'
+    },
+    evidenceGuard: {
+      applied: false,
+      reason: 'Consistent evidence assessment',
+      originalSufficiency: 'SUFFICIENT',
+      finalSufficiency: 'SUFFICIENT'
+    },
+    decision: {
+      action: 'PROCEED',
+      rationale: 'All checks passed and evidence is sufficient'
+    },
+    decisionGuard: {
+      applied: false,
+      reason: 'Consistent decision',
+      originalAction: 'PROCEED',
+      finalAction: 'PROCEED'
+    },
+    taxonomyMapping: {
+      civicfixCategory: report.category,
+      civicSenseCategory: report.category,
+      isExactMatch: true
+    },
+    executionMetadata: {
+      model: 'llama3.2:3b',
+      pipelineVersion: '1.0.0',
+      latencyMs: 320,
+      visualEvidenceMode: analysisType === 'comprehensive' ? 'consumed' : 'text_only',
+      analyzedAt: now
+    }
+  };
+
+  report.aiMetadata = report.aiMetadata || {};
+  report.aiMetadata.status = 'completed';
+  report.aiMetadata.analysisMode = analysisType;
+  report.aiMetadata.analyzedAt = now;
+  report.aiMetadata.errorMessage = null;
+
+  if (analysisType === 'vision') {
+    report.aiMetadata.vision = mockVisionData;
+    if (report.aiMetadata.civicfix) {
+      report.aiMetadata.civicfix.isStale = true;
+    }
+  } else if (analysisType === 'comprehensive') {
+    report.aiMetadata.vision = mockVisionData;
+    report.aiMetadata.civicfix = mockCivicfixData;
+    report.aiMetadata.classification = {
       category: report.category,
       confidence: 0.94,
       normalizedDescription: report.description,
       attributes: {},
       model: 'llama3.2:3b',
       promptVersion: 'civicfix-v1'
-    },
-    civicfix: {
-      recommendation: 'PROCEED',
-      finalReason: 'Location and issue description are sufficiently verified for dispatch.',
+    };
+  } else {
+    // default: civicfix
+    report.aiMetadata.civicfix = mockCivicfixData;
+    report.aiMetadata.classification = {
       category: report.category,
-      complaintUnderstanding: {
-        categoryHint: report.category,
-        summary: report.title,
-        location: report.location?.address || 'Reported Location',
-        issue: report.description,
-        previousComplaintMentioned: false,
-        previousComplaintUnresolved: false,
-        missingInformation: [],
-        ambiguityDetected: false,
-        unsupportedClaimDetected: false
-      },
-      boundary: {
-        status: 'WITHIN_SCOPE',
-        action: 'CONTINUE',
-        reason: 'Within civic jurisdiction',
-        allowRag: true
-      },
-      retrieval: {
-        workflowDocument: `${report.category}_standard_operating_procedure.md`,
-        score: 0.89
-      },
-      evidenceAssessment: {
-        sufficiency: 'SUFFICIENT',
-        missingInformation: [],
-        conflictingInformation: [],
-        evidenceSupported: true,
-        rationale: 'Detailed description and physical location provided.'
-      },
-      evidenceGuard: {
-        applied: false,
-        reason: 'Consistent evidence assessment',
-        originalSufficiency: 'SUFFICIENT',
-        finalSufficiency: 'SUFFICIENT'
-      },
-      decision: {
-        action: 'PROCEED',
-        rationale: 'All checks passed and evidence is sufficient'
-      },
-      decisionGuard: {
-        applied: false,
-        reason: 'Consistent decision',
-        originalAction: 'PROCEED',
-        finalAction: 'PROCEED'
-      },
-      taxonomyMapping: {
-        civicfixCategory: report.category,
-        civicSenseCategory: report.category,
-        isExactMatch: true
-      },
-      executionMetadata: {
-        model: 'llama3.2:3b',
-        pipelineVersion: '1.0.0',
-        latencyMs: 320,
-        analyzedAt: new Date().toISOString()
-      }
-    },
-    analyzedAt: new Date().toISOString(),
-    errorMessage: null
-  };
+      confidence: 0.94,
+      normalizedDescription: report.description,
+      attributes: {},
+      model: 'llama3.2:3b',
+      promptVersion: 'civicfix-v1'
+    };
+  }
 
   reports[index] = report;
   saveMockReports(reports);
 
   return {
     success: true,
-    message: 'Report AI analysis completed successfully (Mock Mode)',
+    message: `Report AI analysis (${analysisType}) completed successfully (Mock Mode)`,
     data: {
       report
     }

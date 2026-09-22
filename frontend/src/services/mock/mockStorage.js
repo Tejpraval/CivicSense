@@ -22,6 +22,22 @@ const INITIAL_MOCK_REPORTS = [
       }
     },
     status: 'in_progress',
+    images: [
+      {
+        url: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23334155"/><circle cx="300" cy="200" r="90" fill="%231e293b"/><path d="M230 180 Q270 150 330 170 T380 210 Q320 240 260 220 Z" fill="%230f172a"/><text x="300" y="350" font-size="16" fill="%23f8fafc" text-anchor="middle" font-weight="bold" font-family="sans-serif">POTHOLE ASPHALT DAMAGE - FIELD EVIDENCE</text></svg>',
+        originalName: 'pothole_asphalt_damage_01.jpg',
+        mimeType: 'image/jpeg',
+        size: 248100,
+        uploadedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
+      },
+      {
+        url: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23475569"/><rect x="150" y="120" width="300" height="160" rx="10" fill="%231e293b"/><text x="300" y="210" font-size="16" fill="%23f8fafc" text-anchor="middle" font-weight="bold" font-family="sans-serif">WIDE ANGLE METRO GATE PERSPECTIVE</text></svg>',
+        originalName: 'metro_station_approach_02.jpg',
+        mimeType: 'image/jpeg',
+        size: 195400,
+        uploadedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
+      }
+    ],
     createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
   },
   {

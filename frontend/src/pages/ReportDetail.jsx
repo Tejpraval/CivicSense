@@ -31,6 +31,7 @@ export default function ReportDetail() {
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [activeAnalysisType, setActiveAnalysisType] = useState(null);
   const [analysisError, setAnalysisError] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
 
@@ -52,18 +53,20 @@ export default function ReportDetail() {
     fetchReport();
   }, [fetchReport]);
 
-  const handleAnalyze = async () => {
+  const handleAnalyze = async (analysisType = 'comprehensive') => {
     if (isAnalyzing || !report?._id) return;
     setIsAnalyzing(true);
+    setActiveAnalysisType(analysisType);
     setAnalysisError(null);
     try {
-      const updatedReport = await reportService.analyzeReport(report._id);
+      const updatedReport = await reportService.analyzeReport(report._id, analysisType);
       setReport(updatedReport);
     } catch (err) {
-      console.error('Failed to analyze report with AI', err);
+      console.error(`Failed to analyze report with AI (${analysisType})`, err);
       setAnalysisError(err);
     } finally {
       setIsAnalyzing(false);
+      setActiveAnalysisType(null);
     }
   };
 
@@ -487,12 +490,14 @@ export default function ReportDetail() {
         </div>
       )}
 
-      {/* CivicFix AI Analysis Section */}
+      {/* CivicFix & Vision AI Analysis Section */}
       <AiAnalysisSection
         report={report}
         isAnalyzing={isAnalyzing}
+        activeAnalysisType={activeAnalysisType}
         analysisError={analysisError}
         onAnalyze={handleAnalyze}
+        onImageClick={(img) => setSelectedImage(img)}
       />
     </div>
   );

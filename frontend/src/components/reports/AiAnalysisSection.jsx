@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { getAiStatusMeta } from '../../constants/aiStatus';
 import AiRecommendationBadge from '../common/AiRecommendationBadge';
 import CategoryBadge from '../common/CategoryBadge';
 import Button from '../common/Button';
 import ErrorAlert from '../common/ErrorAlert';
 import LoadingSpinner from '../common/LoadingSpinner';
+import VisionAnalysisSection from './VisionAnalysisSection';
 import {
   Sparkles,
   ShieldCheck,
@@ -12,28 +13,48 @@ import {
   CheckCircle2,
   FileText,
   Layers,
-  Cpu,
   Clock,
   ArrowRight,
-  RefreshCw,
   SearchCheck,
-  AlertCircle
+  AlertCircle,
+  AlertTriangle,
+  Eye
 } from 'lucide-react';
 
 export default function AiAnalysisSection({
   report,
   isAnalyzing,
+  activeAnalysisType = 'comprehensive',
   analysisError,
-  onAnalyze
+  onAnalyze,
+  onImageClick = null
 }) {
   const aiMetadata = report?.aiMetadata;
   const statusKey = aiMetadata?.status || 'not_analyzed';
   const statusMeta = getAiStatusMeta(statusKey);
   const civicfix = aiMetadata?.civicfix;
+  const vision = aiMetadata?.vision;
+  const analysisMode = aiMetadata?.analysisMode;
 
-  const isCompleted = statusKey === 'completed' && Boolean(civicfix);
+  const hasCivicfix = Boolean(civicfix && civicfix.recommendation);
+  const hasVision = Boolean(vision && (vision.status === 'completed' || vision.status === 'failed'));
   const isFailed = statusKey === 'failed' || Boolean(analysisError);
-  const isNotAnalyzed = statusKey === 'not_analyzed' && !isAnalyzing && !isFailed;
+  const isNotAnalyzed = statusKey === 'not_analyzed' && !isAnalyzing && !isFailed && !hasVision && !hasCivicfix;
+  const hasImages = Boolean(report?.images && report?.images.length > 0);
+
+  // Failure & Degradation state detection
+  const isDegraded = civicfix?.executionMetadata?.visualEvidenceMode === 'degraded_text_only' ||
+    (vision?.status === 'failed' && hasCivicfix);
+
+  // Existing contradiction fields detection:
+  // - vision.contradictionDetected
+  // - civicfix.complaintUnderstanding.unsupportedClaimDetected
+  // - civicfix.evidenceAssessment.conflictingInformation
+  const hasContradiction = Boolean(
+    vision?.contradictionDetected ||
+    civicfix?.complaintUnderstanding?.unsupportedClaimDetected ||
+    (civicfix?.evidenceAssessment?.conflictingInformation && civicfix.evidenceAssessment.conflictingInformation.length > 0)
+  );
 
   return (
     <div className="card ai-analysis-section" style={{ marginTop: '2rem', padding: '2rem' }}>
@@ -52,8 +73,8 @@ export default function AiAnalysisSection({
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <div
             style={{
-              width: '36px',
-              height: '36px',
+              width: '38px',
+              height: '38px',
               borderRadius: 'var(--radius-md)',
               backgroundColor: 'var(--color-primary-light)',
               color: 'var(--color-primary)',
@@ -66,46 +87,77 @@ export default function AiAnalysisSection({
             <Sparkles size={20} />
           </div>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
               <h2 style={{ fontSize: 'var(--font-size-xl)', fontWeight: 800, margin: 0 }}>
-                AI Analysis
+                AI Analysis & Decision Intelligence
               </h2>
               <span className={`badge badge-${statusMeta.badgeVariant}`}>
                 {statusMeta.label}
               </span>
+              {analysisMode && (
+                <span
+                  style={{
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.04em',
+                    padding: '0.2rem 0.55rem',
+                    borderRadius: 'var(--radius-sm)',
+                    backgroundColor: 'var(--color-surface-muted)',
+                    color: 'var(--color-text-secondary)',
+                    border: '1px solid var(--color-border)'
+                  }}
+                >
+                  Mode: {analysisMode === 'comprehensive' ? 'Comprehensive' : analysisMode === 'vision' ? 'Vision Perception' : 'CivicFix Workflow'}
+                </span>
+              )}
             </div>
             <p className="text-xs text-muted" style={{ margin: '0.2rem 0 0 0' }}>
-              CivicFix Multi-Agent Issue Intelligence & Decision Support
+              Multi-Agent Perception & Policy Decision Support (Desktop Operational Review)
             </p>
           </div>
         </div>
 
-        {/* Action Button: Analyze / Re-analyze */}
-        <div>
-          {isCompleted ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onAnalyze}
-              loading={isAnalyzing}
-              disabled={isAnalyzing}
-              icon={RefreshCw}
-              title="Re-run CivicFix evaluation on this report"
-            >
-              Re-analyze
-            </Button>
-          ) : (
-            <Button
-              variant="primary"
-              size="md"
-              onClick={onAnalyze}
-              loading={isAnalyzing}
-              disabled={isAnalyzing}
-              icon={Sparkles}
-            >
-              {isAnalyzing ? 'Analyzing report...' : 'Analyze with AI'}
-            </Button>
-          )}
+        {/* 3 Explicit Analysis Actions (Always accessible in header) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          {/* Action 1: Comprehensive */}
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => onAnalyze('comprehensive')}
+            loading={isAnalyzing && activeAnalysisType === 'comprehensive'}
+            disabled={isAnalyzing}
+            icon={Sparkles}
+            title="Comprehensive Analysis: Visual evidence + CivicFix workflow analysis"
+          >
+            Comprehensive
+          </Button>
+
+          {/* Action 2: Vision Evidence */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onAnalyze('vision')}
+            loading={isAnalyzing && activeAnalysisType === 'vision'}
+            disabled={isAnalyzing || !hasImages}
+            icon={Eye}
+            title={hasImages ? 'Vision: Visual evidence analysis' : 'Report contains no image evidence'}
+          >
+            Vision Evidence
+          </Button>
+
+          {/* Action 3: CivicFix Workflow */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onAnalyze('civicfix')}
+            loading={isAnalyzing && activeAnalysisType === 'civicfix'}
+            disabled={isAnalyzing}
+            icon={FileText}
+            title="CivicFix: Text/policy workflow analysis"
+          >
+            CivicFix Workflow
+          </Button>
         </div>
       </div>
 
@@ -113,7 +165,7 @@ export default function AiAnalysisSection({
       <div
         style={{
           marginTop: '1.25rem',
-          marginBottom: '1.5rem',
+          marginBottom: '1rem',
           padding: '0.875rem 1.25rem',
           borderRadius: 'var(--radius-md)',
           backgroundColor: '#f8fafc',
@@ -130,83 +182,347 @@ export default function AiAnalysisSection({
         />
         <div style={{ fontSize: 'var(--font-size-sm)', lineHeight: 1.5 }}>
           <strong style={{ color: 'var(--color-text-primary)', display: 'block', marginBottom: '0.2rem' }}>
-            AI Recommendation — Human Review Required
+            AI Intelligence — Human Review Required
           </strong>
           <span style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-xs)' }}>
-            CivicFix results provide automated decision-support intelligence for municipal authorities.
+            CivicSense AI outputs provide automated perception and decision-support intelligence for municipal authorities.
             AI classification and recommendations do <strong>not</strong> replace human discretion, alter citizen-submitted data, or automatically change official report status.
           </span>
         </div>
       </div>
 
-      {/* STATE B: Actively Analyzing */}
-      {isAnalyzing && (
-        <div style={{ padding: '3rem 1rem', textAlign: 'center' }}>
-          <LoadingSpinner text="Evaluating report with CivicFix Multi-Agent pipeline..." size={32} />
-          <p className="text-xs text-muted" style={{ marginTop: '0.75rem' }}>
-            Executing complaint understanding, boundary checks, SOP retrieval, evidence assessment, and guard validations.
-          </p>
+      {/* Distinction Explainer Bar */}
+      <div
+        style={{
+          padding: '0.5rem 0.85rem',
+          backgroundColor: 'var(--color-surface-muted, #f8fafc)',
+          borderRadius: 'var(--radius-sm)',
+          border: '1px solid var(--color-border)',
+          marginBottom: '1.25rem',
+          fontSize: '0.75rem',
+          color: 'var(--color-text-muted)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '1.25rem',
+          flexWrap: 'wrap'
+        }}
+      >
+        <div>
+          <strong style={{ color: 'var(--color-text-secondary)' }}>Vision: </strong>
+          <span>Visual evidence analysis</span>
+        </div>
+        <div>
+          <strong style={{ color: 'var(--color-text-secondary)' }}>CivicFix: </strong>
+          <span>Text/policy workflow analysis</span>
+        </div>
+        <div>
+          <strong style={{ color: 'var(--color-primary)' }}>Comprehensive: </strong>
+          <span>Visual evidence + CivicFix workflow analysis</span>
+        </div>
+      </div>
+
+      {/* Graceful Degradation Warning Banner */}
+      {isDegraded && (
+        <div
+          role="status"
+          style={{
+            marginBottom: '1.25rem',
+            padding: '0.85rem 1.25rem',
+            borderRadius: 'var(--radius-md)',
+            backgroundColor: '#fffbeb',
+            border: '1px solid #fde68a',
+            borderLeft: '4px solid #d97706',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '0.75rem'
+          }}
+        >
+          <AlertTriangle size={18} style={{ color: '#d97706', flexShrink: 0, marginTop: '2px' }} />
+          <div style={{ fontSize: 'var(--font-size-sm)' }}>
+            <strong style={{ color: '#92400e', display: 'block', marginBottom: '0.15rem' }}>
+              Comprehensive Mode Note: Visual Analysis Degraded
+            </strong>
+            <span style={{ color: '#78350f', fontSize: 'var(--font-size-xs)', lineHeight: 1.5 }}>
+              Visual evidence analysis encountered an issue or could not process attached photos. The system safely and automatically degraded to resilient text-only CivicFix workflow analysis. Citizen report data remains complete.
+            </span>
+          </div>
         </div>
       )}
 
-      {/* STATE D & E: Failed or Error Alert */}
-      {!isAnalyzing && isFailed && (
+      {/* Contradiction Warning Alert */}
+      {hasContradiction && (
+        <div
+          role="alert"
+          style={{
+            marginBottom: '1.25rem',
+            padding: '1rem 1.25rem',
+            borderRadius: 'var(--radius-md)',
+            backgroundColor: '#fffbeb',
+            border: '1px solid #fcd34d',
+            borderLeft: '5px solid #d97706',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '0.75rem'
+          }}
+        >
+          <AlertTriangle size={20} style={{ color: '#d97706', flexShrink: 0, marginTop: '2px' }} />
+          <div style={{ flex: 1, fontSize: 'var(--font-size-sm)' }}>
+            <strong style={{ color: '#92400e', display: 'block', fontSize: 'var(--font-size-base)', marginBottom: '0.2rem' }}>
+              Potential Discrepancy / Contradiction Flagged — Human Review Required
+            </strong>
+            <div style={{ color: '#78350f', fontSize: 'var(--font-size-xs)', lineHeight: 1.5 }}>
+              {vision?.contradictionDetected && (
+                <p style={{ margin: '0 0 0.35rem 0' }}>
+                  <strong>Visual Evidence Contradiction:</strong> {vision.contradictionReason || 'Observable visual features contradict the reported issue description.'}
+                </p>
+              )}
+              {civicfix?.complaintUnderstanding?.unsupportedClaimDetected && (
+                <p style={{ margin: '0 0 0.35rem 0' }}>
+                  <strong>Complaint Integrity:</strong> Citizen complaint contains unsupported claims or physical description discrepancies.
+                </p>
+              )}
+              {civicfix?.evidenceAssessment?.conflictingInformation && civicfix.evidenceAssessment.conflictingInformation.length > 0 && (
+                <p style={{ margin: '0 0 0.35rem 0' }}>
+                  <strong>Conflicting Information:</strong> {civicfix.evidenceAssessment.conflictingInformation.join(', ')}
+                </p>
+              )}
+            </div>
+            <div
+              style={{
+                marginTop: '0.4rem',
+                fontSize: '0.75rem',
+                color: '#92400e',
+                fontWeight: 600,
+                backgroundColor: 'rgba(255, 255, 255, 0.7)',
+                padding: '0.35rem 0.6rem',
+                borderRadius: 'var(--radius-sm)',
+                display: 'inline-block'
+              }}
+            >
+              ⚠ <strong>Policy Rule:</strong> The report has NOT been automatically rejected. Official municipal review is required to resolve this discrepancy.
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* STATE B: Actively Analyzing (Staged Sequential Process) */}
+      {isAnalyzing && (
+        <StagedAnalysisLoading activeAnalysisType={activeAnalysisType} />
+      )}
+
+      {/* STATE D: Overall Pipeline Error (Neither Vision nor Civicfix could run) */}
+      {!isAnalyzing && isFailed && !hasVision && !hasCivicfix && (
         <div style={{ marginTop: '1rem' }}>
           <ErrorAlert
             message="AI analysis could not be completed"
             details={
               analysisError?.message ||
               aiMetadata?.errorMessage ||
-              'CivicFix processing failed or timed out. Authorities may review the report directly.'
+              'Processing failed or timed out. Authorities may review the report directly.'
             }
-            onRetry={onAnalyze}
+            onRetry={() => onAnalyze('comprehensive')}
           />
         </div>
       )}
 
-      {/* STATE A: Not Analyzed */}
+      {/* STATE A: Not Analyzed (Selection Cards for 3 Modes) */}
       {isNotAnalyzed && (
-        <div
-          style={{
-            padding: '2.5rem 1.5rem',
-            textAlign: 'center',
-            backgroundColor: 'var(--color-surface-muted)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px dashed var(--color-border)'
-          }}
-        >
-          <Cpu size={32} style={{ color: 'var(--color-text-muted)', marginBottom: '0.75rem' }} />
-          <h3 style={{ fontSize: 'var(--font-size-base)', fontWeight: 700, marginBottom: '0.35rem' }}>
-            AI analysis has not been run yet.
-          </h3>
-          <p className="text-xs text-muted" style={{ maxWidth: '520px', margin: '0 auto 1.5rem auto' }}>
-            Click below to generate a multi-agent evaluation including boundary validation, standard operating procedure (SOP) retrieval, and dispatch readiness.
-          </p>
-          <Button
-            variant="primary"
-            size="md"
-            onClick={onAnalyze}
-            loading={isAnalyzing}
-            disabled={isAnalyzing}
-            icon={Sparkles}
+        <div style={{ marginTop: '1rem' }}>
+          <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+            <h3 style={{ fontSize: 'var(--font-size-base)', fontWeight: 700, marginBottom: '0.35rem' }}>
+              Choose Analysis Mode to Evaluate Report
+            </h3>
+            <p className="text-xs text-muted" style={{ maxWidth: '560px', margin: '0 auto' }}>
+              Select a specialized intelligence pipeline. Comprehensive analysis evaluates both photographic evidence and civic workflow policies.
+            </p>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+              gap: '1.25rem'
+            }}
           >
-            Analyze with AI
-          </Button>
+            {/* Card 1: Comprehensive Analysis (Recommended) */}
+            <div
+              style={{
+                border: '2px solid var(--color-primary)',
+                borderRadius: 'var(--radius-md)',
+                padding: '1.5rem',
+                backgroundColor: 'var(--color-surface)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                position: 'relative',
+                boxShadow: 'var(--shadow-sm)'
+              }}
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '-10px',
+                  right: '16px',
+                  backgroundColor: 'var(--color-primary)',
+                  color: '#ffffff',
+                  fontSize: '0.65rem',
+                  fontWeight: 800,
+                  textTransform: 'uppercase',
+                  padding: '2px 8px',
+                  borderRadius: 'var(--radius-full)',
+                  letterSpacing: '0.05em'
+                }}
+              >
+                Recommended
+              </div>
+
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                  <Sparkles size={18} style={{ color: 'var(--color-primary)' }} />
+                  <h4 style={{ fontSize: 'var(--font-size-sm)', fontWeight: 800, margin: 0 }}>
+                    Comprehensive Analysis
+                  </h4>
+                </div>
+                <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-primary)', marginBottom: '0.5rem' }}>
+                  Visual evidence + CivicFix workflow analysis
+                </div>
+                <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', lineHeight: 1.5, margin: 0 }}>
+                  Sequentially analyzes photo evidence, normalizes perceptions, and executes CivicFix policy reasoning with SOP retrieval.
+                </p>
+              </div>
+
+              <div style={{ marginTop: '1.25rem' }}>
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => onAnalyze('comprehensive')}
+                  loading={isAnalyzing}
+                  disabled={isAnalyzing}
+                  icon={Sparkles}
+                  style={{ width: '100%' }}
+                >
+                  Run Comprehensive
+                </Button>
+              </div>
+            </div>
+
+            {/* Card 2: Vision Evidence Only */}
+            <div
+              style={{
+                border: '1px solid var(--color-border)',
+                borderRadius: 'var(--radius-md)',
+                padding: '1.5rem',
+                backgroundColor: 'var(--color-surface)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between'
+              }}
+            >
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                  <Eye size={18} style={{ color: '#059669' }} />
+                  <h4 style={{ fontSize: 'var(--font-size-sm)', fontWeight: 800, margin: 0 }}>
+                    Analyze Vision Evidence
+                  </h4>
+                </div>
+                <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#059669', marginBottom: '0.5rem' }}>
+                  Visual evidence analysis
+                </div>
+                <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', lineHeight: 1.5, margin: 0 }}>
+                  Extracts visual summary, observable physical attributes, defect classification, and image quality metrics without dispatch decisions.
+                </p>
+              </div>
+
+              <div style={{ marginTop: '1.25rem' }}>
+                <Button
+                  variant="outline"
+                  size="md"
+                  onClick={() => onAnalyze('vision')}
+                  loading={isAnalyzing}
+                  disabled={isAnalyzing || !hasImages}
+                  icon={Eye}
+                  style={{ width: '100%' }}
+                  title={hasImages ? 'Analyze visual evidence' : 'Report contains no image evidence'}
+                >
+                  {hasImages ? 'Analyze Vision' : 'No Images Available'}
+                </Button>
+                {!hasImages && (
+                  <span className="text-xs text-muted" style={{ display: 'block', textAlign: 'center', marginTop: '0.35rem', fontSize: '0.7rem' }}>
+                    Requires uploaded photo evidence
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Card 3: CivicFix Workflow Only */}
+            <div
+              style={{
+                border: '1px solid var(--color-border)',
+                borderRadius: 'var(--radius-md)',
+                padding: '1.5rem',
+                backgroundColor: 'var(--color-surface)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between'
+              }}
+            >
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                  <FileText size={18} style={{ color: 'var(--color-primary)' }} />
+                  <h4 style={{ fontSize: 'var(--font-size-sm)', fontWeight: 800, margin: 0 }}>
+                    CivicFix Workflow Analysis
+                  </h4>
+                </div>
+                <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-primary)', marginBottom: '0.5rem' }}>
+                  Text/policy workflow analysis
+                </div>
+                <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', lineHeight: 1.5, margin: 0 }}>
+                  Performs jurisdiction boundary checks, municipal standard operating procedure (SOP) retrieval, and dispatch readiness evaluation.
+                </p>
+              </div>
+
+              <div style={{ marginTop: '1.25rem' }}>
+                <Button
+                  variant="outline"
+                  size="md"
+                  onClick={() => onAnalyze('civicfix')}
+                  loading={isAnalyzing}
+                  disabled={isAnalyzing}
+                  icon={FileText}
+                  style={{ width: '100%' }}
+                >
+                  Run CivicFix
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
-      {/* STATE C & F: Completed Analysis Display */}
-      {!isAnalyzing && isCompleted && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          {/* Executive Recommendation & Taxonomy Card */}
-          <div
-            style={{
-              backgroundColor: 'var(--color-surface-muted)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '1.5rem'
-            }}
-          >
+      {/* STATE C: Completed Intelligence (Vision Perception and/or CivicFix Workflow) */}
+      {!isAnalyzing && (hasVision || hasCivicfix) && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginTop: '1rem' }}>
+          {/* 1. Vision Perception Section (if vision analyzed or comprehensive) */}
+          {hasVision && (
+            <VisionAnalysisSection
+              report={report}
+              visionData={vision}
+              onImageClick={onImageClick}
+            />
+          )}
+
+          {/* 2. CivicFix Multi-Agent Decision Intelligence (if civicfix analyzed or comprehensive) */}
+          {hasCivicfix && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              {/* Executive Recommendation & Taxonomy Card */}
+              <div
+                style={{
+                  backgroundColor: 'var(--color-surface-muted)',
+                  border: '1px solid var(--color-border)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '1.5rem'
+                }}
+              >
             <div
               style={{
                 display: 'flex',
@@ -699,6 +1015,8 @@ export default function AiAnalysisSection({
           </div>
         </div>
       )}
+        </div>
+      )}
     </div>
   );
 }
@@ -731,6 +1049,221 @@ function CheckItem({ label, flag, positiveWhenFalse = false, truthyLabel = 'Yes'
       <strong style={{ color: isHealthy ? 'var(--color-text-primary)' : '#92400e' }}>
         {flag ? truthyLabel : falsyLabel}
       </strong>
+    </div>
+  );
+}
+
+/**
+ * StagedAnalysisLoading Component
+ * Communicates the staged process of the sequential comprehensive pipeline:
+ * Step 1 — Analyzing evidence images
+ * Step 2 — Normalizing visual evidence
+ * Step 3 — Running CivicFix workflow analysis
+ * Note: Clearly framed as a UI staged indicator based on known sequential workflow.
+ */
+function StagedAnalysisLoading({ activeAnalysisType }) {
+  const [currentStep, setCurrentStep] = useState(1);
+
+  useEffect(() => {
+    if (activeAnalysisType !== 'comprehensive') return;
+
+    const timer1 = setTimeout(() => setCurrentStep(2), 1800);
+    const timer2 = setTimeout(() => setCurrentStep(3), 3600);
+
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+    };
+  }, [activeAnalysisType]);
+
+  if (activeAnalysisType === 'vision') {
+    return (
+      <div style={{ padding: '3rem 1.5rem', textAlign: 'center' }}>
+        <LoadingSpinner text="Analyzing photo evidence with Vision AI perception model (llava:7b)..." size={32} />
+        <p className="text-xs text-muted" style={{ marginTop: '0.75rem' }}>
+          Extracting visual summary, observable physical attributes, defect classification, and image usability metrics.
+        </p>
+      </div>
+    );
+  }
+
+  if (activeAnalysisType === 'civicfix') {
+    return (
+      <div style={{ padding: '3rem 1.5rem', textAlign: 'center' }}>
+        <LoadingSpinner text="Evaluating report with CivicFix Multi-Agent pipeline..." size={32} />
+        <p className="text-xs text-muted" style={{ marginTop: '0.75rem' }}>
+          Executing complaint understanding, boundary validation, SOP retrieval, evidence assessment, and guardrails.
+        </p>
+      </div>
+    );
+  }
+
+  // Comprehensive staged process
+  const STAGES = [
+    {
+      step: 1,
+      title: 'Step 1 — Analyzing evidence images',
+      desc: 'Extracting visual summary, detected defects, and image quality metrics'
+    },
+    {
+      step: 2,
+      title: 'Step 2 — Normalizing visual evidence',
+      desc: 'Structuring perceptual observations and category alignment for workflow engine'
+    },
+    {
+      step: 3,
+      title: 'Step 3 — Running CivicFix workflow analysis',
+      desc: 'Retrieving SOPs, evaluating jurisdiction boundaries, and synthesizing dispatch recommendation'
+    }
+  ];
+
+  return (
+    <div
+      style={{
+        padding: '2.5rem 1.5rem',
+        backgroundColor: 'var(--color-surface-muted, #f8fafc)',
+        borderRadius: 'var(--radius-lg, 12px)',
+        border: '1px solid var(--color-border)',
+        marginTop: '1rem'
+      }}
+    >
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            padding: '0.35rem 0.85rem',
+            borderRadius: 'var(--radius-full, 9999px)',
+            backgroundColor: 'var(--color-primary-light)',
+            color: 'var(--color-primary)',
+            fontSize: 'var(--font-size-xs, 0.75rem)',
+            fontWeight: 700,
+            marginBottom: '0.75rem'
+          }}
+        >
+          <Sparkles size={14} />
+          <span>Sequential Comprehensive Pipeline</span>
+        </div>
+        <h3 style={{ fontSize: 'var(--font-size-lg, 1.125rem)', fontWeight: 800, margin: '0 0 0.35rem 0' }}>
+          Comprehensive AI Analysis in Progress
+        </h3>
+        <p className="text-xs text-muted" style={{ maxWidth: '560px', margin: '0 auto' }}>
+          Executing sequential multi-stage evaluation (Vision Perception → Evidence Normalization → CivicFix Policy Workflow).
+        </p>
+      </div>
+
+      {/* Sequential Stages List */}
+      <div style={{ maxWidth: '580px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        {STAGES.map((s) => {
+          const isDone = currentStep > s.step;
+          const isActive = currentStep === s.step;
+
+          return (
+            <div
+              key={s.step}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '1rem',
+                padding: '1rem 1.25rem',
+                borderRadius: 'var(--radius-md, 8px)',
+                backgroundColor: isActive
+                  ? '#ffffff'
+                  : isDone
+                  ? 'rgba(236, 253, 245, 0.6)'
+                  : 'transparent',
+                border: isActive
+                  ? '2px solid var(--color-primary)'
+                  : isDone
+                  ? '1px solid #a7f3d0'
+                  : '1px solid var(--color-border)',
+                boxShadow: isActive ? 'var(--shadow-md)' : 'none',
+                transition: 'all 0.3s ease'
+              }}
+            >
+              <div
+                style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '50%',
+                  backgroundColor: isDone
+                    ? 'var(--color-success)'
+                    : isActive
+                    ? 'var(--color-primary)'
+                    : 'var(--color-surface-muted)',
+                  color: isDone || isActive ? '#ffffff' : 'var(--color-text-muted)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 700,
+                  fontSize: 'var(--font-size-xs)',
+                  flexShrink: 0,
+                  marginTop: '2px'
+                }}
+              >
+                {isDone ? <CheckCircle2 size={16} /> : s.step}
+              </div>
+
+              <div style={{ flex: 1 }}>
+                <div
+                  style={{
+                    fontSize: 'var(--font-size-sm)',
+                    fontWeight: 700,
+                    color: isActive
+                      ? 'var(--color-primary)'
+                      : isDone
+                      ? 'var(--color-text-primary)'
+                      : 'var(--color-text-muted)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem'
+                  }}
+                >
+                  <span>{s.title}</span>
+                  {isActive && (
+                    <span
+                      style={{
+                        fontSize: '0.65rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        color: 'var(--color-primary)',
+                        backgroundColor: 'var(--color-primary-light)',
+                        padding: '0.15rem 0.45rem',
+                        borderRadius: 'var(--radius-sm)'
+                      }}
+                    >
+                      In Progress...
+                    </span>
+                  )}
+                  {isDone && (
+                    <span
+                      style={{
+                        fontSize: '0.65rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        color: 'var(--color-success)',
+                        backgroundColor: '#ecfdf5',
+                        padding: '0.15rem 0.45rem',
+                        borderRadius: 'var(--radius-sm)'
+                      }}
+                    >
+                      Completed
+                    </span>
+                  )}
+                </div>
+                <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', marginTop: '0.2rem' }}>
+                  {s.desc}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>
+        <em>Staged UI indicator based on known sequential workflow.</em>
+      </div>
     </div>
   );
 }

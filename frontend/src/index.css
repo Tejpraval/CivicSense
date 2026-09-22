@@ -688,10 +688,15 @@ p {
   }
 }
 
+/* ==========================================================================
+   Vision AI Base & Desktop Styles (Phase 4A Desktop Pass)
+   ========================================================================== */
+.vision-analysis-card {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
 
-
-
-
-
-
-
+@media (max-width: 900px) {
+  .vision-content-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
