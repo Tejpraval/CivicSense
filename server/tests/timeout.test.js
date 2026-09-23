@@ -1,0 +1,99 @@
+const request = require('supertest');
+const app = require('../src/app');
+const Report = require('../src/models/Report');
+const aiService = require('../src/services/aiService');
+const { connectTestDB, clearTestDB, disconnectTestDB } = require('./setup');
+const { generateReferenceId } = require('../src/utils/referenceIdGenerator');
+
+beforeAll(async () => {
+  await connectTestDB();
+});
+
+afterEach(async () => {
+  await clearTestDB();
+  jest.restoreAllMocks();
+});
+
+afterAll(async () => {
+  await disconnectTestDB();
+});
+
+describe('Milestone 4.8B - Timeout & Failure Isolation Verification', () => {
+  let citizenToken, citizenUser;
+  let testReport;
+
+  beforeEach(async () => {
+    const res = await request(app).post('/api/auth/register').send({
+      name: 'Timeout Citizen',
+      email: 'timeout@example.com',
+      password: 'Password123'
+    });
+    citizenToken = res.body.data.token;
+    citizenUser = res.body.data.user;
+
+    testReport = await Report.create({
+      userId: citizenUser._id,
+      referenceId: generateReferenceId(),
+      title: 'Water Pipe Burst',
+      description: 'Major leak on Market Street',
+      category: 'water',
+      location: { address: 'Market Street' },
+      images: [
+        {
+          url: '/api/reports/placeholder/images/evidence-test.webp',
+          originalName: 'leak.jpg',
+          mimeType: 'image/webp',
+          size: 45000
+        }
+      ],
+      status: 'submitted',
+      aiMetadata: { status: 'not_analyzed' }
+    });
+  });
+
+  it('should handle CivicFix 504 timeout gracefully and record failure state without corrupting report', async () => {
+    const timeoutErr = new Error('CivicFix AI Intelligence request timed out after 60 seconds');
+    timeoutErr.statusCode = 504;
+    jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockRejectedValue(timeoutErr);
+
+    const res = await request(app)
+      .post(`/api/reports/${testReport._id}/analyze`)
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({ analysisType: 'civicfix' });
+
+    expect(res.statusCode).toBe(504);
+    expect(res.body.success).toBe(false);
+    expect(res.body.error).toBe('AI Analysis Failed');
+    expect(res.body.details).toMatch(/timed out after 60 seconds/i);
+
+    // Invariant check: report remains intact and accessible
+    const reportInDb = await Report.findById(testReport._id);
+    expect(reportInDb.category).toBe('water');
+    expect(reportInDb.status).toBe('submitted');
+    expect(reportInDb.aiMetadata.status).toBe('failed');
+    expect(reportInDb.aiMetadata.errorMessage).toMatch(/timed out after 60 seconds/i);
+  });
+
+  it('should handle Vision 504 timeout gracefully in vision-only mode and return 504', async () => {
+    const visionTimeoutErr = new Error('Vision AI request timed out after 32 seconds');
+    visionTimeoutErr.statusCode = 504;
+    jest.spyOn(aiService, 'analyzeReportVision').mockRejectedValue(visionTimeoutErr);
+
+    const res = await request(app)
+      .post(`/api/reports/${testReport._id}/analyze`)
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({ analysisType: 'vision' });
+
+    expect(res.statusCode).toBe(504);
+    expect(res.body.success).toBe(false);
+    expect(res.body.error).toBe('Vision AI Analysis Failed');
+    expect(res.body.details).toMatch(/timed out after 32 seconds/i);
+
+    const reportInDb = await Report.findById(testReport._id);
+    expect(reportInDb.aiMetadata.status).toBe('failed');
+    expect(reportInDb.aiMetadata.vision.status).toBe('failed');
+    expect(reportInDb.aiMetadata.vision.errorMessage).toMatch(/timed out after 32 seconds/i);
+    expect(reportInDb.category).toBe('water');
+    expect(reportInDb.status).toBe('submitted');
+  });
+});

@@ -1,15 +1,31 @@
 const { body, validationResult } = require('express-validator');
 const { reportCategories } = require('../models/Report');
 
-const handleValidationErrors = (req, res, next) => {
+const { cleanupUploadedFiles } = require('./upload');
+
+const handleValidationErrors = async (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
+    if (req.files && req.files.length > 0) {
+      await cleanupUploadedFiles(req.files);
+    }
     const errorMessages = errors.array().map((err) => err.msg);
     return res.status(400).json({
       success: false,
       error: 'Validation Error',
       details: errorMessages
     });
+  }
+  next();
+};
+
+const parseMultipartReportBody = (req, res, next) => {
+  if (req.body && typeof req.body.location === 'string') {
+    try {
+      req.body.location = JSON.parse(req.body.location);
+    } catch (err) {
+      // Leave as string so standard validator flags invalid object
+    }
   }
   next();
 };
@@ -92,5 +108,6 @@ const reportValidationRules = [
 module.exports = {
   registerValidationRules,
   loginValidationRules,
-  reportValidationRules
+  reportValidationRules,
+  parseMultipartReportBody
 };

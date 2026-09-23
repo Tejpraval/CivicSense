@@ -4,15 +4,25 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const authRoutes = require('./routes/authRoutes');
 const reportRoutes = require('./routes/reportRoutes');
+const incidentRoutes = require('./routes/incidentRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
+const path = require('path');
 const app = express();
 
-// Security HTTP headers
-app.use(helmet());
+// Security HTTP headers with cross-origin policy allowing image display across origins
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' }
+}));
 
 // Enable CORS
 app.use(cors());
+
+const { protect } = require('./middleware/auth');
+const { getLegacyReportImage } = require('./controllers/reportController');
+
+// Authenticated legacy report image serving (JWT + Report RBAC protected, no public static exposure)
+app.get('/uploads/reports/:filename', protect, getLegacyReportImage);
 
 // Express rate limiting for API protection
 const limiter = rateLimit({
@@ -41,6 +51,7 @@ app.get('/api/health', (req, res) => {
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/incidents', incidentRoutes);
 
 // 404 Route Handler
 app.use((req, res) => {

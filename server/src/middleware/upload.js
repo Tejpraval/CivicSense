@@ -1,0 +1,221 @@
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const sharp = require('sharp');
+
+// Ensure upload directories exist
+const PRIVATE_UPLOAD_DIR = path.join(__dirname, '../../uploads/private/reports');
+if (!fs.existsSync(PRIVATE_UPLOAD_DIR)) {
+  fs.mkdirSync(PRIVATE_UPLOAD_DIR, { recursive: true });
+}
+
+const UPLOAD_DIR = path.join(__dirname, '../../uploads/reports');
+if (!fs.existsSync(UPLOAD_DIR)) {
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+}
+
+// Memory storage: Raw uploaded files remain in RAM until sanitized and verified
+const storage = multer.memoryStorage();
+
+// File filter for allowed image MIME types and extensions
+const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
+
+const fileFilter = (req, file, cb) => {
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (ALLOWED_MIME_TYPES.includes(file.mimetype) && ALLOWED_EXTENSIONS.includes(ext)) {
+    cb(null, true);
+  } else {
+    const err = new Error('Invalid file type. Only JPEG, PNG, and WebP images are allowed.');
+    err.code = 'INVALID_FILE_TYPE';
+    cb(err, false);
+  }
+};
+
+const upload = multer({
+  storage,
+  fileFilter,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit per file
+    files: 3 // Max 3 images
+  }
+});
+
+/**
+ * Validates binary magic-byte signatures for JPEG, PNG, and WebP
+ * @param {Buffer} buffer
+ * @returns {string|null} Detected format or null if invalid
+ */
+const verifyImageMagicBytes = (buffer) => {
+  if (!buffer || !Buffer.isBuffer(buffer) || buffer.length < 12) return null;
+
+  // JPEG: FF D8 FF
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return 'jpeg';
+  }
+
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return 'png';
+  }
+
+  // WebP: RIFF (bytes 0-3) ... WEBP (bytes 8-11)
+  if (
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'webp';
+  }
+
+  return null;
+};
+
+/**
+ * Middleware wrapper to handle Multer upload, validate magic bytes,
+ * sanitize images via Sharp (EXIF stripping, dimension limits, WebP conversion),
+ * and store only sanitized files in private storage.
+ */
+const handleReportUpload = (req, res, next) => {
+  const uploadMiddleware = upload.array('images', 3);
+
+  uploadMiddleware(req, res, async (err) => {
+    if (err) {
+      if (err instanceof multer.MulterError) {
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          return res.status(400).json({
+            success: false,
+            error: 'File Upload Error',
+            details: ['File size exceeds 5MB limit. Please upload smaller images.']
+          });
+        }
+        if (err.code === 'LIMIT_FILE_COUNT') {
+          return res.status(400).json({
+            success: false,
+            error: 'File Upload Error',
+            details: ['Maximum of 3 images allowed per report.']
+          });
+        }
+        return res.status(400).json({
+          success: false,
+          error: 'File Upload Error',
+          details: [err.message]
+        });
+      }
+
+      if (err.code === 'INVALID_FILE_TYPE') {
+        return res.status(400).json({
+          success: false,
+          error: 'File Upload Error',
+          details: [err.message]
+        });
+      }
+
+      return res.status(400).json({
+        success: false,
+        error: 'File Upload Error',
+        details: [err.message || 'Error occurred during image upload']
+      });
+    }
+
+    // Process and sanitize incoming in-memory files
+    if (req.files && Array.isArray(req.files) && req.files.length > 0) {
+      const processedFiles = [];
+
+      for (const file of req.files) {
+        // 1. Validate binary magic bytes
+        const detectedFormat = verifyImageMagicBytes(file.buffer);
+        if (!detectedFormat) {
+          await cleanupUploadedFiles(processedFiles);
+          return res.status(400).json({
+            success: false,
+            error: 'File Upload Error',
+            details: ['Invalid image data: Binary signature does not match JPEG, PNG, or WebP.']
+          });
+        }
+
+        // 2. Decode and validate dimensions with Sharp
+        try {
+          const image = sharp(file.buffer);
+          const metadata = await image.metadata();
+
+          if ((metadata.width && metadata.width > 4096) || (metadata.height && metadata.height > 4096)) {
+            await cleanupUploadedFiles(processedFiles);
+            return res.status(400).json({
+              success: false,
+              error: 'File Upload Error',
+              details: [`Image dimensions (${metadata.width}x${metadata.height}) exceed maximum allowed 4096px limit.`]
+            });
+          }
+
+          // 3. Normalize orientation, strip EXIF metadata, convert to WebP
+          const sanitizedBuffer = await image
+            .rotate() // Auto-orient based on EXIF orientation tag before stripping
+            .webp({ quality: 85 })
+            .toBuffer();
+
+          // 4. Persist sanitized file to private directory
+          const uniqueSuffix = crypto.randomUUID();
+          const filename = `evidence-${uniqueSuffix}.webp`;
+          const destinationPath = path.join(PRIVATE_UPLOAD_DIR, filename);
+
+          await fs.promises.writeFile(destinationPath, sanitizedBuffer);
+
+          processedFiles.push({
+            filename,
+            originalName: file.originalname,
+            path: destinationPath,
+            size: sanitizedBuffer.length,
+            mimetype: 'image/webp'
+          });
+        } catch (procErr) {
+          await cleanupUploadedFiles(processedFiles);
+          return res.status(400).json({
+            success: false,
+            error: 'File Upload Error',
+            details: [`Failed to decode or process image: ${procErr.message}`]
+          });
+        }
+      }
+
+      // Replace in-memory files with processed file descriptors
+      req.files = processedFiles;
+    }
+
+    next();
+  });
+};
+
+/**
+ * Helper to cleanup uploaded files from disk if validation or database saving fails
+ */
+const cleanupUploadedFiles = async (files) => {
+  if (!files || !Array.isArray(files) || files.length === 0) return;
+  for (const file of files) {
+    const targetPath = file.path || file;
+    if (typeof targetPath === 'string' && fs.existsSync(targetPath)) {
+      try {
+        await fs.promises.unlink(targetPath);
+      } catch (unlinkErr) {
+        console.warn(`Failed to cleanup orphaned file ${targetPath}:`, unlinkErr.message);
+      }
+    }
+  }
+};
+
+module.exports = {
+  handleReportUpload,
+  cleanupUploadedFiles,
+  verifyImageMagicBytes,
+  PRIVATE_UPLOAD_DIR,
+  UPLOAD_DIR
+};

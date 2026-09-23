@@ -1,6 +1,10 @@
 const request = require('supertest');
+const fs = require('fs');
+const path = require('path');
 const app = require('../src/app');
 const { connectTestDB, clearTestDB, disconnectTestDB } = require('./setup');
+const { UPLOAD_DIR, PRIVATE_UPLOAD_DIR } = require('../src/middleware/upload');
+const sharp = require('sharp');
 
 beforeAll(async () => {
   await connectTestDB();
@@ -12,6 +16,19 @@ afterEach(async () => {
 
 afterAll(async () => {
   await disconnectTestDB();
+  // Cleanup test uploads
+  for (const dir of [UPLOAD_DIR, PRIVATE_UPLOAD_DIR]) {
+    if (fs.existsSync(dir)) {
+      const files = fs.readdirSync(dir);
+      for (const file of files) {
+        if (file.startsWith('evidence-')) {
+          try {
+            fs.unlinkSync(path.join(dir, file));
+          } catch (e) {}
+        }
+      }
+    }
+  }
 });
 
 describe('Report Lifecycle API - /api/reports', () => {
@@ -116,6 +133,117 @@ describe('Report Lifecycle API - /api/reports', () => {
       expect(res.statusCode).toEqual(401);
       expect(res.body.success).toBe(false);
       expect(res.body.error).toMatch(/not authorized/i);
+    });
+
+    it('should create a report with uploaded image evidence using multipart/form-data', async () => {
+      const validImageBuffer = await sharp({
+        create: { width: 10, height: 10, channels: 3, background: { r: 255, g: 0, b: 0 } }
+      }).jpeg().toBuffer();
+
+      const res = await request(app)
+        .post('/api/reports')
+        .set('Authorization', `Bearer ${citizenToken}`)
+        .field('title', 'Water Pipe Burst with Photo')
+        .field('description', 'Fresh clean water flooding into street for past 2 hours.')
+        .field('category', 'water')
+        .field(
+          'location',
+          JSON.stringify({
+            address: '45 Lake View Road',
+            coordinates: { latitude: 12.9352, longitude: 77.6245 }
+          })
+        )
+        .attach('images', validImageBuffer, {
+          filename: 'pipe_burst.jpg',
+          contentType: 'image/jpeg'
+        });
+
+      expect(res.statusCode).toEqual(201);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.report.title).toEqual('Water Pipe Burst with Photo');
+      expect(res.body.data.report.images).toHaveLength(1);
+      expect(res.body.data.report.images[0].url).toMatch(/^\/api\/reports\/[a-f0-9]{24}\/images\/evidence-/);
+      expect(res.body.data.report.images[0].originalName).toEqual('pipe_burst.jpg');
+      expect(res.body.data.report.images[0].mimeType).toEqual('image/webp');
+
+      // Verify file actually exists in PRIVATE_UPLOAD_DIR
+      const filename = path.basename(res.body.data.report.images[0].url);
+      const filePath = path.join(PRIVATE_UPLOAD_DIR, filename);
+      expect(fs.existsSync(filePath)).toBe(true);
+
+      // Cleanup
+      try {
+        fs.unlinkSync(filePath);
+      } catch (e) {}
+    });
+
+    it('should reject invalid file types (e.g. text/plain or exe)', async () => {
+      const textBuffer = Buffer.from('some text content');
+
+      const res = await request(app)
+        .post('/api/reports')
+        .set('Authorization', `Bearer ${citizenToken}`)
+        .field('title', 'Invalid File Type Report')
+        .field('description', 'Testing rejection of non-image file upload.')
+        .field('category', 'roads')
+        .field('location', JSON.stringify({ address: '1st Cross' }))
+        .attach('images', textBuffer, {
+          filename: 'malicious.txt',
+          contentType: 'text/plain'
+        });
+
+      expect(res.statusCode).toEqual(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error).toEqual('File Upload Error');
+      expect(res.body.details[0]).toMatch(/invalid file type/i);
+    });
+
+    it('should reject upload when exceeding the 3-image maximum limit', async () => {
+      const fakeBuffer = Buffer.from('image content');
+
+      const res = await request(app)
+        .post('/api/reports')
+        .set('Authorization', `Bearer ${citizenToken}`)
+        .field('title', 'Too Many Images Report')
+        .field('description', 'Testing rejection when attaching 4 images.')
+        .field('category', 'garbage')
+        .field('location', JSON.stringify({ address: '2nd Cross' }))
+        .attach('images', fakeBuffer, { filename: 'img1.png', contentType: 'image/png' })
+        .attach('images', fakeBuffer, { filename: 'img2.png', contentType: 'image/png' })
+        .attach('images', fakeBuffer, { filename: 'img3.png', contentType: 'image/png' })
+        .attach('images', fakeBuffer, { filename: 'img4.png', contentType: 'image/png' });
+
+      expect(res.statusCode).toEqual(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error).toEqual('File Upload Error');
+      expect(res.body.details[0]).toMatch(/maximum of 3 images allowed/i);
+    });
+
+    it('should clean up uploaded files if validation fails on mandatory report fields', async () => {
+      const validBuffer = await sharp({
+        create: { width: 10, height: 10, channels: 3, background: { r: 255, g: 0, b: 0 } }
+      }).jpeg().toBuffer();
+
+      // Count files before
+      const countFiles = (dir) => fs.existsSync(dir) ? fs.readdirSync(dir).length : 0;
+      const filesBefore = countFiles(PRIVATE_UPLOAD_DIR);
+
+      const res = await request(app)
+        .post('/api/reports')
+        .set('Authorization', `Bearer ${citizenToken}`)
+        .field('title', '') // Empty title -> will fail validation
+        .field('description', 'Valid description')
+        .field('category', 'roads')
+        .field('location', JSON.stringify({ address: 'Some place' }))
+        .attach('images', validBuffer, { filename: 'temp.jpg', contentType: 'image/jpeg' });
+
+      expect(res.statusCode).toEqual(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error).toEqual('Validation Error');
+
+      // File must be cleaned up from disk
+      const filesAfter = countFiles(PRIVATE_UPLOAD_DIR);
+      expect(filesAfter).toEqual(filesBefore);
     });
   });
 

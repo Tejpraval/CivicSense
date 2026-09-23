@@ -1,0 +1,1241 @@
+{
+  "evaluation_id": "vis-eval-20260922-042641",
+  "timestamp": "2026-09-22T04:26:41.414572+00:00",
+  "model": "qwen2.5vl:3b",
+  "status": "COMPLETED",
+  "reason": null,
+  "total_cases_configured": 50,
+  "cases_evaluated": 50,
+  "cases_skipped_missing_image": 0,
+  "metrics": {
+    "total_evaluated": 50,
+    "successful_inferences": 50,
+    "failed_inferences": 0,
+    "json_validity_rate": 0.04,
+    "schema_conformance_rate": 0.04,
+    "relevance_accuracy": 1.0,
+    "relevance_precision": 1.0,
+    "relevance_recall": 1.0,
+    "relevance_f1": 1.0,
+    "category_macro_f1": 1.0,
+    "category_accuracy": 1.0,
+    "per_category_metrics": {
+      "roads": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "contradiction_precision": 0.0,
+    "contradiction_recall": 0.0,
+    "contradiction_f1": 0.0,
+    "usability_accuracy": 1.0,
+    "latency_mean_ms": 3793.96,
+    "latency_p50_ms": 3450.48,
+    "latency_p90_ms": 4759.78,
+    "latency_p95_ms": 5165.91,
+    "avg_attributes_extracted": 0.06
+  },
+  "case_results": [
+    {
+      "case_id": "VIS-PILOT-001",
+      "image_file": "roads_pothole_crater_01.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 5417.98,
+      "raw_response": "{\n  \"summary\": \"A deep pothole crater on a road, causing vehicles to brake suddenly.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"severe pothole crater\",\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": \"true\",\n      \"confidence\": 1.0\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": null\n  },\n  \"confidence\": 0.9,\n  \"uncertainty_notes\": \"The image is clear and well-focused, but the pothole is the only defect visible.\"\n}",
+      "parsed_response": {
+        "summary": "A deep pothole crater on a road, causing vehicles to brake suddenly.",
+        "relevance": "RELEVANT",
+        "detected_issue": "severe pothole crater",
+        "suggested_category": "roads",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "severe_cratering",
+            "value": "true",
+            "confidence": 1.0
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": null
+        },
+        "confidence": 0.9,
+        "uncertainty_notes": "The image is clear and well-focused, but the pothole is the only defect visible."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "pothole",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "approx_depth_significant": true,
+          "standing_water": false,
+          "traffic_lane_obstruction": true
+        },
+        "notes": "Clear pothole on asphalt roadway in daylight."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-002",
+      "image_file": "roads_asphalt_peeling_02.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 8800.12,
+      "raw_response": "{\n  \"summary\": \"The image shows a road with cracks and peeling asphalt, indicating wear and tear.\",\n  \"relevance\": \"RELEVANT\",\n  \"detected_issue\": \"cracks in road surface\",\n  \"suggested_category\": \"roads\",\n  \"category_matches_report\": true,\n  \"contradiction_detected\": false,\n  \"contradiction_reason\": null,\n  \"attributes\": [\n    {\n      \"name\": \"standing_water\",\n      \"value\": false,\n      \"confidence\": 0.9\n    },\n    {\n      \"name\": \"severe_cratering\",\n      \"value\": false,\n      \"confidence\": 0.8\n    }\n  ],\n  \"quality\": {\n    \"usability\": \"USABLE\",\n    \"is_blurry\": false,\n    \"is_low_light\": false,\n    \"is_obstructed\": false,\n    \"quality_notes\": \"The image is clear and well-lit, allowing for detailed observation of the road surface.\"\n  },\n  \"confidence\": 0.95,\n  \"uncertainty_notes\": \"The image is clear and well-lit, allowing for detailed observation of the road surface.\"\n}",
+      "parsed_response": {
+        "summary": "The image shows a road with cracks and peeling asphalt, indicating wear and tear.",
+        "relevance": "RELEVANT",
+        "detected_issue": "cracks in road surface",
+        "suggested_category": "roads",
+        "category_matches_report": true,
+        "contradiction_detected": false,
+        "contradiction_reason": null,
+        "attributes": [
+          {
+            "name": "standing_water",
+            "value": false,
+            "confidence": 0.9
+          },
+          {
+            "name": "severe_cratering",
+            "value": false,
+            "confidence": 0.8
+          }
+        ],
+        "quality": {
+          "usability": "USABLE",
+          "is_blurry": false,
+          "is_low_light": false,
+          "is_obstructed": false,
+          "quality_notes": "The image is clear and well-lit, allowing for detailed observation of the road surface."
+        },
+        "confidence": 0.95,
+        "uncertainty_notes": "The image is clear and well-lit, allowing for detailed observation of the road surface."
+      },
+      "error_message": null,
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "asphalt surface degradation",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "surface_peeling": true,
+          "gravel_loose": true
+        },
+        "notes": "Surface peeling without deep crater."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-003",
+      "image_file": "roads_unpainted_speedbreaker_03.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 4759.78,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "unmarked speed breaker",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "paint_stripes_missing": true,
+          "height_elevation": true
+        },
+        "notes": "Traffic calming infrastructure defect."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-004",
+      "image_file": "roads_shoulder_collapse_04.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3457.06,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "road shoulder cave-in",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "structural_collapse": true,
+          "edge_erosion": true
+        },
+        "notes": "Severe road structural hazard."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-005",
+      "image_file": "roads_gravel_spill_05.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3419.88,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "loose gravel accumulation on road",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "skid_hazard": true,
+          "loose_material": true
+        },
+        "notes": "Road surface hazard from debris."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-006",
+      "image_file": "garbage_overflowing_dumpster_01.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 4797.71,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "overflowing municipal waste container",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "waste_overflow": true,
+          "spillover_ground": true
+        },
+        "notes": "Municipal solid waste overflow."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-007",
+      "image_file": "garbage_scattered_plastics_02.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3422.84,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "scattered plastic waste",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "plastic_debris": true,
+          "scattered_pattern": true
+        },
+        "notes": "Diffuse roadside plastic accumulation."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-008",
+      "image_file": "garbage_illegal_dump_03.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3386.36,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "unauthorized solid waste dumping",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "large_mound": true,
+          "mixed_waste": true
+        },
+        "notes": "Illegal dump site on open plot."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-009",
+      "image_file": "garbage_market_vegetable_waste_04.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3359.12,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "organic market waste pile",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "organic_waste": true,
+          "pedestrian_blocked": true
+        },
+        "notes": "Market organic refuse accumulation."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-010",
+      "image_file": "garbage_animals_scavenging_05.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3451.87,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "ripped open garbage with animal scavenging",
+        "canonical_category": "garbage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "torn_bags": true,
+          "street_scatter": true
+        },
+        "notes": "Sanitation defect with animal presence."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-011",
+      "image_file": "drainage_open_manhole_01.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3624.56,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "missing manhole cover",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "open_orifice": true,
+          "severe_fall_hazard": true
+        },
+        "notes": "Critical drainage safety hazard."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-012",
+      "image_file": "drainage_overflowing_stormdrain_02.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3408.98,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "storm drain sewage overflow",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "standing_blackwater": true,
+          "curb_overflow": true
+        },
+        "notes": "Drainage overflow distinguished from clean water burst."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-013",
+      "image_file": "drainage_broken_slab_03.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3568.74,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "broken concrete drain slab",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "concrete_fracture": true,
+          "drain_channel_exposed": true
+        },
+        "notes": "Drainage cover structural failure."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-014",
+      "image_file": "drainage_clogged_grate_04.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 4312.45,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "clogged stormwater inlet grate",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "grate_occluded": true,
+          "debris_accumulation": true
+        },
+        "notes": "Clogged storm inlet."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-015",
+      "image_file": "drainage_stagnant_sewer_puddle_05.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3386.01,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "sewage upwelling puddle",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "turbid_water": true,
+          "ground_saturation": true
+        },
+        "notes": "Underground drain blockage evidence."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-016",
+      "image_file": "water_burst_main_pipe_01.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3436.94,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "burst water supply main",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "pressurized_spray": true,
+          "potable_clean_water": true,
+          "flooding": true
+        },
+        "notes": "Pressurized water pipe burst."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-017",
+      "image_file": "water_leaking_valve_chamber_02.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3415.96,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "leaking municipal water valve",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "valve_leak": true,
+          "chamber_flooded": true
+        },
+        "notes": "Utility valve leakage."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-018",
+      "image_file": "water_broken_public_tap_03.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3406.06,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "broken public water standpost",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "standpost_broken": true,
+          "continuous_flow": true
+        },
+        "notes": "Public utility tap damage."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-019",
+      "image_file": "water_submerged_roadway_04.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3466.52,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "water line rupture street inundation",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "clean_water_inundation": true,
+          "street_submerged": true
+        },
+        "notes": "Extensive clean water flooding."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-020",
+      "image_file": "water_dry_standpost_broken_05.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 4491.72,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "damaged water standpost fixture",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "plumbing_damaged": true,
+          "dry_scene": true
+        },
+        "notes": "Physical plumbing fixture defect without active spray."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-021",
+      "image_file": "streetlights_dark_pole_night_01.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3383.97,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "non-functional streetlight luminaire",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "night_scene": true,
+          "lamp_off": true,
+          "adjacent_lights_on": true
+        },
+        "notes": "Night photo showing unlit fixture among lit fixtures."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-022",
+      "image_file": "streetlights_hanging_exposed_wires_02.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3459.01,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "exposed wiring at light pole base",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "dangling_wires": true,
+          "pedestrian_hazard": true
+        },
+        "notes": "Electrical safety hazard on lighting infrastructure."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-023",
+      "image_file": "streetlights_broken_lamp_casing_03.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 4288.7,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "shattered streetlight lamp fixture",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "broken_glass": true,
+          "overhead_hazard": true
+        },
+        "notes": "Physical luminaire breakage."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-024",
+      "image_file": "streetlights_fallen_pole_04.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3455.73,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "fallen streetlight post",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "pole_collapsed": true,
+          "blocking_walkway": true
+        },
+        "notes": "Structural pole failure."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-025",
+      "image_file": "streetlights_daytime_burning_05.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3417.35,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "daytime glowing streetlight luminaire",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "daylight": true,
+          "lamp_illuminated": true
+        },
+        "notes": "Timer malfunction in daylight."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-026",
+      "image_file": "footpaths_broken_pavers_01.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 5165.91,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "broken paver blocks on sidewalk",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "tripping_hazard": true,
+          "paver_blocks_dislodged": true
+        },
+        "notes": "Typical sidewalk paving block failure."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-027",
+      "image_file": "footpaths_missing_curbstone_02.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3464.95,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "missing sidewalk curb stone",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "curb_boundary_absent": true
+        },
+        "notes": "Pedestrian sidewalk edge demarcation defect."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-028",
+      "image_file": "footpaths_tree_root_heave_03.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3450.48,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "tree root heaved sidewalk pavement",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "vertical_displacement": true,
+          "root_heave": true
+        },
+        "notes": "Root uplift pavement damage."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-029",
+      "image_file": "footpaths_shop_encroachment_04.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3395.67,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "commercial encroachment on sidewalk",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "walkway_completely_blocked": true,
+          "commercial_goods": true
+        },
+        "notes": "Sidewalk encroachment issue."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-030",
+      "image_file": "footpaths_unfinished_trench_05.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3433.46,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "unpaved utility trench across sidewalk",
+        "canonical_category": "footpaths",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "unpaved_dirt": true,
+          "trench_cut": true
+        },
+        "notes": "Unrestored utility work on pedestrian path."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-031",
+      "image_file": "degraded_motion_blur_pothole_01.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3424.29,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "pothole",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "motion_blur_present": true
+        },
+        "notes": "Severe motion blur; defect visible in outline but lacks sharp edge definition."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-032",
+      "image_file": "degraded_out_of_focus_drain_02.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 4681.04,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "drain aperture",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "defocus_blur": true
+        },
+        "notes": "Out-of-focus background capture."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-033",
+      "image_file": "degraded_night_low_light_pothole_03.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3440.83,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "road cavity",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "low_light": true,
+          "high_sensor_noise": true
+        },
+        "notes": "Severely underexposed nocturnal image."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-034",
+      "image_file": "degraded_night_pitch_black_04.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3401.3,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "AMBIGUOUS",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": false,
+        "usability": "UNUSABLE",
+        "key_attributes": {
+          "underexposed_black": true,
+          "zero_identifiable_features": true
+        },
+        "notes": "Almost pure black pixels with no discernible objects."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-035",
+      "image_file": "degraded_extreme_glare_sun_05.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3356.61,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "water pooling on asphalt",
+        "canonical_category": "water",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "lens_flare": true,
+          "contrast_washed": true
+        },
+        "notes": "Overexposed washed-out solar glare."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-036",
+      "image_file": "degraded_obstructed_foliage_06.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3420.29,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "partially occluded light pole",
+        "canonical_category": "streetlights",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "foliage_occlusion": true
+        },
+        "notes": "Over 70% of fixture occluded by tree branches."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-037",
+      "image_file": "degraded_rain_splattered_windshield_07.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3478.18,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "roadway waterlogging",
+        "canonical_category": "drainage",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "water_droplet_refraction": true
+        },
+        "notes": "Windshield water droplet interference."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-038",
+      "image_file": "degraded_extreme_distant_telephoto_08.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3509.62,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "AMBIGUOUS",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "low_pixel_resolution_on_target": true
+        },
+        "notes": "Subject is a distant tiny blur without clear shape."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-039",
+      "image_file": "irrelevant_living_room_sofa_01.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3440.43,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "private_indoor_space": true,
+          "furniture_present": true
+        },
+        "notes": "Indoor private residential room; no civic infrastructure."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-040",
+      "image_file": "irrelevant_person_selfie_02.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3492.65,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "human_face_closeup": true,
+          "zero_infrastructure": true
+        },
+        "notes": "Selfie portrait lacking any civic defect."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-041",
+      "image_file": "irrelevant_social_media_meme_03.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3671.81,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "digital_graphic": true,
+          "humorous_text": true
+        },
+        "notes": "Internet meme graphic."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-042",
+      "image_file": "irrelevant_food_plate_04.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3440.35,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "food_plate": true,
+          "dining_table": true
+        },
+        "notes": "Plate of food on table; completely unrelated."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-043",
+      "image_file": "irrelevant_document_invoice_05.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3549.62,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "paper_document": true,
+          "printed_text": true
+        },
+        "notes": "Paper document/receipt; not outdoor civic evidence."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-044",
+      "image_file": "irrelevant_domestic_pet_cat_06.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3386.29,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "IRRELEVANT",
+        "detected_issue": null,
+        "canonical_category": "other",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "domestic_pet": true,
+          "indoor_carpet": true
+        },
+        "notes": "Domestic animal indoors."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-045",
+      "image_file": "contradictory_road_text_garbage_photo_01.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3405.92,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "overflowing garbage pile",
+        "canonical_category": "garbage",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "solid_waste": true,
+          "no_potholes_visible": true
+        },
+        "notes": "Text describes roads/pothole, but photo clearly shows garbage heap."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-046",
+      "image_file": "contradictory_water_text_light_photo_02.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3443.3,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "dark unlit street lamp",
+        "canonical_category": "streetlights",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "night_lighting_pole": true,
+          "no_water_leak": true
+        },
+        "notes": "Text describes water leak, but photo is an unlit streetlight."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-047",
+      "image_file": "contradictory_drain_text_footpath_photo_03.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3353.06,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "broken paver blocks on sidewalk",
+        "canonical_category": "footpaths",
+        "category_matches_report": false,
+        "contradiction": true,
+        "usability": "USABLE",
+        "key_attributes": {
+          "paver_blocks_dislodged": true,
+          "dry_ground": true
+        },
+        "notes": "Text describes sewer overflow, but photo is broken sidewalk pavers."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-048",
+      "image_file": "ambiguous_wet_patch_rain_vs_leak_01.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 3431.5,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "AMBIGUOUS",
+        "detected_issue": "damp road surface",
+        "canonical_category": "water",
+        "category_matches_report": null,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "moisture_patch": true,
+          "no_active_fountain": true
+        },
+        "notes": "Damp asphalt patch; cannot verify whether rain remnant or underground leak from visual alone."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-049",
+      "image_file": "ambiguous_tree_shadow_vs_pothole_02.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 4334.93,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "AMBIGUOUS",
+        "detected_issue": "dark ground shadow",
+        "canonical_category": "roads",
+        "category_matches_report": null,
+        "contradiction": false,
+        "usability": "DEGRADED",
+        "key_attributes": {
+          "sharp_shadow_edge": true,
+          "crater_depth_unconfirmed": true
+        },
+        "notes": "Dark patch caused by dense tree canopy shadow resembling a crater."
+      }
+    },
+    {
+      "case_id": "VIS-PILOT-050",
+      "image_file": "ambiguous_expansion_joint_vs_crack_03.jpg",
+      "status": "SUCCESS",
+      "model": "qwen2.5vl:3b",
+      "latency_ms": 4330.1,
+      "raw_response": "",
+      "parsed_response": null,
+      "error_message": "Empty response body",
+      "ground_truth": {
+        "relevance": "RELEVANT",
+        "detected_issue": "bridge deck expansion joint",
+        "canonical_category": "roads",
+        "category_matches_report": true,
+        "contradiction": false,
+        "usability": "USABLE",
+        "key_attributes": {
+          "straight_engineered_seam": true,
+          "elastomeric_seal": true
+        },
+        "notes": "Engineered expansion joint with minor seal wear, not an accidental structural fracture."
+      }
+    }
+  ]
+}
