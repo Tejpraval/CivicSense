@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { reportService } from '../services/reportService';
 import { ROUTES } from '../constants/routes';
 import { getStatusMeta } from '../constants/reportStatus';
@@ -7,7 +8,9 @@ import StatusBadge from '../components/common/StatusBadge';
 import CategoryBadge from '../components/common/CategoryBadge';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ErrorAlert from '../components/common/ErrorAlert';
+import Button from '../components/common/Button';
 import AiAnalysisSection from '../components/reports/AiAnalysisSection';
+import CandidateReviewModal from '../components/incidents/CandidateReviewModal';
 import {
   ArrowLeft,
   Copy,
@@ -19,12 +22,18 @@ import {
   FileText,
   CheckCircle2,
   Image as ImageIcon,
-  X
+  X,
+  ShieldAlert,
+  SearchCheck,
+  Layers
 } from 'lucide-react';
 import AuthenticatedImage from '../components/common/AuthenticatedImage';
 
 export default function ReportDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAuthority = user?.role === 'authority' || user?.role === 'admin';
 
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -34,6 +43,7 @@ export default function ReportDetail() {
   const [activeAnalysisType, setActiveAnalysisType] = useState(null);
   const [analysisError, setAnalysisError] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [candidateModalOpen, setCandidateModalOpen] = useState(false);
 
   useEffect(() => {
     if (!selectedImage) return;
@@ -149,6 +159,70 @@ export default function ReportDetail() {
           <span>Back to My Reports</span>
         </Link>
       </div>
+
+      {/* Authority Incident Action Banner */}
+      {isAuthority && (
+        <div
+          className="card"
+          style={{
+            padding: '1rem 1.25rem',
+            marginBottom: '1.5rem',
+            backgroundColor: 'var(--color-primary-light)',
+            border: '1px solid var(--color-primary-border)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '0.75rem'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <ShieldAlert size={20} style={{ color: 'var(--color-primary)' }} />
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 'var(--font-size-sm)', color: 'var(--color-primary)' }}>
+                Authority Incident Intelligence Desk
+              </div>
+              <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
+                {report.incidentId ? (
+                  <span>
+                    Confirmed & linked to municipal incident{' '}
+                    <strong style={{ fontFamily: 'monospace' }}>
+                      {typeof report.incidentId === 'object'
+                        ? report.incidentId.referenceId || report.incidentId._id
+                        : report.incidentId}
+                    </strong>
+                  </span>
+                ) : (
+                  <span>Unlinked citizen submission. Discover spatial & AI similarity candidates for human review.</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            {report.incidentId && (
+              <Link
+                to={ROUTES.AUTHORITY_INCIDENT_DETAIL(
+                  typeof report.incidentId === 'object' ? report.incidentId._id : report.incidentId
+                )}
+                className="btn btn-secondary btn-sm"
+                style={{ textDecoration: 'none' }}
+              >
+                <Layers size={14} />
+                <span>View Incident</span>
+              </Link>
+            )}
+            <Button
+              size="sm"
+              variant="primary"
+              icon={SearchCheck}
+              onClick={() => setCandidateModalOpen(true)}
+            >
+              {report.incidentId ? 'Find Related Reports to Link' : 'Find Related Reports'}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Main Header Card */}
       <div className="card" style={{ padding: '2rem', marginBottom: '2rem' }}>
@@ -492,6 +566,27 @@ export default function ReportDetail() {
         onAnalyze={handleAnalyze}
         onImageClick={(img) => setSelectedImage(img)}
       />
+
+      {/* Candidate Review Modal */}
+      {candidateModalOpen && (
+        <CandidateReviewModal
+          isOpen={candidateModalOpen}
+          onClose={() => setCandidateModalOpen(false)}
+          targetReport={report}
+          activeIncidentId={
+            typeof report.incidentId === 'object' ? report.incidentId?._id : report.incidentId
+          }
+          onCandidateLinked={fetchReport}
+          onIncidentCreated={(newInc) => {
+            setCandidateModalOpen(false);
+            if (newInc?._id) {
+              navigate(ROUTES.AUTHORITY_INCIDENT_DETAIL(newInc._id));
+            } else {
+              fetchReport();
+            }
+          }}
+        />
+      )}
     </div>
   );
 }
