@@ -302,13 +302,14 @@ export default function IncidentLifecycleControl({
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              <div className="modal-action-bar">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => setModalOpen(false)}
                   disabled={isSubmitting}
+                  style={{ minHeight: '40px' }}
                 >
                   Cancel
                 </Button>
@@ -317,6 +318,7 @@ export default function IncidentLifecycleControl({
                   variant="primary"
                   size="sm"
                   loading={isSubmitting}
+                  style={{ minHeight: '40px' }}
                 >
                   Confirm Transition
                 </Button>

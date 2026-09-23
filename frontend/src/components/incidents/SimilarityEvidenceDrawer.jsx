@@ -48,7 +48,8 @@ export default function SimilarityEvidenceDrawer({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          padding: '0.5rem 0.85rem',
+          padding: '0.65rem 0.85rem',
+          minHeight: '44px',
           backgroundColor: isOpen ? 'var(--color-primary-light)' : 'var(--color-surface-muted)',
           border: 'none',
           cursor: 'pointer',
@@ -68,7 +69,7 @@ export default function SimilarityEvidenceDrawer({
       {isOpen && (
         <div style={{ padding: '0.85rem', borderTop: '1px solid var(--color-border)' }}>
           {/* Signal Score Bars */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
+          <div className="evidence-drawer-grid">
             {scoreBars.map((bar) => {
               const Icon = bar.icon;
               const val = typeof bar.score === 'number' ? bar.score : 0;

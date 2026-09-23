@@ -14,7 +14,6 @@ import {
   AlertTriangle,
   Layers,
   MapPin,
-  Calendar,
   PlusCircle
 } from 'lucide-react';
 
@@ -34,7 +33,6 @@ export default function CandidateReviewModal({
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [selectedCandidate, setSelectedCandidate] = useState(null);
-  const [linking, setLinking] = useState(false);
 
   const fetchCandidates = useCallback(async () => {
     if (!targetReport?._id) return;
@@ -149,13 +147,14 @@ export default function CandidateReviewModal({
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             {!activeIncidentId && !targetReport.incidentId && (
               <Button
                 size="sm"
                 variant="primary"
                 icon={PlusCircle}
                 onClick={() => handleOpenCreateIncident(null)}
+                style={{ minHeight: '38px' }}
               >
                 Create Incident from Target
               </Button>
@@ -285,13 +284,15 @@ export default function CandidateReviewModal({
             justifyContent: 'space-between',
             alignItems: 'center',
             fontSize: 'var(--font-size-xs)',
-            color: 'var(--color-text-muted)'
+            color: 'var(--color-text-muted)',
+            flexWrap: 'wrap',
+            gap: '0.75rem'
           }}
         >
-          <span>
+          <span style={{ flex: 1, minWidth: '220px' }}>
             <strong>Human Decision Required:</strong> Candidate similarity is advisory. Reports are only grouped when confirmed by an authority officer.
           </span>
-          <Button variant="secondary" size="sm" onClick={onClose}>
+          <Button variant="secondary" size="sm" onClick={onClose} style={{ minHeight: '40px' }}>
             Close
           </Button>
         </div>
