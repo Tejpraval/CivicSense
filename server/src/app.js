@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const authRoutes = require('./routes/authRoutes');
 const reportRoutes = require('./routes/reportRoutes');
+const incidentRoutes = require('./routes/incidentRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const path = require('path');
@@ -50,6 +51,7 @@ app.get('/api/health', (req, res) => {
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/incidents', incidentRoutes);
 
 // 404 Route Handler
 app.use((req, res) => {

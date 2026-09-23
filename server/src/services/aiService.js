@@ -319,9 +319,196 @@ const analyzeReportVision = async (report) => {
   }
 };
 
+/**
+ * Formats a Mongoose Report document or plain object into a typed ReportRepresentation for Similarity Service
+ * @param {Object} report
+ * @returns {Object} ReportRepresentation
+ */
+const formatReportForSimilarity = (report) => {
+  const id = report._id ? report._id.toString() : (report.id || String(report._id || ''));
+  const title = report.title || '';
+  const description = report.description || '';
+  const normalized_description =
+    report.aiMetadata?.classification?.normalizedDescription ||
+    report.aiMetadata?.civicfix?.complaintUnderstanding?.summary ||
+    null;
+  const category = report.category || 'other';
+  const address = report.location?.address || null;
+
+  let coordinates = null;
+  const lat = report.location?.coordinates?.latitude;
+  const lng = report.location?.coordinates?.longitude;
+  if (typeof lat === 'number' && typeof lng === 'number' && !(lat === 0 && lng === 0)) {
+    coordinates = { latitude: lat, longitude: lng };
+  } else if (Array.isArray(report.location?.geo?.coordinates) && report.location.geo.coordinates.length === 2) {
+    const [geoLng, geoLat] = report.location.geo.coordinates;
+    if (typeof geoLat === 'number' && typeof geoLng === 'number' && !(geoLat === 0 && geoLng === 0)) {
+      coordinates = { latitude: geoLat, longitude: geoLng };
+    }
+  }
+
+  const timestamp = report.createdAt ? new Date(report.createdAt).toISOString() : new Date().toISOString();
+
+  let vision = null;
+  const v = report.aiMetadata?.vision;
+  if (v && v.status === 'completed') {
+    vision = {
+      detected_issue: v.detectedIssue || null,
+      suggested_category: v.suggestedCategory || null,
+      relevance: v.relevance || 'RELEVANT',
+      confidence: typeof v.confidence === 'number' ? v.confidence : 1.0,
+      attributes: Array.isArray(v.attributes)
+        ? v.attributes.map(attr => ({
+            name: attr.name,
+            value: attr.value,
+            confidence: typeof attr.confidence === 'number' ? attr.confidence : 1.0
+          }))
+        : [],
+      quality: v.quality
+        ? {
+            usability: v.quality.usability || 'USABLE',
+            is_blurry: Boolean(v.quality.isBlurry),
+            is_low_light: Boolean(v.quality.isLowLight),
+            is_obstructed: Boolean(v.quality.isObstructed),
+            quality_notes: v.quality.qualityNotes || null
+          }
+        : null
+    };
+  }
+
+  return {
+    id,
+    title,
+    description,
+    normalized_description,
+    category,
+    address,
+    coordinates,
+    timestamp,
+    vision
+  };
+};
+
+/**
+ * Sends a target report and candidate reports to FastAPI Similarity microservice for multi-signal ranking.
+ * @param {Object} targetReport - Target report document
+ * @param {Array<Object>} candidateReports - Candidate report documents
+ * @param {Object} [options={}] - Configurable options (max_distance_meters, temporal_half_life_days, min_score_threshold)
+ * @returns {Promise<Object>} RankResponse structure with ranked_candidates
+ */
+const rankIncidentCandidates = async (targetReport, candidateReports, options = {}) => {
+  if (!targetReport || !Array.isArray(candidateReports) || candidateReports.length === 0) {
+    return {
+      success: true,
+      target_report_id: targetReport?._id ? targetReport._id.toString() : '',
+      total_candidates: 0,
+      matched_candidates_count: 0,
+      ranked_candidates: [],
+      model: 'all-MiniLM-L6-v2',
+      execution_time_ms: 0.0
+    };
+  }
+
+  const serviceUrl = getAiServiceUrl();
+  const endpoint = `${serviceUrl}/similarity/rank`;
+  const token = process.env.AI_SERVICE_TOKEN || null;
+
+  const formattedTarget = formatReportForSimilarity(targetReport);
+  const formattedCandidates = candidateReports.map(formatReportForSimilarity);
+
+  const payload = {
+    target_report: formattedTarget,
+    candidates: formattedCandidates,
+    max_distance_meters: options.max_distance_meters || 500.0,
+    temporal_half_life_days: options.temporal_half_life_days || 14.0,
+    min_score_threshold: options.min_score_threshold || 0.0
+  };
+
+  const headers = {
+    'Content-Type': 'application/json'
+  };
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s timeout
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+
+    clearTimeout(timeoutId);
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      const errorMsg = data?.detail || data?.error || `Similarity Service HTTP ${response.status}: ${response.statusText}`;
+      const err = new Error(errorMsg);
+      err.statusCode = response.status;
+      throw err;
+    }
+
+    if (!data || !data.success || !Array.isArray(data.ranked_candidates)) {
+      throw new Error('Similarity Service returned an invalid or unsuccessful response structure');
+    }
+
+    return data;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    // If similarity service is unavailable, provide graceful degraded fallback ranking
+    if (error.name === 'AbortError' || (error.cause && error.cause.code === 'ECONNREFUSED')) {
+      console.warn('[aiService.rankIncidentCandidates] Similarity service unreachable, falling back to basic spatial ranking');
+      const fallbackRanked = formattedCandidates.map((cand) => ({
+        candidate_id: cand.id,
+        composite_score: 0.3,
+        tier: 'LOW_CONFIDENCE',
+        component_scores: {
+          text_score: 0.3,
+          geo_score: 0.5,
+          category_score: cand.category === formattedTarget.category ? 1.0 : 0.0,
+          time_score: 0.5,
+          vision_score: 0.0,
+          composite_score: 0.3
+        },
+        distance_meters: null,
+        delta_days: null,
+        reasons: ['AI Similarity microservice offline - fallback basic candidate listing'],
+        safety_flags: {
+          vision_status: 'ABSENT',
+          vision_excluded_reason: 'Service fallback',
+          geo_fallback_used: true,
+          is_null_island_rejected: false,
+          temporal_decay_applied: false
+        },
+        vision_contribution_status: 'ABSENT'
+      }));
+
+      return {
+        success: true,
+        target_report_id: formattedTarget.id,
+        total_candidates: formattedCandidates.length,
+        matched_candidates_count: fallbackRanked.length,
+        ranked_candidates: fallbackRanked,
+        model: 'fallback-offline',
+        execution_time_ms: 0.0
+      };
+    }
+    throw error;
+  }
+};
+
 module.exports = {
   classifyReport,
   analyzeReportWithCivicFix,
   analyzeReportVision,
+  rankIncidentCandidates,
+  formatReportForSimilarity,
   getAiServiceUrl
 };
+
