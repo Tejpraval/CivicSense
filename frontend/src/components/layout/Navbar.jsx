@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import { isMockMode } from '../../services/apiClient';
-import { ShieldCheck, PlusCircle, FileText, LogOut, User, Database, Menu, X } from 'lucide-react';
+import { ShieldCheck, PlusCircle, FileText, LogOut, User, Database, Menu, X, ShieldAlert, Layers } from 'lucide-react';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -11,6 +11,7 @@ export default function Navbar() {
   const location = useLocation();
   const mockActive = isMockMode();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isAuthority = user?.role === 'authority' || user?.role === 'admin';
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -96,6 +97,17 @@ export default function Navbar() {
 
           {isAuthenticated ? (
             <>
+              {isAuthority && (
+                <NavLink
+                  to={ROUTES.AUTHORITY_INCIDENTS}
+                  className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                  style={{ textDecoration: 'none' }}
+                >
+                  <ShieldAlert size={16} />
+                  <span>Incidents</span>
+                </NavLink>
+              )}
+
               <NavLink
                 to={ROUTES.REPORTS}
                 end
@@ -103,7 +115,7 @@ export default function Navbar() {
                 style={{ textDecoration: 'none' }}
               >
                 <FileText size={16} />
-                <span>My Reports</span>
+                <span>{isAuthority ? 'All Reports' : 'My Reports'}</span>
               </NavLink>
 
               <Link
@@ -233,6 +245,17 @@ export default function Navbar() {
                 </div>
               </div>
 
+              {isAuthority && (
+                <NavLink
+                  to={ROUTES.AUTHORITY_INCIDENTS}
+                  className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                  style={{ textDecoration: 'none', width: '100%', justifyContent: 'flex-start' }}
+                >
+                  <ShieldAlert size={18} />
+                  <span>Authority Incidents</span>
+                </NavLink>
+              )}
+
               <NavLink
                 to={ROUTES.REPORTS}
                 end
@@ -240,7 +263,7 @@ export default function Navbar() {
                 style={{ textDecoration: 'none', width: '100%', justifyContent: 'flex-start' }}
               >
                 <FileText size={18} />
-                <span>My Reports</span>
+                <span>{isAuthority ? 'All Citizen Reports' : 'My Reports'}</span>
               </NavLink>
 
               <Link

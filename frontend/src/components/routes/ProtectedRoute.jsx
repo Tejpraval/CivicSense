@@ -4,8 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import LoadingSpinner from '../common/LoadingSpinner';
 
-export default function ProtectedRoute({ children }) {
-  const { isAuthenticated, loading } = useAuth();
+export default function ProtectedRoute({ children, allowedRoles = null }) {
+  const { user, isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -18,6 +18,14 @@ export default function ProtectedRoute({ children }) {
 
   if (!isAuthenticated) {
     return <Navigate to={ROUTES.LOGIN} state={{ from: location }} replace />;
+  }
+
+  // RBAC Role check
+  if (allowedRoles && Array.isArray(allowedRoles) && allowedRoles.length > 0) {
+    const userRole = user?.role || 'citizen';
+    if (!allowedRoles.includes(userRole)) {
+      return <Navigate to={ROUTES.REPORTS} replace />;
+    }
   }
 
   return children;

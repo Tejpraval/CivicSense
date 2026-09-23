@@ -10,6 +10,8 @@ import Register from './pages/Register';
 import MyReports from './pages/MyReports';
 import CreateReport from './pages/CreateReport';
 import ReportDetail from './pages/ReportDetail';
+import IncidentList from './pages/authority/IncidentList';
+import IncidentDetail from './pages/authority/IncidentDetail';
 
 import { ROUTES } from './constants/routes';
 
@@ -63,6 +65,24 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <ReportDetail />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Protected Authority Routes (Restricted to authority and admin) */}
+            <Route
+              path={ROUTES.AUTHORITY_INCIDENTS}
+              element={
+                <ProtectedRoute allowedRoles={['authority', 'admin']}>
+                  <IncidentList />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/authority/incidents/:id"
+              element={
+                <ProtectedRoute allowedRoles={['authority', 'admin']}>
+                  <IncidentDetail />
                 </ProtectedRoute>
               }
             />
