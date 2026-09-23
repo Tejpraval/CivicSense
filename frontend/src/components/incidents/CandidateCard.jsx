@@ -10,15 +10,12 @@ import {
   Clock,
   Link as LinkIcon,
   ShieldAlert,
-  CheckCircle,
-  ExternalLink,
-  PlusCircle,
-  Image as ImageIcon
+  PlusCircle
 } from 'lucide-react';
 
 export default function CandidateCard({
   candidate,
-  targetReport = null,
+  _targetReport = null,
   activeIncidentId = null,
   onLink = null,
   onCreateIncident = null,
@@ -189,7 +186,7 @@ export default function CandidateCard({
           )}
         </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div className="candidate-card-actions">
           {/* Target already has incident -> Link action */}
           {activeIncidentId && onLink && (
             <Button
@@ -200,22 +197,41 @@ export default function CandidateCard({
               disabled={isCandidateAlreadyLinked || linking}
               loading={linking}
               title={isCandidateAlreadyLinked ? 'Candidate is already attached to an active incident' : 'Link this report to active incident'}
+              style={{ minHeight: '40px' }}
             >
               Link to Incident
             </Button>
           )}
 
-          {/* Target is unlinked -> Create Incident action */}
-          {!activeIncidentId && onCreateIncident && (
-            <Button
-              size="sm"
-              variant="outline"
-              icon={PlusCircle}
-              onClick={() => onCreateIncident(candidate)}
-              disabled={isCandidateAlreadyLinked}
-            >
-              Create Incident
-            </Button>
+          {/* Target is unlinked -> Offer both Create and Attach options */}
+          {!activeIncidentId && (
+            <>
+              {onLink && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  icon={LinkIcon}
+                  onClick={() => onLink(candidate)}
+                  disabled={isCandidateAlreadyLinked}
+                  title="Attach this candidate report to an existing incident by Reference ID"
+                  style={{ minHeight: '40px' }}
+                >
+                  Attach to Existing
+                </Button>
+              )}
+              {onCreateIncident && (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  icon={PlusCircle}
+                  onClick={() => onCreateIncident(candidate)}
+                  disabled={isCandidateAlreadyLinked}
+                  style={{ minHeight: '40px' }}
+                >
+                  Create Incident
+                </Button>
+              )}
+            </>
           )}
         </div>
       </div>

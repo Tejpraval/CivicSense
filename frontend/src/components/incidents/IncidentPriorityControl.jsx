@@ -99,11 +99,11 @@ export default function IncidentPriorityControl({
               {error}
             </div>
           )}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
-            <Button size="sm" variant="outline" onClick={handleCancel} disabled={isUpdating}>
+          <div className="modal-action-bar" style={{ marginTop: '0.5rem' }}>
+            <Button size="sm" variant="outline" onClick={handleCancel} disabled={isUpdating} style={{ minHeight: '38px' }}>
               Cancel
             </Button>
-            <Button size="sm" variant="primary" onClick={handleSave} loading={isUpdating}>
+            <Button size="sm" variant="primary" onClick={handleSave} loading={isUpdating} style={{ minHeight: '38px' }}>
               Save Priority
             </Button>
           </div>

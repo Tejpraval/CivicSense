@@ -10,11 +10,11 @@ export default function UnlinkConfirmModal({
   incident,
   onUnlinked
 }) {
-  if (!isOpen || !report || !incident) return null;
-
   const [reason, setReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
+
+  if (!isOpen || !report || !incident) return null;
 
   const reportId = report._id || report.id;
   const isPrimary = incident.primaryReportId === reportId ||
@@ -200,21 +200,14 @@ export default function UnlinkConfirmModal({
           )}
 
           {/* Action Buttons */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              gap: '0.75rem',
-              paddingTop: '1rem',
-              borderTop: '1px solid var(--color-border)'
-            }}
-          >
+          <div className="modal-action-bar" style={{ paddingTop: '1rem', borderTop: '1px solid var(--color-border)' }}>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={onClose}
               disabled={isSubmitting}
+              style={{ minHeight: '40px' }}
             >
               {isSoleReport ? 'Close' : 'Cancel'}
             </Button>
@@ -225,6 +218,7 @@ export default function UnlinkConfirmModal({
                 size="sm"
                 icon={Unlink}
                 loading={isSubmitting}
+                style={{ minHeight: '40px' }}
               >
                 Confirm Unlink
               </Button>
