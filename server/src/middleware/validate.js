@@ -51,7 +51,7 @@ const registerValidationRules = [
     .withMessage('Password must be at least 6 characters long'),
   body('role')
     .optional()
-    .isIn(['citizen', 'authority', 'admin'])
+    .isIn(['citizen', 'field_worker', 'supervisor', 'authority', 'admin'])
     .withMessage('Invalid user role specified'),
   handleValidationErrors
 ];
