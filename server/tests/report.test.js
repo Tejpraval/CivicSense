@@ -5,6 +5,7 @@ const app = require('../src/app');
 const { connectTestDB, clearTestDB, disconnectTestDB } = require('./setup');
 const { UPLOAD_DIR, PRIVATE_UPLOAD_DIR } = require('../src/middleware/upload');
 const sharp = require('sharp');
+const User = require('../src/models/User');
 
 beforeAll(async () => {
   await connectTestDB();
@@ -58,14 +59,18 @@ describe('Report Lifecycle API - /api/reports', () => {
     citizen2Token = res2.body.data.token;
     citizen2User = res2.body.data.user;
 
-    // Register Authority Officer
+    // Provision Authority Officer
+    await User.create({
+      name: 'Authority Officer',
+      email: 'officer@authority.gov',
+      password: 'Password123',
+      role: 'authority'
+    });
     const res3 = await request(app)
-      .post('/api/auth/register')
+      .post('/api/auth/login')
       .send({
-        name: 'Authority Officer',
         email: 'officer@authority.gov',
-        password: 'Password123',
-        role: 'authority'
+        password: 'Password123'
       });
     authorityToken = res3.body.data.token;
   });
