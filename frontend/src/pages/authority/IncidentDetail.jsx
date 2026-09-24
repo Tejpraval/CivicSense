@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { incidentService } from '../../services/incidentService';
 import { ROUTES } from '../../constants/routes';
 import IncidentStatusBadge from '../../components/incidents/IncidentStatusBadge';
@@ -19,14 +19,9 @@ import {
   ArrowLeft,
   Copy,
   Check,
-  ShieldAlert,
   Layers,
   MapPin,
   ExternalLink,
-  Calendar,
-  Building,
-  User,
-  PlusCircle,
   Unlink,
   SearchCheck,
   Anchor
@@ -34,7 +29,6 @@ import {
 
 export default function IncidentDetail() {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const [incident, setIncident] = useState(null);
   const [auditTrail, setAuditTrail] = useState([]);
@@ -159,7 +153,7 @@ export default function IncidentDetail() {
 
       {/* Top Header Card */}
       <div className="card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+        <div className="incident-header-bar">
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
               <span
@@ -181,13 +175,13 @@ export default function IncidentDetail() {
               <IncidentStatusBadge status={incident.status} />
             </div>
 
-            <h1 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 800, margin: '0.35rem 0 0.5rem 0' }}>
+            <h1 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 800, margin: '0.35rem 0 0.5rem 0', wordBreak: 'break-word' }}>
               {incident.title}
             </h1>
 
             {incident.location?.address && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
-                <MapPin size={15} style={{ color: 'var(--color-primary)' }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', flexWrap: 'wrap' }}>
+                <MapPin size={15} style={{ color: 'var(--color-primary)', flexShrink: 0 }} />
                 <span>{incident.location.address}</span>
               </div>
             )}
@@ -198,6 +192,7 @@ export default function IncidentDetail() {
             className="btn btn-secondary btn-sm"
             onClick={handleCopyReference}
             title="Copy reference ID"
+            style={{ minHeight: '40px' }}
           >
             {copied ? <Check size={14} style={{ color: 'var(--color-success)' }} /> : <Copy size={14} />}
             <span>{copied ? 'Copied Ref' : 'Copy Reference ID'}</span>
@@ -205,8 +200,8 @@ export default function IncidentDetail() {
         </div>
       </div>
 
-      {/* Two-Column Desktop Grid (65% / 35%) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1fr)', gap: '1.5rem', alignItems: 'start' }}>
+      {/* Two-Column Responsive Grid (65% / 35% on desktop, 1 col on <900px) */}
+      <div className="incident-detail-grid">
         {/* Left Column (Primary Content) */}
         <div>
           {/* Linked Reports Section */}
@@ -228,6 +223,7 @@ export default function IncidentDetail() {
                   variant="primary"
                   icon={SearchCheck}
                   onClick={() => setCandidateModalOpen(true)}
+                  style={{ minHeight: '40px' }}
                 >
                   Find Related Reports to Link
                 </Button>
@@ -248,19 +244,13 @@ export default function IncidentDetail() {
                   return (
                     <div
                       key={repId}
+                      className="linked-report-item"
                       style={{
-                        padding: '1rem',
-                        borderRadius: 'var(--radius-md)',
                         border: isAnchor ? '2px solid var(--color-primary-border)' : '1px solid var(--color-border)',
-                        backgroundColor: isAnchor ? 'var(--color-primary-light)' : 'var(--color-surface)',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                        gap: '0.75rem'
+                        backgroundColor: isAnchor ? 'var(--color-primary-light)' : 'var(--color-surface)'
                       }}
                     >
-                      <div style={{ flex: 1, minWidth: '220px' }}>
+                      <div style={{ flex: 1, minWidth: '200px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.35rem' }}>
                           <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 'var(--font-size-xs)' }}>
                             {report.referenceId || repId}
@@ -323,11 +313,11 @@ export default function IncidentDetail() {
                       )}
 
                       {/* Action buttons */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <div className="linked-report-actions">
                         <Link
                           to={ROUTES.REPORT_DETAIL(repId)}
                           className="btn btn-secondary btn-sm"
-                          style={{ textDecoration: 'none' }}
+                          style={{ textDecoration: 'none', minHeight: '38px', display: 'inline-flex', alignItems: 'center' }}
                           target="_blank"
                           rel="noopener noreferrer"
                           title="Open citizen report in new tab"
@@ -344,7 +334,7 @@ export default function IncidentDetail() {
                             onClick={() => handleOpenUnlink(report)}
                             disabled={linkedReports.length <= 1}
                             title={linkedReports.length <= 1 ? 'An incident must contain at least one report' : 'Unlink this report from incident'}
-                            style={{ color: 'var(--color-danger)' }}
+                            style={{ color: 'var(--color-danger)', minHeight: '38px' }}
                           >
                             Unlink
                           </Button>

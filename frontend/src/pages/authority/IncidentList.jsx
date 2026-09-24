@@ -14,16 +14,12 @@ import Button from '../../components/common/Button';
 import {
   ShieldAlert,
   Search,
-  Filter,
   RotateCcw,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
   Layers,
-  MapPin,
-  Clock,
-  CheckCircle2,
-  AlertCircle
+  MapPin
 } from 'lucide-react';
 
 export default function IncidentList() {
@@ -119,14 +115,7 @@ export default function IncidentList() {
       </div>
 
       {/* Metrics Row */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '1rem',
-          marginBottom: '1.5rem'
-        }}
-      >
+      <div className="incident-metrics-grid">
         <div className="card" style={{ padding: '1rem 1.25rem' }}>
           <div className="text-xs text-muted" style={{ fontWeight: 700, textTransform: 'uppercase' }}>
             Total Incidents
@@ -156,17 +145,7 @@ export default function IncidentList() {
       </div>
 
       {/* Filters Bar */}
-      <div
-        className="card"
-        style={{
-          padding: '1rem 1.25rem',
-          marginBottom: '1.5rem',
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '0.75rem',
-          alignItems: 'center'
-        }}
-      >
+      <div className="card incident-filters-bar" style={{ padding: '1rem 1.25rem', marginBottom: '1.5rem' }}>
         {/* Search Ref ID */}
         <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '180px' }}>
           <input
@@ -178,7 +157,7 @@ export default function IncidentList() {
               setReferenceIdFilter(e.target.value);
               setPage(1);
             }}
-            style={{ width: '100%', paddingLeft: '2.25rem' }}
+            style={{ width: '100%', paddingLeft: '2.25rem', minHeight: '40px' }}
           />
           <Search
             size={16}
@@ -200,7 +179,7 @@ export default function IncidentList() {
             setStatusFilter(e.target.value);
             setPage(1);
           }}
-          style={{ flex: '0 1 160px', textTransform: 'capitalize' }}
+          style={{ flex: '0 1 160px', textTransform: 'capitalize', minHeight: '40px' }}
         >
           <option value="">All Statuses</option>
           {Object.values(INCIDENT_STATUSES).map((s) => (
@@ -218,7 +197,7 @@ export default function IncidentList() {
             setPriorityFilter(e.target.value);
             setPage(1);
           }}
-          style={{ flex: '0 1 150px', textTransform: 'capitalize' }}
+          style={{ flex: '0 1 150px', textTransform: 'capitalize', minHeight: '40px' }}
         >
           <option value="">All Priorities</option>
           {Object.values(INCIDENT_PRIORITIES).map((p) => (
@@ -236,7 +215,7 @@ export default function IncidentList() {
             setCategoryFilter(e.target.value);
             setPage(1);
           }}
-          style={{ flex: '0 1 180px' }}
+          style={{ flex: '0 1 180px', minHeight: '40px' }}
         >
           <option value="">All Categories</option>
           {REPORT_CATEGORIES.map((c) => (
@@ -248,7 +227,7 @@ export default function IncidentList() {
 
         {/* Reset button */}
         {(statusFilter || categoryFilter || priorityFilter || referenceIdFilter) && (
-          <Button size="sm" variant="outline" icon={RotateCcw} onClick={handleResetFilters}>
+          <Button size="sm" variant="outline" icon={RotateCcw} onClick={handleResetFilters} style={{ minHeight: '40px' }}>
             Reset
           </Button>
         )}
@@ -268,7 +247,7 @@ export default function IncidentList() {
             title="No Incidents Found"
             description="No municipal incidents match your active filters. Clear your filters or establish an incident from an unlinked citizen report."
             action={
-              <Link to={ROUTES.REPORTS} className="btn btn-primary" style={{ textDecoration: 'none', marginTop: '1rem' }}>
+              <Link to={ROUTES.REPORTS} className="btn btn-primary" style={{ textDecoration: 'none', marginTop: '1rem', minHeight: '44px', display: 'inline-flex', alignItems: 'center' }}>
                 Review Citizen Reports
               </Link>
             }
@@ -276,117 +255,183 @@ export default function IncidentList() {
         </div>
       ) : (
         <>
-          {/* Incidents Table (Desktop 1024px+) */}
-          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 'var(--font-size-sm)' }}>
-                <thead>
-                  <tr style={{ backgroundColor: 'var(--color-surface-muted)', borderBottom: '1px solid var(--color-border)' }}>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
-                      Reference ID
-                    </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
-                      Title & Location
-                    </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
-                      Category
-                    </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
-                      Priority
-                    </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
-                      Status
-                    </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
-                      Reports
-                    </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
-                      Created
-                    </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)', textAlign: 'right' }}>
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {incidents.map((inc) => {
-                    const reportCount = inc.reportCount || (Array.isArray(inc.reportIds) ? inc.reportIds.length : 1);
-                    return (
-                      <tr
-                        key={inc._id}
-                        style={{
-                          borderBottom: '1px solid var(--color-border)',
-                          transition: 'background-color 0.15s ease',
-                          cursor: 'pointer'
-                        }}
-                        onClick={() => navigate(ROUTES.AUTHORITY_INCIDENT_DETAIL(inc._id))}
-                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface-hover)')}
-                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                      >
-                        <td style={{ padding: '1rem', fontFamily: 'monospace', fontWeight: 700, color: 'var(--color-primary)' }}>
-                          {inc.referenceId}
-                        </td>
-                        <td style={{ padding: '1rem' }}>
-                          <div style={{ fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '0.2rem' }}>
-                            {inc.title}
+          {/* Incidents Table (Desktop / Tablet view) */}
+          <div className="card incident-table-wrapper" style={{ padding: 0, overflow: 'hidden' }}>
+            <table className="incident-table-desktop" style={{ borderCollapse: 'collapse', textAlign: 'left', fontSize: 'var(--font-size-sm)' }}>
+              <thead>
+                <tr style={{ backgroundColor: 'var(--color-surface-muted)', borderBottom: '1px solid var(--color-border)' }}>
+                  <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
+                    Reference ID
+                  </th>
+                  <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
+                    Title & Location
+                  </th>
+                  <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
+                    Category
+                  </th>
+                  <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
+                    Priority
+                  </th>
+                  <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
+                    Status
+                  </th>
+                  <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
+                    Reports
+                  </th>
+                  <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
+                    Created
+                  </th>
+                  <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-text-secondary)', textAlign: 'right' }}>
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {incidents.map((inc) => {
+                  const reportCount = inc.reportCount || (Array.isArray(inc.reportIds) ? inc.reportIds.length : 1);
+                  return (
+                    <tr
+                      key={inc._id}
+                      style={{
+                        borderBottom: '1px solid var(--color-border)',
+                        transition: 'background-color 0.15s ease',
+                        cursor: 'pointer'
+                      }}
+                      onClick={() => navigate(ROUTES.AUTHORITY_INCIDENT_DETAIL(inc._id))}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface-hover)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                    >
+                      <td style={{ padding: '1rem', fontFamily: 'monospace', fontWeight: 700, color: 'var(--color-primary)' }}>
+                        {inc.referenceId}
+                      </td>
+                      <td style={{ padding: '1rem' }}>
+                        <div style={{ fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '0.2rem' }}>
+                          {inc.title}
+                        </div>
+                        {inc.location?.address && (
+                          <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                            <MapPin size={11} />
+                            <span>{inc.location.address}</span>
                           </div>
-                          {inc.location?.address && (
-                            <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                              <MapPin size={11} />
-                              <span>{inc.location.address}</span>
-                            </div>
-                          )}
-                        </td>
-                        <td style={{ padding: '1rem' }}>
-                          <CategoryBadge category={inc.category} />
-                        </td>
-                        <td style={{ padding: '1rem' }}>
-                          <IncidentPriorityBadge priority={inc.priority} size="sm" />
-                        </td>
-                        <td style={{ padding: '1rem' }}>
-                          <IncidentStatusBadge status={inc.status} />
-                        </td>
-                        <td style={{ padding: '1rem' }}>
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '0.3rem',
-                              padding: '0.2rem 0.55rem',
-                              backgroundColor: 'var(--color-surface-muted)',
-                              borderRadius: 'var(--radius-full)',
-                              fontSize: 'var(--font-size-xs)',
-                              fontWeight: 700,
-                              color: 'var(--color-text-secondary)',
-                              border: '1px solid var(--color-border)'
-                            }}
-                          >
-                            <Layers size={12} />
-                            {reportCount} {reportCount === 1 ? 'Report' : 'Reports'}
-                          </span>
-                        </td>
-                        <td style={{ padding: '1rem', fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
-                          {new Date(inc.createdAt).toLocaleDateString()}
-                        </td>
-                        <td style={{ padding: '1rem', textAlign: 'right' }}>
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            icon={ArrowRight}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigate(ROUTES.AUTHORITY_INCIDENT_DETAIL(inc._id));
-                            }}
-                          >
-                            Details
-                          </Button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        )}
+                      </td>
+                      <td style={{ padding: '1rem' }}>
+                        <CategoryBadge category={inc.category} />
+                      </td>
+                      <td style={{ padding: '1rem' }}>
+                        <IncidentPriorityBadge priority={inc.priority} size="sm" />
+                      </td>
+                      <td style={{ padding: '1rem' }}>
+                        <IncidentStatusBadge status={inc.status} />
+                      </td>
+                      <td style={{ padding: '1rem' }}>
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.3rem',
+                            padding: '0.2rem 0.55rem',
+                            backgroundColor: 'var(--color-surface-muted)',
+                            borderRadius: 'var(--radius-full)',
+                            fontSize: 'var(--font-size-xs)',
+                            fontWeight: 700,
+                            color: 'var(--color-text-secondary)',
+                            border: '1px solid var(--color-border)'
+                          }}
+                        >
+                          <Layers size={12} />
+                          {reportCount} {reportCount === 1 ? 'Report' : 'Reports'}
+                        </span>
+                      </td>
+                      <td style={{ padding: '1rem', fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
+                        {new Date(inc.createdAt).toLocaleDateString()}
+                      </td>
+                      <td style={{ padding: '1rem', textAlign: 'right' }}>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          icon={ArrowRight}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(ROUTES.AUTHORITY_INCIDENT_DETAIL(inc._id));
+                          }}
+                          style={{ minHeight: '36px' }}
+                        >
+                          Details
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Incidents Cards (Mobile < 680px View) */}
+          <div className="incident-cards-mobile">
+            {incidents.map((inc) => {
+              const reportCount = inc.reportCount || (Array.isArray(inc.reportIds) ? inc.reportIds.length : 1);
+              return (
+                <div
+                  key={inc._id}
+                  className="incident-mobile-card"
+                  onClick={() => navigate(ROUTES.AUTHORITY_INCIDENT_DETAIL(inc._id))}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.4rem' }}>
+                    <span style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--color-primary)', fontSize: 'var(--font-size-xs)' }}>
+                      {inc.referenceId}
+                    </span>
+                    <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
+                      <IncidentPriorityBadge priority={inc.priority} size="sm" />
+                      <IncidentStatusBadge status={inc.status} />
+                    </div>
+                  </div>
+
+                  <h3 style={{ fontSize: 'var(--font-size-base)', fontWeight: 700, color: 'var(--color-text-primary)', margin: '0 0 0.35rem 0' }}>
+                    {inc.title}
+                  </h3>
+
+                  {inc.location?.address && (
+                    <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '0.3rem', marginBottom: '0.65rem' }}>
+                      <MapPin size={13} style={{ flexShrink: 0 }} />
+                      <span>{inc.location.address}</span>
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.75rem', paddingTop: '0.65rem', borderTop: '1px solid var(--color-border)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <CategoryBadge category={inc.category} />
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.25rem',
+                          fontSize: 'var(--font-size-xs)',
+                          fontWeight: 600,
+                          color: 'var(--color-text-secondary)'
+                        }}
+                      >
+                        <Layers size={12} />
+                        {reportCount}
+                      </span>
+                    </div>
+
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      icon={ArrowRight}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(ROUTES.AUTHORITY_INCIDENT_DETAIL(inc._id));
+                      }}
+                      style={{ minHeight: '40px' }}
+                    >
+                      View
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Pagination Controls */}
@@ -405,13 +450,14 @@ export default function IncidentList() {
                 Showing page {pagination.page} of {pagination.pages} ({pagination.total} total incidents)
               </div>
 
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <div style={{ display: 'flex', gap: '0.5rem', width: '100%', maxWidth: '300px', justifyContent: 'flex-end' }}>
                 <Button
                   size="sm"
                   variant="outline"
                   icon={ChevronLeft}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page <= 1}
+                  style={{ minHeight: '44px', flex: 1, justifyContent: 'center' }}
                 >
                   Previous
                 </Button>
@@ -421,6 +467,7 @@ export default function IncidentList() {
                   icon={ChevronRight}
                   onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
                   disabled={page >= pagination.pages}
+                  style={{ minHeight: '44px', flex: 1, justifyContent: 'center' }}
                 >
                   Next
                 </Button>

@@ -7,10 +7,7 @@ import Button from '../common/Button';
 import {
   ShieldAlert,
   X,
-  AlertTriangle,
-  FileText,
-  MapPin,
-  Building
+  AlertTriangle
 } from 'lucide-react';
 
 export default function CreateIncidentModal({
@@ -19,15 +16,15 @@ export default function CreateIncidentModal({
   primaryReport,
   onCreated
 }) {
-  if (!isOpen || !primaryReport) return null;
-
-  const [title, setTitle] = useState(primaryReport.title || '');
-  const [category, setCategory] = useState(primaryReport.category || 'roads');
+  const [title, setTitle] = useState(primaryReport?.title || '');
+  const [category, setCategory] = useState(primaryReport?.category || 'roads');
   const [priority, setPriority] = useState('medium');
   const [assignedDepartment, setAssignedDepartment] = useState('');
-  const [address, setAddress] = useState(primaryReport.location?.address || '');
+  const [address, setAddress] = useState(primaryReport?.location?.address || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
+
+  if (!isOpen || !primaryReport) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -206,7 +203,7 @@ export default function CreateIncidentModal({
           </div>
 
           {/* Category & Priority Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
             <div>
               <label
                 htmlFor="inc-category"
@@ -220,7 +217,7 @@ export default function CreateIncidentModal({
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 disabled={isSubmitting}
-                style={{ width: '100%', textTransform: 'capitalize' }}
+                style={{ width: '100%', textTransform: 'capitalize', minHeight: '40px' }}
               >
                 {REPORT_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -243,7 +240,7 @@ export default function CreateIncidentModal({
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
                 disabled={isSubmitting}
-                style={{ width: '100%', textTransform: 'capitalize' }}
+                style={{ width: '100%', textTransform: 'capitalize', minHeight: '40px' }}
               >
                 {Object.values(INCIDENT_PRIORITIES).map((p) => (
                   <option key={p.key} value={p.key}>
@@ -270,7 +267,7 @@ export default function CreateIncidentModal({
               onChange={(e) => setAssignedDepartment(e.target.value)}
               placeholder="e.g. Department of Public Works, Road Maintenance Division"
               disabled={isSubmitting}
-              style={{ width: '100%' }}
+              style={{ width: '100%', minHeight: '40px' }}
             />
           </div>
 
@@ -291,26 +288,19 @@ export default function CreateIncidentModal({
               placeholder="Address or intersection"
               required
               disabled={isSubmitting}
-              style={{ width: '100%' }}
+              style={{ width: '100%', minHeight: '40px' }}
             />
           </div>
 
           {/* Action Buttons */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              gap: '0.75rem',
-              paddingTop: '1rem',
-              borderTop: '1px solid var(--color-border)'
-            }}
-          >
+          <div className="modal-action-bar" style={{ paddingTop: '1rem', borderTop: '1px solid var(--color-border)' }}>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={onClose}
               disabled={isSubmitting}
+              style={{ minHeight: '40px' }}
             >
               Cancel
             </Button>
@@ -320,6 +310,7 @@ export default function CreateIncidentModal({
               size="sm"
               icon={ShieldAlert}
               loading={isSubmitting}
+              style={{ minHeight: '40px' }}
             >
               Confirm & Establish Incident
             </Button>
