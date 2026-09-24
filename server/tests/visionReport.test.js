@@ -3,6 +3,7 @@ const app = require('../src/app');
 const { connectTestDB, clearTestDB, disconnectTestDB } = require('./setup');
 const aiService = require('../src/services/aiService');
 const Report = require('../src/models/Report');
+const User = require('../src/models/User');
 const { generateReferenceId } = require('../src/utils/referenceIdGenerator');
 
 beforeAll(async () => {
@@ -72,14 +73,18 @@ describe('Vision AI Report Analysis API - POST /api/reports/:id/analyze with ana
       });
     citizen2Token = res2.body.data.token;
 
-    // Register Authority Officer
+    // Provision Authority Officer
+    await User.create({
+      name: 'Officer Vision',
+      email: 'officer.vision@authority.gov',
+      password: 'Password123',
+      role: 'authority'
+    });
     const res3 = await request(app)
-      .post('/api/auth/register')
+      .post('/api/auth/login')
       .send({
-        name: 'Officer Vision',
         email: 'officer.vision@authority.gov',
-        password: 'Password123',
-        role: 'authority'
+        password: 'Password123'
       });
     authorityToken = res3.body.data.token;
 

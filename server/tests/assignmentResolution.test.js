@@ -115,28 +115,62 @@ describe('M4C.2 — Data Models & Core Schemas Suite', () => {
       expect(error.errors.role).toBeDefined();
     });
 
-    it('should allow registration with field_worker and supervisor via /api/auth/register', async () => {
-      const resWorker = await request(app)
+    it('should register citizen by default when no role is provided', async () => {
+      const res = await request(app)
         .post('/api/auth/register')
         .send({
-          name: 'Worker Two',
-          email: 'worker2@example.com',
-          password: 'Password123',
-          role: 'field_worker'
+          name: 'Default Role Citizen',
+          email: 'default_role@example.com',
+          password: 'Password123'
         });
-      expect(resWorker.statusCode).toBe(201);
-      expect(resWorker.body.data.user.role).toBe('field_worker');
+      expect(res.statusCode).toBe(201);
+      expect(res.body.data.user.role).toBe('citizen');
+    });
 
-      const resSuper = await request(app)
+    it('should register citizen when role=citizen is explicitly provided', async () => {
+      const res = await request(app)
         .post('/api/auth/register')
         .send({
-          name: 'Supervisor Two',
-          email: 'supervisor2@example.com',
+          name: 'Explicit Citizen',
+          email: 'explicit_citizen@example.com',
           password: 'Password123',
-          role: 'supervisor'
+          role: 'citizen'
         });
-      expect(resSuper.statusCode).toBe(201);
-      expect(resSuper.body.data.user.role).toBe('supervisor');
+      expect(res.statusCode).toBe(201);
+      expect(res.body.data.user.role).toBe('citizen');
+    });
+
+    it('should reject public registration attempting privileged roles (field_worker, supervisor, authority, admin)', async () => {
+      const privilegedRoles = ['field_worker', 'supervisor', 'authority', 'admin'];
+
+      for (const role of privilegedRoles) {
+        const res = await request(app)
+          .post('/api/auth/register')
+          .send({
+            name: `Attacker ${role}`,
+            email: `attacker_${role}@example.com`,
+            password: 'Password123',
+            role
+          });
+
+        expect(res.statusCode).toBe(400);
+        expect(res.body.success).toBe(false);
+        expect(res.body.error).toBe('Validation Error');
+        expect(res.body.details).toContain('Public registration is restricted to citizen accounts only');
+      }
+    });
+
+    it('should allow model-level creation of all 5 roles for backend and seed provisioning', async () => {
+      const roles = ['citizen', 'field_worker', 'supervisor', 'authority', 'admin'];
+      for (const role of roles) {
+        const user = await User.create({
+          name: `Provisioned ${role}`,
+          email: `provisioned_${role}@example.com`,
+          password: 'Password123',
+          role
+        });
+        expect(user.role).toBe(role);
+      }
     });
   });
 

@@ -11,8 +11,8 @@
 
 In accordance with the approved M4C.1 architecture audit, M4C.2 implemented the core schema and data layer foundation for municipal issue resolution and field operations without altering Phase 1–4B capabilities:
 
-1. **User Role Extensions:**  
-   Extended the User model and validation middleware to support `field_worker` and `supervisor` alongside existing roles (`citizen`, `authority`, `admin`).
+1. **User Role Extensions & Registration Security:**
+   Extended the User model schema enum to support `field_worker` and `supervisor` alongside existing roles (`citizen`, `authority`, `admin`). Hardened the public registration endpoint (`validate.js` and `authController.js`) to strictly restrict public self-registration to `citizen` accounts only, preventing unauthorized self-elevation to privileged roles.
 2. **Assignment Model (`Assignment.js`):**  
    Created the operational work assignment entity with reference ID generation (`ASN-YYYY-XXXX`), priority/status enums, instructions constraints, timestamps, and indexes.
 3. **Resolution Model (`Resolution.js`):**  
@@ -24,7 +24,7 @@ In accordance with the approved M4C.1 architecture audit, M4C.2 implemented the 
 6. **Concurrency-Safe Reference ID Generator:**  
    Implemented atomic sequence generator `generateAssignmentReferenceId()` using the shared `Counter` model.
 7. **Comprehensive Test Suite:**  
-   Implemented 20 model-level validation, reference generation, role extension, and backward-compatibility tests in `server/tests/assignmentResolution.test.js`.
+   Implemented 23 model-level validation, reference generation, security role restriction, and backward-compatibility tests in `server/tests/assignmentResolution.test.js`.
 
 ---
 
@@ -33,12 +33,17 @@ In accordance with the approved M4C.1 architecture audit, M4C.2 implemented the 
 | File | Type | Description |
 | :--- | :--- | :--- |
 | [`server/src/models/User.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/models/User.js) | Modified | Extended role enum with `field_worker` and `supervisor`; exported `userRoles`. |
-| [`server/src/middleware/validate.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/middleware/validate.js) | Modified | Updated `registerValidationRules` to permit `field_worker` and `supervisor`. |
+| [`server/src/controllers/authController.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/controllers/authController.js) | Modified | Enforced `role: 'citizen'` strictly on public registration. |
+| [`server/src/middleware/validate.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/middleware/validate.js) | Modified | Restricted public registration `role` validation strictly to `citizen`. |
 | [`server/src/models/Assignment.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/models/Assignment.js) | Created | Defined Assignment schema, enums, indexes, and `generateAssignmentReferenceId`. |
 | [`server/src/models/Resolution.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/models/Resolution.js) | Created | Defined Resolution schema, verification/closure enums, and subdocuments. |
 | [`server/src/models/Incident.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/models/Incident.js) | Modified | Added nullable `activeAssignmentId` pointer to Assignment. `Incident.status` unmodified. |
 | [`server/src/models/IncidentAudit.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/models/IncidentAudit.js) | Modified | Added 9 Phase 4C audit actions; extended `actorRole` enum to all 5 roles. |
-| [`server/tests/assignmentResolution.test.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/tests/assignmentResolution.test.js) | Created | Added 20 comprehensive unit and integration tests for M4C.2. |
+| [`server/tests/assignmentResolution.test.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/tests/assignmentResolution.test.js) | Created | Added 23 comprehensive unit, security, and integration tests for M4C.2. |
+| [`server/tests/report.test.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/tests/report.test.js) | Modified | Provisioned test authority user via `User.create` and login. |
+| [`server/tests/imageSecurity.test.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/tests/imageSecurity.test.js) | Modified | Provisioned test authority user via `User.create` and login. |
+| [`server/tests/visionReport.test.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/tests/visionReport.test.js) | Modified | Provisioned test authority user via `User.create` and login. |
+| [`server/tests/aiReport.test.js`](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/tests/aiReport.test.js) | Modified | Provisioned test authority user via `User.create` and login. |
 
 ---
 
@@ -153,9 +158,9 @@ Assignment reference IDs use the format `ASN-YYYY-XXXX` (e.g. `ASN-2026-0001`).
 
 ## 7. Tests Executed & Results
 
-- **Targeted M4C.2 Tests:** `tests/assignmentResolution.test.js` $\rightarrow$ **20/20 PASS**
-- **Full Backend Jest Suite:** 11 Test Suites, **104/104 PASS**
-- **AI Services Python Suite:** `pytest` $\rightarrow$ **92/92 PASS**
+- **Targeted M4C.2 Tests:** `tests/assignmentResolution.test.js` $\rightarrow$ **23/23 PASS**
+- **Full Backend Jest Suite:** 11 Test Suites, **107/107 PASS (100%)**
+- **AI Services Python Suite:** `pytest` $\rightarrow$ **92/92 PASS (100%)**
 - **Frontend Production Build:** `npm run build` $\rightarrow$ **PASS (0 errors)**
 
 ---

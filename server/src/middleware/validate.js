@@ -51,8 +51,8 @@ const registerValidationRules = [
     .withMessage('Password must be at least 6 characters long'),
   body('role')
     .optional()
-    .isIn(['citizen', 'field_worker', 'supervisor', 'authority', 'admin'])
-    .withMessage('Invalid user role specified'),
+    .isIn(['citizen'])
+    .withMessage('Public registration is restricted to citizen accounts only'),
   handleValidationErrors
 ];
 
