@@ -30,12 +30,12 @@ const register = async (req, res, next) => {
       });
     }
 
-    // Create user
+    // Public registration strictly assigns the 'citizen' role. Privileged roles must be provisioned via administrative workflows.
     const user = await User.create({
       name,
       email,
       password,
-      role: role || 'citizen'
+      role: 'citizen'
     });
 
     const token = generateToken(user._id, user.role);

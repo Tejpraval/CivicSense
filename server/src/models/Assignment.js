@@ -1,0 +1,133 @@
+const mongoose = require('mongoose');
+const Counter = require('./Counter');
+const { incidentPriorities } = require('./Incident');
+
+const assignmentStatuses = [
+  'assigned',
+  'accepted',
+  'in_progress',
+  'work_completed',
+  'rework_required',
+  'cancelled'
+];
+
+const assignmentPriorities = incidentPriorities || [
+  'low',
+  'medium',
+  'high',
+  'critical'
+];
+
+const assignmentSchema = new mongoose.Schema(
+  {
+    assignmentReferenceId: {
+      type: String,
+      required: [true, 'Assignment reference ID is required'],
+      unique: true,
+      index: true,
+      trim: true
+    },
+    incidentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Incident',
+      required: [true, 'Incident ID is required'],
+      index: true
+    },
+    department: {
+      type: String,
+      required: [true, 'Department is required'],
+      trim: true
+    },
+    assignedWorkerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true
+    },
+    assignedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'Assigned by user ID is required'],
+      index: true
+    },
+    priority: {
+      type: String,
+      enum: {
+        values: assignmentPriorities,
+        message: '{VALUE} is not a valid priority'
+      },
+      default: 'medium',
+      index: true
+    },
+    status: {
+      type: String,
+      enum: {
+        values: assignmentStatuses,
+        message: '{VALUE} is not a valid assignment status'
+      },
+      default: 'assigned',
+      index: true
+    },
+    instructions: {
+      type: String,
+      required: [true, 'Instructions are required'],
+      trim: true,
+      maxlength: [2000, 'Instructions cannot exceed 2000 characters']
+    },
+    scheduledDate: {
+      type: Date,
+      default: null
+    },
+    dueDate: {
+      type: Date,
+      default: null
+    },
+    acceptedAt: {
+      type: Date,
+      default: null
+    },
+    startedAt: {
+      type: Date,
+      default: null
+    },
+    completedAt: {
+      type: Date,
+      default: null
+    }
+  },
+  {
+    timestamps: true
+  }
+);
+
+// Indexes
+assignmentSchema.index({ incidentId: 1, status: 1 });
+assignmentSchema.index({ assignedWorkerId: 1, status: 1 });
+assignmentSchema.index({ department: 1 });
+assignmentSchema.index({ createdAt: -1 });
+
+/**
+ * Generates a concurrency-safe unique assignment reference ID in format ASN-YYYY-XXXX.
+ * Uses atomic sequence counter.
+ * @returns {Promise<string>}
+ */
+const generateAssignmentReferenceId = async () => {
+  const year = new Date().getFullYear();
+  const counterId = `assignment_ref_${year}`;
+
+  const counter = await Counter.findByIdAndUpdate(
+    counterId,
+    { $inc: { seq: 1 } },
+    { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true }
+  );
+
+  const seqNumber = String(counter.seq).padStart(4, '0');
+  return `ASN-${year}-${seqNumber}`;
+};
+
+const Assignment = mongoose.model('Assignment', assignmentSchema);
+
+module.exports = Assignment;
+module.exports.assignmentStatuses = assignmentStatuses;
+module.exports.assignmentPriorities = assignmentPriorities;
+module.exports.generateAssignmentReferenceId = generateAssignmentReferenceId;

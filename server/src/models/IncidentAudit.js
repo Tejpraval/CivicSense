@@ -8,7 +8,16 @@ const incidentAuditActions = [
   'priority_changed',
   'department_assigned',
   'incident_resolved',
-  'incident_rejected'
+  'incident_rejected',
+  'assignment_created',
+  'assignment_accepted',
+  'assignment_started',
+  'work_submitted',
+  'resolution_verified',
+  'resolution_rejected',
+  'citizen_confirmed',
+  'citizen_disputed',
+  'resolution_closed'
 ];
 
 const incidentAuditSchema = new mongoose.Schema(
@@ -27,7 +36,7 @@ const incidentAuditSchema = new mongoose.Schema(
     actorRole: {
       type: String,
       required: [true, 'Actor role is required'],
-      enum: ['authority', 'admin']
+      enum: ['citizen', 'field_worker', 'supervisor', 'authority', 'admin']
     },
     action: {
       type: String,

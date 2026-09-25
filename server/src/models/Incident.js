@@ -100,6 +100,12 @@ const incidentSchema = new mongoose.Schema(
       trim: true,
       default: null
     },
+    activeAssignmentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Assignment',
+      default: null,
+      index: true
+    },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema(
     role: {
       type: String,
       enum: {
-        values: ['citizen', 'authority', 'admin'],
+        values: ['citizen', 'field_worker', 'supervisor', 'authority', 'admin'],
         message: '{VALUE} is not a valid user role'
       },
       default: 'citizen'
@@ -55,3 +55,4 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
 };
 
 module.exports = mongoose.model('User', userSchema);
+module.exports.userRoles = ['citizen', 'field_worker', 'supervisor', 'authority', 'admin'];

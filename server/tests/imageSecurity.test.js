@@ -4,6 +4,7 @@ const path = require('path');
 const sharp = require('sharp');
 const app = require('../src/app');
 const Report = require('../src/models/Report');
+const User = require('../src/models/User');
 const { connectTestDB, clearTestDB, disconnectTestDB } = require('./setup');
 const { PRIVATE_UPLOAD_DIR, UPLOAD_DIR } = require('../src/middleware/upload');
 
@@ -55,12 +56,16 @@ describe('Milestone 4.8B - Secure Image Pipeline & Authenticated Serving', () =>
     unauthorizedCitizenToken = res2.body.data.token;
     unauthorizedUser = res2.body.data.user;
 
-    // 3. Register Authority Officer
-    const res3 = await request(app).post('/api/auth/register').send({
+    // 3. Provision Authority Officer
+    await User.create({
       name: 'Municipal Officer',
       email: 'officer@city.gov',
       password: 'Password123',
       role: 'authority'
+    });
+    const res3 = await request(app).post('/api/auth/login').send({
+      email: 'officer@city.gov',
+      password: 'Password123'
     });
     authorityToken = res3.body.data.token;
   });

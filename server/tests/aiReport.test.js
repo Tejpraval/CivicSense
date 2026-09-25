@@ -2,6 +2,7 @@ const request = require('supertest');
 const app = require('../src/app');
 const { connectTestDB, clearTestDB, disconnectTestDB } = require('./setup');
 const aiService = require('../src/services/aiService');
+const User = require('../src/models/User');
 
 beforeAll(async () => {
   await connectTestDB();
@@ -43,14 +44,18 @@ describe('AI Report Analysis API - POST /api/reports/:id/analyze', () => {
       });
     citizen2Token = res2.body.data.token;
 
-    // Register Authority Officer
+    // Provision Authority Officer
+    await User.create({
+      name: 'Officer AI',
+      email: 'officer.ai@authority.gov',
+      password: 'Password123',
+      role: 'authority'
+    });
     const res3 = await request(app)
-      .post('/api/auth/register')
+      .post('/api/auth/login')
       .send({
-        name: 'Officer AI',
         email: 'officer.ai@authority.gov',
-        password: 'Password123',
-        role: 'authority'
+        password: 'Password123'
       });
     authorityToken = res3.body.data.token;
 
