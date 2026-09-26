@@ -577,9 +577,9 @@ describe('M4C.4 — Supervisor / Authority Resolution Verification REST API Suit
 
   describe('7. Failure & Standalone Rollback Compensation Tests', () => {
     it('should rollback verification if incident update fails during standalone execution', async () => {
-      // Spy on Incident.findByIdAndUpdate to simulate failure
-      const originalFindByIdAndUpdate = Incident.findByIdAndUpdate;
-      jest.spyOn(Incident, 'findByIdAndUpdate').mockImplementationOnce(() => {
+      // Spy on Incident.findOneAndUpdate to simulate failure
+      const originalFindOneAndUpdate = Incident.findOneAndUpdate;
+      jest.spyOn(Incident, 'findOneAndUpdate').mockImplementationOnce(() => {
         throw new Error('Simulated database crash during incident resolution update');
       });
 
@@ -600,7 +600,7 @@ describe('M4C.4 — Supervisor / Authority Resolution Verification REST API Suit
       expect(refreshedIncident.resolvedAt).toBeNull();
 
       // Restore mock
-      Incident.findByIdAndUpdate = originalFindByIdAndUpdate;
+      Incident.findOneAndUpdate = originalFindOneAndUpdate;
     });
 
     it('should rollback rejection if assignment update fails during standalone execution', async () => {
@@ -626,6 +626,48 @@ describe('M4C.4 — Supervisor / Authority Resolution Verification REST API Suit
 
       // Restore mock
       Assignment.findByIdAndUpdate = originalFindByIdAndUpdate;
+    });
+  });
+
+  describe('8. State Consistency & Incompatible Incident State Tests', () => {
+    it('should reject verification if incident has subsequently become rejected with 409 and not alter incident status', async () => {
+      // Incident becomes rejected in parallel or before verification
+      testIncident.status = 'rejected';
+      testIncident.rejectedAt = new Date();
+      await testIncident.save();
+
+      const res = await request(app)
+        .post(`/api/resolutions/${testResolution._id}/verify`)
+        .set('Authorization', `Bearer ${supervisorToken}`)
+        .send({ verificationNotes: 'Attempting to verify on a rejected incident' });
+
+      expect(res.statusCode).toBe(409);
+      expect(res.body.error).toMatch(/incompatible status 'rejected'/i);
+
+      // Verify incident remains rejected and NOT resolved
+      const refreshedIncident = await Incident.findById(testIncident._id);
+      expect(refreshedIncident.status).toBe('rejected');
+      expect(refreshedIncident.status).not.toBe('resolved');
+      expect(refreshedIncident.resolvedAt).toBeNull();
+    });
+
+    it('should reject resolution rejection if incident has subsequently become rejected with 409', async () => {
+      // Incident becomes rejected
+      testIncident.status = 'rejected';
+      testIncident.rejectedAt = new Date();
+      await testIncident.save();
+
+      const res = await request(app)
+        .post(`/api/resolutions/${testResolution._id}/reject`)
+        .set('Authorization', `Bearer ${supervisorToken}`)
+        .send({ reason: 'Attempting rework on a rejected incident' });
+
+      expect(res.statusCode).toBe(409);
+      expect(res.body.error).toMatch(/cannot reject resolution for a rejected incident/i);
+
+      // Verify assignment was NOT moved to rework_required
+      const refreshedAssignment = await Assignment.findById(testAssignment._id);
+      expect(refreshedAssignment.status).toBe('work_completed');
     });
   });
 });

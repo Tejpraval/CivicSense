@@ -176,6 +176,44 @@ const verifyResolution = async (resolutionId, data = {}, user) => {
     throw err;
   }
 
+  // Pre-validate resolution, incident state, and assignment association
+  const existingRes = await Resolution.findById(resolutionId);
+  if (!existingRes) {
+    const err = new Error(`Resolution not found with ID: ${resolutionId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (existingRes.verificationStatus !== 'pending_supervisor') {
+    const err = new Error(`Resolution is not pending supervisor verification (current status: '${existingRes.verificationStatus}')`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const existingIncident = await Incident.findById(existingRes.incidentId);
+  if (!existingIncident) {
+    const err = new Error(`Associated incident not found with ID: ${existingRes.incidentId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (existingIncident.status === 'rejected') {
+    const err = new Error("Cannot verify resolution for an incident with incompatible status 'rejected'");
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const existingAssignment = await Assignment.findOne({
+    _id: existingRes.assignmentId,
+    incidentId: existingRes.incidentId
+  });
+
+  if (!existingAssignment) {
+    const err = new Error('Associated assignment does not belong to the referenced incident');
+    err.statusCode = 409;
+    throw err;
+  }
+
   const verifiedAt = new Date();
   const notes = verificationNotes && typeof verificationNotes === 'string' ? verificationNotes.trim() : null;
 
@@ -198,19 +236,16 @@ const verifyResolution = async (resolutionId, data = {}, user) => {
     );
 
     if (!updatedResolution) {
-      const existing = await Resolution.findById(resolutionId).session(session);
-      if (!existing) {
-        const err = new Error(`Resolution not found with ID: ${resolutionId}`);
-        err.statusCode = 404;
-        throw err;
-      }
-      const err = new Error(`Resolution is not pending supervisor verification (current status: '${existing.verificationStatus}')`);
+      const err = new Error('Resolution was already processed by another request');
       err.statusCode = 409;
       throw err;
     }
 
-    const updatedIncident = await Incident.findByIdAndUpdate(
-      updatedResolution.incidentId,
+    const updatedIncident = await Incident.findOneAndUpdate(
+      {
+        _id: updatedResolution.incidentId,
+        status: { $ne: 'rejected' }
+      },
       {
         $set: {
           status: 'resolved',
@@ -219,6 +254,12 @@ const verifyResolution = async (resolutionId, data = {}, user) => {
       },
       { returnDocument: 'after', session }
     );
+
+    if (!updatedIncident) {
+      const err = new Error("Cannot verify resolution for an incident with incompatible status 'rejected'");
+      err.statusCode = 409;
+      throw err;
+    }
 
     await IncidentAudit.create(
       [
@@ -282,20 +323,17 @@ const verifyResolution = async (resolutionId, data = {}, user) => {
     );
 
     if (!updatedResolution) {
-      const existing = await Resolution.findById(resolutionId);
-      if (!existing) {
-        const err = new Error(`Resolution not found with ID: ${resolutionId}`);
-        err.statusCode = 404;
-        throw err;
-      }
-      const err = new Error(`Resolution is not pending supervisor verification (current status: '${existing.verificationStatus}')`);
+      const err = new Error('Resolution was already processed by another request');
       err.statusCode = 409;
       throw err;
     }
 
     try {
-      const updatedIncident = await Incident.findByIdAndUpdate(
-        updatedResolution.incidentId,
+      const updatedIncident = await Incident.findOneAndUpdate(
+        {
+          _id: updatedResolution.incidentId,
+          status: { $ne: 'rejected' }
+        },
         {
           $set: {
             status: 'resolved',
@@ -304,6 +342,12 @@ const verifyResolution = async (resolutionId, data = {}, user) => {
         },
         { returnDocument: 'after' }
       );
+
+      if (!updatedIncident) {
+        const err = new Error("Cannot verify resolution for an incident with incompatible status 'rejected'");
+        err.statusCode = 409;
+        throw err;
+      }
 
       await IncidentAudit.create([
         {
@@ -354,12 +398,14 @@ const verifyResolution = async (resolutionId, data = {}, user) => {
         }
       }).catch(() => {});
 
-      await Incident.findByIdAndUpdate(updatedResolution.incidentId, {
-        $set: {
-          status: 'in_progress',
-          resolvedAt: null
-        }
-      }).catch(() => {});
+      if (err.statusCode !== 409) {
+        await Incident.findByIdAndUpdate(updatedResolution.incidentId, {
+          $set: {
+            status: 'in_progress',
+            resolvedAt: null
+          }
+        }).catch(() => {});
+      }
 
       throw err;
     }
@@ -402,6 +448,44 @@ const rejectResolution = async (resolutionId, data = {}, user) => {
     throw err;
   }
 
+  // Pre-validate resolution, incident state, and assignment association
+  const existingRes = await Resolution.findById(resolutionId);
+  if (!existingRes) {
+    const err = new Error(`Resolution not found with ID: ${resolutionId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (existingRes.verificationStatus !== 'pending_supervisor') {
+    const err = new Error(`Resolution is not pending supervisor verification (current status: '${existingRes.verificationStatus}')`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const existingIncident = await Incident.findById(existingRes.incidentId);
+  if (!existingIncident) {
+    const err = new Error(`Associated incident not found with ID: ${existingRes.incidentId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (existingIncident.status === 'rejected') {
+    const err = new Error('Cannot reject resolution for a rejected incident');
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const existingAssignment = await Assignment.findOne({
+    _id: existingRes.assignmentId,
+    incidentId: existingRes.incidentId
+  });
+
+  if (!existingAssignment) {
+    const err = new Error('Associated assignment does not belong to the referenced incident');
+    err.statusCode = 409;
+    throw err;
+  }
+
   const rejectedAt = new Date();
   const rejectionReason = reason.trim();
 
@@ -424,13 +508,7 @@ const rejectResolution = async (resolutionId, data = {}, user) => {
     );
 
     if (!updatedResolution) {
-      const existing = await Resolution.findById(resolutionId).session(session);
-      if (!existing) {
-        const err = new Error(`Resolution not found with ID: ${resolutionId}`);
-        err.statusCode = 404;
-        throw err;
-      }
-      const err = new Error(`Resolution is not pending supervisor verification (current status: '${existing.verificationStatus}')`);
+      const err = new Error('Resolution was already processed by another request');
       err.statusCode = 409;
       throw err;
     }
@@ -494,13 +572,7 @@ const rejectResolution = async (resolutionId, data = {}, user) => {
     );
 
     if (!updatedResolution) {
-      const existing = await Resolution.findById(resolutionId);
-      if (!existing) {
-        const err = new Error(`Resolution not found with ID: ${resolutionId}`);
-        err.statusCode = 404;
-        throw err;
-      }
-      const err = new Error(`Resolution is not pending supervisor verification (current status: '${existing.verificationStatus}')`);
+      const err = new Error('Resolution was already processed by another request');
       err.statusCode = 409;
       throw err;
     }
