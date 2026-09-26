@@ -3,6 +3,7 @@ const fs = require('fs');
 const Resolution = require('../models/Resolution');
 const Report = require('../models/Report');
 const resolutionService = require('../services/resolutionService');
+const storageService = require('../services/storage');
 
 /**
  * GET /api/resolutions/pending
@@ -273,28 +274,26 @@ const getResolutionImage = async (req, res, next) => {
       });
     }
 
-    const privateDir = path.resolve(__dirname, '../../uploads/private/resolutions');
-    const filePath = path.resolve(privateDir, safeFilename);
+    const fileData = await storageService.getFileStream({
+      category: 'resolutions',
+      filename: safeFilename
+    });
 
-    if (!filePath.startsWith(privateDir)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Path traversal attempt detected'
-      });
-    }
-
-    if (!fs.existsSync(filePath)) {
+    if (!fileData) {
       return res.status(404).json({
         success: false,
         error: 'Resolution image file not found on disk'
       });
     }
 
-    res.setHeader('Content-Type', 'image/webp');
+    res.setHeader('Content-Type', fileData.mimeType || 'image/webp');
     res.setHeader('Cache-Control', 'private, max-age=86400, no-transform');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (fileData.size) {
+      res.setHeader('Content-Length', fileData.size);
+    }
 
-    return res.sendFile(filePath);
+    return fileData.stream.pipe(res);
   } catch (error) {
     next(error);
   }

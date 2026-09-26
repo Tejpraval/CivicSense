@@ -3,8 +3,9 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const sharp = require('sharp');
+const storageService = require('../services/storage');
 
-// Ensure upload directories exist
+// Maintain backwards compatible directory references for local disk fallback
 const PRIVATE_UPLOAD_DIR = path.join(__dirname, '../../uploads/private/reports');
 if (!fs.existsSync(PRIVATE_UPLOAD_DIR)) {
   fs.mkdirSync(PRIVATE_UPLOAD_DIR, { recursive: true });
@@ -13,6 +14,11 @@ if (!fs.existsSync(PRIVATE_UPLOAD_DIR)) {
 const UPLOAD_DIR = path.join(__dirname, '../../uploads/reports');
 if (!fs.existsSync(UPLOAD_DIR)) {
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+}
+
+const PRIVATE_RESOLUTION_UPLOAD_DIR = path.join(__dirname, '../../uploads/private/resolutions');
+if (!fs.existsSync(PRIVATE_RESOLUTION_UPLOAD_DIR)) {
+  fs.mkdirSync(PRIVATE_RESOLUTION_UPLOAD_DIR, { recursive: true });
 }
 
 // Memory storage: Raw uploaded files remain in RAM until sanitized and verified
@@ -83,7 +89,7 @@ const verifyImageMagicBytes = (buffer) => {
 /**
  * Middleware wrapper to handle Multer upload, validate magic bytes,
  * sanitize images via Sharp (EXIF stripping, dimension limits, WebP conversion),
- * and store only sanitized files in private storage.
+ * and store only sanitized files in durable private storage.
  */
 const handleReportUpload = (req, res, next) => {
   const uploadMiddleware = upload.array('images', 3);
@@ -163,18 +169,22 @@ const handleReportUpload = (req, res, next) => {
             .webp({ quality: 85 })
             .toBuffer();
 
-          // 4. Persist sanitized file to private directory
+          // 4. Persist sanitized file to durable storage abstraction
           const uniqueSuffix = crypto.randomUUID();
           const filename = `evidence-${uniqueSuffix}.webp`;
-          const destinationPath = path.join(PRIVATE_UPLOAD_DIR, filename);
 
-          await fs.promises.writeFile(destinationPath, sanitizedBuffer);
+          const saved = await storageService.saveFile({
+            category: 'reports',
+            filename,
+            buffer: sanitizedBuffer,
+            mimeType: 'image/webp'
+          });
 
           processedFiles.push({
-            filename,
+            filename: saved.filename,
             originalName: file.originalname,
-            path: destinationPath,
-            size: sanitizedBuffer.length,
+            path: saved.path,
+            size: saved.size,
             mimetype: 'image/webp'
           });
         } catch (procErr) {
@@ -195,15 +205,10 @@ const handleReportUpload = (req, res, next) => {
   });
 };
 
-const PRIVATE_RESOLUTION_UPLOAD_DIR = path.join(__dirname, '../../uploads/private/resolutions');
-if (!fs.existsSync(PRIVATE_RESOLUTION_UPLOAD_DIR)) {
-  fs.mkdirSync(PRIVATE_RESOLUTION_UPLOAD_DIR, { recursive: true });
-}
-
 /**
  * Middleware wrapper to handle resolution evidence upload (Before / After photos),
  * validate magic bytes, sanitize via Sharp (EXIF/GPS stripping, dimension limits, WebP conversion),
- * and persist files to private resolution storage.
+ * and persist files to durable private resolution storage.
  */
 const handleResolutionEvidenceUpload = (req, res, next) => {
   const uploadMiddleware = upload.array('images', 3);
@@ -284,19 +289,23 @@ const handleResolutionEvidenceUpload = (req, res, next) => {
             .webp({ quality: 85 })
             .toBuffer();
 
-          // 4. Persist sanitized file to private resolutions directory
+          // 4. Persist sanitized file to durable resolution storage
           const uniqueSuffix = crypto.randomUUID();
           const filename = `evidence-${uniqueSuffix}.webp`;
-          const destinationPath = path.join(PRIVATE_RESOLUTION_UPLOAD_DIR, filename);
 
-          await fs.promises.writeFile(destinationPath, sanitizedBuffer);
+          const saved = await storageService.saveFile({
+            category: 'resolutions',
+            filename,
+            buffer: sanitizedBuffer,
+            mimeType: 'image/webp'
+          });
 
           processedFiles.push({
-            filename,
+            filename: saved.filename,
             originalName: file.originalname || 'evidence.webp',
-            path: destinationPath,
+            path: saved.path,
             url: `/api/assignments/${assignmentId}/evidence/${filename}`,
-            size: sanitizedBuffer.length,
+            size: saved.size,
             mimeType: 'image/webp',
             dimensions: {
               width: metadata.width || null,
@@ -323,17 +332,18 @@ const handleResolutionEvidenceUpload = (req, res, next) => {
 };
 
 /**
- * Helper to cleanup uploaded files from disk if validation or database saving fails
+ * Helper to cleanup uploaded files from durable storage if validation or database saving fails
  */
 const cleanupUploadedFiles = async (files) => {
   if (!files || !Array.isArray(files) || files.length === 0) return;
   for (const file of files) {
-    const targetPath = file.path || file;
-    if (typeof targetPath === 'string' && fs.existsSync(targetPath)) {
+    const filename = file.filename || (typeof file.path === 'string' ? path.basename(file.path) : (typeof file === 'string' ? path.basename(file) : null));
+    if (filename) {
       try {
-        await fs.promises.unlink(targetPath);
+        await storageService.deleteFile({ category: 'reports', filename });
+        await storageService.deleteFile({ category: 'resolutions', filename });
       } catch (unlinkErr) {
-        console.warn(`Failed to cleanup orphaned file ${targetPath}:`, unlinkErr.message);
+        console.warn(`Failed to cleanup orphaned file ${filename}:`, unlinkErr.message);
       }
     }
   }

@@ -6,6 +6,9 @@ Defines environment configurations, model selection, endpoint URLs, and canonica
 
 import os
 
+ENV = os.getenv("ENV", os.getenv("NODE_ENV", "development")).lower()
+IS_PRODUCTION = ENV in ("production", "prod")
+
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 AI_SERVICE_PORT = int(os.getenv("AI_SERVICE_PORT", "8000"))

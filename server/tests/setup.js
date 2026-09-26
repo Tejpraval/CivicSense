@@ -1,4 +1,5 @@
 process.env.NODE_ENV = 'test';
+process.env.MONGOMS_MD5_CHECK = process.env.MONGOMS_MD5_CHECK || '0';
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 

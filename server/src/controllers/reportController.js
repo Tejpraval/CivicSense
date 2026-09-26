@@ -6,6 +6,7 @@ const Report = require('../models/Report');
 const { generateReferenceId } = require('../utils/referenceIdGenerator');
 const aiService = require('../services/aiService');
 const { cleanupUploadedFiles } = require('../middleware/upload');
+const storageService = require('../services/storage');
 
 // Process-local lock tracker for active AI analysis jobs
 const activeAnalyses = new Set();
@@ -239,42 +240,26 @@ const getReportImage = async (req, res, next) => {
       });
     }
 
-    // Check private directory first, fall back to legacy directory
-    const privatePath = path.resolve(__dirname, '../../uploads/private/reports', safeFilename);
-    const legacyPath = path.resolve(__dirname, '../../uploads/reports', safeFilename);
+    const fileData = await storageService.getFileStream({
+      category: 'reports',
+      filename: safeFilename
+    });
 
-    let filePath = null;
-    if (fs.existsSync(privatePath)) {
-      filePath = privatePath;
-    } else if (fs.existsSync(legacyPath)) {
-      filePath = legacyPath;
-    } else {
+    if (!fileData) {
       return res.status(404).json({
         success: false,
         error: 'Image file not found on disk'
       });
     }
 
-    // Boundary defense: Ensure resolved path is strictly within allowed directories
-    const privateDir = path.resolve(__dirname, '../../uploads/private/reports');
-    const legacyDir = path.resolve(__dirname, '../../uploads/reports');
-    if (!filePath.startsWith(privateDir) && !filePath.startsWith(legacyDir)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Path traversal attempt detected'
-      });
-    }
-
-    const ext = path.extname(filePath).toLowerCase();
-    let contentType = 'image/webp';
-    if (ext === '.jpg' || ext === '.jpeg') contentType = 'image/jpeg';
-    else if (ext === '.png') contentType = 'image/png';
-
-    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Type', fileData.mimeType || 'image/webp');
     res.setHeader('Cache-Control', 'private, max-age=86400, no-transform');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (fileData.size) {
+      res.setHeader('Content-Length', fileData.size);
+    }
 
-    return res.sendFile(filePath);
+    return fileData.stream.pipe(res);
   } catch (error) {
     next(error);
   }
@@ -327,42 +312,26 @@ const getLegacyReportImage = async (req, res, next) => {
       });
     }
 
-    // Check private directory first, fall back to legacy directory
-    const privatePath = path.resolve(__dirname, '../../uploads/private/reports', safeFilename);
-    const legacyPath = path.resolve(__dirname, '../../uploads/reports', safeFilename);
+    const fileData = await storageService.getFileStream({
+      category: 'reports',
+      filename: safeFilename
+    });
 
-    let filePath = null;
-    if (fs.existsSync(privatePath)) {
-      filePath = privatePath;
-    } else if (fs.existsSync(legacyPath)) {
-      filePath = legacyPath;
-    } else {
+    if (!fileData) {
       return res.status(404).json({
         success: false,
         error: 'Image file not found on disk'
       });
     }
 
-    // Boundary defense: Ensure resolved path is strictly within allowed directories
-    const privateDir = path.resolve(__dirname, '../../uploads/private/reports');
-    const legacyDir = path.resolve(__dirname, '../../uploads/reports');
-    if (!filePath.startsWith(privateDir) && !filePath.startsWith(legacyDir)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Path traversal attempt detected'
-      });
-    }
-
-    const ext = path.extname(filePath).toLowerCase();
-    let contentType = 'image/webp';
-    if (ext === '.jpg' || ext === '.jpeg') contentType = 'image/jpeg';
-    else if (ext === '.png') contentType = 'image/png';
-
-    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Type', fileData.mimeType || 'image/webp');
     res.setHeader('Cache-Control', 'private, max-age=86400, no-transform');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (fileData.size) {
+      res.setHeader('Content-Length', fileData.size);
+    }
 
-    return res.sendFile(filePath);
+    return fileData.stream.pipe(res);
   } catch (error) {
     next(error);
   }
