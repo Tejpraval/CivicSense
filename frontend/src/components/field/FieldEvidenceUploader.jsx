@@ -217,7 +217,7 @@ export default function FieldEvidenceUploader({
                 marginBottom: '0.75rem'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.35rem' }}>
                 <span style={{ fontSize: 'var(--font-size-xs)', fontWeight: 700, color: 'var(--color-primary)' }}>
                   {selectedFiles.length} file(s) ready to upload:
                 </span>
@@ -230,13 +230,16 @@ export default function FieldEvidenceUploader({
                     border: 'none',
                     cursor: 'pointer',
                     color: 'var(--color-text-muted)',
-                    display: 'flex',
+                    display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.2rem',
-                    fontSize: '0.7rem'
+                    gap: '0.25rem',
+                    fontSize: '0.75rem',
+                    minHeight: '44px',
+                    padding: '0.25rem 0.5rem'
                   }}
+                  aria-label="Clear selected files"
                 >
-                  <X size={14} />
+                  <X size={16} />
                   <span>Clear</span>
                 </button>
               </div>
@@ -275,23 +278,25 @@ export default function FieldEvidenceUploader({
                   disabled={isUploading}
                   style={{
                     width: '100%',
-                    padding: '0.45rem 0.65rem',
+                    padding: '0.55rem 0.75rem',
                     borderRadius: 'var(--radius-sm)',
                     border: '1px solid var(--color-border)',
                     fontSize: 'var(--font-size-xs)',
                     backgroundColor: 'var(--color-surface)',
-                    boxSizing: 'border-box'
+                    boxSizing: 'border-box',
+                    minHeight: '40px'
                   }}
                 />
               </div>
 
               {/* Upload Confirm Button */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={handleClearSelected}
                   disabled={isUploading}
+                  style={{ minHeight: '44px', padding: '0.5rem 1rem' }}
                 >
                   Cancel
                 </button>
@@ -300,7 +305,7 @@ export default function FieldEvidenceUploader({
                   className="btn btn-primary btn-sm"
                   onClick={handleUpload}
                   disabled={isUploading}
-                  style={{ minWidth: '120px' }}
+                  style={{ minWidth: '130px', minHeight: '44px', padding: '0.5rem 1rem' }}
                 >
                   {isUploading ? (
                     <>
@@ -341,12 +346,13 @@ export default function FieldEvidenceUploader({
                   backgroundColor: 'var(--color-surface-muted)',
                   cursor: 'pointer',
                   textAlign: 'center',
-                  transition: 'border-color 0.15s ease'
+                  transition: 'border-color 0.15s ease',
+                  minHeight: '110px'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem', color: typeThemeColor }}>
-                  <Camera size={20} />
-                  <UploadCloud size={20} />
+                  <Camera size={22} />
+                  <UploadCloud size={22} />
                 </div>
                 <span style={{ fontSize: 'var(--font-size-xs)', fontWeight: 700, color: 'var(--color-text-primary)' }}>
                   Take Photo or Select {typeLabel} Images
@@ -380,12 +386,13 @@ export default function FieldEvidenceUploader({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '0.5rem'
+            gap: '0.5rem',
+            flexWrap: 'wrap'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
             <AlertTriangle size={14} style={{ flexShrink: 0 }} />
-            <span>{uploadError}</span>
+            <span style={{ wordBreak: 'break-word' }}>{uploadError}</span>
           </div>
           {selectedFiles.length > 0 && (
             <button
@@ -398,13 +405,15 @@ export default function FieldEvidenceUploader({
                 cursor: 'pointer',
                 color: 'var(--color-danger)',
                 fontWeight: 700,
-                fontSize: '0.7rem',
-                display: 'flex',
+                fontSize: '0.75rem',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.2rem'
+                gap: '0.25rem',
+                minHeight: '44px',
+                padding: '0.25rem 0.5rem'
               }}
             >
-              <RotateCcw size={12} />
+              <RotateCcw size={14} />
               <span>Retry</span>
             </button>
           )}

@@ -126,7 +126,7 @@ export default function FieldTaskList() {
           onClick={fetchTasks}
           disabled={loading}
           className="btn btn-secondary btn-sm"
-          style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', minHeight: '38px' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', minHeight: '44px', minWidth: '44px' }}
         >
           <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
           <span>Refresh</span>
@@ -134,18 +134,7 @@ export default function FieldTaskList() {
       </div>
 
       {/* Filter Toolbar: Tabs & Priority Select */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '1rem',
-          marginBottom: '1.5rem',
-          paddingBottom: '1rem',
-          borderBottom: '1px solid var(--color-border)'
-        }}
-      >
+      <div className="filter-toolbar-responsive">
         {/* Status Filter Tabs */}
         <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
           {STATUS_TABS.map((tab) => (
@@ -156,7 +145,8 @@ export default function FieldTaskList() {
               className={`btn btn-sm ${activeTab === tab.key ? 'btn-primary' : 'btn-outline'}`}
               style={{
                 borderRadius: 'var(--radius-full)',
-                padding: '0.35rem 0.85rem',
+                padding: '0.4rem 0.85rem',
+                minHeight: '40px',
                 fontSize: 'var(--font-size-xs)',
                 fontWeight: activeTab === tab.key ? 700 : 500
               }}
@@ -167,18 +157,20 @@ export default function FieldTaskList() {
         </div>
 
         {/* Priority Filter */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', width: 'auto' }}>
           <Filter size={15} style={{ color: 'var(--color-text-muted)' }} />
           <select
             value={priorityFilter}
             onChange={handlePriorityChange}
+            aria-label="Filter tasks by priority"
             style={{
               padding: '0.4rem 0.75rem',
               borderRadius: 'var(--radius-md)',
               border: '1px solid var(--color-border)',
               backgroundColor: 'var(--color-surface)',
               fontSize: 'var(--font-size-xs)',
-              color: 'var(--color-text-primary)'
+              color: 'var(--color-text-primary)',
+              minHeight: '44px'
             }}
           >
             <option value="">All Priorities</option>
@@ -217,14 +209,7 @@ export default function FieldTaskList() {
       ) : (
         <>
           {/* Task Grid */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-              gap: '1.25rem',
-              marginBottom: '2rem'
-            }}
-          >
+          <div className="field-task-grid">
             {tasks.map((task) => (
               <FieldTaskCard key={task._id} assignment={task} />
             ))}
@@ -237,6 +222,7 @@ export default function FieldTaskList() {
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
+                flexWrap: 'wrap',
                 gap: '1rem',
                 paddingTop: '1rem',
                 borderTop: '1px solid var(--color-border)'
@@ -247,6 +233,7 @@ export default function FieldTaskList() {
                 className="btn btn-secondary btn-sm"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage <= 1 || loading}
+                style={{ minHeight: '44px' }}
               >
                 <ChevronLeft size={16} />
                 <span>Previous</span>
@@ -261,6 +248,7 @@ export default function FieldTaskList() {
                 className="btn btn-secondary btn-sm"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage >= totalPages || loading}
+                style={{ minHeight: '44px' }}
               >
                 <span>Next</span>
                 <ChevronRight size={16} />

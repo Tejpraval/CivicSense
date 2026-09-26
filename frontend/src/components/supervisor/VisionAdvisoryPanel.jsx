@@ -114,7 +114,7 @@ export default function VisionAdvisoryPanel({
             className="btn btn-secondary btn-sm"
             onClick={handleRunAnalysis}
             disabled={analyzing}
-            style={{ minHeight: '36px', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+            style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
           >
             {analyzing ? (
               <>
@@ -212,7 +212,7 @@ export default function VisionAdvisoryPanel({
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
                 gap: '0.75rem',
                 marginBottom: '1rem'
               }}
@@ -229,9 +229,9 @@ export default function VisionAdvisoryPanel({
                 <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-text-muted)', display: 'block', marginBottom: '0.2rem' }}>
                   Visual Assessment
                 </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 800, fontSize: 'var(--font-size-sm)', color: aiAssistance.isPlausibleFix ? 'var(--color-success)' : 'var(--color-warning)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 800, fontSize: 'var(--font-size-sm)', color: aiAssistance.isPlausibleFix ? 'var(--color-success)' : 'var(--color-warning)', flexWrap: 'wrap' }}>
                   {aiAssistance.isPlausibleFix ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />}
-                  <span>
+                  <span style={{ wordBreak: 'break-word' }}>
                     {aiAssistance.isPlausibleFix ? 'Potential visual improvement detected' : 'Inconclusive / Visual check required'}
                   </span>
                 </div>
@@ -269,8 +269,8 @@ export default function VisionAdvisoryPanel({
                   <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-text-muted)', display: 'block', marginBottom: '0.2rem' }}>
                     Photographic Quality
                   </span>
-                  <div style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, color: 'var(--color-text-primary)' }}>
-                    {aiAssistance.quality.usability || 'USABLE'}
+                  <div style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, color: 'var(--color-text-primary)', flexWrap: 'wrap', display: 'flex', alignItems: 'center' }}>
+                    <span>{aiAssistance.quality.usability || 'USABLE'}</span>
                     {(aiAssistance.quality.isBlurry || aiAssistance.quality.isLowLight || aiAssistance.quality.isObstructed) && (
                       <span style={{ fontSize: '0.7rem', color: 'var(--color-warning)', fontWeight: 600, marginLeft: '0.35rem' }}>
                         ({[
@@ -299,7 +299,8 @@ export default function VisionAdvisoryPanel({
                     border: '1px solid var(--color-border)',
                     fontSize: 'var(--font-size-sm)',
                     lineHeight: 1.5,
-                    color: 'var(--color-text-primary)'
+                    color: 'var(--color-text-primary)',
+                    wordBreak: 'break-word'
                   }}
                 >
                   {aiAssistance.summary}
@@ -309,13 +310,13 @@ export default function VisionAdvisoryPanel({
 
             {/* Detected Issue & Detected Fix Grid */}
             {(aiAssistance.detectedIssue || aiAssistance.detectedFix) && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
                 {aiAssistance.detectedIssue && (
                   <div style={{ padding: '0.75rem', backgroundColor: 'var(--color-surface-muted)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}>
                     <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#b45309', textTransform: 'uppercase', display: 'block', marginBottom: '0.2rem' }}>
                       Detected Initial Condition (Before)
                     </span>
-                    <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-primary)', lineHeight: 1.4 }}>
+                    <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-primary)', lineHeight: 1.4, wordBreak: 'break-word', display: 'block' }}>
                       {aiAssistance.detectedIssue}
                     </span>
                   </div>
@@ -326,7 +327,7 @@ export default function VisionAdvisoryPanel({
                     <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#15803d', textTransform: 'uppercase', display: 'block', marginBottom: '0.2rem' }}>
                       Detected Remediation (After)
                     </span>
-                    <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-primary)', lineHeight: 1.4 }}>
+                    <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-primary)', lineHeight: 1.4, wordBreak: 'break-word', display: 'block' }}>
                       {aiAssistance.detectedFix}
                     </span>
                   </div>
@@ -353,7 +354,7 @@ export default function VisionAdvisoryPanel({
                   <strong style={{ color: 'var(--color-danger)', fontSize: 'var(--font-size-xs)' }}>
                     Potential Contradiction Flagged by Vision AI:
                   </strong>
-                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-primary)', marginTop: '0.2rem', lineHeight: 1.4 }}>
+                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-primary)', marginTop: '0.2rem', lineHeight: 1.4, wordBreak: 'break-word' }}>
                     {aiAssistance.contradictionReason || 'Discrepancy detected between reported civic problem and visual evidence.'}
                   </div>
                 </div>
@@ -362,14 +363,14 @@ export default function VisionAdvisoryPanel({
 
             {/* Uncertainty Notes if present */}
             {aiAssistance.uncertaintyNotes && (
-              <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: '0.75rem' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: '0.75rem', wordBreak: 'break-word' }}>
                 Uncertainty Note: {aiAssistance.uncertaintyNotes}
               </div>
             )}
 
             {/* Model Metadata Footer */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.7rem', color: 'var(--color-text-muted)', paddingTop: '0.5rem', borderTop: '1px solid var(--color-border)' }}>
-              <span>Model: {aiAssistance.model || 'llava:7b'} ({aiAssistance.promptVersion || 'm4c5-resolution-v1'})</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.7rem', color: 'var(--color-text-muted)', paddingTop: '0.5rem', borderTop: '1px solid var(--color-border)', wordBreak: 'break-word' }}>
+              <span className="text-break-ref">Model: {aiAssistance.model || 'llava:7b'} ({aiAssistance.promptVersion || 'm4c5-resolution-v1'})</span>
               {aiAssistance.analyzedAt && (
                 <span>Analyzed on {new Date(aiAssistance.analyzedAt).toLocaleString()}</span>
               )}

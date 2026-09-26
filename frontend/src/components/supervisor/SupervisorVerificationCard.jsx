@@ -134,19 +134,19 @@ export default function SupervisorVerificationCard({ resolution }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             {incidentRef && (
-              <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 800, color: 'var(--color-primary)', fontFamily: 'monospace' }}>
+              <span className="text-break-ref" style={{ fontSize: 'var(--font-size-sm)', fontWeight: 800, color: 'var(--color-primary)', fontFamily: 'monospace' }}>
                 {incidentRef}
               </span>
             )}
             {assignmentRef && (
-              <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>
+              <span className="text-break-ref" style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>
                 ({assignmentRef})
               </span>
             )}
             <CategoryBadge category={category} size="sm" />
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
             <IncidentPriorityBadge priority={priority} size="sm" />
             {currentCycle > 1 && (
               <span
@@ -172,7 +172,8 @@ export default function SupervisorVerificationCard({ resolution }) {
             fontWeight: 700,
             color: 'var(--color-text-primary)',
             marginBottom: '0.5rem',
-            lineHeight: 1.3
+            lineHeight: 1.3,
+            wordBreak: 'break-word'
           }}
         >
           {incidentTitle}
@@ -191,10 +192,10 @@ export default function SupervisorVerificationCard({ resolution }) {
             marginBottom: '0.75rem'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', flexWrap: 'wrap' }}>
             <User size={13} style={{ color: 'var(--color-text-muted)' }} />
             <span style={{ fontWeight: 600 }}>{workerName}</span>
-            {workerEmail && <span style={{ color: 'var(--color-text-muted)' }}>({workerEmail})</span>}
+            {workerEmail && <span className="text-break-ref" style={{ color: 'var(--color-text-muted)' }}>({workerEmail})</span>}
           </div>
 
           <span style={{ color: 'var(--color-text-muted)' }}>
@@ -217,7 +218,8 @@ export default function SupervisorVerificationCard({ resolution }) {
               display: '-webkit-box',
               WebkitLineClamp: 2,
               WebkitBoxOrient: 'vertical',
-              overflow: 'hidden'
+              overflow: 'hidden',
+              wordBreak: 'break-word'
             }}
           >
             {summary}
@@ -231,16 +233,7 @@ export default function SupervisorVerificationCard({ resolution }) {
       </div>
 
       {/* Footer Strip */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingTop: '0.75rem',
-          borderTop: '1px solid var(--color-border)',
-          gap: '0.75rem'
-        }}
-      >
+      <div className="field-card-footer">
         <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
           <Clock size={12} />
           <span>Submitted {new Date(createdAt).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}</span>
@@ -249,7 +242,7 @@ export default function SupervisorVerificationCard({ resolution }) {
         <Link
           to={ROUTES.SUPERVISOR_VERIFICATION_DETAIL(resolutionId)}
           className="btn btn-primary btn-sm"
-          style={{ textDecoration: 'none', minHeight: '36px' }}
+          style={{ textDecoration: 'none', minHeight: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}
         >
           <span>Review & Verify</span>
           <ArrowRight size={14} />
