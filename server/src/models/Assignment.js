@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const path = require('path');
 const Counter = require('./Counter');
 const { incidentPriorities } = require('./Incident');
 
@@ -17,6 +18,64 @@ const assignmentPriorities = incidentPriorities || [
   'high',
   'critical'
 ];
+
+const evidenceImageSchema = new mongoose.Schema(
+  {
+    url: {
+      type: String,
+      required: [true, 'Image URL is required'],
+      trim: true
+    },
+    filename: {
+      type: String,
+      default: function () {
+        return this.url ? path.basename(this.url) : '';
+      },
+      trim: true
+    },
+    originalName: {
+      type: String,
+      default: ''
+    },
+    mimeType: {
+      type: String,
+      default: 'image/webp'
+    },
+    size: {
+      type: Number,
+      default: 0
+    },
+    dimensions: {
+      width: { type: Number, default: null },
+      height: { type: Number, default: null }
+    },
+    caption: {
+      type: String,
+      trim: true,
+      maxlength: [500, 'Caption cannot exceed 500 characters'],
+      default: null
+    },
+    uploadedAt: {
+      type: Date,
+      default: Date.now
+    }
+  },
+  { _id: false }
+);
+
+const assignmentEvidenceDraftSchema = new mongoose.Schema(
+  {
+    beforeImages: {
+      type: [evidenceImageSchema],
+      default: () => []
+    },
+    afterImages: {
+      type: [evidenceImageSchema],
+      default: () => []
+    }
+  },
+  { _id: false }
+);
 
 const assignmentSchema = new mongoose.Schema(
   {
@@ -93,6 +152,10 @@ const assignmentSchema = new mongoose.Schema(
     completedAt: {
       type: Date,
       default: null
+    },
+    evidenceDraft: {
+      type: assignmentEvidenceDraftSchema,
+      default: () => ({ beforeImages: [], afterImages: [] })
     }
   },
   {
@@ -131,3 +194,4 @@ module.exports = Assignment;
 module.exports.assignmentStatuses = assignmentStatuses;
 module.exports.assignmentPriorities = assignmentPriorities;
 module.exports.generateAssignmentReferenceId = generateAssignmentReferenceId;
+module.exports.evidenceImageSchema = evidenceImageSchema;
