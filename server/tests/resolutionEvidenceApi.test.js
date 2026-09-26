@@ -322,6 +322,25 @@ describe('M4C.5 — Secure Resolution Evidence Pipeline & Vision-Assisted Field 
       expect(res.status).toBe(409);
       expect(getErrorMessage(res)).toMatch(/status 'work_completed'|must be 'in_progress'/i);
     });
+
+    it('cleans up written files from private storage when database save fails downstream', async () => {
+      const filesBefore = fs.readdirSync(PRIVATE_RESOLUTION_UPLOAD_DIR);
+
+      // Force Assignment.prototype.save to reject
+      jest.spyOn(Assignment.prototype, 'save').mockRejectedValueOnce(new Error('Simulated Database Failure'));
+
+      const res = await request(app)
+        .post(`/api/assignments/${testAssignment._id}/evidence`)
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .field('type', 'before')
+        .attach('images', VALID_PNG_BUFFER, 'fail_test.png');
+
+      expect(res.status).toBe(500);
+
+      const filesAfter = fs.readdirSync(PRIVATE_RESOLUTION_UPLOAD_DIR);
+      // Verify no orphaned files were left behind
+      expect(filesAfter.length).toBe(filesBefore.length);
+    });
   });
 
   describe('2. Draft Image Retrieval & Access Boundary', () => {

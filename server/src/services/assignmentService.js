@@ -6,6 +6,7 @@ const Incident = require('../models/Incident');
 const IncidentAudit = require('../models/IncidentAudit');
 const User = require('../models/User');
 const { generateAssignmentReferenceId } = require('../models/Assignment');
+const { cleanupUploadedFiles } = require('../middleware/upload');
 
 /**
  * Helper to run an operation inside a MongoDB transaction when supported,
@@ -445,83 +446,90 @@ const startAssignment = async (assignmentId, user) => {
 const uploadDraftEvidence = async (assignmentId, data, user) => {
   const { type, caption, files } = data;
 
-  if (!assignmentId || !mongoose.Types.ObjectId.isValid(assignmentId)) {
-    const err = new Error('Invalid assignment ID');
-    err.statusCode = 400;
-    throw err;
+  try {
+    if (!assignmentId || !mongoose.Types.ObjectId.isValid(assignmentId)) {
+      const err = new Error('Invalid assignment ID');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const assignment = await Assignment.findById(assignmentId);
+    if (!assignment) {
+      const err = new Error(`Assignment not found with ID: ${assignmentId}`);
+      err.statusCode = 404;
+      throw err;
+    }
+
+    // Authorization: Assigned worker or admin
+    const workerId = user._id || user.id;
+    const isAssignedWorker = assignment.assignedWorkerId && assignment.assignedWorkerId.toString() === workerId.toString();
+    const isAdmin = user.role === 'admin';
+
+    if (!isAssignedWorker && !isAdmin) {
+      const err = new Error('Access denied. You can only upload evidence to assignments assigned to you.');
+      err.statusCode = 403;
+      throw err;
+    }
+
+    // State check: Must be in_progress or rework_required
+    if (!['in_progress', 'rework_required'].includes(assignment.status)) {
+      const err = new Error(`Cannot upload evidence for assignment with status '${assignment.status}'. Assignment must be 'in_progress' or 'rework_required'.`);
+      err.statusCode = 409;
+      throw err;
+    }
+
+    // Validate type
+    if (!type || !['before', 'after'].includes(type.toLowerCase())) {
+      const err = new Error("Evidence type must be either 'before' or 'after'");
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const targetType = type.toLowerCase();
+    const draftField = targetType === 'before' ? 'beforeImages' : 'afterImages';
+
+    if (!files || !Array.isArray(files) || files.length === 0) {
+      const err = new Error('At least one evidence image is required');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    assignment.evidenceDraft = assignment.evidenceDraft || { beforeImages: [], afterImages: [] };
+    const existingImages = assignment.evidenceDraft[draftField] || [];
+
+    if (existingImages.length + files.length > 3) {
+      const err = new Error(`Exceeded maximum limit of 3 ${targetType} images (currently ${existingImages.length}, attempting to add ${files.length})`);
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const newEvidenceImages = files.map((file) => ({
+      url: `/api/assignments/${assignmentId}/evidence/${file.filename}`,
+      filename: file.filename,
+      originalName: file.originalName || file.filename,
+      mimeType: file.mimeType || 'image/webp',
+      size: file.size || 0,
+      dimensions: file.dimensions || { width: null, height: null },
+      caption: caption ? String(caption).trim().substring(0, 500) : (file.caption || null),
+      uploadedAt: new Date()
+    }));
+
+    assignment.evidenceDraft[draftField] = [...existingImages, ...newEvidenceImages];
+    await assignment.save();
+
+    return {
+      assignmentId: assignment._id,
+      type: targetType,
+      uploadedImages: newEvidenceImages,
+      evidenceDraft: assignment.evidenceDraft,
+      uploadedCount: newEvidenceImages.length
+    };
+  } catch (error) {
+    if (files && Array.isArray(files) && files.length > 0) {
+      await cleanupUploadedFiles(files);
+    }
+    throw error;
   }
-
-  const assignment = await Assignment.findById(assignmentId);
-  if (!assignment) {
-    const err = new Error(`Assignment not found with ID: ${assignmentId}`);
-    err.statusCode = 404;
-    throw err;
-  }
-
-  // Authorization: Assigned worker or admin
-  const workerId = user._id || user.id;
-  const isAssignedWorker = assignment.assignedWorkerId && assignment.assignedWorkerId.toString() === workerId.toString();
-  const isAdmin = user.role === 'admin';
-
-  if (!isAssignedWorker && !isAdmin) {
-    const err = new Error('Access denied. You can only upload evidence to assignments assigned to you.');
-    err.statusCode = 403;
-    throw err;
-  }
-
-  // State check: Must be in_progress or rework_required
-  if (!['in_progress', 'rework_required'].includes(assignment.status)) {
-    const err = new Error(`Cannot upload evidence for assignment with status '${assignment.status}'. Assignment must be 'in_progress' or 'rework_required'.`);
-    err.statusCode = 409;
-    throw err;
-  }
-
-  // Validate type
-  if (!type || !['before', 'after'].includes(type.toLowerCase())) {
-    const err = new Error("Evidence type must be either 'before' or 'after'");
-    err.statusCode = 400;
-    throw err;
-  }
-
-  const targetType = type.toLowerCase();
-  const draftField = targetType === 'before' ? 'beforeImages' : 'afterImages';
-
-  if (!files || !Array.isArray(files) || files.length === 0) {
-    const err = new Error('At least one evidence image is required');
-    err.statusCode = 400;
-    throw err;
-  }
-
-  assignment.evidenceDraft = assignment.evidenceDraft || { beforeImages: [], afterImages: [] };
-  const existingImages = assignment.evidenceDraft[draftField] || [];
-
-  if (existingImages.length + files.length > 3) {
-    const err = new Error(`Exceeded maximum limit of 3 ${targetType} images (currently ${existingImages.length}, attempting to add ${files.length})`);
-    err.statusCode = 400;
-    throw err;
-  }
-
-  const newEvidenceImages = files.map((file) => ({
-    url: `/api/assignments/${assignmentId}/evidence/${file.filename}`,
-    filename: file.filename,
-    originalName: file.originalName || file.filename,
-    mimeType: file.mimeType || 'image/webp',
-    size: file.size || 0,
-    dimensions: file.dimensions || { width: null, height: null },
-    caption: caption ? String(caption).trim().substring(0, 500) : (file.caption || null),
-    uploadedAt: new Date()
-  }));
-
-  assignment.evidenceDraft[draftField] = [...existingImages, ...newEvidenceImages];
-  await assignment.save();
-
-  return {
-    assignmentId: assignment._id,
-    type: targetType,
-    uploadedImages: newEvidenceImages,
-    evidenceDraft: assignment.evidenceDraft,
-    uploadedCount: newEvidenceImages.length
-  };
 };
 
 /**
