@@ -95,7 +95,7 @@ export default function App() {
             <Route
               path={ROUTES.FIELD_TASKS}
               element={
-                <ProtectedRoute allowedRoles={['field_worker', 'admin']}>
+                <ProtectedRoute allowedRoles={['field_worker']}>
                   <FieldTaskList />
                 </ProtectedRoute>
               }
