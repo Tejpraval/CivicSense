@@ -2,6 +2,7 @@ const path = require('path');
 const fs = require('fs');
 const Assignment = require('../models/Assignment');
 const assignmentService = require('../services/assignmentService');
+const storageService = require('../services/storage');
 
 
 /**
@@ -259,28 +260,26 @@ const getDraftEvidenceImage = async (req, res, next) => {
       });
     }
 
-    const privateDir = path.resolve(__dirname, '../../uploads/private/resolutions');
-    const filePath = path.resolve(privateDir, safeFilename);
+    const fileData = await storageService.getFileStream({
+      category: 'resolutions',
+      filename: safeFilename
+    });
 
-    if (!filePath.startsWith(privateDir)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Path traversal attempt detected'
-      });
-    }
-
-    if (!fs.existsSync(filePath)) {
+    if (!fileData) {
       return res.status(404).json({
         success: false,
         error: 'Evidence image file not found on disk'
       });
     }
 
-    res.setHeader('Content-Type', 'image/webp');
+    res.setHeader('Content-Type', fileData.mimeType || 'image/webp');
     res.setHeader('Cache-Control', 'private, max-age=86400, no-transform');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (fileData.size) {
+      res.setHeader('Content-Length', fileData.size);
+    }
 
-    return res.sendFile(filePath);
+    return fileData.stream.pipe(res);
   } catch (error) {
     next(error);
   }
