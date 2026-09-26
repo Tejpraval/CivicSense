@@ -28,7 +28,7 @@ app.get('/uploads/reports/:filename', protect, getLegacyReportImage);
 // Express rate limiting for API protection
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 200, // limit each IP to 200 requests per windowMs
+  max: process.env.NODE_ENV === 'test' ? 10000 : 200, // limit each IP to 200 requests per windowMs (elevated in test)
   message: {
     success: false,
     error: 'Too many requests from this IP, please try again after 15 minutes'

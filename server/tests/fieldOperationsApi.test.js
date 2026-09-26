@@ -639,6 +639,39 @@ describe('M4C.3 — Field Operations & Work Assignment REST API Suite', () => {
       expect(res.body.data[0].assignedWorkerId.name).toBe('Bob Worker 1');
     });
 
+    it('should allow authority, supervisor, and admin to view assignment details with 200', async () => {
+      // Supervisor views assignment
+      const resSup = await request(app)
+        .get(`/api/assignments/${assignment._id}`)
+        .set('Authorization', `Bearer ${supervisorToken}`);
+      expect(resSup.statusCode).toBe(200);
+      expect(resSup.body.success).toBe(true);
+      expect(resSup.body.data._id).toBe(assignment._id);
+
+      // Authority views assignment
+      const resAuth = await request(app)
+        .get(`/api/assignments/${assignment._id}`)
+        .set('Authorization', `Bearer ${authorityToken}`);
+      expect(resAuth.statusCode).toBe(200);
+      expect(resAuth.body.success).toBe(true);
+      expect(resAuth.body.data._id).toBe(assignment._id);
+
+      // Admin views assignment
+      const resAdm = await request(app)
+        .get(`/api/assignments/${assignment._id}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(resAdm.statusCode).toBe(200);
+      expect(resAdm.body.success).toBe(true);
+      expect(resAdm.body.data._id).toBe(assignment._id);
+    });
+
+    it('should forbid citizens from viewing assignment details with 403', async () => {
+      const resCit = await request(app)
+        .get(`/api/assignments/${assignment._id}`)
+        .set('Authorization', `Bearer ${citizenToken}`);
+      expect(resCit.statusCode).toBe(403);
+    });
+
     it('should retrieve single assignment details for assigned worker', async () => {
       const res = await request(app)
         .get(`/api/assignments/${assignment._id}`)
@@ -656,6 +689,222 @@ describe('M4C.3 — Field Operations & Work Assignment REST API Suite', () => {
         .set('Authorization', `Bearer ${workerToken2}`);
 
       expect(res.statusCode).toBe(403);
+    });
+  });
+
+  describe('7. Pre-Merge Architecture Verification Tests', () => {
+    it('Active Assignment Lifecycle: should correctly track activeAssignmentId through creation, acceptance, start, completion, and subsequent assignment creation', async () => {
+      // Step A: Assignment 1 Created
+      const resA1 = await request(app)
+        .post(`/api/incidents/${testIncident._id}/assignments`)
+        .set('Authorization', `Bearer ${authorityToken}`)
+        .send({
+          department: 'Water Supply Board',
+          assignedWorkerId: fieldWorkerUser1._id,
+          instructions: 'Initial phase 1 repair'
+        });
+      expect(resA1.statusCode).toBe(201);
+      const a1Id = resA1.body.data._id;
+
+      let inc = await Incident.findById(testIncident._id);
+      expect(inc.activeAssignmentId.toString()).toBe(a1Id);
+
+      // Step B: Assignment 1 Accepted
+      await request(app)
+        .post(`/api/assignments/${a1Id}/accept`)
+        .set('Authorization', `Bearer ${workerToken1}`);
+      inc = await Incident.findById(testIncident._id);
+      expect(inc.activeAssignmentId.toString()).toBe(a1Id);
+
+      // Step C: Assignment 1 Started
+      await request(app)
+        .post(`/api/assignments/${a1Id}/start`)
+        .set('Authorization', `Bearer ${workerToken1}`);
+      inc = await Incident.findById(testIncident._id);
+      expect(inc.activeAssignmentId.toString()).toBe(a1Id);
+
+      // Step D: Assignment 1 Completed
+      await request(app)
+        .post(`/api/assignments/${a1Id}/resolution`)
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({
+          summary: 'Phase 1 pipe installation complete'
+        });
+      inc = await Incident.findById(testIncident._id);
+      expect(inc.activeAssignmentId.toString()).toBe(a1Id);
+
+      // Step E & F: Later assignment created (e.g. asphalt resurfacing or inspection)
+      const resA2 = await request(app)
+        .post(`/api/incidents/${testIncident._id}/assignments`)
+        .set('Authorization', `Bearer ${supervisorToken}`)
+        .send({
+          department: 'Road Maintenance',
+          assignedWorkerId: fieldWorkerUser2._id,
+          instructions: 'Phase 2 road asphalt patching'
+        });
+      expect(resA2.statusCode).toBe(201);
+      const a2Id = resA2.body.data._id;
+
+      inc = await Incident.findById(testIncident._id);
+      expect(inc.activeAssignmentId.toString()).toBe(a2Id);
+    });
+
+    it('Atomicity & Compensation: should rollback Resolution creation if audit logging fails during standalone submission', async () => {
+      // Create and start assignment
+      const resA = await request(app)
+        .post(`/api/incidents/${testIncident._id}/assignments`)
+        .set('Authorization', `Bearer ${authorityToken}`)
+        .send({
+          department: 'Water Supply Board',
+          assignedWorkerId: fieldWorkerUser1._id,
+          instructions: 'Atomicity test assignment'
+        });
+      const assignmentId = resA.body.data._id;
+
+      await request(app).post(`/api/assignments/${assignmentId}/accept`).set('Authorization', `Bearer ${workerToken1}`);
+      await request(app).post(`/api/assignments/${assignmentId}/start`).set('Authorization', `Bearer ${workerToken1}`);
+
+      // Spy on IncidentAudit.create to simulate failure
+      const originalCreate = IncidentAudit.create;
+      jest.spyOn(IncidentAudit, 'create').mockImplementationOnce(() => {
+        throw new Error('Simulated database audit write failure');
+      });
+
+      const resFail = await request(app)
+        .post(`/api/assignments/${assignmentId}/resolution`)
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({
+          summary: 'Resolution during simulated crash'
+        });
+
+      expect(resFail.statusCode).toBe(500);
+
+      // Verify compensation: Resolution must NOT exist, and Assignment must remain in_progress
+      const orphanedRes = await Resolution.findOne({ assignmentId });
+      expect(orphanedRes).toBeNull();
+
+      const refreshedAssignment = await Assignment.findById(assignmentId);
+      expect(refreshedAssignment.status).toBe('in_progress');
+
+      // Restore mock
+      IncidentAudit.create = originalCreate;
+    });
+
+    it('Duplicate Resolution: HTTP duplicate calls must be rejected and exactly one Resolution document must exist', async () => {
+      const resA = await request(app)
+        .post(`/api/incidents/${testIncident._id}/assignments`)
+        .set('Authorization', `Bearer ${authorityToken}`)
+        .send({
+          department: 'Water Supply Board',
+          assignedWorkerId: fieldWorkerUser1._id,
+          instructions: 'Duplicate resolution test'
+        });
+      const assignmentId = resA.body.data._id;
+
+      await request(app).post(`/api/assignments/${assignmentId}/accept`).set('Authorization', `Bearer ${workerToken1}`);
+      await request(app).post(`/api/assignments/${assignmentId}/start`).set('Authorization', `Bearer ${workerToken1}`);
+
+      // First submission
+      const res1 = await request(app)
+        .post(`/api/assignments/${assignmentId}/resolution`)
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({ summary: 'First resolution submission' });
+      expect(res1.statusCode).toBe(201);
+
+      // Second duplicate submission
+      const res2 = await request(app)
+        .post(`/api/assignments/${assignmentId}/resolution`)
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({ summary: 'Second resolution submission attempt' });
+      expect(res2.statusCode).toBe(409);
+
+      // Count resolution documents in DB
+      const resCount = await Resolution.countDocuments({ assignmentId });
+      expect(resCount).toBe(1);
+    });
+
+    it('Incident & Report Immutability: Resolution submission must NOT modify Incident/Report statuses or categories', async () => {
+      const resA = await request(app)
+        .post(`/api/incidents/${testIncident._id}/assignments`)
+        .set('Authorization', `Bearer ${authorityToken}`)
+        .send({
+          department: 'Water Supply Board',
+          assignedWorkerId: fieldWorkerUser1._id,
+          priority: 'high',
+          instructions: 'Immutability check assignment'
+        });
+      const assignmentId = resA.body.data._id;
+
+      await request(app).post(`/api/assignments/${assignmentId}/accept`).set('Authorization', `Bearer ${workerToken1}`);
+      await request(app).post(`/api/assignments/${assignmentId}/start`).set('Authorization', `Bearer ${workerToken1}`);
+
+      // Pre-resolution state checks
+      const preInc = await Incident.findById(testIncident._id);
+      const preRep = await Report.findById(testReport._id);
+      expect(preInc.status).toBe('in_progress');
+      expect(preInc.category).toBe('water');
+      expect(preInc.priority).toBe('high');
+      expect(preRep.status).toBe('in_progress');
+      expect(preRep.category).toBe('water');
+
+      // Submit resolution
+      const resSub = await request(app)
+        .post(`/api/assignments/${assignmentId}/resolution`)
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({
+          summary: 'Work completed check'
+        });
+      expect(resSub.statusCode).toBe(201);
+
+      // Post-resolution state checks
+      const postInc = await Incident.findById(testIncident._id);
+      const postRep = await Report.findById(testReport._id);
+
+      expect(postInc.status).toBe('in_progress');
+      expect(postInc.status).not.toBe('resolved');
+      expect(postInc.status).not.toBe('closed');
+      expect(postInc.category).toBe('water');
+      expect(postInc.priority).toBe('high');
+
+      expect(postRep.status).toBe('in_progress');
+      expect(postRep.category).toBe('water');
+    });
+
+    it('Public Registration: Self-registration with privileged roles must be rejected and citizen-only registration enforced', async () => {
+      // 1. Privileged role registration attempt must be rejected with 400
+      const resPrivileged = await request(app)
+        .post('/api/auth/register')
+        .send({
+          name: 'Hacker User',
+          email: 'hacker@attacker.com',
+          password: 'Password123',
+          role: 'admin' // Malicious attempt to self-escalate
+        });
+
+      expect(resPrivileged.statusCode).toBe(400);
+      expect(resPrivileged.body.success).toBe(false);
+      expect(JSON.stringify(resPrivileged.body)).toMatch(/citizen accounts only/i);
+
+      const savedHacker = await User.findOne({ email: 'hacker@attacker.com' });
+      expect(savedHacker).toBeNull();
+
+      // 2. Legitimate citizen registration succeeds with 201
+      const resCitizen = await request(app)
+        .post('/api/auth/register')
+        .send({
+          name: 'Valid Citizen',
+          email: 'valid.citizen@example.com',
+          password: 'Password123',
+          role: 'citizen'
+        });
+
+      expect(resCitizen.statusCode).toBe(201);
+      expect(resCitizen.body.success).toBe(true);
+      expect(resCitizen.body.data.user.role).toBe('citizen');
+
+      const savedCitizen = await User.findOne({ email: 'valid.citizen@example.com' });
+      expect(savedCitizen).toBeDefined();
+      expect(savedCitizen.role).toBe('citizen');
     });
   });
 });

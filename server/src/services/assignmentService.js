@@ -598,8 +598,17 @@ const submitResolution = async (assignmentId, data, user) => {
         resolution: resolutionDoc
       };
     } catch (err) {
-      // Compensate
-      await Resolution.deleteOne({ _id: resolutionDoc._id });
+      // Compensate: Delete created resolution and revert assignment state
+      await Resolution.deleteOne({ _id: resolutionDoc._id }).catch(() => {});
+      await Assignment.findByIdAndUpdate(
+        assignment._id,
+        {
+          $set: {
+            status: oldStatus,
+            completedAt: assignment.completedAt || null
+          }
+        }
+      ).catch(() => {});
       throw err;
     }
   };
