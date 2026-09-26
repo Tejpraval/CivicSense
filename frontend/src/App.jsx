@@ -12,6 +12,10 @@ import CreateReport from './pages/CreateReport';
 import ReportDetail from './pages/ReportDetail';
 import IncidentList from './pages/authority/IncidentList';
 import IncidentDetail from './pages/authority/IncidentDetail';
+import FieldTaskList from './pages/field/FieldTaskList';
+import FieldTaskDetail from './pages/field/FieldTaskDetail';
+import SupervisorVerificationQueue from './pages/supervisor/SupervisorVerificationQueue';
+import SupervisorVerificationDetail from './pages/supervisor/SupervisorVerificationDetail';
 
 import { ROUTES } from './constants/routes';
 
@@ -21,7 +25,7 @@ export default function App() {
       <AuthProvider>
         <Layout>
           <Routes>
-            {/* Public Routes (Redirect to /reports if already authenticated) */}
+            {/* Public Routes (Redirect to role default if already authenticated) */}
             <Route
               path={ROUTES.LOGIN}
               element={
@@ -39,11 +43,11 @@ export default function App() {
               }
             />
 
-            {/* Protected Citizen Routes (Redirect to /login if unauthenticated) */}
+            {/* Protected Citizen Routes */}
             <Route
               path={ROUTES.REPORTS}
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['citizen', 'authority', 'admin']}>
                   <MyReports />
                 </ProtectedRoute>
               }
@@ -51,7 +55,7 @@ export default function App() {
             <Route
               path={ROUTES.CREATE_REPORT}
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['citizen']}>
                   <CreateReport />
                 </ProtectedRoute>
               }
@@ -63,17 +67,17 @@ export default function App() {
             <Route
               path="/reports/:id"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['citizen', 'authority', 'admin', 'supervisor']}>
                   <ReportDetail />
                 </ProtectedRoute>
               }
             />
 
-            {/* Protected Authority Routes (Restricted to authority and admin) */}
+            {/* Protected Authority Routes (Restricted to supervisor, authority and admin) */}
             <Route
               path={ROUTES.AUTHORITY_INCIDENTS}
               element={
-                <ProtectedRoute allowedRoles={['authority', 'admin']}>
+                <ProtectedRoute allowedRoles={['supervisor', 'authority', 'admin']}>
                   <IncidentList />
                 </ProtectedRoute>
               }
@@ -81,8 +85,44 @@ export default function App() {
             <Route
               path="/authority/incidents/:id"
               element={
-                <ProtectedRoute allowedRoles={['authority', 'admin']}>
+                <ProtectedRoute allowedRoles={['supervisor', 'authority', 'admin']}>
                   <IncidentDetail />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Protected Field Worker Routes (M4C.7) */}
+            <Route
+              path={ROUTES.FIELD_TASKS}
+              element={
+                <ProtectedRoute allowedRoles={['field_worker']}>
+                  <FieldTaskList />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/field/tasks/:id"
+              element={
+                <ProtectedRoute allowedRoles={['field_worker', 'supervisor', 'authority', 'admin']}>
+                  <FieldTaskDetail />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Protected Supervisor Verification Routes (M4C.7) */}
+            <Route
+              path={ROUTES.SUPERVISOR_VERIFICATIONS}
+              element={
+                <ProtectedRoute allowedRoles={['supervisor', 'authority', 'admin']}>
+                  <SupervisorVerificationQueue />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/supervisor/verifications/:id"
+              element={
+                <ProtectedRoute allowedRoles={['supervisor', 'authority', 'admin']}>
+                  <SupervisorVerificationDetail />
                 </ProtectedRoute>
               }
             />

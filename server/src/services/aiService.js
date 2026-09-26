@@ -503,12 +503,154 @@ const rankIncidentCandidates = async (targetReport, candidateReports, options = 
   }
 };
 
+/**
+ * Sends resolution before/after evidence and incident context to the FastAPI AI microservice
+ * for comparative Vision AI perception analysis.
+ * @param {Object} resolution - Resolution document or plain object
+ * @param {Object} incident - Incident document or plain object
+ * @returns {Promise<Object>} Processed Vision AI advisory analysis matching ResolutionVisionAnalysis contract
+ */
+const compareResolutionEvidence = async (resolution, incident) => {
+  const currentSub = resolution.currentSubmission || resolution;
+  const beforeImages = currentSub.beforeImages || resolution.beforeImages || [];
+  const afterImages = currentSub.afterImages || resolution.afterImages || [];
+
+  if (beforeImages.length === 0 && afterImages.length === 0) {
+    const err = new Error('Resolution contains no photographic evidence for Vision AI analysis');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const privateResolutionDir = path.resolve(__dirname, '../../uploads/private/resolutions');
+  const allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp'];
+  const maxSizeBytes = 5 * 1024 * 1024; // 5 MB
+
+  const loadBase64Images = async (imageArray) => {
+    const payloads = [];
+    for (const img of (imageArray || []).slice(0, 3)) {
+      if (!img.filename && !img.url) continue;
+      const filename = path.basename(img.filename || img.url);
+      const safePath = path.resolve(privateResolutionDir, filename);
+
+      if (!safePath.startsWith(privateResolutionDir)) {
+        const secErr = new Error('Invalid image path: Path traversal detected');
+        secErr.statusCode = 400;
+        throw secErr;
+      }
+
+      if (!fs.existsSync(safePath)) {
+        const notFoundErr = new Error(`Resolution image file not found on server: ${filename}`);
+        notFoundErr.statusCode = 400;
+        throw notFoundErr;
+      }
+
+      const ext = path.extname(safePath).toLowerCase();
+      if (!allowedExtensions.includes(ext)) {
+        const extErr = new Error(`Unsupported image file extension '${ext}'. Allowed: ${allowedExtensions.join(', ')}`);
+        extErr.statusCode = 400;
+        throw extErr;
+      }
+
+      const stats = await fs.promises.stat(safePath);
+      if (stats.size === 0 || stats.size > maxSizeBytes) {
+        const sizeErr = new Error(`Image file size (${stats.size} bytes) exceeds 5MB limit or is empty`);
+        sizeErr.statusCode = 400;
+        throw sizeErr;
+      }
+
+      const fileBuffer = await fs.promises.readFile(safePath);
+      const base64Data = fileBuffer.toString('base64');
+      const mimeType = img.mimeType || (ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg');
+
+      payloads.push({
+        data: base64Data,
+        mime_type: mimeType
+      });
+    }
+    return payloads;
+  };
+
+  const beforePayloads = await loadBase64Images(beforeImages);
+  const afterPayloads = await loadBase64Images(afterImages);
+
+  if (beforePayloads.length === 0 && afterPayloads.length === 0) {
+    const err = new Error('No valid resolution image files could be read for Vision analysis');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const serviceUrl = getAiServiceUrl();
+  const endpoint = `${serviceUrl}/vision/compare-resolution`;
+  const token = process.env.AI_SERVICE_TOKEN || null;
+
+  const payload = {
+    incident_id: incident?._id ? incident._id.toString() : null,
+    resolution_id: resolution?._id ? resolution._id.toString() : null,
+    category: incident?.category || 'other',
+    title: incident?.title || 'Civic Issue Resolution',
+    description: incident?.description || '',
+    work_summary: currentSub.summary || resolution.summary || '',
+    before_images: beforePayloads,
+    after_images: afterPayloads
+  };
+
+  const headers = {
+    'Content-Type': 'application/json'
+  };
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 32000); // 32s bounded timeout
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+
+    clearTimeout(timeoutId);
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      const errorMsg = data?.detail || data?.error || `Resolution Vision Service HTTP ${response.status}: ${response.statusText}`;
+      const err = new Error(errorMsg);
+      err.statusCode = response.status;
+      throw err;
+    }
+
+    if (!data || !data.success || !data.analysis) {
+      throw new Error('Resolution Vision Service returned an invalid or unsuccessful response structure');
+    }
+
+    return data.analysis;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    if (error.name === 'AbortError') {
+      const timeoutErr = new Error('Resolution Vision perception request timed out after 32 seconds');
+      timeoutErr.statusCode = 504;
+      throw timeoutErr;
+    }
+    if (error.cause && error.cause.code === 'ECONNREFUSED') {
+      const connErr = new Error(`Unable to connect to Vision AI Service at ${serviceUrl}. Is the FastAPI service running?`);
+      connErr.statusCode = 503;
+      throw connErr;
+    }
+    throw error;
+  }
+};
+
 module.exports = {
   classifyReport,
   analyzeReportWithCivicFix,
   analyzeReportVision,
+  compareResolutionEvidence,
   rankIncidentCandidates,
   formatReportForSimilarity,
   getAiServiceUrl
 };
-

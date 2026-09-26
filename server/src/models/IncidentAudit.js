@@ -12,13 +12,16 @@ const incidentAuditActions = [
   'assignment_created',
   'assignment_accepted',
   'assignment_started',
+  'evidence_uploaded',
   'work_submitted',
   'resolution_verified',
   'resolution_rejected',
+  'resolution_analysis_completed',
   'citizen_confirmed',
   'citizen_disputed',
   'resolution_closed'
 ];
+
 
 const incidentAuditSchema = new mongoose.Schema(
   {

@@ -1,0 +1,298 @@
+const path = require('path');
+const fs = require('fs');
+const Assignment = require('../models/Assignment');
+const assignmentService = require('../services/assignmentService');
+const storageService = require('../services/storage');
+
+
+/**
+ * POST /api/incidents/:id/assignments
+ * Dispatches a new work order assignment for an incident.
+ * Allowed: authority, supervisor, admin
+ */
+const createAssignment = async (req, res, next) => {
+  try {
+    const incidentId = req.params.id || req.params.incidentId;
+    const { department, assignedWorkerId, priority, instructions, scheduledDate, dueDate } = req.body;
+
+    const assignment = await assignmentService.createAssignment(
+      incidentId,
+      {
+        department,
+        assignedWorkerId,
+        priority,
+        instructions,
+        scheduledDate,
+        dueDate
+      },
+      req.user
+    );
+
+    res.status(201).json({
+      success: true,
+      data: assignment,
+      message: 'Assignment created successfully'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/incidents/:id/assignments
+ * Lists all assignments for a specific incident.
+ * Allowed: authority, supervisor, admin
+ */
+const getIncidentAssignments = async (req, res, next) => {
+  try {
+    const incidentId = req.params.id || req.params.incidentId;
+    const assignments = await assignmentService.getIncidentAssignments(incidentId);
+
+    res.status(200).json({
+      success: true,
+      data: assignments
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/assignments/my-tasks
+ * Retrieves tasks assigned to the authenticated field worker.
+ * Allowed: field_worker
+ */
+const getMyTasks = async (req, res, next) => {
+  try {
+    const { status, priority, page, limit } = req.query;
+
+    const result = await assignmentService.getWorkerAssignments(
+      req.user,
+      { status, priority },
+      { page, limit }
+    );
+
+    res.status(200).json({
+      success: true,
+      data: result.assignments,
+      pagination: {
+        total: result.total,
+        page: result.page,
+        pages: result.pages
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/assignments/:id
+ * Retrieves a single assignment details and resolution status.
+ * Allowed: field_worker (assigned only), authority, supervisor, admin
+ */
+const getAssignmentById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const result = await assignmentService.getAssignmentById(id, req.user);
+
+    res.status(200).json({
+      success: true,
+      data: result.assignment,
+      resolution: result.resolution
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/assignments/:id/accept
+ * Field worker accepts work order (assigned -> accepted).
+ * Allowed: field_worker (assigned worker only)
+ */
+const acceptAssignment = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const updatedAssignment = await assignmentService.acceptAssignment(id, req.user);
+
+    res.status(200).json({
+      success: true,
+      data: updatedAssignment,
+      message: 'Assignment accepted'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/assignments/:id/start
+ * Field worker starts on-site work execution (accepted -> in_progress).
+ * Allowed: field_worker (assigned worker only)
+ */
+const startAssignment = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const updatedAssignment = await assignmentService.startAssignment(id, req.user);
+
+    res.status(200).json({
+      success: true,
+      data: updatedAssignment,
+      message: 'Assignment started'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/assignments/:id/resolution
+ * Field worker submits work completion and resolution evidence.
+ * Allowed: field_worker (assigned worker only)
+ */
+const submitResolution = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { summary, beforeImages, afterImages } = req.body;
+
+    const result = await assignmentService.submitResolution(
+      id,
+      { summary, beforeImages, afterImages },
+      req.user
+    );
+
+    res.status(201).json({
+      success: true,
+      data: result,
+      message: 'Work completed and resolution submitted for verification'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/assignments/:id/evidence
+ * Uploads draft Before or After photographic evidence for an active assignment.
+ * Allowed: field_worker (assigned worker only), admin
+ */
+const uploadEvidence = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { type, caption } = req.body;
+
+    const result = await assignmentService.uploadDraftEvidence(
+      id,
+      { type, caption, files: req.files || [] },
+      req.user
+    );
+
+    res.status(201).json({
+      success: true,
+      data: result,
+      message: 'Evidence uploaded successfully'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/assignments/:id/evidence/:filename
+ * Serves authenticated draft resolution evidence image.
+ * Allowed: field_worker (assigned worker only), supervisor, authority, admin
+ */
+const getDraftEvidenceImage = async (req, res, next) => {
+  try {
+    const { id, filename } = req.params;
+
+    // Path traversal defense
+    const safeFilename = path.basename(filename);
+    if (!safeFilename || safeFilename !== filename || safeFilename.includes('..')) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid filename or path traversal detected'
+      });
+    }
+
+    if (!/^[a-zA-Z0-9._-]+$/.test(safeFilename)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid filename format'
+      });
+    }
+
+    const assignment = await Assignment.findById(id);
+    if (!assignment) {
+      return res.status(404).json({
+        success: false,
+        error: 'Assignment not found'
+      });
+    }
+
+    // RBAC: Assigned field worker or municipal staff
+    const isAssigned = assignment.assignedWorkerId && assignment.assignedWorkerId.toString() === req.user._id.toString();
+    const isStaff = ['supervisor', 'authority', 'admin'].includes(req.user.role);
+
+    if (!isAssigned && !isStaff) {
+      return res.status(403).json({
+        success: false,
+        error: 'Access denied. You do not have permission to access this draft evidence.'
+      });
+    }
+
+    // Verify filename exists in evidenceDraft
+    const draftBefore = assignment.evidenceDraft?.beforeImages || [];
+    const draftAfter = assignment.evidenceDraft?.afterImages || [];
+    const allDraftImages = [...draftBefore, ...draftAfter];
+
+    const matchingImage = allDraftImages.find((img) => {
+      if (img.filename === safeFilename) return true;
+      if (img.url && path.basename(img.url) === safeFilename) return true;
+      return false;
+    });
+
+    if (!matchingImage) {
+      return res.status(404).json({
+        success: false,
+        error: 'Draft evidence image not found or draft has already been submitted/cleared'
+      });
+    }
+
+    const fileData = await storageService.getFileStream({
+      category: 'resolutions',
+      filename: safeFilename
+    });
+
+    if (!fileData) {
+      return res.status(404).json({
+        success: false,
+        error: 'Evidence image file not found on disk'
+      });
+    }
+
+    res.setHeader('Content-Type', fileData.mimeType || 'image/webp');
+    res.setHeader('Cache-Control', 'private, max-age=86400, no-transform');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (fileData.size) {
+      res.setHeader('Content-Length', fileData.size);
+    }
+
+    return fileData.stream.pipe(res);
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  createAssignment,
+  getIncidentAssignments,
+  getMyTasks,
+  getAssignmentById,
+  acceptAssignment,
+  startAssignment,
+  submitResolution,
+  uploadEvidence,
+  getDraftEvidenceImage
+};

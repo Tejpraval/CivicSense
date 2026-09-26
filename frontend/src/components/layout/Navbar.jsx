@@ -3,7 +3,19 @@ import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import { isMockMode } from '../../services/apiClient';
-import { ShieldCheck, PlusCircle, FileText, LogOut, User, Database, Menu, X, ShieldAlert, Layers } from 'lucide-react';
+import {
+  ShieldCheck,
+  PlusCircle,
+  FileText,
+  LogOut,
+  User,
+  Database,
+  Menu,
+  X,
+  ShieldAlert,
+  ClipboardList,
+  ClipboardCheck
+} from 'lucide-react';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -11,7 +23,29 @@ export default function Navbar() {
   const location = useLocation();
   const mockActive = isMockMode();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const isAuthority = user?.role === 'authority' || user?.role === 'admin';
+
+  const role = user?.role || 'citizen';
+  const isCitizen = role === 'citizen';
+  const isFieldWorker = role === 'field_worker';
+  const isSupervisor = role === 'supervisor';
+  const isAuthority = role === 'authority';
+  const isAdmin = role === 'admin';
+
+  // Supervisory/Authority verification access (supervisor, authority, admin)
+  const canAccessVerification = isSupervisor || isAuthority || isAdmin;
+  // Incident console access (supervisor, authority, admin)
+  const canAccessIncidents = isSupervisor || isAuthority || isAdmin;
+  // Citizen reports access (citizen, authority, admin)
+  const canAccessReports = isCitizen || isAuthority || isAdmin;
+
+  // Determine brand link target based on role
+  const getBrandLink = () => {
+    if (!isAuthenticated) return ROUTES.LOGIN;
+    if (isFieldWorker) return ROUTES.FIELD_TASKS;
+    if (isSupervisor) return ROUTES.SUPERVISOR_VERIFICATIONS;
+    if (isAuthority || isAdmin) return ROUTES.AUTHORITY_INCIDENTS;
+    return ROUTES.REPORTS;
+  };
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -36,7 +70,7 @@ export default function Navbar() {
     >
       <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 'var(--navbar-height)' }}>
         {/* Brand */}
-        <Link to={isAuthenticated ? ROUTES.REPORTS : ROUTES.LOGIN} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none' }}>
+        <Link to={getBrandLink()} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none' }}>
           <div
             style={{
               width: '38px',
@@ -57,7 +91,7 @@ export default function Navbar() {
                 CivicSense
               </span>
               <span className="badge badge-primary text-xs" style={{ padding: '0.1rem 0.45rem' }}>
-                Phase 1
+                Phase 4C
               </span>
             </div>
             <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', lineHeight: 1 }}>
@@ -97,7 +131,20 @@ export default function Navbar() {
 
           {isAuthenticated ? (
             <>
-              {isAuthority && (
+              {/* Field Worker: Tasks */}
+              {isFieldWorker && (
+                <NavLink
+                  to={ROUTES.FIELD_TASKS}
+                  className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                  style={{ textDecoration: 'none' }}
+                >
+                  <ClipboardList size={16} />
+                  <span>Tasks</span>
+                </NavLink>
+              )}
+
+              {/* Incidents: Supervisor, Authority, Admin */}
+              {canAccessIncidents && (
                 <NavLink
                   to={ROUTES.AUTHORITY_INCIDENTS}
                   className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
@@ -108,24 +155,42 @@ export default function Navbar() {
                 </NavLink>
               )}
 
-              <NavLink
-                to={ROUTES.REPORTS}
-                end
-                className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
-                style={{ textDecoration: 'none' }}
-              >
-                <FileText size={16} />
-                <span>{isAuthority ? 'All Reports' : 'My Reports'}</span>
-              </NavLink>
+              {/* Verification Queue: Supervisor, Authority, Admin */}
+              {canAccessVerification && (
+                <NavLink
+                  to={ROUTES.SUPERVISOR_VERIFICATIONS}
+                  className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                  style={{ textDecoration: 'none' }}
+                >
+                  <ClipboardCheck size={16} />
+                  <span>Verification</span>
+                </NavLink>
+              )}
 
-              <Link
-                to={ROUTES.CREATE_REPORT}
-                className="btn btn-primary"
-                style={{ textDecoration: 'none' }}
-              >
-                <PlusCircle size={16} />
-                <span>New Report</span>
-              </Link>
+              {/* Citizen Reports: Citizen, Authority, Admin */}
+              {canAccessReports && (
+                <NavLink
+                  to={ROUTES.REPORTS}
+                  end
+                  className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                  style={{ textDecoration: 'none' }}
+                >
+                  <FileText size={16} />
+                  <span>{isCitizen ? 'My Reports' : 'All Reports'}</span>
+                </NavLink>
+              )}
+
+              {/* New Report: Citizen only */}
+              {isCitizen && (
+                <Link
+                  to={ROUTES.CREATE_REPORT}
+                  className="btn btn-primary"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <PlusCircle size={16} />
+                  <span>New Report</span>
+                </Link>
+              )}
 
               {/* User Pill */}
               <div
@@ -156,10 +221,10 @@ export default function Navbar() {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
                   <span style={{ fontSize: 'var(--font-size-xs)', fontWeight: 600, color: 'var(--color-text-primary)' }}>
-                    {user?.name || 'Citizen'}
+                    {user?.name || 'User'}
                   </span>
                   <span style={{ fontSize: '0.65rem', color: 'var(--color-text-muted)', textTransform: 'capitalize' }}>
-                    {user?.role || 'Citizen'}
+                    {role.replace('_', ' ')}
                   </span>
                 </div>
               </div>
@@ -237,15 +302,28 @@ export default function Navbar() {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, color: 'var(--color-text-primary)' }}>
-                    {user?.name || 'Citizen'}
+                    {user?.name || 'User'}
                   </span>
                   <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', textTransform: 'capitalize' }}>
-                    {user?.role || 'Citizen'}
+                    {role.replace('_', ' ')}
                   </span>
                 </div>
               </div>
 
-              {isAuthority && (
+              {/* Field Worker: Tasks */}
+              {isFieldWorker && (
+                <NavLink
+                  to={ROUTES.FIELD_TASKS}
+                  className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                  style={{ textDecoration: 'none', width: '100%', justifyContent: 'flex-start' }}
+                >
+                  <ClipboardList size={18} />
+                  <span>Field Tasks</span>
+                </NavLink>
+              )}
+
+              {/* Incidents: Supervisor, Authority, Admin */}
+              {canAccessIncidents && (
                 <NavLink
                   to={ROUTES.AUTHORITY_INCIDENTS}
                   className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
@@ -256,24 +334,42 @@ export default function Navbar() {
                 </NavLink>
               )}
 
-              <NavLink
-                to={ROUTES.REPORTS}
-                end
-                className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
-                style={{ textDecoration: 'none', width: '100%', justifyContent: 'flex-start' }}
-              >
-                <FileText size={18} />
-                <span>{isAuthority ? 'All Citizen Reports' : 'My Reports'}</span>
-              </NavLink>
+              {/* Verification Queue: Supervisor, Authority, Admin */}
+              {canAccessVerification && (
+                <NavLink
+                  to={ROUTES.SUPERVISOR_VERIFICATIONS}
+                  className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                  style={{ textDecoration: 'none', width: '100%', justifyContent: 'flex-start' }}
+                >
+                  <ClipboardCheck size={18} />
+                  <span>Verification Queue</span>
+                </NavLink>
+              )}
 
-              <Link
-                to={ROUTES.CREATE_REPORT}
-                className="btn btn-primary"
-                style={{ textDecoration: 'none', width: '100%', justifyContent: 'flex-start' }}
-              >
-                <PlusCircle size={18} />
-                <span>New Civic Report</span>
-              </Link>
+              {/* Citizen Reports: Citizen, Authority, Admin */}
+              {canAccessReports && (
+                <NavLink
+                  to={ROUTES.REPORTS}
+                  end
+                  className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                  style={{ textDecoration: 'none', width: '100%', justifyContent: 'flex-start' }}
+                >
+                  <FileText size={18} />
+                  <span>{isCitizen ? 'My Reports' : 'All Citizen Reports'}</span>
+                </NavLink>
+              )}
+
+              {/* New Report: Citizen only */}
+              {isCitizen && (
+                <Link
+                  to={ROUTES.CREATE_REPORT}
+                  className="btn btn-primary"
+                  style={{ textDecoration: 'none', width: '100%', justifyContent: 'flex-start' }}
+                >
+                  <PlusCircle size={18} />
+                  <span>New Civic Report</span>
+                </Link>
+              )}
 
               <button
                 type="button"
@@ -300,4 +396,3 @@ export default function Navbar() {
     </header>
   );
 }
-

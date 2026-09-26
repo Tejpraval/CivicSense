@@ -24,8 +24,18 @@ export default function ProtectedRoute({ children, allowedRoles = null }) {
   if (allowedRoles && Array.isArray(allowedRoles) && allowedRoles.length > 0) {
     const userRole = user?.role || 'citizen';
     if (!allowedRoles.includes(userRole)) {
+      if (userRole === 'field_worker') {
+        return <Navigate to={ROUTES.FIELD_TASKS} replace />;
+      }
+      if (userRole === 'supervisor') {
+        return <Navigate to={ROUTES.SUPERVISOR_VERIFICATIONS} replace />;
+      }
+      if (userRole === 'authority' || userRole === 'admin') {
+        return <Navigate to={ROUTES.AUTHORITY_INCIDENTS} replace />;
+      }
       return <Navigate to={ROUTES.REPORTS} replace />;
     }
+
   }
 
   return children;

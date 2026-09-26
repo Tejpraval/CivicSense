@@ -38,11 +38,6 @@ pnpm-debug.log*
 .yarn/
 .pnpm-store/
 
-package-lock.json
-# NOTE: Keep package-lock.json if your team uses npm.
-# Do NOT ignore it in normal application development.
-
-
 # ============================================================
 # FRONTEND - REACT / VITE
 # ============================================================
