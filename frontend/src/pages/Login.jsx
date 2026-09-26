@@ -42,9 +42,21 @@ export default function Login() {
     setError(null);
 
     try {
-      await login({ email, password });
-      navigate(from, { replace: true });
+      const authData = await login({ email, password });
+      const userRole = authData?.user?.role || 'citizen';
+      let targetPath = from;
+      if (!location.state?.from || from === ROUTES.REPORTS) {
+        if (userRole === 'field_worker') {
+          targetPath = ROUTES.FIELD_TASKS;
+        } else if (userRole === 'supervisor') {
+          targetPath = ROUTES.SUPERVISOR_VERIFICATIONS;
+        } else if (userRole === 'authority' || userRole === 'admin') {
+          targetPath = ROUTES.AUTHORITY_INCIDENTS;
+        }
+      }
+      navigate(targetPath, { replace: true });
     } catch (err) {
+
       console.error('Login error', err);
       setError(err.message || 'Failed to authenticate. Please check your credentials.');
     } finally {
