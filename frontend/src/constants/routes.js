@@ -10,5 +10,12 @@ export const ROUTES = {
   REPORT_DETAIL: (id = ':id') => `/reports/${id}`,
   // Authority Routes (M4B.5)
   AUTHORITY_INCIDENTS: '/authority/incidents',
-  AUTHORITY_INCIDENT_DETAIL: (id = ':id') => `/authority/incidents/${id}`
+  AUTHORITY_INCIDENT_DETAIL: (id = ':id') => `/authority/incidents/${id}`,
+  // Field Operations Routes (M4C.7)
+  FIELD_TASKS: '/field/tasks',
+  FIELD_TASK_DETAIL: (id = ':id') => `/field/tasks/${id}`,
+  // Supervisor Verification Routes (M4C.7)
+  SUPERVISOR_VERIFICATIONS: '/supervisor/verifications',
+  SUPERVISOR_VERIFICATION_DETAIL: (id = ':id') => `/supervisor/verifications/${id}`
 };
+
