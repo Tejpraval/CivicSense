@@ -5,6 +5,7 @@ const rateLimit = require('express-rate-limit');
 const authRoutes = require('./routes/authRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const incidentRoutes = require('./routes/incidentRoutes');
+const assignmentRoutes = require('./routes/assignmentRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const path = require('path');
@@ -27,7 +28,7 @@ app.get('/uploads/reports/:filename', protect, getLegacyReportImage);
 // Express rate limiting for API protection
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 200, // limit each IP to 200 requests per windowMs
+  max: process.env.NODE_ENV === 'test' ? 10000 : 200, // limit each IP to 200 requests per windowMs (elevated in test)
   message: {
     success: false,
     error: 'Too many requests from this IP, please try again after 15 minutes'
@@ -52,6 +53,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/incidents', incidentRoutes);
+app.use('/api/assignments', assignmentRoutes);
 
 // 404 Route Handler
 app.use((req, res) => {

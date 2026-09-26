@@ -11,10 +11,14 @@ const {
   updateStatus,
   updatePriority
 } = require('../controllers/incidentController');
+const {
+  createAssignment,
+  getIncidentAssignments
+} = require('../controllers/assignmentController');
 
-// All incident endpoints are restricted to authority and admin roles
+// All incident endpoints are restricted to authority, supervisor, and admin roles
 router.use(protect);
-router.use(authorize('authority', 'admin'));
+router.use(authorize('authority', 'supervisor', 'admin'));
 
 // Candidate retrieval for a citizen report
 router.get('/candidates/:reportId', getCandidates);
@@ -35,5 +39,10 @@ router.post('/:id/unlink', unlinkReport);
 // Incident lifecycle updates
 router.patch('/:id/status', updateStatus);
 router.patch('/:id/priority', updatePriority);
+
+// Incident work assignments
+router.route('/:id/assignments')
+  .get(getIncidentAssignments)
+  .post(createAssignment);
 
 module.exports = router;
