@@ -1,6 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 const Resolution = require('../models/Resolution');
+const Report = require('../models/Report');
 const resolutionService = require('../services/resolutionService');
 
 /**
@@ -34,7 +35,7 @@ const getPendingResolutions = async (req, res, next) => {
 /**
  * GET /api/resolutions/:id
  * Retrieves a single resolution with incident, assignment, and audit trail.
- * Allowed: supervisor, authority, admin, submitting field_worker
+ * Allowed: supervisor, authority, admin, submitting field_worker, citizen with linked report
  */
 const getResolutionById = async (req, res, next) => {
   try {
@@ -48,6 +49,29 @@ const getResolutionById = async (req, res, next) => {
         incident: result.incident,
         assignment: result.assignment,
         auditTrail: result.auditTrail
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/resolutions/report/:reportId
+ * Retrieves the active resolution for a given report.
+ * Allowed: authenticated citizen owner, supervisor, authority, admin
+ */
+const getResolutionForReport = async (req, res, next) => {
+  try {
+    const { reportId } = req.params;
+    const result = await resolutionService.getResolutionForReport(reportId, req.user);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        resolution: result.resolution,
+        incident: result.incident,
+        message: result.message
       }
     });
   } catch (error) {
@@ -114,9 +138,67 @@ const rejectResolution = async (req, res, next) => {
 };
 
 /**
+ * POST /api/resolutions/:id/confirm
+ * Citizen confirms verified resolution and closes it.
+ * Allowed: citizen only
+ */
+const confirmResolution = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { feedbackRating, comments } = req.body;
+
+    const result = await resolutionService.confirmResolution(
+      id,
+      { feedbackRating, comments },
+      req.user
+    );
+
+    res.status(200).json({
+      success: true,
+      message: 'Resolution confirmed successfully and officially closed',
+      data: {
+        resolution: result.resolution,
+        incident: result.incident
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/resolutions/:id/dispute
+ * Citizen disputes verified resolution, returning incident to investigating.
+ * Allowed: citizen only
+ */
+const disputeResolution = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { disputeReason } = req.body;
+
+    const result = await resolutionService.disputeResolution(
+      id,
+      { disputeReason },
+      req.user
+    );
+
+    res.status(200).json({
+      success: true,
+      message: 'Resolution disputed and incident returned to investigation',
+      data: {
+        resolution: result.resolution,
+        incident: result.incident
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * GET /api/resolutions/:id/images/:filename
  * Serves authenticated submitted and historical resolution evidence images.
- * Allowed: submitting field_worker, supervisor, authority, admin
+ * Allowed: submitting field_worker, supervisor, authority, admin, citizen with linked report
  */
 const getResolutionImage = async (req, res, next) => {
   try {
@@ -146,11 +228,22 @@ const getResolutionImage = async (req, res, next) => {
       });
     }
 
-    // RBAC: Submitting worker or municipal supervisor/authority/admin
+    // RBAC: Submitting worker, municipal supervisor/authority/admin, or citizen with linked report
     const isSubmitter = resolution.submittedBy && resolution.submittedBy.toString() === req.user._id.toString();
     const isStaff = ['supervisor', 'authority', 'admin'].includes(req.user.role);
+    let isAuthorizedCitizen = false;
 
-    if (!isSubmitter && !isStaff) {
+    if (req.user.role === 'citizen') {
+      const hasLinkedReport = await Report.exists({
+        userId: req.user._id || req.user.id,
+        incidentId: resolution.incidentId
+      });
+      if (hasLinkedReport) {
+        isAuthorizedCitizen = true;
+      }
+    }
+
+    if (!isSubmitter && !isStaff && !isAuthorizedCitizen) {
       return res.status(403).json({
         success: false,
         error: 'Access denied. You do not have permission to access this resolution evidence.'
@@ -236,8 +329,11 @@ const analyzeVision = async (req, res, next) => {
 module.exports = {
   getPendingResolutions,
   getResolutionById,
+  getResolutionForReport,
   verifyResolution,
   rejectResolution,
+  confirmResolution,
+  disputeResolution,
   getResolutionImage,
   analyzeVision
 };

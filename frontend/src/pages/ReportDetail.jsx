@@ -11,6 +11,8 @@ import ErrorAlert from '../components/common/ErrorAlert';
 import Button from '../components/common/Button';
 import AiAnalysisSection from '../components/reports/AiAnalysisSection';
 import CandidateReviewModal from '../components/incidents/CandidateReviewModal';
+import CitizenResolutionCard from '../components/reports/CitizenResolutionCard';
+import { resolutionService } from '../services/resolutionService';
 import {
   ArrowLeft,
   Copy,
@@ -44,6 +46,7 @@ export default function ReportDetail() {
   const [analysisError, setAnalysisError] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [candidateModalOpen, setCandidateModalOpen] = useState(false);
+  const [resolutionData, setResolutionData] = useState(null);
 
   useEffect(() => {
     if (!selectedImage) return;
@@ -62,6 +65,18 @@ export default function ReportDetail() {
     try {
       const data = await reportService.getReportById(id);
       setReport(data);
+
+      // Fetch resolution if available for this report's incident
+      try {
+        const resData = await resolutionService.getResolutionForReport(id);
+        if (resData?.resolution) {
+          setResolutionData(resData.resolution);
+        } else {
+          setResolutionData(null);
+        }
+      } catch {
+        setResolutionData(null);
+      }
     } catch (err) {
       console.error('Failed to load report detail', err);
       setError(err.message || `Unable to load report details for ID: ${id}`);
@@ -555,6 +570,18 @@ export default function ReportDetail() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Citizen Resolution & Evidence Verification Card */}
+      {resolutionData && (
+        <CitizenResolutionCard
+          resolution={resolutionData}
+          isOwner={!isAuthority && (report?.userId?._id === user?._id || report?.userId === user?._id || report?.userId === user?.id)}
+          onResolutionUpdated={(updatedRes) => {
+            setResolutionData(updatedRes);
+            fetchReport();
+          }}
+        />
       )}
 
       {/* CivicFix & Vision AI Analysis Section */}

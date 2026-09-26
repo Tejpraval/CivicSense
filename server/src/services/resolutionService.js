@@ -3,6 +3,7 @@ const Resolution = require('../models/Resolution');
 const Assignment = require('../models/Assignment');
 const Incident = require('../models/Incident');
 const IncidentAudit = require('../models/IncidentAudit');
+const Report = require('../models/Report');
 const aiService = require('./aiService');
 
 
@@ -135,11 +136,17 @@ const getResolutionById = async (resolutionId, user) => {
     }
   }
 
-  // Citizens are forbidden
+  // RBAC: Citizens can only view resolutions for incidents linked to their own reports
   if (user.role === 'citizen') {
-    const err = new Error('Access denied. Citizen access to supervisor verification is prohibited.');
-    err.statusCode = 403;
-    throw err;
+    const hasLinkedReport = await Report.exists({
+      userId: user._id || user.id,
+      incidentId: resolution.incidentId._id || resolution.incidentId
+    });
+    if (!hasLinkedReport) {
+      const err = new Error('Access denied. You do not own a report linked to this resolution.');
+      err.statusCode = 403;
+      throw err;
+    }
   }
 
   // Fetch relevant incident audit trail
@@ -790,10 +797,576 @@ const analyzeResolutionVision = async (resolutionId, user) => {
   };
 };
 
+/**
+ * Retrieves the current/active resolution for a given report.
+ * Allowed: citizen report owner, supervisor, authority, admin
+ * @param {string} reportId
+ * @param {Object} user - Authenticated user
+ * @returns {Promise<Object>} { resolution, incident }
+ */
+const getResolutionForReport = async (reportId, user) => {
+  if (!reportId || !mongoose.Types.ObjectId.isValid(reportId)) {
+    const err = new Error('Invalid report ID format');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const report = await Report.findById(reportId);
+  if (!report) {
+    const err = new Error(`Report not found with ID: ${reportId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  // Authorization: citizen must own the report, staff can access
+  if (user.role === 'citizen') {
+    const ownerId = report.userId ? report.userId.toString() : null;
+    if (ownerId !== (user._id || user.id).toString()) {
+      const err = new Error('Access denied. You do not have permission to view resolutions for this report.');
+      err.statusCode = 403;
+      throw err;
+    }
+  }
+
+  if (!report.incidentId) {
+    return {
+      resolution: null,
+      incident: null,
+      message: 'Report is not linked to any municipal incident'
+    };
+  }
+
+  const incident = await Incident.findById(report.incidentId)
+    .select('referenceId title category status priority location assignedDepartment resolvedAt createdAt')
+    .lean();
+
+  if (!incident) {
+    return {
+      resolution: null,
+      incident: null,
+      message: 'Linked incident not found'
+    };
+  }
+
+  // Find the latest resolution for this incident
+  const resolution = await Resolution.findOne({ incidentId: report.incidentId })
+    .sort({ createdAt: -1 })
+    .populate('submittedBy', 'name email role')
+    .populate('verifiedBy', 'name email role')
+    .lean();
+
+  return {
+    resolution: resolution || null,
+    incident
+  };
+};
+
+/**
+ * Confirms a verified resolution and officially marks it as closed.
+ * Allowed: citizen who owns a report linked to the incident
+ * @param {string} resolutionId
+ * @param {Object} data - { feedbackRating, comments }
+ * @param {Object} user - Authenticated citizen user
+ * @returns {Promise<Object>} { resolution, incident }
+ */
+const confirmResolution = async (resolutionId, data = {}, user) => {
+  if (!user || user.role !== 'citizen') {
+    const err = new Error('Access denied. Only citizens who submitted a report for this incident can confirm the resolution.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  if (!resolutionId || !mongoose.Types.ObjectId.isValid(resolutionId)) {
+    const err = new Error('Invalid resolution ID format');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const { feedbackRating, comments } = data;
+
+  if (feedbackRating !== undefined && feedbackRating !== null) {
+    const parsedRating = Number(feedbackRating);
+    if (!Number.isInteger(parsedRating) || parsedRating < 1 || parsedRating > 5) {
+      const err = new Error('Feedback rating must be an integer between 1 and 5');
+      err.statusCode = 400;
+      throw err;
+    }
+  }
+
+  if (comments !== undefined && comments !== null) {
+    if (typeof comments !== 'string') {
+      const err = new Error('Comments must be a string');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (comments.trim().length > 2000) {
+      const err = new Error('Comments cannot exceed 2000 characters');
+      err.statusCode = 400;
+      throw err;
+    }
+  }
+
+  const existingRes = await Resolution.findById(resolutionId);
+  if (!existingRes) {
+    const err = new Error(`Resolution not found with ID: ${resolutionId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  // Verify citizen ownership: Citizen must own at least one report linked to the resolution's incident
+  const hasLinkedReport = await Report.exists({
+    userId: user._id || user.id,
+    incidentId: existingRes.incidentId
+  });
+
+  if (!hasLinkedReport) {
+    const err = new Error('Access denied. You do not own a report associated with this resolution incident.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  // State preconditions
+  if (existingRes.verificationStatus !== 'verified') {
+    const err = new Error(`Resolution cannot be confirmed while in '${existingRes.verificationStatus}' status. Must be 'verified'.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  if (existingRes.closureStatus !== 'open') {
+    const err = new Error(`Resolution is already closed (closure status: '${existingRes.closureStatus}')`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  if (existingRes.citizenFeedback?.status !== 'pending') {
+    const err = new Error(`Citizen feedback has already been submitted with status '${existingRes.citizenFeedback?.status}'`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const existingIncident = await Incident.findById(existingRes.incidentId);
+  if (!existingIncident) {
+    const err = new Error(`Associated incident not found with ID: ${existingRes.incidentId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (existingIncident.status !== 'resolved') {
+    const err = new Error(`Associated incident is in '${existingIncident.status}' status. Incident must be 'resolved' for citizen confirmation.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const confirmedAt = new Date();
+  const validRating = feedbackRating !== undefined && feedbackRating !== null ? Number(feedbackRating) : null;
+  const validComments = comments && typeof comments === 'string' ? comments.trim() : null;
+
+  const transactionalWork = async (session) => {
+    // Atomic conditional update on verified + closureStatus open + citizenFeedback pending
+    const updatedResolution = await Resolution.findOneAndUpdate(
+      {
+        _id: resolutionId,
+        verificationStatus: 'verified',
+        closureStatus: 'open',
+        'citizenFeedback.status': 'pending'
+      },
+      {
+        $set: {
+          'citizenFeedback.status': 'confirmed',
+          'citizenFeedback.respondedBy': user._id || user.id,
+          'citizenFeedback.respondedAt': confirmedAt,
+          'citizenFeedback.feedbackRating': validRating,
+          closureStatus: 'closed'
+        }
+      },
+      { returnDocument: 'after', session }
+    );
+
+    if (!updatedResolution) {
+      const err = new Error('Resolution was already confirmed or closed by another request');
+      err.statusCode = 409;
+      throw err;
+    }
+
+    await IncidentAudit.create(
+      [
+        {
+          incidentId: updatedResolution.incidentId,
+          actorId: user._id || user.id,
+          actorRole: user.role,
+          action: 'citizen_confirmed',
+          beforeState: {
+            closureStatus: 'open',
+            citizenFeedbackStatus: 'pending'
+          },
+          afterState: {
+            closureStatus: 'closed',
+            citizenFeedbackStatus: 'confirmed',
+            feedbackRating: validRating,
+            confirmedAt
+          },
+          reason: validComments || 'Citizen confirmed verified field resolution'
+        },
+        {
+          incidentId: updatedResolution.incidentId,
+          actorId: user._id || user.id,
+          actorRole: user.role,
+          action: 'resolution_closed',
+          beforeState: {
+            closureStatus: 'open'
+          },
+          afterState: {
+            closureStatus: 'closed',
+            closedAt: confirmedAt
+          },
+          reason: 'Resolution closed following citizen confirmation'
+        }
+      ],
+      { session }
+    );
+
+    return {
+      resolution: updatedResolution,
+      incident: existingIncident
+    };
+  };
+
+  const fallbackWork = async () => {
+    const updatedResolution = await Resolution.findOneAndUpdate(
+      {
+        _id: resolutionId,
+        verificationStatus: 'verified',
+        closureStatus: 'open',
+        'citizenFeedback.status': 'pending'
+      },
+      {
+        $set: {
+          'citizenFeedback.status': 'confirmed',
+          'citizenFeedback.respondedBy': user._id || user.id,
+          'citizenFeedback.respondedAt': confirmedAt,
+          'citizenFeedback.feedbackRating': validRating,
+          closureStatus: 'closed'
+        }
+      },
+      { returnDocument: 'after' }
+    );
+
+    if (!updatedResolution) {
+      const err = new Error('Resolution was already confirmed or closed by another request');
+      err.statusCode = 409;
+      throw err;
+    }
+
+    await IncidentAudit.create([
+      {
+        incidentId: updatedResolution.incidentId,
+        actorId: user._id || user.id,
+        actorRole: user.role,
+        action: 'citizen_confirmed',
+        beforeState: {
+          closureStatus: 'open',
+          citizenFeedbackStatus: 'pending'
+        },
+        afterState: {
+          closureStatus: 'closed',
+          citizenFeedbackStatus: 'confirmed',
+          feedbackRating: validRating,
+          confirmedAt
+        },
+        reason: validComments || 'Citizen confirmed verified field resolution'
+      },
+      {
+        incidentId: updatedResolution.incidentId,
+        actorId: user._id || user.id,
+        actorRole: user.role,
+        action: 'resolution_closed',
+        beforeState: {
+          closureStatus: 'open'
+        },
+        afterState: {
+          closureStatus: 'closed',
+          closedAt: confirmedAt
+        },
+        reason: 'Resolution closed following citizen confirmation'
+      }
+    ]);
+
+    return {
+      resolution: updatedResolution,
+      incident: existingIncident
+    };
+  };
+
+  return await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+};
+
+/**
+ * Disputes a verified resolution and transitions Incident from 'resolved' back to 'investigating'.
+ * Allowed: citizen who owns a report linked to the incident
+ * @param {string} resolutionId
+ * @param {Object} data - { disputeReason }
+ * @param {Object} user - Authenticated citizen user
+ * @returns {Promise<Object>} { resolution, incident }
+ */
+const disputeResolution = async (resolutionId, data = {}, user) => {
+  if (!user || user.role !== 'citizen') {
+    const err = new Error('Access denied. Only citizens who submitted a report for this incident can dispute the resolution.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  if (!resolutionId || !mongoose.Types.ObjectId.isValid(resolutionId)) {
+    const err = new Error('Invalid resolution ID format');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const { disputeReason } = data;
+
+  if (!disputeReason || typeof disputeReason !== 'string' || !disputeReason.trim()) {
+    const err = new Error('Dispute reason is required');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const trimmedReason = disputeReason.trim();
+  if (trimmedReason.length < 10) {
+    const err = new Error('Dispute reason must be at least 10 characters long');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (trimmedReason.length > 2000) {
+    const err = new Error('Dispute reason cannot exceed 2000 characters');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const existingRes = await Resolution.findById(resolutionId);
+  if (!existingRes) {
+    const err = new Error(`Resolution not found with ID: ${resolutionId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  // Verify citizen ownership: Citizen must own at least one report linked to the resolution's incident
+  const hasLinkedReport = await Report.exists({
+    userId: user._id || user.id,
+    incidentId: existingRes.incidentId
+  });
+
+  if (!hasLinkedReport) {
+    const err = new Error('Access denied. You do not own a report associated with this resolution incident.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  // State preconditions
+  if (existingRes.verificationStatus !== 'verified') {
+    const err = new Error(`Resolution cannot be disputed while in '${existingRes.verificationStatus}' status. Must be 'verified'.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  if (existingRes.closureStatus !== 'open') {
+    const err = new Error(`Resolution is already closed (closure status: '${existingRes.closureStatus}')`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  if (existingRes.citizenFeedback?.status !== 'pending') {
+    const err = new Error(`Citizen feedback has already been submitted with status '${existingRes.citizenFeedback?.status}'`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const existingIncident = await Incident.findById(existingRes.incidentId);
+  if (!existingIncident) {
+    const err = new Error(`Associated incident not found with ID: ${existingRes.incidentId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (existingIncident.status !== 'resolved') {
+    const err = new Error(`Associated incident is in '${existingIncident.status}' status. Incident must be 'resolved' for citizen dispute.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const disputedAt = new Date();
+
+  const transactionalWork = async (session) => {
+    // Atomic conditional update on verified + closureStatus open + citizenFeedback pending
+    const updatedResolution = await Resolution.findOneAndUpdate(
+      {
+        _id: resolutionId,
+        verificationStatus: 'verified',
+        closureStatus: 'open',
+        'citizenFeedback.status': 'pending'
+      },
+      {
+        $set: {
+          'citizenFeedback.status': 'disputed',
+          'citizenFeedback.respondedBy': user._id || user.id,
+          'citizenFeedback.respondedAt': disputedAt,
+          'citizenFeedback.disputeReason': trimmedReason
+        }
+      },
+      { returnDocument: 'after', session }
+    );
+
+    if (!updatedResolution) {
+      const err = new Error('Resolution was already processed by another request');
+      err.statusCode = 409;
+      throw err;
+    }
+
+    const updatedIncident = await Incident.findOneAndUpdate(
+      {
+        _id: updatedResolution.incidentId,
+        status: 'resolved'
+      },
+      {
+        $set: {
+          status: 'investigating'
+        }
+      },
+      { returnDocument: 'after', session }
+    );
+
+    if (!updatedIncident) {
+      const err = new Error("Cannot dispute resolution because incident is no longer in 'resolved' status");
+      err.statusCode = 409;
+      throw err;
+    }
+
+    await IncidentAudit.create(
+      [
+        {
+          incidentId: updatedResolution.incidentId,
+          actorId: user._id || user.id,
+          actorRole: user.role,
+          action: 'citizen_disputed',
+          beforeState: {
+            incidentStatus: 'resolved',
+            closureStatus: 'open',
+            citizenFeedbackStatus: 'pending'
+          },
+          afterState: {
+            incidentStatus: 'investigating',
+            closureStatus: 'open',
+            citizenFeedbackStatus: 'disputed',
+            disputeReason: trimmedReason,
+            disputedAt
+          },
+          reason: `Resolution disputed by citizen: ${trimmedReason}`
+        }
+      ],
+      { session }
+    );
+
+    return {
+      resolution: updatedResolution,
+      incident: updatedIncident
+    };
+  };
+
+  const fallbackWork = async () => {
+    const updatedResolution = await Resolution.findOneAndUpdate(
+      {
+        _id: resolutionId,
+        verificationStatus: 'verified',
+        closureStatus: 'open',
+        'citizenFeedback.status': 'pending'
+      },
+      {
+        $set: {
+          'citizenFeedback.status': 'disputed',
+          'citizenFeedback.respondedBy': user._id || user.id,
+          'citizenFeedback.respondedAt': disputedAt,
+          'citizenFeedback.disputeReason': trimmedReason
+        }
+      },
+      { returnDocument: 'after' }
+    );
+
+    if (!updatedResolution) {
+      const err = new Error('Resolution was already processed by another request');
+      err.statusCode = 409;
+      throw err;
+    }
+
+    try {
+      const updatedIncident = await Incident.findOneAndUpdate(
+        {
+          _id: updatedResolution.incidentId,
+          status: 'resolved'
+        },
+        {
+          $set: {
+            status: 'investigating'
+          }
+        },
+        { returnDocument: 'after' }
+      );
+
+      if (!updatedIncident) {
+        const err = new Error("Cannot dispute resolution because incident is no longer in 'resolved' status");
+        err.statusCode = 409;
+        throw err;
+      }
+
+      await IncidentAudit.create([
+        {
+          incidentId: updatedResolution.incidentId,
+          actorId: user._id || user.id,
+          actorRole: user.role,
+          action: 'citizen_disputed',
+          beforeState: {
+            incidentStatus: 'resolved',
+            closureStatus: 'open',
+            citizenFeedbackStatus: 'pending'
+          },
+          afterState: {
+            incidentStatus: 'investigating',
+            closureStatus: 'open',
+            citizenFeedbackStatus: 'disputed',
+            disputeReason: trimmedReason,
+            disputedAt
+          },
+          reason: `Resolution disputed by citizen: ${trimmedReason}`
+        }
+      ]);
+
+      return {
+        resolution: updatedResolution,
+        incident: updatedIncident
+      };
+    } catch (err) {
+      // Rollback
+      await Resolution.findByIdAndUpdate(resolutionId, {
+        $set: {
+          'citizenFeedback.status': 'pending',
+          'citizenFeedback.respondedBy': null,
+          'citizenFeedback.respondedAt': null,
+          'citizenFeedback.disputeReason': null
+        }
+      }).catch(() => {});
+
+      throw err;
+    }
+  };
+
+  return await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+};
+
 module.exports = {
   getPendingResolutions,
   getResolutionById,
+  getResolutionForReport,
   verifyResolution,
   rejectResolution,
-  analyzeResolutionVision
+  analyzeResolutionVision,
+  confirmResolution,
+  disputeResolution
 };
