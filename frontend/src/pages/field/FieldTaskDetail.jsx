@@ -158,14 +158,19 @@ export default function FieldTaskDetail() {
   const isReworkRequired = status === 'rework_required';
   const isCompleted = status === 'work_completed';
 
+  const hasAction = isAssigned || isAccepted || isInProgress || isReworkRequired;
+
   return (
-    <div className="container" style={{ padding: '2rem 1rem', maxWidth: 'var(--container-max-width)' }}>
+    <div
+      className={`container ${hasAction ? 'field-page-with-sticky' : ''}`}
+      style={{ padding: '2rem 1rem', maxWidth: 'var(--container-max-width)' }}
+    >
       {/* Top Navigation */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.5rem' }}>
         <Link
           to={ROUTES.FIELD_TASKS}
           className="btn btn-secondary btn-sm"
-          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.4rem', minHeight: '44px' }}
         >
           <ArrowLeft size={16} />
           <span>Back to Field Tasks</span>
@@ -176,7 +181,7 @@ export default function FieldTaskDetail() {
           onClick={fetchTaskDetails}
           disabled={loading || actionLoading}
           className="btn btn-outline btn-sm"
-          style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', minHeight: '44px' }}
         >
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           <span>Refresh</span>
@@ -221,7 +226,7 @@ export default function FieldTaskDetail() {
             marginBottom: '1.75rem'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-danger)', fontWeight: 800, marginBottom: '0.4rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-danger)', fontWeight: 800, marginBottom: '0.4rem', flexWrap: 'wrap' }}>
             <AlertTriangle size={20} />
             <span style={{ fontSize: 'var(--font-size-base)' }}>Rework Required by Municipal Supervisor</span>
           </div>
@@ -239,7 +244,7 @@ export default function FieldTaskDetail() {
               }}
             >
               <strong style={{ color: 'var(--color-danger)' }}>Supervisor Rejection Reason:</strong>
-              <div style={{ marginTop: '0.25rem', color: 'var(--color-text-primary)', lineHeight: 1.5 }}>
+              <div style={{ marginTop: '0.25rem', color: 'var(--color-text-primary)', lineHeight: 1.5, wordBreak: 'break-word' }}>
                 {reworkReason}
               </div>
             </div>
@@ -261,22 +266,22 @@ export default function FieldTaskDetail() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.4rem' }}>
-              <span style={{ fontSize: 'var(--font-size-xl)', fontWeight: 800, color: 'var(--color-primary)', fontFamily: 'monospace' }}>
+              <span className="text-break-ref" style={{ fontSize: 'var(--font-size-xl)', fontWeight: 800, color: 'var(--color-primary)', fontFamily: 'monospace' }}>
                 {assignmentReferenceId}
               </span>
               {incidentRef && (
-                <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>
+                <span className="text-break-ref" style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>
                   ({incidentRef})
                 </span>
               )}
               <CategoryBadge category={category} size="md" />
             </div>
-            <h2 style={{ fontSize: 'var(--font-size-xl)', fontWeight: 800, margin: 0, color: 'var(--color-text-primary)' }}>
+            <h2 style={{ fontSize: 'var(--font-size-xl)', fontWeight: 800, margin: 0, color: 'var(--color-text-primary)', wordBreak: 'break-word' }}>
               {incidentTitle}
             </h2>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <IncidentPriorityBadge priority={priority} size="md" />
             <span
               className="badge"
@@ -295,18 +300,7 @@ export default function FieldTaskDetail() {
         </div>
 
         {/* Location & Details Strip */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '1rem',
-            padding: '1rem',
-            backgroundColor: 'var(--color-surface-muted)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--color-border)',
-            fontSize: 'var(--font-size-xs)'
-          }}
-        >
+        <div className="field-detail-strip">
           <div>
             <span style={{ color: 'var(--color-text-muted)', display: 'block', marginBottom: '0.2rem' }}>Department</span>
             <strong style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>{department}</strong>
@@ -316,7 +310,7 @@ export default function FieldTaskDetail() {
             <span style={{ color: 'var(--color-text-muted)', display: 'block', marginBottom: '0.2rem' }}>Location / Address</span>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.3rem' }}>
               <MapPin size={14} style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: '2px' }} />
-              <strong style={{ color: 'var(--color-text-primary)' }}>{address}</strong>
+              <strong style={{ color: 'var(--color-text-primary)', wordBreak: 'break-word' }}>{address}</strong>
             </div>
             {coordinates && Array.isArray(coordinates) && (
               <span style={{ color: 'var(--color-text-muted)', fontSize: '0.7rem', display: 'block', marginTop: '0.2rem' }}>
@@ -366,28 +360,14 @@ export default function FieldTaskDetail() {
           <FileText size={16} />
           <span>Work Order Instructions</span>
         </h4>
-        <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', lineHeight: 1.6, color: 'var(--color-text-primary)' }}>
+        <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', lineHeight: 1.6, color: 'var(--color-text-primary)', wordBreak: 'break-word' }}>
           {instructions || 'Follow municipal field safety standards and execute remediation according to dispatched assignment.'}
         </p>
       </div>
 
       {/* Contextual Action Bar depending on Lifecycle Status */}
       {isAssigned && (
-        <div
-          className="card"
-          style={{
-            padding: '1.5rem',
-            borderRadius: 'var(--radius-lg)',
-            border: '2px solid var(--color-primary-border)',
-            backgroundColor: 'var(--color-primary-light)',
-            marginBottom: '1.75rem',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '1rem'
-          }}
-        >
+        <div className="field-action-card">
           <div>
             <h4 style={{ fontSize: 'var(--font-size-base)', fontWeight: 800, color: 'var(--color-primary)', margin: '0 0 0.25rem 0' }}>
               Accept Work Order
@@ -420,21 +400,7 @@ export default function FieldTaskDetail() {
       )}
 
       {isAccepted && (
-        <div
-          className="card"
-          style={{
-            padding: '1.5rem',
-            borderRadius: 'var(--radius-lg)',
-            border: '2px solid var(--color-primary-border)',
-            backgroundColor: 'var(--color-primary-light)',
-            marginBottom: '1.75rem',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '1rem'
-          }}
-        >
+        <div className="field-action-card">
           <div>
             <h4 style={{ fontSize: 'var(--font-size-base)', fontWeight: 800, color: 'var(--color-primary)', margin: '0 0 0.25rem 0' }}>
               Start On-Site Work Execution
@@ -469,7 +435,7 @@ export default function FieldTaskDetail() {
       {/* In Progress or Rework Required: Draft Evidence Studio & Submission */}
       {(isInProgress || isReworkRequired) && (
         <div style={{ marginBottom: '2rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
             <div>
               <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 800, margin: 0 }}>
                 Field Photographic Evidence & Submission
@@ -483,7 +449,7 @@ export default function FieldTaskDetail() {
               type="button"
               className="btn btn-primary"
               onClick={() => setShowSubmitModal(true)}
-              style={{ minHeight: '42px', minWidth: '180px' }}
+              style={{ minHeight: '44px', minWidth: '180px' }}
             >
               <Send size={16} />
               <span>Submit Resolution</span>
@@ -491,7 +457,7 @@ export default function FieldTaskDetail() {
           </div>
 
           {/* Evidence Uploaders */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
+          <div className="field-evidence-grid">
             <FieldEvidenceUploader
               assignmentId={assignmentId}
               type="before"
@@ -521,7 +487,7 @@ export default function FieldTaskDetail() {
             marginBottom: '2rem'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-success)', fontWeight: 800, marginBottom: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-success)', fontWeight: 800, marginBottom: '0.5rem', flexWrap: 'wrap' }}>
             <CheckCircle2 size={22} />
             <span style={{ fontSize: 'var(--font-size-base)' }}>Work Completed — Awaiting Supervisor Verification</span>
           </div>
@@ -534,12 +500,12 @@ export default function FieldTaskDetail() {
               <strong style={{ fontSize: 'var(--font-size-xs)', textTransform: 'uppercase', color: 'var(--color-text-muted)', display: 'block', marginBottom: '0.35rem' }}>
                 Submitted Work Summary
               </strong>
-              <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', lineHeight: 1.5, color: 'var(--color-text-primary)' }}>
+              <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', lineHeight: 1.5, color: 'var(--color-text-primary)', wordBreak: 'break-word' }}>
                 {resolution.summary || 'Work completed in accordance with assignment instructions.'}
               </p>
 
               {/* Submitted Images Gallery */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginTop: '1rem' }}>
                 <div>
                   <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b45309', display: 'block', marginBottom: '0.35rem' }}>
                     Before Evidence ({resolution.beforeImages?.length || 0})
@@ -567,6 +533,46 @@ export default function FieldTaskDetail() {
                 </div>
               </div>
             </div>
+          )}
+        </div>
+      )}
+
+      {/* Mobile Sticky Bottom Action Bar */}
+      {hasAction && (
+        <div className="field-mobile-sticky-action">
+          {isAssigned && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleAccept}
+              disabled={actionLoading}
+            >
+              {actionLoading ? <Loader2 size={18} className="animate-spin" /> : <Play size={18} />}
+              <span>Accept Work Order</span>
+            </button>
+          )}
+
+          {isAccepted && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleStart}
+              disabled={actionLoading}
+            >
+              {actionLoading ? <Loader2 size={18} className="animate-spin" /> : <Play size={18} />}
+              <span>Start On-Site Work</span>
+            </button>
+          )}
+
+          {(isInProgress || isReworkRequired) && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setShowSubmitModal(true)}
+            >
+              <Send size={18} />
+              <span>Submit Resolution</span>
+            </button>
           )}
         </div>
       )}

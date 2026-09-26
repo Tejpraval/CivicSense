@@ -112,7 +112,7 @@ export default function SupervisorVerificationQueue() {
           onClick={fetchQueue}
           disabled={loading}
           className="btn btn-secondary btn-sm"
-          style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', minHeight: '38px' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', minHeight: '44px' }}
         >
           <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
           <span>Refresh Queue</span>
@@ -120,19 +120,8 @@ export default function SupervisorVerificationQueue() {
       </div>
 
       {/* Filter Toolbar */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '1rem',
-          marginBottom: '1.5rem',
-          paddingBottom: '1rem',
-          borderBottom: '1px solid var(--color-border)'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+      <div className="filter-toolbar-responsive">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', width: 'auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
             <Filter size={15} style={{ color: 'var(--color-text-muted)' }} />
             <span style={{ fontSize: 'var(--font-size-xs)', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
@@ -144,13 +133,15 @@ export default function SupervisorVerificationQueue() {
           <select
             value={departmentFilter}
             onChange={handleDepartmentChange}
+            aria-label="Filter by department"
             style={{
               padding: '0.4rem 0.75rem',
               borderRadius: 'var(--radius-md)',
               border: '1px solid var(--color-border)',
               backgroundColor: 'var(--color-surface)',
               fontSize: 'var(--font-size-xs)',
-              color: 'var(--color-text-primary)'
+              color: 'var(--color-text-primary)',
+              minHeight: '44px'
             }}
           >
             <option value="">All Departments</option>
@@ -166,13 +157,15 @@ export default function SupervisorVerificationQueue() {
           <select
             value={priorityFilter}
             onChange={handlePriorityChange}
+            aria-label="Filter by priority"
             style={{
               padding: '0.4rem 0.75rem',
               borderRadius: 'var(--radius-md)',
               border: '1px solid var(--color-border)',
               backgroundColor: 'var(--color-surface)',
               fontSize: 'var(--font-size-xs)',
-              color: 'var(--color-text-primary)'
+              color: 'var(--color-text-primary)',
+              minHeight: '44px'
             }}
           >
             <option value="">All Priorities</option>
@@ -214,14 +207,7 @@ export default function SupervisorVerificationQueue() {
       ) : (
         <>
           {/* Resolution Cards Grid */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-              gap: '1.25rem',
-              marginBottom: '2rem'
-            }}
-          >
+          <div className="supervisor-queue-grid">
             {resolutions.map((res) => (
               <SupervisorVerificationCard key={res._id} resolution={res} />
             ))}
@@ -234,6 +220,7 @@ export default function SupervisorVerificationQueue() {
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
+                flexWrap: 'wrap',
                 gap: '1rem',
                 paddingTop: '1rem',
                 borderTop: '1px solid var(--color-border)'
@@ -244,6 +231,7 @@ export default function SupervisorVerificationQueue() {
                 className="btn btn-secondary btn-sm"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage <= 1 || loading}
+                style={{ minHeight: '44px' }}
               >
                 <ChevronLeft size={16} />
                 <span>Previous</span>
@@ -258,6 +246,7 @@ export default function SupervisorVerificationQueue() {
                 className="btn btn-secondary btn-sm"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage >= totalPages || loading}
+                style={{ minHeight: '44px' }}
               >
                 <span>Next</span>
                 <ChevronRight size={16} />

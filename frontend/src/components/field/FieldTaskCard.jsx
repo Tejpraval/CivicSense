@@ -76,6 +76,7 @@ export default function FieldTaskCard({ assignment }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <span
+              className="text-break-ref"
               style={{
                 fontSize: 'var(--font-size-sm)',
                 fontWeight: 800,
@@ -87,6 +88,7 @@ export default function FieldTaskCard({ assignment }) {
             </span>
             {incidentRef && (
               <span
+                className="text-break-ref"
                 style={{
                   fontSize: 'var(--font-size-xs)',
                   color: 'var(--color-text-muted)',
@@ -99,7 +101,7 @@ export default function FieldTaskCard({ assignment }) {
             <CategoryBadge category={category} size="sm" />
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
             <IncidentPriorityBadge priority={priority} size="sm" />
             <span
               className="badge"
@@ -124,7 +126,8 @@ export default function FieldTaskCard({ assignment }) {
             fontWeight: 700,
             color: 'var(--color-text-primary)',
             marginBottom: '0.5rem',
-            lineHeight: 1.3
+            lineHeight: 1.3,
+            wordBreak: 'break-word'
           }}
         >
           {incidentTitle}
@@ -142,7 +145,7 @@ export default function FieldTaskCard({ assignment }) {
           }}
         >
           <MapPin size={14} style={{ color: 'var(--color-text-muted)', flexShrink: 0, marginTop: '2px' }} />
-          <span style={{ lineHeight: 1.4 }}>{address}</span>
+          <span style={{ lineHeight: 1.4, wordBreak: 'break-word' }}>{address}</span>
         </div>
 
         {/* Dispatch Department & Instructions Snippet */}
@@ -156,7 +159,7 @@ export default function FieldTaskCard({ assignment }) {
             border: '1px solid var(--color-border)'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '0.25rem' }}>
             <span style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>
               Dept: {department}
             </span>
@@ -176,7 +179,8 @@ export default function FieldTaskCard({ assignment }) {
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: 'vertical',
                 overflow: 'hidden',
-                lineHeight: 1.4
+                lineHeight: 1.4,
+                wordBreak: 'break-word'
               }}
             >
               {instructions}
@@ -186,16 +190,7 @@ export default function FieldTaskCard({ assignment }) {
       </div>
 
       {/* Footer & Primary Action */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingTop: '0.75rem',
-          borderTop: '1px solid var(--color-border)',
-          gap: '0.75rem'
-        }}
-      >
+      <div className="field-card-footer">
         <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
           <Calendar size={12} />
           <span>Assigned {new Date(createdAt).toLocaleDateString()}</span>
@@ -204,9 +199,9 @@ export default function FieldTaskCard({ assignment }) {
         <Link
           to={ROUTES.FIELD_TASK_DETAIL(_id)}
           className={`btn ${action.variant} btn-sm`}
-          style={{ textDecoration: 'none', minHeight: '36px' }}
+          style={{ textDecoration: 'none', minHeight: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}
         >
-          <ActionIcon size={14} />
+          <ActionIcon size={15} />
           <span>{action.label}</span>
         </Link>
       </div>

@@ -1236,3 +1236,261 @@ p {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Phase 4C M4C.7C - Field Worker & Supervisor Mobile / Touch UI
+   ========================================================================== */
+
+/* Touch Target Utilities (44px min dimension) */
+.touch-target-44 {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.touch-target-button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ensure mobile nav items have min-height 44px */
+.nav-mobile-menu .btn {
+  min-height: 44px;
+  font-size: var(--font-size-sm);
+}
+
+/* Field Task Grid: responsive cards */
+.field-task-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 640px) {
+  .field-task-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+/* Field Card Footer: stack on small screens */
+.field-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 480px) {
+  .field-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .field-card-footer > a,
+  .field-card-footer > button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
+/* Field Detail Location & Attribute Strip */
+.field-detail-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  padding: 1rem;
+  background-color: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  font-size: var(--font-size-xs);
+}
+
+@media (max-width: 480px) {
+  .field-detail-strip {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+}
+
+/* Field Action Card (Accept, Start Work banner) */
+.field-action-card {
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--color-primary-border);
+  background-color: var(--color-primary-light);
+  margin-bottom: 1.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .field-action-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .field-action-card button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
+/* Field Evidence Uploaders Grid */
+.field-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .field-evidence-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+/* Mobile Sticky Bottom Action Bar for Field Worker */
+.field-mobile-sticky-action {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .field-mobile-sticky-action {
+    display: block;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0.75rem 1rem;
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.1);
+    z-index: 35;
+    backdrop-filter: blur(8px);
+  }
+
+  .field-mobile-sticky-action button {
+    width: 100%;
+    min-height: 48px;
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* When sticky bar is active, pad page bottom */
+  .field-page-with-sticky {
+    padding-bottom: 5.5rem !important;
+  }
+}
+
+/* Supervisor Queue Grid */
+.supervisor-queue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 640px) {
+  .supervisor-queue-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+/* Supervisor Side-by-Side Evidence Review Gallery */
+.supervisor-evidence-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .supervisor-evidence-gallery {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}
+
+/* Supervisor Verification Action Buttons */
+.supervisor-action-buttons {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .supervisor-action-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .supervisor-action-buttons button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
+/* Filter Bar Responsive Wrapping */
+.filter-toolbar-responsive {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+@media (max-width: 640px) {
+  .filter-toolbar-responsive {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+  }
+
+  .filter-toolbar-responsive select {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+/* Responsive Modal Box */
+.responsive-modal-body {
+  max-height: calc(88vh - 120px);
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 480px) {
+  .vision-modal-content.responsive-modal {
+    padding: 1.15rem !important;
+    max-width: 96vw !important;
+    width: 96vw !important;
+  }
+}
+
+/* Text Wrapping & ID Reference Safety */
+.text-break-ref {
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+

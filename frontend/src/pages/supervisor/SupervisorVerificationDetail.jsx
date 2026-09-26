@@ -253,7 +253,7 @@ export default function SupervisorVerificationDetail() {
 
         {/* Verification Action Buttons (when pending) */}
         {isPendingVerification && (
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div className="supervisor-action-buttons">
             <button
               type="button"
               className="btn btn-primary"
@@ -297,23 +297,23 @@ export default function SupervisorVerificationDetail() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.4rem' }}>
               {incidentRef && (
-                <span style={{ fontSize: 'var(--font-size-xl)', fontWeight: 800, color: 'var(--color-primary)', fontFamily: 'monospace' }}>
+                <span className="text-break-ref" style={{ fontSize: 'var(--font-size-xl)', fontWeight: 800, color: 'var(--color-primary)', fontFamily: 'monospace' }}>
                   {incidentRef}
                 </span>
               )}
               {assignment?.assignmentReferenceId && (
-                <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>
+                <span className="text-break-ref" style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>
                   ({assignment.assignmentReferenceId})
                 </span>
               )}
               <CategoryBadge category={category} size="md" />
             </div>
-            <h2 style={{ fontSize: 'var(--font-size-xl)', fontWeight: 800, margin: 0, color: 'var(--color-text-primary)' }}>
+            <h2 style={{ fontSize: 'var(--font-size-xl)', fontWeight: 800, margin: 0, color: 'var(--color-text-primary)', wordBreak: 'break-word' }}>
               {incidentTitle}
             </h2>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <IncidentPriorityBadge priority={priority} size="md" />
             {currentCycle > 1 && (
               <span
@@ -333,18 +333,7 @@ export default function SupervisorVerificationDetail() {
         </div>
 
         {/* Info Grid */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '1rem',
-            padding: '1rem',
-            backgroundColor: 'var(--color-surface-muted)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--color-border)',
-            fontSize: 'var(--font-size-xs)'
-          }}
-        >
+        <div className="field-detail-strip">
           <div>
             <span style={{ color: 'var(--color-text-muted)', display: 'block', marginBottom: '0.2rem' }}>Department</span>
             <strong style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>{department}</strong>
@@ -354,17 +343,17 @@ export default function SupervisorVerificationDetail() {
             <span style={{ color: 'var(--color-text-muted)', display: 'block', marginBottom: '0.2rem' }}>Location / Address</span>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.3rem' }}>
               <MapPin size={14} style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: '2px' }} />
-              <strong style={{ color: 'var(--color-text-primary)' }}>{address}</strong>
+              <strong style={{ color: 'var(--color-text-primary)', wordBreak: 'break-word' }}>{address}</strong>
             </div>
           </div>
 
           <div>
             <span style={{ color: 'var(--color-text-muted)', display: 'block', marginBottom: '0.2rem' }}>Field Technician</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', flexWrap: 'wrap' }}>
               <User size={14} style={{ color: 'var(--color-text-muted)' }} />
               <strong style={{ color: 'var(--color-text-primary)' }}>{workerName}</strong>
             </div>
-            {workerEmail && <span style={{ color: 'var(--color-text-muted)' }}>{workerEmail}</span>}
+            {workerEmail && <span className="text-break-ref" style={{ color: 'var(--color-text-muted)' }}>{workerEmail}</span>}
           </div>
 
           <div>
@@ -378,7 +367,7 @@ export default function SupervisorVerificationDetail() {
       </div>
 
       {/* Field Worker Summary & Work Order Instructions */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem', marginBottom: '1.75rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem', marginBottom: '1.75rem' }}>
         {/* Work Completion Notes */}
         <div
           className="card"
@@ -392,7 +381,7 @@ export default function SupervisorVerificationDetail() {
             <FileText size={16} />
             <span>Field Work Completion Notes</span>
           </h4>
-          <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', lineHeight: 1.6, color: 'var(--color-text-primary)' }}>
+          <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', lineHeight: 1.6, color: 'var(--color-text-primary)', wordBreak: 'break-word' }}>
             {summary || 'No written summary provided by field technician.'}
           </p>
         </div>
@@ -410,7 +399,7 @@ export default function SupervisorVerificationDetail() {
             <ShieldCheck size={16} />
             <span>Dispatcher Instructions</span>
           </h4>
-          <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', lineHeight: 1.6, color: 'var(--color-text-primary)' }}>
+          <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', lineHeight: 1.6, color: 'var(--color-text-primary)', wordBreak: 'break-word' }}>
             {assignment?.instructions || 'Standard municipal field remediation protocol.'}
           </p>
         </div>
@@ -431,7 +420,7 @@ export default function SupervisorVerificationDetail() {
           Photographic Evidence Review (Before & After)
         </h3>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+        <div className="supervisor-evidence-gallery">
           {/* Before Photos */}
           <div
             style={{
@@ -447,7 +436,7 @@ export default function SupervisorVerificationDetail() {
             </div>
 
             {beforeImages.length > 0 ? (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '0.5rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: '0.5rem' }}>
                 {beforeImages.map((img, idx) => (
                   <button
                     key={idx}
@@ -460,7 +449,7 @@ export default function SupervisorVerificationDetail() {
                       padding: 0,
                       background: 'none',
                       cursor: 'pointer',
-                      height: '120px'
+                      height: '110px'
                     }}
                     title="Click to view full size"
                   >
@@ -494,7 +483,7 @@ export default function SupervisorVerificationDetail() {
             </div>
 
             {afterImages.length > 0 ? (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '0.5rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: '0.5rem' }}>
                 {afterImages.map((img, idx) => (
                   <button
                     key={idx}
@@ -507,7 +496,7 @@ export default function SupervisorVerificationDetail() {
                       padding: 0,
                       background: 'none',
                       cursor: 'pointer',
-                      height: '120px'
+                      height: '110px'
                     }}
                     title="Click to view full size"
                   >
