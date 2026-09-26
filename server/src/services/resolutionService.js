@@ -3,6 +3,8 @@ const Resolution = require('../models/Resolution');
 const Assignment = require('../models/Assignment');
 const Incident = require('../models/Incident');
 const IncidentAudit = require('../models/IncidentAudit');
+const aiService = require('./aiService');
+
 
 /**
  * Helper to run an operation inside a MongoDB transaction when supported,
@@ -489,6 +491,19 @@ const rejectResolution = async (resolutionId, data = {}, user) => {
   const rejectedAt = new Date();
   const rejectionReason = reason.trim();
 
+  const submissionToArchive = {
+    cycle: existingRes.currentCycle || 1,
+    summary: existingRes.currentSubmission?.summary || existingRes.summary || '',
+    beforeImages: existingRes.currentSubmission?.beforeImages || existingRes.beforeImages || [],
+    afterImages: existingRes.currentSubmission?.afterImages || existingRes.afterImages || [],
+    aiVerificationAssistance: existingRes.currentSubmission?.aiVerificationAssistance || existingRes.aiVerificationAssistance || {},
+    submittedAt: existingRes.currentSubmission?.submittedAt || existingRes.createdAt || rejectedAt,
+    supervisorDecision: 'rejected_by_supervisor',
+    rejectionReason,
+    reviewedBy: user._id || user.id,
+    reviewedAt: rejectedAt
+  };
+
   const transactionalWork = async (session) => {
     // Atomic conditional update on pending_supervisor to prevent concurrency race conditions
     const updatedResolution = await Resolution.findOneAndUpdate(
@@ -502,6 +517,9 @@ const rejectResolution = async (resolutionId, data = {}, user) => {
           verifiedBy: user._id || user.id,
           verifiedAt: rejectedAt,
           verificationNotes: rejectionReason
+        },
+        $push: {
+          submissionHistory: submissionToArchive
         }
       },
       { returnDocument: 'after', session }
@@ -517,7 +535,9 @@ const rejectResolution = async (resolutionId, data = {}, user) => {
       updatedResolution.assignmentId,
       {
         $set: {
-          status: 'rework_required'
+          status: 'rework_required',
+          'evidenceDraft.beforeImages': [],
+          'evidenceDraft.afterImages': []
         }
       },
       { returnDocument: 'after', session }
@@ -566,6 +586,9 @@ const rejectResolution = async (resolutionId, data = {}, user) => {
           verifiedBy: user._id || user.id,
           verifiedAt: rejectedAt,
           verificationNotes: rejectionReason
+        },
+        $push: {
+          submissionHistory: submissionToArchive
         }
       },
       { returnDocument: 'after' }
@@ -582,7 +605,9 @@ const rejectResolution = async (resolutionId, data = {}, user) => {
         updatedResolution.assignmentId,
         {
           $set: {
-            status: 'rework_required'
+            status: 'rework_required',
+            'evidenceDraft.beforeImages': [],
+            'evidenceDraft.afterImages': []
           }
         },
         { returnDocument: 'after' }
@@ -619,6 +644,9 @@ const rejectResolution = async (resolutionId, data = {}, user) => {
           verifiedBy: null,
           verifiedAt: null,
           verificationNotes: null
+        },
+        $pop: {
+          submissionHistory: 1
         }
       }).catch(() => {});
 
@@ -635,9 +663,137 @@ const rejectResolution = async (resolutionId, data = {}, user) => {
   return await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
 };
 
+/**
+ * Runs multimodal Vision AI perception to comparatively assess Before and After resolution evidence.
+ * Allowed: supervisor, authority, admin
+ * @param {string} resolutionId
+ * @param {Object} user - Authenticated supervisor / authority / admin user
+ * @returns {Promise<Object>} { resolution, aiVerificationAssistance, isDegraded }
+ */
+const analyzeResolutionVision = async (resolutionId, user) => {
+  if (!resolutionId || !mongoose.Types.ObjectId.isValid(resolutionId)) {
+    const err = new Error('Invalid resolution ID format');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const resolution = await Resolution.findById(resolutionId);
+  if (!resolution) {
+    const err = new Error(`Resolution not found with ID: ${resolutionId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (resolution.verificationStatus !== 'pending_supervisor') {
+    const err = new Error(`Cannot run Vision analysis for resolution with status '${resolution.verificationStatus}'. Must be 'pending_supervisor'.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const incident = await Incident.findById(resolution.incidentId);
+  if (!incident) {
+    const err = new Error(`Associated incident not found with ID: ${resolution.incidentId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  let visionAnalysis;
+  try {
+    visionAnalysis = await aiService.compareResolutionEvidence(resolution, incident);
+  } catch (visionError) {
+    // Graceful degradation: Mark failed/degraded without blocking supervisor workflow
+    const degradedAnalysis = {
+      status: visionError.statusCode === 504 ? 'failed' : 'degraded',
+      summary: null,
+      detectedIssue: null,
+      detectedFix: null,
+      isPlausibleFix: null,
+      confidence: 0.0,
+      quality: {
+        usability: 'DEGRADED',
+        isBlurry: false,
+        isLowLight: false,
+        isObstructed: false,
+        qualityNotes: 'Vision analysis unavailable or timed out'
+      },
+      relevance: 'AMBIGUOUS',
+      contradictionDetected: false,
+      contradictionReason: null,
+      uncertaintyNotes: visionError.message,
+      model: 'fallback-degraded',
+      promptVersion: 'm4c5-resolution-v1',
+      analyzedAt: new Date(),
+      errorMessage: visionError.message
+    };
+
+    resolution.aiVerificationAssistance = degradedAnalysis;
+    if (resolution.currentSubmission) {
+      resolution.currentSubmission.aiVerificationAssistance = degradedAnalysis;
+    }
+    await resolution.save();
+
+    return {
+      resolution,
+      aiVerificationAssistance: degradedAnalysis,
+      isDegraded: true
+    };
+  }
+
+  const structuredAnalysis = {
+    status: visionAnalysis.status || 'completed',
+    summary: visionAnalysis.summary,
+    detectedIssue: visionAnalysis.detected_issue !== undefined ? visionAnalysis.detected_issue : (visionAnalysis.detectedIssue || null),
+    detectedFix: visionAnalysis.detected_fix !== undefined ? visionAnalysis.detected_fix : (visionAnalysis.detectedFix || null),
+    isPlausibleFix: visionAnalysis.is_plausible_fix !== undefined ? visionAnalysis.is_plausible_fix : (visionAnalysis.isPlausibleFix !== undefined ? visionAnalysis.isPlausibleFix : null),
+    confidence: visionAnalysis.confidence !== undefined ? visionAnalysis.confidence : 0,
+    quality: {
+      usability: visionAnalysis.quality?.usability || 'USABLE',
+      isBlurry: Boolean(visionAnalysis.quality?.is_blurry !== undefined ? visionAnalysis.quality?.is_blurry : visionAnalysis.quality?.isBlurry),
+      isLowLight: Boolean(visionAnalysis.quality?.is_low_light !== undefined ? visionAnalysis.quality?.is_low_light : visionAnalysis.quality?.isLowLight),
+      isObstructed: Boolean(visionAnalysis.quality?.is_obstructed !== undefined ? visionAnalysis.quality?.is_obstructed : visionAnalysis.quality?.isObstructed),
+      qualityNotes: visionAnalysis.quality?.quality_notes !== undefined ? visionAnalysis.quality?.quality_notes : (visionAnalysis.quality?.qualityNotes || null)
+    },
+    relevance: visionAnalysis.relevance || 'RELEVANT',
+    contradictionDetected: Boolean(visionAnalysis.contradiction_detected !== undefined ? visionAnalysis.contradiction_detected : visionAnalysis.contradictionDetected),
+    contradictionReason: visionAnalysis.contradiction_reason !== undefined ? visionAnalysis.contradiction_reason : (visionAnalysis.contradictionReason || null),
+    uncertaintyNotes: visionAnalysis.uncertainty_notes !== undefined ? visionAnalysis.uncertainty_notes : (visionAnalysis.uncertaintyNotes || null),
+    model: visionAnalysis.model || 'llava:7b',
+    promptVersion: visionAnalysis.prompt_version || visionAnalysis.promptVersion || 'm4c5-resolution-v1',
+    analyzedAt: visionAnalysis.analyzed_at ? new Date(visionAnalysis.analyzed_at) : (visionAnalysis.analyzedAt ? new Date(visionAnalysis.analyzedAt) : new Date()),
+    errorMessage: null
+  };
+
+  resolution.aiVerificationAssistance = structuredAnalysis;
+  if (resolution.currentSubmission) {
+    resolution.currentSubmission.aiVerificationAssistance = structuredAnalysis;
+  }
+
+  await resolution.save();
+
+  await IncidentAudit.create({
+    incidentId: resolution.incidentId,
+    actorId: user._id || user.id,
+    actorRole: user.role,
+    action: 'resolution_analysis_completed',
+    beforeState: { resolutionId: resolution._id },
+    afterState: {
+      isPlausibleFix: structuredAnalysis.isPlausibleFix,
+      confidence: structuredAnalysis.confidence
+    },
+    reason: `Vision AI advisory assessment completed with confidence ${structuredAnalysis.confidence}`
+  }).catch(() => {});
+
+  return {
+    resolution,
+    aiVerificationAssistance: structuredAnalysis,
+    isDegraded: false
+  };
+};
+
 module.exports = {
   getPendingResolutions,
   getResolutionById,
   verifyResolution,
-  rejectResolution
+  rejectResolution,
+  analyzeResolutionVision
 };

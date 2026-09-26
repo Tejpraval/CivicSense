@@ -121,3 +121,49 @@ class VisionAnalysisRequest(BaseModel):
 class VisionAnalysisResponse(BaseModel):
     success: bool = True
     analysis: VisionAnalysis
+
+
+# ==============================================================================
+# Resolution Evidence Vision Schemas (M4C.5)
+# ==============================================================================
+
+class ResolutionVisionAnalysis(BaseModel):
+    """Structured perception output schema for field resolution evidence comparison."""
+    status: str = Field(default="completed", description="Analysis status: 'completed' or 'failed'")
+    summary: str = Field(..., description="1-2 concise sentences describing visible scene and observed physical changes")
+    detected_issue: Optional[str] = Field(default=None, description="Primary observable defect, or null")
+    detected_fix: Optional[str] = Field(default=None, description="Primary observable physical remediation, or null")
+    is_plausible_fix: Optional[bool] = Field(default=None, description="Advisory indicator whether physical changes match reported work")
+    confidence: float = Field(..., ge=0.0, le=1.0, description="Overall perception certainty [0.0, 1.0]")
+    quality: VisionQuality
+    relevance: str = Field(..., description="'RELEVANT', 'IRRELEVANT', or 'AMBIGUOUS'")
+    contradiction_detected: bool = Field(default=False, description="True if evidence contradicts stated work or reported defect")
+    contradiction_reason: Optional[str] = None
+    uncertainty_notes: Optional[str] = None
+    model: str = Field(..., description="Model identifier used for vision inference")
+    prompt_version: str = Field(..., description="Prompt template version")
+    analyzed_at: str = Field(..., description="ISO 8601 timestamp of analysis completion")
+
+    @field_validator("relevance")
+    def validate_relevance(cls, v: str) -> str:
+        upper_v = v.upper().strip()
+        if upper_v not in {"RELEVANT", "IRRELEVANT", "AMBIGUOUS"}:
+            raise ValueError(f"Invalid relevance '{v}'. Must be 'RELEVANT', 'IRRELEVANT', or 'AMBIGUOUS'")
+        return upper_v
+
+
+class ResolutionVisionRequest(BaseModel):
+    """Production resolution evidence vision analysis request payload."""
+    incident_id: Optional[str] = Field(default=None, description="Backend incident ObjectId")
+    resolution_id: Optional[str] = Field(default=None, description="Backend resolution ObjectId")
+    category: str = Field(..., min_length=1, max_length=50, description="Incident category")
+    title: str = Field(..., min_length=1, max_length=150, description="Incident title")
+    description: str = Field(..., min_length=1, max_length=2000, description="Detailed defect description")
+    work_summary: str = Field(..., min_length=1, max_length=2000, description="Field worker summary of work done")
+    before_images: List[VisionImagePayload] = Field(default_factory=list, max_length=3, description="0 to 3 Before images")
+    after_images: List[VisionImagePayload] = Field(default_factory=list, max_length=3, description="0 to 3 After images")
+
+
+class ResolutionVisionResponse(BaseModel):
+    success: bool = True
+    analysis: ResolutionVisionAnalysis

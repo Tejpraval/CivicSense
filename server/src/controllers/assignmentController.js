@@ -1,4 +1,8 @@
+const path = require('path');
+const fs = require('fs');
+const Assignment = require('../models/Assignment');
 const assignmentService = require('../services/assignmentService');
+
 
 /**
  * POST /api/incidents/:id/assignments
@@ -167,6 +171,121 @@ const submitResolution = async (req, res, next) => {
   }
 };
 
+/**
+ * POST /api/assignments/:id/evidence
+ * Uploads draft Before or After photographic evidence for an active assignment.
+ * Allowed: field_worker (assigned worker only), admin
+ */
+const uploadEvidence = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { type, caption } = req.body;
+
+    const result = await assignmentService.uploadDraftEvidence(
+      id,
+      { type, caption, files: req.files || [] },
+      req.user
+    );
+
+    res.status(201).json({
+      success: true,
+      data: result,
+      message: 'Evidence uploaded successfully'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/assignments/:id/evidence/:filename
+ * Serves authenticated draft resolution evidence image.
+ * Allowed: field_worker (assigned worker only), supervisor, authority, admin
+ */
+const getDraftEvidenceImage = async (req, res, next) => {
+  try {
+    const { id, filename } = req.params;
+
+    // Path traversal defense
+    const safeFilename = path.basename(filename);
+    if (!safeFilename || safeFilename !== filename || safeFilename.includes('..')) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid filename or path traversal detected'
+      });
+    }
+
+    if (!/^[a-zA-Z0-9._-]+$/.test(safeFilename)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid filename format'
+      });
+    }
+
+    const assignment = await Assignment.findById(id);
+    if (!assignment) {
+      return res.status(404).json({
+        success: false,
+        error: 'Assignment not found'
+      });
+    }
+
+    // RBAC: Assigned field worker or municipal staff
+    const isAssigned = assignment.assignedWorkerId && assignment.assignedWorkerId.toString() === req.user._id.toString();
+    const isStaff = ['supervisor', 'authority', 'admin'].includes(req.user.role);
+
+    if (!isAssigned && !isStaff) {
+      return res.status(403).json({
+        success: false,
+        error: 'Access denied. You do not have permission to access this draft evidence.'
+      });
+    }
+
+    // Verify filename exists in evidenceDraft
+    const draftBefore = assignment.evidenceDraft?.beforeImages || [];
+    const draftAfter = assignment.evidenceDraft?.afterImages || [];
+    const allDraftImages = [...draftBefore, ...draftAfter];
+
+    const matchingImage = allDraftImages.find((img) => {
+      if (img.filename === safeFilename) return true;
+      if (img.url && path.basename(img.url) === safeFilename) return true;
+      return false;
+    });
+
+    if (!matchingImage) {
+      return res.status(404).json({
+        success: false,
+        error: 'Draft evidence image not found or draft has already been submitted/cleared'
+      });
+    }
+
+    const privateDir = path.resolve(__dirname, '../../uploads/private/resolutions');
+    const filePath = path.resolve(privateDir, safeFilename);
+
+    if (!filePath.startsWith(privateDir)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Path traversal attempt detected'
+      });
+    }
+
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({
+        success: false,
+        error: 'Evidence image file not found on disk'
+      });
+    }
+
+    res.setHeader('Content-Type', 'image/webp');
+    res.setHeader('Cache-Control', 'private, max-age=86400, no-transform');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+
+    return res.sendFile(filePath);
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createAssignment,
   getIncidentAssignments,
@@ -174,5 +293,7 @@ module.exports = {
   getAssignmentById,
   acceptAssignment,
   startAssignment,
-  submitResolution
+  submitResolution,
+  uploadEvidence,
+  getDraftEvidenceImage
 };

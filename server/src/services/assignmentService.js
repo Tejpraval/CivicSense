@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const path = require('path');
 const Assignment = require('../models/Assignment');
 const Resolution = require('../models/Resolution');
 const Incident = require('../models/Incident');
@@ -435,7 +436,97 @@ const startAssignment = async (assignmentId, user) => {
 };
 
 /**
+ * Field worker uploads draft Before / After evidence to an active assignment.
+ * @param {string} assignmentId
+ * @param {Object} data - { type: 'before'|'after', caption: string, files: Array }
+ * @param {Object} user - Authenticated user (field_worker or admin)
+ * @returns {Promise<Object>} { assignmentId, type, uploadedImages }
+ */
+const uploadDraftEvidence = async (assignmentId, data, user) => {
+  const { type, caption, files } = data;
+
+  if (!assignmentId || !mongoose.Types.ObjectId.isValid(assignmentId)) {
+    const err = new Error('Invalid assignment ID');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const assignment = await Assignment.findById(assignmentId);
+  if (!assignment) {
+    const err = new Error(`Assignment not found with ID: ${assignmentId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  // Authorization: Assigned worker or admin
+  const workerId = user._id || user.id;
+  const isAssignedWorker = assignment.assignedWorkerId && assignment.assignedWorkerId.toString() === workerId.toString();
+  const isAdmin = user.role === 'admin';
+
+  if (!isAssignedWorker && !isAdmin) {
+    const err = new Error('Access denied. You can only upload evidence to assignments assigned to you.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  // State check: Must be in_progress or rework_required
+  if (!['in_progress', 'rework_required'].includes(assignment.status)) {
+    const err = new Error(`Cannot upload evidence for assignment with status '${assignment.status}'. Assignment must be 'in_progress' or 'rework_required'.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  // Validate type
+  if (!type || !['before', 'after'].includes(type.toLowerCase())) {
+    const err = new Error("Evidence type must be either 'before' or 'after'");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const targetType = type.toLowerCase();
+  const draftField = targetType === 'before' ? 'beforeImages' : 'afterImages';
+
+  if (!files || !Array.isArray(files) || files.length === 0) {
+    const err = new Error('At least one evidence image is required');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  assignment.evidenceDraft = assignment.evidenceDraft || { beforeImages: [], afterImages: [] };
+  const existingImages = assignment.evidenceDraft[draftField] || [];
+
+  if (existingImages.length + files.length > 3) {
+    const err = new Error(`Exceeded maximum limit of 3 ${targetType} images (currently ${existingImages.length}, attempting to add ${files.length})`);
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const newEvidenceImages = files.map((file) => ({
+    url: `/api/assignments/${assignmentId}/evidence/${file.filename}`,
+    filename: file.filename,
+    originalName: file.originalName || file.filename,
+    mimeType: file.mimeType || 'image/webp',
+    size: file.size || 0,
+    dimensions: file.dimensions || { width: null, height: null },
+    caption: caption ? String(caption).trim().substring(0, 500) : (file.caption || null),
+    uploadedAt: new Date()
+  }));
+
+  assignment.evidenceDraft[draftField] = [...existingImages, ...newEvidenceImages];
+  await assignment.save();
+
+  return {
+    assignmentId: assignment._id,
+    type: targetType,
+    uploadedImages: newEvidenceImages,
+    evidenceDraft: assignment.evidenceDraft,
+    uploadedCount: newEvidenceImages.length
+  };
+};
+
+/**
  * Field worker submits completion and resolution evidence.
+ * Atomically transfers draft evidence into Resolution.currentSubmission and clears evidenceDraft.
  * @param {string} assignmentId
  * @param {Object} data - { summary, beforeImages, afterImages }
  * @param {Object} user - Authenticated field_worker user
@@ -484,42 +575,120 @@ const submitResolution = async (assignmentId, data, user) => {
     throw err;
   }
 
-  // Prevent duplicate resolution submissions
-  const existingResolution = await Resolution.findOne({
+  // Prevent duplicate pending/verified resolution submissions
+  const existingPendingResolution = await Resolution.findOne({
     assignmentId: assignment._id,
     verificationStatus: { $in: ['pending_supervisor', 'verified'] }
   });
 
-  if (existingResolution) {
+  if (existingPendingResolution) {
     const err = new Error('A resolution has already been submitted for this assignment and is pending or verified');
     err.statusCode = 409;
     throw err;
   }
 
+  // Check for previous rejected resolution to determine cycle
+  const previousResolution = await Resolution.findOne({
+    assignmentId: assignment._id
+  }).sort({ createdAt: -1 });
+
+  const currentCycle = previousResolution ? (previousResolution.currentCycle + 1) : 1;
+  const historyToPreserve = previousResolution ? (previousResolution.submissionHistory || []) : [];
+
+  // Determine evidence images: Payload images take precedence, fallback to draft
+  const normalizeEvidenceImage = (img) => {
+    if (!img) return null;
+    const url = img.url || '';
+    const filename = img.filename || (url ? path.basename(url) : `evidence-${new mongoose.Types.ObjectId().toString()}.webp`);
+    return {
+      url: url || `/api/assignments/${assignment._id}/evidence/${filename}`,
+      filename,
+      originalName: img.originalName || filename,
+      mimeType: img.mimeType || 'image/webp',
+      size: img.size || 0,
+      dimensions: img.dimensions || { width: null, height: null },
+      caption: img.caption || null,
+      uploadedAt: img.uploadedAt || new Date()
+    };
+  };
+
+  const rawBefore = (Array.isArray(beforeImages) && beforeImages.length > 0)
+    ? beforeImages
+    : (assignment.evidenceDraft?.beforeImages || []);
+
+  const rawAfter = (Array.isArray(afterImages) && afterImages.length > 0)
+    ? afterImages
+    : (assignment.evidenceDraft?.afterImages || []);
+
+  const finalBeforeImages = rawBefore.map(normalizeEvidenceImage).filter(Boolean);
+  const finalAfterImages = rawAfter.map(normalizeEvidenceImage).filter(Boolean);
+
   const completedAt = new Date();
   const oldStatus = assignment.status;
+  const oldDraft = assignment.evidenceDraft ? JSON.parse(JSON.stringify(assignment.evidenceDraft)) : { beforeImages: [], afterImages: [] };
 
   const transactionalWork = async (session) => {
-    const resolutionDoc = new Resolution({
-      incidentId: assignment.incidentId,
-      assignmentId: assignment._id,
-      submittedBy: workerId,
-      summary: summary.trim(),
-      beforeImages: Array.isArray(beforeImages) ? beforeImages : [],
-      afterImages: Array.isArray(afterImages) ? afterImages : [],
-      verificationStatus: 'pending_supervisor',
-      citizenFeedback: { status: 'pending' },
-      closureStatus: 'open'
-    });
-
-    await resolutionDoc.save({ session });
+    let resolutionDoc;
+    if (previousResolution) {
+      // Re-use and update existing resolution record across rework cycles
+      resolutionDoc = await Resolution.findByIdAndUpdate(
+        previousResolution._id,
+        {
+          $set: {
+            summary: summary.trim(),
+            beforeImages: finalBeforeImages,
+            afterImages: finalAfterImages,
+            currentCycle,
+            currentSubmission: {
+              cycle: currentCycle,
+              summary: summary.trim(),
+              beforeImages: finalBeforeImages,
+              afterImages: finalAfterImages,
+              aiVerificationAssistance: {},
+              submittedAt: completedAt
+            },
+            submissionHistory: historyToPreserve,
+            verificationStatus: 'pending_supervisor',
+            verifiedBy: null,
+            verifiedAt: null,
+            verificationNotes: null
+          }
+        },
+        { returnDocument: 'after', session }
+      );
+    } else {
+      resolutionDoc = new Resolution({
+        incidentId: assignment.incidentId,
+        assignmentId: assignment._id,
+        submittedBy: workerId,
+        summary: summary.trim(),
+        beforeImages: finalBeforeImages,
+        afterImages: finalAfterImages,
+        currentCycle,
+        currentSubmission: {
+          cycle: currentCycle,
+          summary: summary.trim(),
+          beforeImages: finalBeforeImages,
+          afterImages: finalAfterImages,
+          aiVerificationAssistance: {},
+          submittedAt: completedAt
+        },
+        submissionHistory: [],
+        verificationStatus: 'pending_supervisor',
+        citizenFeedback: { status: 'pending' },
+        closureStatus: 'open'
+      });
+      await resolutionDoc.save({ session });
+    }
 
     const updatedAssignment = await Assignment.findByIdAndUpdate(
       assignment._id,
       {
         $set: {
           status: 'work_completed',
-          completedAt
+          completedAt,
+          'evidenceDraft.beforeImages': [],
+          'evidenceDraft.afterImages': []
         }
       },
       { returnDocument: 'after', session }
@@ -537,9 +706,10 @@ const submitResolution = async (assignmentId, data, user) => {
             assignmentStatus: 'work_completed',
             resolutionId: resolutionDoc._id,
             verificationStatus: 'pending_supervisor',
+            cycle: currentCycle,
             completedAt
           },
-          reason: `Field worker ${user.name || user.email} submitted work completion and resolution evidence`
+          reason: `Field worker ${user.name || user.email} submitted work completion and resolution evidence (Cycle ${currentCycle})`
         }
       ],
       { session }
@@ -552,19 +722,57 @@ const submitResolution = async (assignmentId, data, user) => {
   };
 
   const fallbackWork = async () => {
-    const resolutionDoc = new Resolution({
-      incidentId: assignment.incidentId,
-      assignmentId: assignment._id,
-      submittedBy: workerId,
-      summary: summary.trim(),
-      beforeImages: Array.isArray(beforeImages) ? beforeImages : [],
-      afterImages: Array.isArray(afterImages) ? afterImages : [],
-      verificationStatus: 'pending_supervisor',
-      citizenFeedback: { status: 'pending' },
-      closureStatus: 'open'
-    });
-
-    await resolutionDoc.save();
+    let resolutionDoc;
+    if (previousResolution) {
+      resolutionDoc = await Resolution.findByIdAndUpdate(
+        previousResolution._id,
+        {
+          $set: {
+            summary: summary.trim(),
+            beforeImages: finalBeforeImages,
+            afterImages: finalAfterImages,
+            currentCycle,
+            currentSubmission: {
+              cycle: currentCycle,
+              summary: summary.trim(),
+              beforeImages: finalBeforeImages,
+              afterImages: finalAfterImages,
+              aiVerificationAssistance: {},
+              submittedAt: completedAt
+            },
+            submissionHistory: historyToPreserve,
+            verificationStatus: 'pending_supervisor',
+            verifiedBy: null,
+            verifiedAt: null,
+            verificationNotes: null
+          }
+        },
+        { returnDocument: 'after' }
+      );
+    } else {
+      resolutionDoc = new Resolution({
+        incidentId: assignment.incidentId,
+        assignmentId: assignment._id,
+        submittedBy: workerId,
+        summary: summary.trim(),
+        beforeImages: finalBeforeImages,
+        afterImages: finalAfterImages,
+        currentCycle,
+        currentSubmission: {
+          cycle: currentCycle,
+          summary: summary.trim(),
+          beforeImages: finalBeforeImages,
+          afterImages: finalAfterImages,
+          aiVerificationAssistance: {},
+          submittedAt: completedAt
+        },
+        submissionHistory: [],
+        verificationStatus: 'pending_supervisor',
+        citizenFeedback: { status: 'pending' },
+        closureStatus: 'open'
+      });
+      await resolutionDoc.save();
+    }
 
     try {
       const updatedAssignment = await Assignment.findByIdAndUpdate(
@@ -572,7 +780,9 @@ const submitResolution = async (assignmentId, data, user) => {
         {
           $set: {
             status: 'work_completed',
-            completedAt
+            completedAt,
+            'evidenceDraft.beforeImages': [],
+            'evidenceDraft.afterImages': []
           }
         },
         { returnDocument: 'after' }
@@ -588,9 +798,10 @@ const submitResolution = async (assignmentId, data, user) => {
           assignmentStatus: 'work_completed',
           resolutionId: resolutionDoc._id,
           verificationStatus: 'pending_supervisor',
+          cycle: currentCycle,
           completedAt
         },
-        reason: `Field worker ${user.name || user.email} submitted work completion and resolution evidence`
+        reason: `Field worker ${user.name || user.email} submitted work completion and resolution evidence (Cycle ${currentCycle})`
       });
 
       return {
@@ -598,14 +809,17 @@ const submitResolution = async (assignmentId, data, user) => {
         resolution: resolutionDoc
       };
     } catch (err) {
-      // Compensate: Delete created resolution and revert assignment state
-      await Resolution.deleteOne({ _id: resolutionDoc._id }).catch(() => {});
+      // Compensate: Delete newly created resolution (or revert updated resolution) and preserve draft
+      if (!previousResolution) {
+        await Resolution.deleteOne({ _id: resolutionDoc._id }).catch(() => {});
+      }
       await Assignment.findByIdAndUpdate(
         assignment._id,
         {
           $set: {
             status: oldStatus,
-            completedAt: assignment.completedAt || null
+            completedAt: assignment.completedAt || null,
+            evidenceDraft: oldDraft
           }
         }
       ).catch(() => {});
@@ -615,6 +829,7 @@ const submitResolution = async (assignmentId, data, user) => {
 
   return await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
 };
+
 
 /**
  * Retrieves all assignments for a specific incident.
@@ -655,6 +870,7 @@ module.exports = {
   getAssignmentById,
   acceptAssignment,
   startAssignment,
+  uploadDraftEvidence,
   submitResolution,
   getIncidentAssignments
 };

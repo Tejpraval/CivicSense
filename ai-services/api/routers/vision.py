@@ -10,6 +10,8 @@ from api.routers.classify import verify_service_token
 from api.schemas import (
     VisionAnalysisRequest,
     VisionAnalysisResponse,
+    ResolutionVisionRequest,
+    ResolutionVisionResponse,
     ErrorResponse,
 )
 from api.services.vision_analyzer import ProductionVisionAnalyzer
@@ -69,4 +71,54 @@ async def analyze_report_vision(request: VisionAnalysisRequest):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Unexpected Vision Error: {str(err)}",
+        )
+
+
+@router.post(
+    "/compare-resolution",
+    response_model=ResolutionVisionResponse,
+    status_code=status.HTTP_200_OK,
+    responses={
+        400: {"model": ErrorResponse, "description": "Invalid resolution evidence payload"},
+        401: {"model": ErrorResponse, "description": "Missing authorization token"},
+        403: {"model": ErrorResponse, "description": "Invalid service token"},
+        422: {"model": ErrorResponse, "description": "AI output schema validation failure"},
+        503: {"model": ErrorResponse, "description": "Ollama or VLM inference service unavailable"},
+        504: {"model": ErrorResponse, "description": "VLM inference request timed out"},
+    },
+    dependencies=[Depends(verify_service_token)],
+)
+async def compare_resolution_vision(request: ResolutionVisionRequest):
+    """
+    Analyzes resolution evidence (Before and/or After photos) using multimodal VLM (llava:7b).
+    Returns structured advisory perception analysis evaluating physical changes and plausible remediation.
+    """
+    try:
+        analysis = analyzer.analyze_resolution(request)
+        return ResolutionVisionResponse(success=True, analysis=analysis)
+    except ValueError as val_err:
+        err_msg = str(val_err)
+        if "Image" in err_msg or "image" in err_msg or "Base64" in err_msg:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid Image Input: {err_msg}",
+            )
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Resolution Vision Output Validation Error: {err_msg}",
+        )
+    except TimeoutError as time_err:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail=f"Vision Service Timeout: {str(time_err)}",
+        )
+    except RuntimeError as run_err:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Vision Service Unavailable: {str(run_err)}",
+        )
+    except Exception as err:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Unexpected Resolution Vision Error: {str(err)}",
         )
