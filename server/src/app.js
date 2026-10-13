@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -99,11 +100,38 @@ app.use('/api', limiter);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Health Check Route
+// Health Check Routes
+// Liveness Check: verifies application process is operational
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
     message: 'CivicSense Backend Engine is operational',
+    status: 'operational',
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || 'development'
+  });
+});
+
+// Readiness Check: verifies critical dependencies (database availability)
+app.get('/api/health/ready', (req, res) => {
+  const isDbConnected = mongoose.connection.readyState === 1;
+  const dbStatus = isDbConnected ? 'connected' : 'disconnected';
+
+  if (!isDbConnected) {
+    return res.status(503).json({
+      success: false,
+      status: 'not_ready',
+      message: 'Database dependency is unavailable',
+      database: dbStatus,
+      timestamp: new Date().toISOString()
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    status: 'ready',
+    message: 'CivicSense Backend Engine and dependencies are ready',
+    database: dbStatus,
     timestamp: new Date().toISOString()
   });
 });

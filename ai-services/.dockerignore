@@ -10,3 +10,6 @@ htmlcov/
 .env.*
 sample_photos/
 evaluation/reports/
+.git
+.gitignore
+tests/

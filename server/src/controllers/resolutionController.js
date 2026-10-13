@@ -282,7 +282,7 @@ const getResolutionImage = async (req, res, next) => {
     if (!fileData) {
       return res.status(404).json({
         success: false,
-        error: 'Resolution image file not found on disk'
+        error: 'Resolution image file not found'
       });
     }
 

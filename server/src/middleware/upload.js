@@ -7,19 +7,22 @@ const storageService = require('../services/storage');
 
 // Maintain backwards compatible directory references for local disk fallback
 const PRIVATE_UPLOAD_DIR = path.join(__dirname, '../../uploads/private/reports');
-if (!fs.existsSync(PRIVATE_UPLOAD_DIR)) {
-  fs.mkdirSync(PRIVATE_UPLOAD_DIR, { recursive: true });
-}
-
 const UPLOAD_DIR = path.join(__dirname, '../../uploads/reports');
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-}
-
 const PRIVATE_RESOLUTION_UPLOAD_DIR = path.join(__dirname, '../../uploads/private/resolutions');
-if (!fs.existsSync(PRIVATE_RESOLUTION_UPLOAD_DIR)) {
-  fs.mkdirSync(PRIVATE_RESOLUTION_UPLOAD_DIR, { recursive: true });
-}
+
+const safeEnsureDir = (dirPath) => {
+  try {
+    if (!fs.existsSync(dirPath)) {
+      fs.mkdirSync(dirPath, { recursive: true });
+    }
+  } catch (err) {
+    // Non-fatal in cloud environments where S3 object storage is active
+  }
+};
+
+safeEnsureDir(PRIVATE_UPLOAD_DIR);
+safeEnsureDir(UPLOAD_DIR);
+safeEnsureDir(PRIVATE_RESOLUTION_UPLOAD_DIR);
 
 // Memory storage: Raw uploaded files remain in RAM until sanitized and verified
 const storage = multer.memoryStorage();
@@ -182,6 +185,7 @@ const handleReportUpload = (req, res, next) => {
 
           processedFiles.push({
             filename: saved.filename,
+            category: 'reports',
             originalName: file.originalname,
             path: saved.path,
             size: saved.size,
@@ -302,6 +306,7 @@ const handleResolutionEvidenceUpload = (req, res, next) => {
 
           processedFiles.push({
             filename: saved.filename,
+            category: 'resolutions',
             originalName: file.originalname || 'evidence.webp',
             path: saved.path,
             url: `/api/assignments/${assignmentId}/evidence/${filename}`,
@@ -339,9 +344,14 @@ const cleanupUploadedFiles = async (files) => {
   for (const file of files) {
     const filename = file.filename || (typeof file.path === 'string' ? path.basename(file.path) : (typeof file === 'string' ? path.basename(file) : null));
     if (filename) {
+      const category = file.category || (file.url && file.url.includes('/evidence/') ? 'resolutions' : null);
       try {
-        await storageService.deleteFile({ category: 'reports', filename });
-        await storageService.deleteFile({ category: 'resolutions', filename });
+        if (category) {
+          await storageService.deleteFile({ category, filename });
+        } else {
+          await storageService.deleteFile({ category: 'reports', filename });
+          await storageService.deleteFile({ category: 'resolutions', filename });
+        }
       } catch (unlinkErr) {
         console.warn(`Failed to cleanup orphaned file ${filename}:`, unlinkErr.message);
       }

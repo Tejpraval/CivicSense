@@ -16,12 +16,56 @@ client = TestClient(app)
 
 
 def test_health_endpoint():
-    """Verifies GET /health endpoint returns operational status."""
+    """Verifies GET /health endpoint returns operational status without leaking internal infrastructure URLs."""
     response = client.get("/health")
     assert response.status_code == 200
     data = response.json()
     assert data["success"] is True
     assert data["status"] == "operational"
+    assert "configuredModel" in data
+    assert "configuredVisionModel" in data
+    assert "ollamaBaseUrl" not in data
+
+
+@patch("api.clients.ollama_client.ProductionOllamaClient.check_health", return_value=True)
+def test_readiness_endpoint_healthy(mock_check):
+    """Verifies GET /health/ready returns 200 OK when Ollama is healthy without triggering inference."""
+    for path in ["/health/ready", "/ready"]:
+        response = client.get(path)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["success"] is True
+        assert data["ready"] is True
+        assert data["ollamaConnected"] is True
+        assert "ollamaBaseUrl" not in data
+
+
+@patch("api.clients.ollama_client.ProductionOllamaClient.check_health", return_value=False)
+def test_readiness_endpoint_unhealthy(mock_check):
+    """Verifies GET /health/ready returns 503 Service Unavailable when Ollama is offline."""
+    for path in ["/health/ready", "/ready"]:
+        response = client.get(path)
+        assert response.status_code == 503
+        data = response.json()
+        assert data["success"] is False
+        assert data["ready"] is False
+        assert data["ollamaConnected"] is False
+        assert data["status"] == "degraded"
+        assert "ollamaBaseUrl" not in data
+
+
+@patch("api.clients.ollama_client.ProductionOllamaClient.check_health", side_effect=RuntimeError("Connection reset by peer"))
+def test_readiness_endpoint_exception_resilience(mock_check):
+    """Verifies GET /health/ready returns 503 without crashing or returning 500 when check_health raises an exception."""
+    for path in ["/health/ready", "/ready"]:
+        response = client.get(path)
+        assert response.status_code == 503
+        data = response.json()
+        assert data["success"] is False
+        assert data["ready"] is False
+        assert data["ollamaConnected"] is False
+        assert data["status"] == "degraded"
+
 
 
 @patch("api.services.classifier.OllamaClient.generate")
