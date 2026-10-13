@@ -50,3 +50,5 @@ services:
         sync: false
       - key: AI_SERVICE_TOKEN
         sync: false
+      - key: ALLOW_DEGRADED_AI
+        value: "false"
