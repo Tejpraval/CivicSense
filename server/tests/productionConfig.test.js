@@ -90,6 +90,56 @@ describe('M5.4A: Production Configuration & Health Checks', () => {
       expect(resultShort.errors.some((e) => e.includes('at least 16 characters'))).toBe(true);
     });
 
+    it('should fail in production if STORAGE_PROVIDER is missing or set to local', () => {
+      const missingStorage = { ...validProductionEnv, STORAGE_PROVIDER: '' };
+      const resMissing = validateEnv(missingStorage);
+      expect(resMissing.valid).toBe(false);
+      expect(resMissing.errors.some((e) => e.includes('STORAGE_PROVIDER is required'))).toBe(true);
+
+      const localStorage = { ...validProductionEnv, STORAGE_PROVIDER: 'local' };
+      const resLocal = validateEnv(localStorage);
+      expect(resLocal.valid).toBe(false);
+      expect(resLocal.errors.some((e) => e.includes('cannot be "local" in production'))).toBe(true);
+    });
+
+    it('should fail in production if AI_SERVICE_URL is missing without ALLOW_DEGRADED_AI=true', () => {
+      const missingAi = { ...validProductionEnv, AI_SERVICE_URL: '', AI_SERVICE_TOKEN: '' };
+      const result = validateEnv(missingAi);
+      expect(result.valid).toBe(false);
+      expect(result.errors.some((e) => e.includes('AI_SERVICE_URL is required in production'))).toBe(true);
+    });
+
+    it('should allow production without AI_SERVICE_URL if ALLOW_DEGRADED_AI is explicitly set to true', () => {
+      const degradedAi = {
+        ...validProductionEnv,
+        AI_SERVICE_URL: '',
+        AI_SERVICE_TOKEN: '',
+        ALLOW_DEGRADED_AI: 'true'
+      };
+      const result = validateEnv(degradedAi);
+      expect(result.valid).toBe(true);
+      expect(result.warnings.some((w) => w.includes('degraded AI mode'))).toBe(true);
+    });
+
+    it('should fail in production if AI_SERVICE_URL points to localhost or loopback', () => {
+      const localhostAi = { ...validProductionEnv, AI_SERVICE_URL: 'http://localhost:8000/api/v1' };
+      const result = validateEnv(localhostAi);
+      expect(result.valid).toBe(false);
+      expect(result.errors.some((e) => e.includes('must not point to localhost or loopback'))).toBe(true);
+
+      const loopbackIpAi = { ...validProductionEnv, AI_SERVICE_URL: 'http://127.0.0.1:8000/api/v1' };
+      const resultIp = validateEnv(loopbackIpAi);
+      expect(resultIp.valid).toBe(false);
+      expect(resultIp.errors.some((e) => e.includes('must not point to localhost or loopback'))).toBe(true);
+    });
+
+    it('should fail in production if CORS_ORIGINS is missing', () => {
+      const missingCors = { ...validProductionEnv, CORS_ORIGINS: '' };
+      const result = validateEnv(missingCors);
+      expect(result.valid).toBe(false);
+      expect(result.errors.some((e) => e.includes('CORS_ORIGINS is required'))).toBe(true);
+    });
+
     it('should never expose sensitive secret values in validation errors', () => {
       const secretVal = 'SuperSecretStringNeverLeakInOutput!';
       const invalidEnv = {

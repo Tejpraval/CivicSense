@@ -22,11 +22,12 @@ In accordance with strict M5.4A scope limitations, **no live services were deplo
 
 | Component | File Path | Action | Description |
 | :--- | :--- | :--- | :--- |
-| **Backend** | `server/src/config/validateEnv.js` | Created | Production environment validator enforcing non-fallback invariants (`MONGODB_URI`, `JWT_SECRET`, `STORAGE_PROVIDER`, `AI_SERVICE_TOKEN`, `PORT`) without secret leakage. |
+| **Backend** | `server/src/config/validateEnv.js` | Created | Production environment validator enforcing non-fallback invariants (`MONGODB_URI`, `JWT_SECRET`, `STORAGE_PROVIDER=s3`, `AI_SERVICE_URL`, `AI_SERVICE_TOKEN`, `PORT`, `CORS_ORIGINS`) without secret leakage. |
 | **Backend** | `server/src/server.js` | Modified | Integrated startup configuration validation, platform port binding, and graceful shutdown listeners for `SIGTERM` and `SIGINT` (closing HTTP server and MongoDB connections). |
 | **Backend** | `server/src/app.js` | Modified | Hardened `GET /api/health` (liveness) and added dedicated dependency readiness endpoint `GET /api/health/ready` (checks MongoDB `readyState === 1`, returns 503 on outage). |
 | **Backend** | `server/src/services/storage/s3StorageProvider.js` | Modified | Added credential compatibility fallback for `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` alongside standard `AWS_*` variables. |
-| **Backend** | `server/tests/productionConfig.test.js` | Created | 11 automated unit and integration tests covering environment validation, secret isolation, liveness, and database readiness states. |
+| **Backend** | `server/src/services/aiService.js` | Modified | Prevented loopback fallback in production; returns null and executes graceful degraded mode if AI service is not configured. |
+| **Backend** | `server/tests/productionConfig.test.js` | Created | 16 automated unit and integration tests covering environment validation, storage enforcement, secret isolation, liveness, and database readiness states. |
 | **Backend** | `server/.env.example` | Updated | Comprehensive production environment template documenting all variables, security invariants, required/optional status, and operator generation steps. |
 | **AI Services**| `ai-services/api/main.py` | Modified | Sanitized `GET /health` endpoint by removing `ollamaBaseUrl` from response to prevent internal infrastructure address leakage. |
 | **AI Services**| `ai-services/tests/test_api.py` | Modified | Added regression assertion verifying `ollamaBaseUrl` is never exposed in `/health` payload. |
@@ -295,6 +296,18 @@ The system provides decoupled liveness and readiness endpoints:
 - **HTTP Code:** `200 OK`
 - **Behavior:** Does **not** trigger LLM inference on health checks. Internal `ollamaBaseUrl` is completely omitted to avoid leaking private addresses.
 
+### 8.4 Degraded Mode AI Behavior and Operational Safety
+
+CivicSense is designed to operate with high availability even during AI microservice outages or maintenance windows:
+1. **Mandatory Configuration Gate:** In production (`NODE_ENV=production`), `AI_SERVICE_URL` is required by default. The backend will refuse to boot if `AI_SERVICE_URL` is omitted, unless the operator explicitly declares `ALLOW_DEGRADED_AI=true`.
+2. **Citizen Ingestion Resilience:** When running in degraded mode or when the AI service is temporarily unreachable:
+   - Report creation (`POST /api/reports`) continues uninterrupted. Reports are safely saved to MongoDB with `aiMetadata.status = 'failed'` and an appropriate diagnostic note.
+   - Multimodal Vision analysis degrades to text-only processing without blocking report lifecycle progression.
+   - Incident Intelligence clustering seamlessly switches to basic spatial candidate ranking (`model: 'spatial-fallback'`), calculating geographic proximity and category alignment without requiring vector embeddings.
+   - Municipal field operations (task assignment, worker updates, evidence photo submission) and supervisor verification continue without degradation.
+   - Citizen resolution feedback and ratings proceed normally.
+3. **Safety Rationale:** Decoupling the transactional core from the AI inference engine guarantees that critical municipal issue reporting and field resolution workflows are never blocked by GPU capacity exhaustion, network partition to the GPU host, or model reload cycles.
+
 ---
 
 ## 9. Build and Startup Commands
@@ -447,7 +460,7 @@ All checks passed with 100% compliance across all tiers:
 
 | Suite | Command | Total Tests / Checks | Passed | Failed | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Backend API** | `npm test` (Jest) | 17 Test Suites / 232 Tests | 232 | 0 | **PASS** |
+| **Backend API** | `npm test` (Jest) | 17 Test Suites / 237 Tests | 237 | 0 | **PASS** |
 | **AI Services** | `pytest -q` (Pytest) | 105 Tests | 105 | 0 | **PASS** |
 | **Frontend Lint** | `npm run lint` (Oxlint) | 31 Files Audited | 0 Errors | 0 | **PASS** |
 | **Frontend Build** | `npm run build` (Vite) | Production Bundle Output (`dist`) | Built in 1.45s | 0 | **PASS** |

@@ -55,7 +55,9 @@ const validateEnv = (env = process.env) => {
 
     // 3. STORAGE_PROVIDER check
     const storageProvider = (env.STORAGE_PROVIDER || '').toLowerCase().trim();
-    if (storageProvider === 's3' || storageProvider === 's3-compatible' || storageProvider === 'aws') {
+    if (!storageProvider) {
+      errors.push('STORAGE_PROVIDER is required in production and must be "s3" or "s3-compatible".');
+    } else if (storageProvider === 's3' || storageProvider === 's3-compatible' || storageProvider === 'aws') {
       if (!env.S3_BUCKET_NAME || !env.S3_BUCKET_NAME.trim()) {
         errors.push('S3_BUCKET_NAME is required when STORAGE_PROVIDER is s3.');
       }
@@ -65,13 +67,30 @@ const validateEnv = (env = process.env) => {
         warnings.push('S3 credentials not explicitly set in environment; relying on IAM instance profile / role.');
       }
     } else if (storageProvider === 'local') {
-      warnings.push('STORAGE_PROVIDER is set to local in production. Note: ephemeral container hosting will lose files on restart.');
-    } else if (!storageProvider) {
-      warnings.push('STORAGE_PROVIDER is not set in production; default local storage provider will be used.');
+      errors.push('STORAGE_PROVIDER cannot be "local" in production; persistent S3-compatible storage is required.');
+    } else {
+      errors.push(`STORAGE_PROVIDER "${storageProvider}" is unrecognized; must be "s3" or "s3-compatible".`);
     }
 
     // 4. AI_SERVICE configuration check
-    if (env.AI_SERVICE_URL && env.AI_SERVICE_URL.trim()) {
+    if (!env.AI_SERVICE_URL || !env.AI_SERVICE_URL.trim()) {
+      if (env.ALLOW_DEGRADED_AI === 'true') {
+        warnings.push('AI_SERVICE_URL is not configured; running in explicit degraded AI mode without automated inference.');
+      } else {
+        errors.push('AI_SERVICE_URL is required in production for AI integration (or set ALLOW_DEGRADED_AI=true for explicit degraded mode).');
+      }
+    } else {
+      const aiUrl = env.AI_SERVICE_URL.trim();
+      if (!aiUrl.startsWith('http://') && !aiUrl.startsWith('https://')) {
+        errors.push('AI_SERVICE_URL must use http:// or https:// protocol.');
+      }
+      if (
+        aiUrl.includes('localhost') ||
+        aiUrl.includes('127.0.0.1') ||
+        aiUrl.includes('::1')
+      ) {
+        errors.push('AI_SERVICE_URL must not point to localhost or loopback in production.');
+      }
       if (!env.AI_SERVICE_TOKEN || !env.AI_SERVICE_TOKEN.trim()) {
         errors.push('AI_SERVICE_TOKEN is required when AI_SERVICE_URL is configured in production.');
       } else if (env.AI_SERVICE_TOKEN.trim().length < 16) {
@@ -82,7 +101,7 @@ const validateEnv = (env = process.env) => {
     // 5. CORS Origins check
     const corsOrigins = env.CORS_ORIGINS || env.CORS_ORIGIN || env.FRONTEND_URL;
     if (!corsOrigins || !corsOrigins.trim()) {
-      warnings.push('CORS_ORIGINS is not set in production; cross-origin browser requests will be blocked.');
+      errors.push('CORS_ORIGINS is required in production to permit browser access.');
     }
   }
 
