@@ -594,4 +594,30 @@ describe('Incident Backend Architecture API - /api/incidents', () => {
       expect(getRes.body.auditTrail[1].action).toBe('incident_created');
     });
   });
+
+  // =========================================================================
+  // 7. Geospatial Index Architecture Invariants
+  // =========================================================================
+  describe('Geospatial Index Architecture Invariants', () => {
+    it('verifies 2dsphere index on location.geo in Report and Incident schemas', () => {
+      const reportIndexes = Report.schema.indexes();
+      const incidentIndexes = Incident.schema.indexes();
+
+      const hasReport2dSphere = reportIndexes.some(
+        ([idx]) => idx['location.geo'] === '2dsphere'
+      );
+      const hasIncident2dSphere = incidentIndexes.some(
+        ([idx]) => idx['location.geo'] === '2dsphere'
+      );
+
+      expect(hasReport2dSphere).toBe(true);
+      expect(hasIncident2dSphere).toBe(true);
+
+      // Verify location.coordinates does NOT have a 2dsphere index (only location.geo is GeoJSON Point)
+      const hasReportCoords2dSphere = reportIndexes.some(
+        ([idx]) => idx['location.coordinates'] === '2dsphere'
+      );
+      expect(hasReportCoords2dSphere).toBe(false);
+    });
+  });
 });
