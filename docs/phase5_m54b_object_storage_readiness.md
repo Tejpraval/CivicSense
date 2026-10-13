@@ -322,6 +322,22 @@ Results:
 Command: `git diff --check`  
 Results: Clean, 0 whitespace errors (PASS)
 
+### 10.5 Separation of Verification Scopes
+To prevent ambiguity regarding cloud readiness, the verification scopes are explicitly distinguished:
+- **Scope A: Mocked S3 SDK Verification (Automated & Complete):**
+  - All 27 automated storage tests run against an in-memory AWS S3 SDK double simulating exact command structures (`PutObjectCommand`, `GetObjectCommand`, `DeleteObjectCommand`, `HeadObjectCommand`).
+  - Verifies that `ServerSideEncryption: 'AES256'` is passed on uploads, readable streams are returned, missing objects yield null, path traversal attempts are rejected, and cleanup deletes orphaned files.
+- **Scope B: Verified Repository Behavior (Automated & Complete):**
+  - The application strictly enforces `STORAGE_PROVIDER=s3` in production without silent local fallback.
+  - Express routes stream images with authenticated JWT headers, nosniff, and private cache-control.
+  - Rejected resolution evidence in `submissionHistory` remains immutable and accessible.
+  - Real credentials are never logged, committed, or exposed.
+- **Scope C: Outstanding Live Cloud Checks (Deferred to M5.4C Rollout):**
+  - Creation of real AWS S3 / Cloudflare R2 bucket `civicsense-evidence-private`.
+  - Attaching the IAM policy to the Render service runtime.
+  - Live network throughput and latency validation for large image uploads.
+  - **Notice:** Real cloud S3 connectivity is NOT claimed to be verified at this pre-merge review gate.
+
 ---
 
 ## 11. CI Status
@@ -389,6 +405,6 @@ Before initiating production deployment in M5.4C:
 
 ## 16. Final Verdict
 
-### **Verdict: READY FOR M5.4C**
+### **Verdict: APPROVED FOR MERGE (READY FOR M5.4C)**
 
-The object storage subsystem has been hardened, verified, and validated against all security, authorization, error-handling, and domain invariants. The implementation is fully backward-compatible with local development and tests while strictly enforcing persistent S3-compatible storage in production.
+The object storage subsystem has been hardened, verified, and validated against all security, authorization, error-handling, and domain invariants. The implementation is fully backward-compatible with local development and tests while strictly enforcing persistent S3-compatible storage in production. All regression suites (backend, AI, frontend) are 100% green. The branch is approved for merge into `develop`. No cloud resources were provisioned. Stop without merging.
