@@ -19,7 +19,10 @@ import argparse
 import json
 import requests
 
-REQUIRED_MODELS = ["llava:7b", "llama3.2:3b"]
+REQUIRED_MODELS = [
+    os.getenv("VISION_MODEL", "llava:7b"),
+    os.getenv("OLLAMA_MODEL", "llama3.2:3b")
+]
 
 
 def log_result(step_num: int, title: str, passed: bool, detail: str = ""):
@@ -142,17 +145,19 @@ def run_smoke_test(api_url: str, ollama_url: str, token: str) -> bool:
         "location": {"latitude": 12.9, "longitude": 77.6}
     }
 
-    # Test 5A: Missing token must be rejected (401)
+    # Test 5A: Missing token must be rejected (401) on both classify and vision endpoints
     try:
-        unauth_res = requests.post(f"{api_url}/api/v1/classify", json=sample_payload, timeout=5)
-        if unauth_res.status_code == 401:
-            log_result(5, "Auth Security: Missing Token Rejection", True, "HTTP 401 Unauthorized received as expected")
+        unauth_classify = requests.post(f"{api_url}/api/v1/classify", json=sample_payload, timeout=5)
+        unauth_vision = requests.post(f"{api_url}/api/v1/vision/analyze", json={"images": []}, timeout=5)
+        if unauth_classify.status_code == 401 and unauth_vision.status_code == 401:
+            log_result(5, "Auth Security: Missing Token Rejection (/classify, /vision)", True, "HTTP 401 Unauthorized received across protected endpoints")
         else:
-            log_result(5, "Auth Security: Missing Token Rejection", False, f"Expected 401, got {unauth_res.status_code}")
+            log_result(5, "Auth Security: Missing Token Rejection", False, f"Classify: {unauth_classify.status_code}, Vision: {unauth_vision.status_code}")
             overall_success = False
     except Exception as e:
         log_result(5, "Auth Security: Missing Token Rejection", False, str(e))
         overall_success = False
+
 
     # Test 5B: Invalid token must be rejected (403)
     try:

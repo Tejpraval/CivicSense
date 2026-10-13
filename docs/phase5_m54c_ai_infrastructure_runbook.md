@@ -347,35 +347,43 @@ Zero secrets or credentials may be committed to version control or baked into co
 
 ## 9. Private Networking Architecture and Options
 
-### Architecture Constraint Analysis
-Render is a multi-tenant managed platform. Render web services have dynamic outbound IP addresses that can change over time. AWS EC2 instances reside inside an AWS VPC.
+### 9.1 Architecture Constraint Analysis
+Render is a multi-tenant managed PaaS platform. Render web services have dynamic outbound IP addresses that can change over time. Crucially:
+- **Render Outbound IPs are Dynamic and Shared:** Render publishes regional egress IP CIDR blocks (e.g., Oregon, Ohio, Frankfurt), but these addresses are shared across all Render tenants in that region and are subject to additions or rotations by Render operations without prior notice.
+- **IP Filtering Alone is Not a Complete Isolation Boundary:** Permitting traffic from Render's regional egress IP block in an AWS Security Group allows ingress from other Render customers in the same region if they attempt connections to the public IP.
+- **Direct VPC Peering Unavailable:** Render does not support native AWS VPC peering or AWS PrivateLink into standard web service tiers.
 
 ```
-Render Express Backend (Public Internet egress)
+Render Express Backend (Multi-tenant shared egress pool)
                      |
-                     | Authenticated HTTPS Request (Bearer AI_SERVICE_TOKEN)
+                     | Authenticated HTTPS Request (TLS 1.3 + Bearer AI_SERVICE_TOKEN)
                      v
-AWS GPU Host (FastAPI listening on port 8000 / reverse-proxied via NGINX port 443)
+AWS GPU Host (Port 443 NGINX Reverse Proxy terminating TLS -> 127.0.0.1:8000 FastAPI)
+                     |
+                     | Loopback HTTP (127.0.0.1:11434 ONLY)
+                     v
+Ollama Inference Daemon (Never exposed externally)
 ```
 
-### Evaluated Networking Options:
+### 9.2 Evaluated Networking Options:
 
 | Option | Architecture | Feasibility / Evaluation | Recommendation |
 | :--- | :--- | :--- | :--- |
 | **Option A: AWS VPC Peering / Direct Connect** | Direct L3 VPC connection | **Infeasible:** Render does not support AWS VPC peering directly into shared web service tiers. | Rejected |
-| **Option B: Tailscale / WireGuard Overlay VPN** | Mesh VPN daemon inside Render container & EC2 | **Complex:** Requires running WireGuard user-space client inside standard Node.js buildpack on Render. | Secondary option |
-| **Option C: Restricted HTTPS Endpoint with Reverse Proxy & Security Group IP Filtering** | NGINX TLS reverse proxy on EC2 port 443 with Let's Encrypt TLS + AWS Security Group restricted to Render outbound IPs + Mandatory Bearer Token | **Viable & Standard:** Industry standard for PaaS-to-IaaS connectivity. Protects transport via TLS 1.3, authenticates requests via `AI_SERVICE_TOKEN`, and restricts network exposure. | **RECOMMENDED** |
+| **Option B: Tailscale / WireGuard Overlay VPN** | Mesh VPN daemon inside Render container & EC2 | **Complex Dependency:** Requires running WireGuard user-space client inside standard Node.js buildpack on Render. Viable if strict L3 network isolation is required by compliance. | Secondary option |
+| **Option C: Restricted HTTPS Endpoint with Reverse Proxy & Cryptographic Service Authentication** | NGINX TLS reverse proxy on EC2 port 443 with Let's Encrypt TLS + Mandatory Bearer Token (`AI_SERVICE_TOKEN`) + Defense-in-depth Rate Limiting | **Viable & Standard:** Industry standard for PaaS-to-IaaS connectivity. Protects transport via TLS 1.3, authenticates requests via `AI_SERVICE_TOKEN`, and restricts network exposure. | **RECOMMENDED BASELINE** |
+| **Option D: Render Static Outbound Proxy (Egress NAT Add-on)** | Render -> Static Proxy (Fixie/QuotaGuard) -> AWS Security Group with strictly dedicated IP filter | **High Isolation:** Provides a dedicated, invariant static IP for Render egress, enabling strict single-IP AWS Security Group whitelisting. | Recommended for Enterprise Compliance |
 
-### Critical Network Security Rules:
-1. **Ollama Binding:** Ollama MUST bind strictly to `127.0.0.1:11434`. It must NEVER be reachable from the external interface.
-2. **FastAPI Exposure:** FastAPI port 8000 must NOT be open to `0.0.0.0/0`. It should be bound to `127.0.0.1:8000` behind a local TLS reverse proxy (NGINX/Caddy) terminating TLS on port 443.
-3. **Security Group Rule:** Inbound rule on EC2 Security Group:
-   - Port 443: Allow only Render Outbound IP range (or Cloudflare/WAF proxy if placed in front).
-   - Port 22: Allow only administrative bastion IP.
-   - All other ports: Deny all inbound.
+### 9.3 Recommended Approach & Deployment Dependencies
+For the baseline production architecture (Option C with Option D enhancement):
+1. **Primary Security Perimeter:** Rely on the application-level cryptographic Bearer token (`AI_SERVICE_TOKEN`) transmitted exclusively over TLS 1.3. The token must be 256-bit cryptographically random.
+2. **Reverse Proxy Hardening:** NGINX or Caddy on the EC2 host terminates TLS on port 443, enforces TLS 1.3 / strong ciphers, proxies requests to `127.0.0.1:8000`, and implements rate limiting (`limit_req_zone`).
+3. **Ollama Strict Loopback:** Ollama MUST bind strictly to `127.0.0.1:11434` and must NEVER bind to `0.0.0.0` or be reachable on any external interface.
+4. **FastAPI Port Isolation:** FastAPI port 8000 must NOT be exposed in AWS Security Groups. It must only listen on `127.0.0.1:8000` behind the reverse proxy.
+5. **Formal Deployment Dependency:** Establishing the public DNS record (e.g., `ai.civicsense.org`), issuing the TLS certificate, and configuring either the static egress proxy or regional CIDR filtering is a **mandatory prerequisite dependency for Phase 5.4D**.
 
 > [!WARNING]
-> Live network connectivity between Render and AWS remains an **UNRESOLVED DEPLOYMENT BLOCKER** until live AWS infrastructure is provisioned and DNS/TLS is configured in an approved deployment phase.
+> Live network connectivity between Render and AWS remains an **UNRESOLVED DEPLOYMENT BLOCKER** until live AWS infrastructure is provisioned, DNS is configured, and TLS certificates are provisioned in an approved deployment phase.
 
 ---
 

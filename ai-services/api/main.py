@@ -40,10 +40,14 @@ async def health_check():
 
 @app.get("/health/ready", status_code=status.HTTP_200_OK, tags=["Health"])
 @app.get("/ready", status_code=status.HTTP_200_OK, tags=["Health"])
-async def readiness_check():
+def readiness_check():
     """Service readiness endpoint (verifies Ollama daemon connectivity without triggering model inference)."""
-    client = ProductionOllamaClient(base_url=OLLAMA_BASE_URL)
-    is_ready = client.check_health()
+    try:
+        client = ProductionOllamaClient(base_url=OLLAMA_BASE_URL)
+        is_ready = client.check_health()
+    except Exception:
+        is_ready = False
+
     if not is_ready:
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -56,6 +60,7 @@ async def readiness_check():
                 "detail": "Inference backend unreachable"
             }
         )
+
     return {
         "success": True,
         "service": "CivicSense AI Service",

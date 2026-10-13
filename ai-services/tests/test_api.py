@@ -54,6 +54,20 @@ def test_readiness_endpoint_unhealthy(mock_check):
         assert "ollamaBaseUrl" not in data
 
 
+@patch("api.clients.ollama_client.ProductionOllamaClient.check_health", side_effect=RuntimeError("Connection reset by peer"))
+def test_readiness_endpoint_exception_resilience(mock_check):
+    """Verifies GET /health/ready returns 503 without crashing or returning 500 when check_health raises an exception."""
+    for path in ["/health/ready", "/ready"]:
+        response = client.get(path)
+        assert response.status_code == 503
+        data = response.json()
+        assert data["success"] is False
+        assert data["ready"] is False
+        assert data["ollamaConnected"] is False
+        assert data["status"] == "degraded"
+
+
+
 @patch("api.services.classifier.OllamaClient.generate")
 def test_classify_success(mock_generate):
     """Verifies successful report classification."""
