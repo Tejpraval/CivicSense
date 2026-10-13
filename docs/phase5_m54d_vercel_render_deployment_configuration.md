@@ -245,6 +245,10 @@ All frontend communication routes exclusively through the Express API gateway ([
 +-------------------------------------------------------------------------------------------------------+
 ```
 
+> [!IMPORTANT]
+> **Render-to-AWS Security State & Deployment Gate:**
+> The TLS 1.3 reverse-proxy termination, domain name (`ai.civicsense.org`), security groups, and Bearer token enforcement shown between Render and AWS represent documented architectural preparation and deployment targets. They do **NOT** constitute a deployed or live secured endpoint. The AI endpoint cannot be claimed as secured until the actual reverse proxy (NGINX/Caddy), TLS certificates, firewall rules, and token authentication are provisioned, running, and validated against the live EC2 host in milestone M5.4E.
+
 ### 5.1 Endpoint Contract Catalog
 
 | Workflow Domain | Client Service | HTTP Method & Path | Auth Guard | Payload Type |
@@ -417,6 +421,7 @@ The following items are formal external prerequisites that must be provisioned i
    - Due to Render's dynamic multi-tenant egress pool, the primary access boundary is TLS 1.3 reverse proxy (NGINX/Caddy) with Bearer token authentication (`AI_SERVICE_TOKEN`).
    - DNS record creation (e.g., `ai.civicsense.org`) and Let's Encrypt TLS certificate provisioning on the EC2 host.
    - Optional dedicated egress NAT proxy add-on on Render (Fixie / QuotaGuard) if single-IP Security Group whitelisting is required.
+   - **Deployment Gate:** This transport is documented preparation only. No claim is made that the endpoint is secured or reachable until live reverse proxy, TLS, firewall, and token authorization are deployed and validated in M5.4E.
 5. **End-to-End Live Integration Validation:**
    - Live smoke test (`scripts/smoke_test.py`) execution on the deployed GPU host.
    - Live cross-service smoke testing after Render environment variables are populated.
@@ -430,7 +435,7 @@ The following items are formal external prerequisites that must be provisioned i
 | Verification Suite | Target | Test Count | Result | Runtime |
 | :--- | :--- | :--- | :--- | :--- |
 | **Deployment Preflight Script** | `scripts/validate_deployment_config.js` | 10 checks | **10 / 10 PASSED** | 50ms |
-| **Backend Regression Suite** | `server/tests/` | 18 suites / 264 tests | **264 / 264 PASSED** | 179.91s |
+| **Backend Regression Suite** | `server/tests/` | 18 suites / 266 tests | **266 / 266 PASSED** | 182.4s |
 | **AI Microservice Pytest Suite** | `ai-services/tests/` | 8 files / 108 tests | **108 / 108 PASSED** | 42.87s |
 | **Frontend Linter** | `frontend/` (oxlint) | 72 files | **0 ERRORS**, 31 warnings | 84ms |
 | **Frontend Production Build** | `frontend/` (vite build) | 1944 modules | **PASSED** (exit 0) | 675ms |

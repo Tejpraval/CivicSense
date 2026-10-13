@@ -1,3 +1,5 @@
+const path = require('path');
+const { execSync } = require('child_process');
 const request = require('supertest');
 const mongoose = require('mongoose');
 const app = require('../src/app');
@@ -109,6 +111,18 @@ describe('M5.4A: Production Configuration & Health Checks', () => {
       expect(result.errors.some((e) => e.includes('AI_SERVICE_URL is required in production'))).toBe(true);
     });
 
+    it('should fail in production if AI_SERVICE_URL is missing and ALLOW_DEGRADED_AI is explicitly set to false', () => {
+      const explicitFalseAi = {
+        ...validProductionEnv,
+        AI_SERVICE_URL: '',
+        AI_SERVICE_TOKEN: '',
+        ALLOW_DEGRADED_AI: 'false'
+      };
+      const result = validateEnv(explicitFalseAi);
+      expect(result.valid).toBe(false);
+      expect(result.errors.some((e) => e.includes('AI_SERVICE_URL is required in production'))).toBe(true);
+    });
+
     it('should allow production without AI_SERVICE_URL if ALLOW_DEGRADED_AI is explicitly set to true', () => {
       const degradedAi = {
         ...validProductionEnv,
@@ -203,6 +217,14 @@ describe('M5.4A: Production Configuration & Health Checks', () => {
       } finally {
         mongoose.connection._readyState = originalReadyState;
       }
+    });
+  });
+
+  describe('3. Deployment Preflight Script Execution', () => {
+    it('scripts/validate_deployment_config.js should execute cleanly and pass all preflight checks', () => {
+      const scriptPath = path.join(__dirname, '../../scripts/validate_deployment_config.js');
+      const output = execSync(`node "${scriptPath}"`, { encoding: 'utf8' });
+      expect(output).toContain('Validation Summary: 10 checks PASSED, 0 checks FAILED');
     });
   });
 });
