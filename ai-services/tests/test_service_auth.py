@@ -21,10 +21,17 @@ SAMPLE_PAYLOAD = {
 
 
 def test_health_check_remains_public():
-    """Verifies that health endpoint is accessible without authorization token."""
+    """Verifies that health and readiness endpoints are accessible without authorization token."""
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["status"] == "operational"
+
+    # Readiness probe must also be publicly accessible for load balancers without requiring Bearer token
+    with patch("api.clients.ollama_client.ProductionOllamaClient.check_health", return_value=True):
+        ready_res = client.get("/health/ready")
+        assert ready_res.status_code == 200
+        assert ready_res.json()["ready"] is True
+
 
 
 @patch("api.routers.classify.AI_SERVICE_TOKEN", "super-secret-test-token-2026")
