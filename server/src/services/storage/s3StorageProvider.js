@@ -15,7 +15,14 @@ const StorageProvider = require('./storageInterface');
 class S3StorageProvider extends StorageProvider {
   constructor(options = {}) {
     super();
-    this.bucket = options.bucket || process.env.S3_BUCKET_NAME || 'civicsense-evidence-private';
+    const isProd = process.env.NODE_ENV === 'production';
+    const configuredBucket = options.bucket || process.env.S3_BUCKET_NAME;
+
+    if (!configuredBucket && isProd) {
+      throw new Error('S3StorageProvider requires S3_BUCKET_NAME to be configured in production.');
+    }
+
+    this.bucket = configuredBucket || 'civicsense-evidence-private';
     this.region = options.region || process.env.S3_REGION || process.env.AWS_REGION || 'us-east-1';
     this.endpoint = options.endpoint || process.env.S3_ENDPOINT || null;
     this.forcePathStyle = options.forcePathStyle !== undefined
@@ -39,19 +46,38 @@ class S3StorageProvider extends StorageProvider {
         accessKeyId,
         secretAccessKey
       };
+    } else if ((accessKeyId && !secretAccessKey) || (!accessKeyId && secretAccessKey)) {
+      console.warn('S3StorageProvider: Incomplete credentials provided (both access key and secret key are required).');
     }
 
     this.s3 = options.s3Client || new S3Client(clientConfig);
   }
 
+  _validateFilename(filename) {
+    if (
+      !filename ||
+      typeof filename !== 'string' ||
+      filename.trim() === '' ||
+      filename.includes('..') ||
+      filename.includes('/') ||
+      filename.includes('\\') ||
+      path.basename(filename) !== filename
+    ) {
+      const err = new Error('Path traversal attempt detected or invalid filename');
+      err.statusCode = 400;
+      throw err;
+    }
+    return path.basename(filename.trim());
+  }
+
   _getObjectKey(category, filename) {
-    const safeFilename = path.basename(filename);
+    const safeFilename = this._validateFilename(filename);
     const subPath = category === 'resolutions' ? 'private/resolutions' : 'private/reports';
     return `${subPath}/${safeFilename}`;
   }
 
   async saveFile({ category, filename, buffer, mimeType = 'image/webp' }) {
-    const safeFilename = path.basename(filename);
+    const safeFilename = this._validateFilename(filename);
     const key = this._getObjectKey(category, safeFilename);
 
     const command = new PutObjectCommand({
@@ -74,7 +100,7 @@ class S3StorageProvider extends StorageProvider {
   }
 
   async getFileStream({ category, filename }) {
-    const safeFilename = path.basename(filename);
+    const safeFilename = this._validateFilename(filename);
     const key = this._getObjectKey(category, safeFilename);
 
     try {
@@ -92,7 +118,7 @@ class S3StorageProvider extends StorageProvider {
         path: key
       };
     } catch (err) {
-      if (err.name === 'NoSuchKey' || err.$metadata?.httpStatusCode === 404) {
+      if (err.name === 'NoSuchKey' || err.name === 'NotFound' || err.$metadata?.httpStatusCode === 404) {
         return null;
       }
       throw err;
@@ -101,10 +127,10 @@ class S3StorageProvider extends StorageProvider {
 
   async deleteFile({ category, filename }) {
     if (!filename) return false;
-    const safeFilename = path.basename(filename);
-    const key = this._getObjectKey(category, safeFilename);
-
     try {
+      const safeFilename = this._validateFilename(filename);
+      const key = this._getObjectKey(category, safeFilename);
+
       const command = new DeleteObjectCommand({
         Bucket: this.bucket,
         Key: key
@@ -113,16 +139,17 @@ class S3StorageProvider extends StorageProvider {
       await this.s3.send(command);
       return true;
     } catch (err) {
-      console.warn(`S3StorageProvider: Failed to delete object ${key}:`, err.message);
+      console.warn(`S3StorageProvider: Failed to delete object for filename ${filename}:`, err.message);
       return false;
     }
   }
 
   async fileExists({ category, filename }) {
-    const safeFilename = path.basename(filename);
-    const key = this._getObjectKey(category, safeFilename);
-
+    if (!filename) return false;
     try {
+      const safeFilename = this._validateFilename(filename);
+      const key = this._getObjectKey(category, safeFilename);
+
       const command = new HeadObjectCommand({
         Bucket: this.bucket,
         Key: key

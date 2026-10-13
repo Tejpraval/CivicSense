@@ -61,6 +61,12 @@ const validateEnv = (env = process.env) => {
       if (!env.S3_BUCKET_NAME || !env.S3_BUCKET_NAME.trim()) {
         errors.push('S3_BUCKET_NAME is required when STORAGE_PROVIDER is s3.');
       }
+      if (env.S3_ENDPOINT && env.S3_ENDPOINT.trim()) {
+        const ep = env.S3_ENDPOINT.trim();
+        if (!ep.startsWith('http://') && !ep.startsWith('https://')) {
+          errors.push('S3_ENDPOINT must use http:// or https:// protocol.');
+        }
+      }
       const hasAwsCreds = (env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY) ||
                           (env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY);
       if (!hasAwsCreds) {

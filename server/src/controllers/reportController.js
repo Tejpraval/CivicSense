@@ -248,7 +248,7 @@ const getReportImage = async (req, res, next) => {
     if (!fileData) {
       return res.status(404).json({
         success: false,
-        error: 'Image file not found on disk'
+        error: 'Image file not found'
       });
     }
 
@@ -320,7 +320,7 @@ const getLegacyReportImage = async (req, res, next) => {
     if (!fileData) {
       return res.status(404).json({
         success: false,
-        error: 'Image file not found on disk'
+        error: 'Image file not found'
       });
     }
 
