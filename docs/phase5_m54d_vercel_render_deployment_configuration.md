@@ -382,7 +382,7 @@ If the AWS AI microservice experiences an outage while the backend remains opera
 
 ## 10. Continuous Integration (CI) Audit
 
-GitHub Actions CI status for develop baseline (`1e51594`) and feature branch (`feature/phase5-m54d-vercel-render-config` at commit `2b06395`):
+GitHub Actions CI status for develop baseline (`1e51594`) and feature branch (`feature/phase5-m54d-vercel-render-config` at commits `2b06395` & `8a8e209`):
 
 | Job Name | CI Target | Event | Status | Conclusion |
 | :--- | :--- | :--- | :--- | :--- |
@@ -392,9 +392,11 @@ GitHub Actions CI status for develop baseline (`1e51594`) and feature branch (`f
 | **Frontend (Lint & Build)** | `feature/phase5-m54d...` (`2b06395`) | `push` | `completed` | **`success`** |
 | **AI Services (Pytest Suite)** | `feature/phase5-m54d...` (`2b06395`) | `push` | `completed` | **`success`** |
 | **Backend (Unit & Integration Tests)** | `feature/phase5-m54d...` (`2b06395`) | `push` | `completed` | **`success`** |
+| **Frontend (Lint & Build)** | `feature/phase5-m54d...` (`8a8e209`) | `push` | `completed` | **`success`** |
+| **AI Services (Pytest Suite)** | `feature/phase5-m54d...` (`8a8e209`) | `push` | `completed` | **`success`** |
+| **Backend (Unit & Integration Tests)** | `feature/phase5-m54d...` (`8a8e209`) | `push` | `completed` | **`success`** |
 
-All three CI check runs passed cleanly across both the integration baseline and the feature branch commit.
-
+All CI check runs passed cleanly across both the integration baseline and the feature branch commits.
 
 ---
 
@@ -463,5 +465,6 @@ The following items are formal external prerequisites that must be provisioned i
 - **Starting Commit:** `1e51594`
 - **Commits on Branch:**
   - `2b06395`: `feat(deploy): prepare Vercel and Render deployment configuration for M5.4D`
+  - `8a8e209`: `docs(deploy): document verified GitHub Actions check runs for M5.4D`
 - **Tracking:** Pushed to `origin/feature/phase5-m54d-vercel-render-config`.
 - **Branch Invariant:** Zero commits to `main` or `develop`. Zero cloud resources provisioned.
