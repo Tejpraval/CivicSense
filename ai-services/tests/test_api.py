@@ -27,6 +27,33 @@ def test_health_endpoint():
     assert "ollamaBaseUrl" not in data
 
 
+@patch("api.clients.ollama_client.ProductionOllamaClient.check_health", return_value=True)
+def test_readiness_endpoint_healthy(mock_check):
+    """Verifies GET /health/ready returns 200 OK when Ollama is healthy without triggering inference."""
+    for path in ["/health/ready", "/ready"]:
+        response = client.get(path)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["success"] is True
+        assert data["ready"] is True
+        assert data["ollamaConnected"] is True
+        assert "ollamaBaseUrl" not in data
+
+
+@patch("api.clients.ollama_client.ProductionOllamaClient.check_health", return_value=False)
+def test_readiness_endpoint_unhealthy(mock_check):
+    """Verifies GET /health/ready returns 503 Service Unavailable when Ollama is offline."""
+    for path in ["/health/ready", "/ready"]:
+        response = client.get(path)
+        assert response.status_code == 503
+        data = response.json()
+        assert data["success"] is False
+        assert data["ready"] is False
+        assert data["ollamaConnected"] is False
+        assert data["status"] == "degraded"
+        assert "ollamaBaseUrl" not in data
+
+
 @patch("api.services.classifier.OllamaClient.generate")
 def test_classify_success(mock_generate):
     """Verifies successful report classification."""
