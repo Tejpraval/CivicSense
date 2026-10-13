@@ -16,12 +16,15 @@ client = TestClient(app)
 
 
 def test_health_endpoint():
-    """Verifies GET /health endpoint returns operational status."""
+    """Verifies GET /health endpoint returns operational status without leaking internal infrastructure URLs."""
     response = client.get("/health")
     assert response.status_code == 200
     data = response.json()
     assert data["success"] is True
     assert data["status"] == "operational"
+    assert "configuredModel" in data
+    assert "configuredVisionModel" in data
+    assert "ollamaBaseUrl" not in data
 
 
 @patch("api.services.classifier.OllamaClient.generate")

@@ -7,7 +7,14 @@ const path = require('path');
 const fs = require('fs');
 
 const getAiServiceUrl = () => {
-  const baseUrl = process.env.AI_SERVICE_URL || 'http://localhost:8000/api/v1';
+  const isProd = process.env.NODE_ENV === 'production';
+  if (!process.env.AI_SERVICE_URL) {
+    if (isProd) {
+      return null;
+    }
+    return 'http://localhost:8000/api/v1';
+  }
+  const baseUrl = process.env.AI_SERVICE_URL;
   return baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
 };
 
@@ -18,6 +25,11 @@ const getAiServiceUrl = () => {
  */
 const classifyReport = async (report) => {
   const serviceUrl = getAiServiceUrl();
+  if (!serviceUrl) {
+    const err = new Error('AI Service URL is not configured (degraded AI mode active)');
+    err.statusCode = 503;
+    throw err;
+  }
   const endpoint = `${serviceUrl}/classify`;
   const token = process.env.AI_SERVICE_TOKEN || null;
 
@@ -92,6 +104,11 @@ const classifyReport = async (report) => {
  */
 const analyzeReportWithCivicFix = async (report, visualEvidence = null) => {
   const serviceUrl = getAiServiceUrl();
+  if (!serviceUrl) {
+    const err = new Error('AI Service URL is not configured (degraded AI mode active)');
+    err.statusCode = 503;
+    throw err;
+  }
   const endpoint = `${serviceUrl}/civicfix/analyze`;
   const token = process.env.AI_SERVICE_TOKEN || null;
 
@@ -257,6 +274,11 @@ const analyzeReportVision = async (report) => {
   }
 
   const serviceUrl = getAiServiceUrl();
+  if (!serviceUrl) {
+    const err = new Error('AI Service URL is not configured (degraded AI mode active)');
+    err.statusCode = 503;
+    throw err;
+  }
   const endpoint = `${serviceUrl}/vision/analyze`;
   const token = process.env.AI_SERVICE_TOKEN || null;
 
@@ -410,6 +432,32 @@ const rankIncidentCandidates = async (targetReport, candidateReports, options = 
   }
 
   const serviceUrl = getAiServiceUrl();
+  if (!serviceUrl) {
+    console.warn('[aiService.rankIncidentCandidates] AI Service URL not configured, falling back to basic spatial ranking');
+    return {
+      success: true,
+      target_report_id: targetReport?._id ? targetReport._id.toString() : '',
+      total_candidates: formattedCandidates.length,
+      matched_candidates_count: formattedCandidates.length,
+      ranked_candidates: formattedCandidates.map((cand) => ({
+        candidate_id: cand.id,
+        composite_score: 0.3,
+        tier: 'LOW_CONFIDENCE',
+        component_scores: {
+          text_score: 0.3,
+          geo_score: 0.5,
+          category_score: cand.category === formattedTarget.category ? 1.0 : 0.0,
+          time_score: 0.5,
+          vision_score: 0.0,
+          composite_score: 0.3
+        },
+        distance_meters: null,
+        delta_days: null
+      })),
+      model: 'spatial-fallback',
+      execution_time_ms: 0.0
+    };
+  }
   const endpoint = `${serviceUrl}/similarity/rank`;
   const token = process.env.AI_SERVICE_TOKEN || null;
 

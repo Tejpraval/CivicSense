@@ -5,7 +5,7 @@ Exposes FastAPI REST application with classification endpoint and health checks.
 """
 
 from fastapi import FastAPI, status
-from api.config import OLLAMA_MODEL, OLLAMA_BASE_URL, VISION_MODEL
+from api.config import OLLAMA_MODEL, VISION_MODEL
 from api.routers.classify import router as classify_router
 from api.routers.civicfix import router as civicfix_router
 from api.routers.vision import router as vision_router
@@ -26,12 +26,11 @@ app.include_router(similarity_router)
 
 @app.get("/health", status_code=status.HTTP_200_OK, tags=["Health"])
 async def health_check():
-    """Service health endpoint."""
+    """Service health endpoint (public liveness; does not trigger inference or expose internal URLs)."""
     return {
         "success": True,
         "service": "CivicSense AI Service",
         "status": "operational",
         "configuredModel": OLLAMA_MODEL,
-        "configuredVisionModel": VISION_MODEL,
-        "ollamaBaseUrl": OLLAMA_BASE_URL
+        "configuredVisionModel": VISION_MODEL
     }
