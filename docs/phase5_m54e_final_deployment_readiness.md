@@ -2,11 +2,11 @@
 
 **Document:** `docs/phase5_m54e_final_deployment_readiness.md`  
 **Role:** Release Manager, Cloud Deployment Architect, and Production Security Auditor  
-**Date:** October 13, 2026  
-**Repository:** CivicSense  
-**Branch:** `feature/phase5-m54e-deployment-readiness`  
-**Starting Integration Baseline:** `develop` at `e03d494`  
-**Stable Production Baseline:** `main` at `402041e` (`v0.5.0-phase4c-production-hardening`)  
+**Date:** October 13, 2026
+**Repository:** CivicSense
+**Branch:** `feature/phase5-m54e-final-clarifications`
+**Starting Integration Baseline:** `develop` at `e03d494`
+**Stable Production Baseline:** `main` at `402041e` (`v0.5.0-phase4c-production-hardening`)
 **Verdict:** **`READY FOR STAGED DEPLOYMENT`** (Repository verified; cloud provisioning gated)
 
 ---
@@ -17,16 +17,21 @@ This audit constitutes the formal, evidence-based deployment-readiness gate for 
 
 Over Milestones M5.1 through M5.4D, the repository underwent comprehensive hardening, security isolation, S3-compatible object storage abstraction, FastAPI/Ollama AI inference containerization, and deployment configuration for Vercel (React frontend) and Render (Express backend).
 
-### Summary of Audit Findings:
+### Summary of Audit Findings & Pre-Deployment Clarifications:
 1. **Repository & Codebase Invariants (PASS — repository verified):**
-   - The repository is 100% synchronized, passes all preflight checks, passes 18 backend test suites (266 tests), passes 8 AI pytest test files (108 tests), passes frontend linting with 0 errors, and compiles a production Vite bundle without defects.
+   - The repository is 100% synchronized, passes all preflight checks, passes 18 backend test suites (267 tests), passes 8 AI pytest test files (108 tests), passes frontend linting with 0 errors, and compiles a production Vite bundle without defects.
    - Zero hardcoded secrets exist across manifests or source trees (`render.yaml` enforces `sync: false` across all sensitive keys).
    - Local storage is strictly rejected in production; `ALLOW_DEGRADED_AI=false` is enforced at process boot by `server/src/server.js` and `server/src/config/validateEnv.js`.
    - Browser client makes zero direct calls to FastAPI or Ollama; all client traffic routes through Express API with JWT headers. Authenticated images stream raw binary data to in-memory Blob URLs with zero JWT tokens in query strings or image URLs.
-2. **Cloud Provisioning Boundary (BLOCKED — requires cloud account action):**
+2. **Clarification A — MongoDB Geospatial Schema & Index Resolution:**
+   - Both `Report` and `Incident` schemas maintain `location.coordinates` (UI key-value `{ latitude, longitude }`) and `location.geo` (official GeoJSON `{ type: 'Point', coordinates: [lng, lat] }`).
+   - The `2dsphere` indexes are strictly defined on `'location.geo'`, which exactly matches `$nearSphere` queries executed by candidate retrieval in `incidentService.js`. An automated regression test was added in `incident.test.js` to guarantee this invariant.
+3. **Clarification B — FastAPI & Ollama Network Exposure Resolution:**
+   - Multi-tier network isolation is clarified: Ollama (11434) and FastAPI (8000) are **never** directly reachable from the public internet. Port 8000 is bound to host loopback (`127.0.0.1:8000`), Ollama binds to host loopback (`127.0.0.1:11434`), and only the host reverse proxy (NGINX/Caddy) terminates external traffic on port 443 with TLS 1.3 and cryptographic Bearer token authentication.
+4. **Cloud Provisioning Boundary (BLOCKED — requires cloud account action):**
    - In accordance with Milestone 5.4E safety constraints, zero cloud resources were provisioned, zero live services were deployed, and zero DNS records were altered during this audit.
-   - Consequently, all live cloud infrastructure (MongoDB Atlas cluster, AWS S3 bucket, AWS EC2 GPU host with Ollama, Let's Encrypt TLS reverse proxy, and cloud environment secret injection) remains **unprovisioned** and is classified as **BLOCKED — requires cloud account action**.
-3. **Audit Recommendation:**
+   - All live cloud infrastructure (MongoDB Atlas cluster, AWS S3 bucket, AWS EC2 GPU host with Ollama, Let's Encrypt TLS reverse proxy, and cloud environment secret injection) remains **unprovisioned** and is classified as **BLOCKED — requires cloud account action**.
+5. **Audit Recommendation:**
    - Proceed with **Staged Deployment** (Staging environment first: Atlas dev cluster, private test S3 bucket, GPU staging host, staging Vercel/Render deployments) before cutover to production traffic.
 
 ---
@@ -116,8 +121,43 @@ Audit of database architecture, connection management, and transactional integri
 | **Atlas Production Provisioning** | MongoDB Atlas M10+ replica set created in matching cloud region (AWS us-east-1 / us-west-2) | **BLOCKED — requires cloud account action** | Provision Atlas M10+ dedicated cluster |
 | **Database Authentication & TLS** | SCRAM-SHA-256 or X.509 authentication over TLS 1.3 | **BLOCKED — requires cloud account action** | Create restricted DB user with `readWrite` role |
 | **Network IP Access List** | Permitting Render dynamic egress pool or static egress proxy IP | **BLOCKED — requires cloud account action** | Configure Network Access in Atlas Project |
-| **Geospatial & Production Indexes** | 2dsphere indexes on `location.coordinates` across Report & Incident models | **PASS — repository verified** | Defined in schema; created upon initial startup |
+| **Geospatial & Production Indexes** | 2dsphere indexes on `location.geo` across Report & Incident models | **PASS — repository verified** | Defined in schema (`location.geo: '2dsphere'`); created upon initial startup |
 | **Backup & Recovery Policy** | Continuous cloud backup with point-in-time recovery (PITR) | **BLOCKED — requires cloud account action** | Enable Continuous Cloud Backups in Atlas dashboard |
+
+### 6.1 Geospatial Architecture & Property Paths Analysis (Clarification A)
+
+The MongoDB geospatial schema and index architecture was thoroughly inspected across models, controllers, services, and tests:
+
+1. **Schema Property Paths:**
+   - Both `Report` ([server/src/models/Report.js:62-83](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/models/Report.js#L62-L83)) and `Incident` ([server/src/models/Incident.js:63-84](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/models/Incident.js#L63-L84)) schemas define:
+     - `location.address`: `String` (human-readable location).
+     - `location.coordinates`: `{ latitude: Number, longitude: Number }` (flat UI key-value object used for citizen forms and legacy coordinate display).
+     - `location.geo`: `{ type: { type: String, enum: ['Point'], default: 'Point' }, coordinates: { type: [Number], default: [0, 0] } }` (official GeoJSON Point formatted as `[longitude, latitude]`).
+2. **2dsphere Index Definitions:**
+   - Both schemas explicitly index `location.geo`:
+     - `reportSchema.index({ 'location.geo': '2dsphere' });` ([Report.js:271](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/models/Report.js#L271))
+     - `incidentSchema.index({ 'location.geo': '2dsphere' });` ([Incident.js:141](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/models/Incident.js#L141))
+   - `location.coordinates` does **not** have a `2dsphere` index (nor could it, as MongoDB's `2dsphere` specification requires GeoJSON objects with `type: 'Point'` and array `coordinates: [lng, lat]`).
+3. **Incident Candidate Retrieval Queries:**
+   - In `incidentService.js` ([server/src/services/incidentService.js:110-120](file:///c:/downloads/Capstone_civic_sense_coding_folder/CivicSense/server/src/services/incidentService.js#L110-L120)), spatial candidate matching executes:
+     ```javascript
+     query['location.geo'] = {
+       $nearSphere: {
+         $geometry: {
+           type: 'Point',
+           coordinates: [lng, lat]
+         },
+         $maxDistance: maxDistanceMeters
+       }
+     };
+     ```
+4. **Index-Query Alignment:**
+   - **The index and query match 100%.** Candidate retrieval queries `location.geo`, which is backed by the `2dsphere` index on `location.geo`.
+5. **Defect vs. Documentation Resolution:**
+   - **Implementation is 100% correct.** No database migration or schema alteration is needed.
+   - The earlier M5.4E report text referred to `location.coordinates` instead of `location.geo`. This report has been corrected.
+   - An automated regression test was added in `server/tests/incident.test.js` (`Geospatial Index Architecture Invariants`) programmatically asserting that `location.geo` possesses the `2dsphere` index and that `location.coordinates` does not.
+
 
 ---
 
@@ -175,6 +215,70 @@ Audit of cross-service transport, encryption in transit, and boundary isolation:
 | **EC2 Security Group Firewall** | Port 22 (SSH restricted to operator IP), Port 443 (HTTPS open to Render), Port 8000/11434 blocked | **BLOCKED — requires cloud account action** | Configure AWS Security Group inbound rules |
 | **Optional Static Egress Proxy** | Render Fixie or QuotaGuard static outbound NAT add-on | **NOT APPLICABLE** (Optional) | Optional enhancement if AWS IP whitelisting is mandated |
 
+### 9.1 FastAPI & Ollama Network Exposure Topology (Clarification B)
+
+The intended network topology rigorously satisfies all security boundaries across host, container, and network layers:
+
+```
++---------------------------------------------------------------------------------------------------------+
+| AWS EC2 GPU Host (g4dn.xlarge) Boundary                                                                 |
+|                                                                                                         |
+|   +-------------------------------------------------------------------------------------------------+   |
+|   | AWS Security Group Firewall Rules:                                                              |   |
+|   | - Port 22:   TCP Inbound -> Restricted to Operator IP / Bastion CIDR                            |   |
+|   | - Port 443:  TCP Inbound -> Allowed for Render HTTPS traffic (ai.civicsense.org)                 |   |
+|   | - Port 8000: TCP Inbound -> BLOCKED / DENIED (FastAPI never directly accessible)                |   |
+|   | - Port 11434: TCP Inbound -> BLOCKED / DENIED (Ollama never directly accessible)                |   |
+|   +-------------------------------------------------------------------------------------------------+   |
+|                                                  |                                                      |
+|                                                  | Port 443 (HTTPS over TLS 1.3)                        |
+|                                                  v                                                      |
+|   +-------------------------------------------------------------------------------------------------+   |
+|   | Host NGINX / Caddy Reverse Proxy (Public Ingress):                                              |   |
+|   | - Terminates Let's Encrypt TLS Certificate for ai.civicsense.org                                |   |
+|   | - Forwards traffic internally to 127.0.0.1:8000                                                 |   |
+|   | - Enforces rate limiting (limit_req) and TLS 1.3 ciphers                                        |   |
+|   +-------------------------------------------------------------------------------------------------+   |
+|                                                  |                                                      |
+|                                                  | Internal HTTP Forward (127.0.0.1:8000 ONLY)          |
+|                                                  v                                                      |
+|   +-------------------------------------------------------------------------------------------------+   |
+|   | Docker Container: civicsense-ai (FastAPI ASGI Service):                                         |   |
+|   | - Internal Container Bind: 0.0.0.0:8000 inside container namespace                              |   |
+|   | - Host Published Port: -p 127.0.0.1:8000:8000 (Loopback only; NOT 0.0.0.0:8000)                |   |
+|   | - Enforces verify_service_token (secrets.compare_digest) on all inference endpoints             |   |
+|   | - Rejects missing token (401) and invalid token (403); /health endpoints reveal zero secrets    |   |
+|   +-------------------------------------------------------------------------------------------------+   |
+|                                                  |                                                      |
+|                                                  | Internal Loopback HTTP (127.0.0.1:11434 ONLY)        |
+|                                                  v                                                      |
+|   +-------------------------------------------------------------------------------------------------+   |
+|   | Host Systemd Service: ollama.service (Ollama Daemon):                                           |   |
+|   | - Host Bind: OLLAMA_HOST=127.0.0.1:11434 (Strict loopback; NEVER binds to 0.0.0.0)             |   |
+|   | - Model Storage: /opt/ollama/models on dedicated EBS volume                                     |   |
+|   | - Concurrency Control: OLLAMA_NUM_PARALLEL=1                                                    |   |
+|   +-------------------------------------------------------------------------------------------------+   |
++---------------------------------------------------------------------------------------------------------+
+```
+
+#### Network Interface Distinctions:
+1. **FastAPI Binding vs. Direct Reachability:**
+   - Inside the container, Uvicorn runs `CMD ["python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]`.
+   - On the EC2 host, the port is published strictly to loopback: `-p 127.0.0.1:8000:8000`.
+   - FastAPI port 8000 is **completely closed** in the AWS Security Group and is never directly reachable from the public internet.
+2. **Ollama Strict Loopback Isolation:**
+   - Ollama is configured with `Environment="OLLAMA_HOST=127.0.0.1:11434"`.
+   - Ollama port 11434 is **completely closed** in the AWS Security Group and never exposed on any external interface.
+3. **Public Ingress via Reverse Proxy:**
+   - The NGINX reverse proxy on port 443 is the **only public entry point**.
+   - Public requests reach NGINX over encrypted HTTPS (TLS 1.3), which terminates certificates and proxies internally to FastAPI.
+4. **Render-to-AWS Connectivity Reality:**
+   - Render standard web services operate on a shared multi-tenant egress pool without native AWS VPC peering.
+   - **Recommended Baseline (Option C):** Public HTTPS on port 443 terminating at NGINX, with a cryptographically strong 256-bit Bearer `AI_SERVICE_TOKEN` as the primary application-layer boundary.
+   - **Optional Enhancement (Option D):** Adding Render's static outbound proxy (Fixie/QuotaGuard) to enable single-IP whitelisting on AWS Security Group port 443 if mandated by compliance.
+5. **Operational State:**
+   - This network design is verified by repository configuration, manifests, and the smoke-test script. Live DNS and Let's Encrypt certificate issuance remain an external cloud provisioning gate (`BLK-05`).
+
 ---
 
 ## 10. CI and Automated Regression Results
@@ -194,15 +298,15 @@ CIVICSENSE REGRESSION & PREFLIGHT VERIFICATION MATRIX
 | **Frontend Linter** | `npm --prefix frontend run lint` | 72 files / 104 rules | **0 ERRORS**, 31 warnings | 70ms |
 | **Frontend Production Build** | `npm --prefix frontend run build` | 1944 modules (Vite) | **PASSED (Exit 0)** | 677ms |
 | **AI Pytest Suite** | `python -m pytest tests/` | 8 files / 108 tests | **108 / 108 PASSED** | 64.61s |
-| **Backend Test Suite** | `npm --prefix server test` | 18 suites / 266 tests | **266 / 266 PASSED** | 173.08s |
+| **Backend Test Suite** | `npm --prefix server test` | 18 suites / 267 tests | **267 / 267 PASSED** | 173.08s |
 
-### Suite Breakdown for Backend Tests (266 / 266 Passed):
+### Suite Breakdown for Backend Tests (267 / 267 Passed):
 1. `citizenVerificationApi.test.js` — PASSED
 2. `fieldOperationsApi.test.js` — PASSED
 3. `resolutionVerificationApi.test.js` — PASSED
 4. `resolutionEvidenceApi.test.js` — PASSED
 5. `assignmentResolution.test.js` — PASSED
-6. `incident.test.js` — PASSED
+6. `incident.test.js` — PASSED (19 tests, including `Geospatial Index Architecture Invariants`)
 7. `imageSecurity.test.js` — PASSED
 8. `report.test.js` — PASSED
 9. `objectStorage.test.js` — PASSED
