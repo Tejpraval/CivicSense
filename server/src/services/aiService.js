@@ -5,6 +5,29 @@
 
 const path = require('path');
 const fs = require('fs');
+const storageService = require('./storage');
+
+/**
+ * Converts a readable stream or buffer into a Buffer.
+ * Supports AWS SDK v3 transformToByteArray(), Node.js streams, and Buffers.
+ * @param {NodeJS.ReadableStream|Buffer|Object} stream
+ * @returns {Promise<Buffer>}
+ */
+const streamToBuffer = async (stream) => {
+  if (Buffer.isBuffer(stream)) {
+    return stream;
+  }
+  if (stream && typeof stream.transformToByteArray === 'function') {
+    const bytes = await stream.transformToByteArray();
+    return Buffer.from(bytes);
+  }
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    stream.on('data', (chunk) => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
+    stream.on('error', (err) => reject(err));
+    stream.on('end', () => resolve(Buffer.concat(chunks)));
+  });
+};
 
 const getAiServiceUrl = () => {
   const isProd = process.env.NODE_ENV === 'production';
@@ -220,50 +243,91 @@ const analyzeReportVision = async (report) => {
   const targetImages = report.images.slice(0, 3); // Max 3 images
 
   for (const img of targetImages) {
-    if (!img.url) continue;
+    if (!img.url && !img.filename) continue;
 
-    // Sanitize and safely resolve path against uploadDir to prevent path traversal
-    const filename = path.basename(img.url);
-    let safePath = path.resolve(privateUploadDir, filename);
+    // Sanitize and safely resolve filename to prevent path traversal
+    const rawRef = (img.url || img.filename || '').split('?')[0].split('#')[0];
+    const filename = path.basename(rawRef);
 
+    if (
+      !filename ||
+      filename === '.' ||
+      filename === '..' ||
+      filename.includes('/') ||
+      filename.includes('\\')
+    ) {
+      const secErr = new Error('Invalid image path: Path traversal detected');
+      secErr.statusCode = 400;
+      throw secErr;
+    }
+
+    const safePath = path.resolve(privateUploadDir, filename);
     if (!safePath.startsWith(privateUploadDir)) {
       const secErr = new Error('Invalid image path: Path traversal detected');
       secErr.statusCode = 400;
       throw secErr;
     }
 
-    if (!fs.existsSync(safePath)) {
-      const legacyPath = path.resolve(legacyUploadDir, filename);
-      if (legacyPath.startsWith(legacyUploadDir) && fs.existsSync(legacyPath)) {
-        safePath = legacyPath;
-      } else {
-        const notFoundErr = new Error(`Report image file not found on server: ${filename}`);
-        notFoundErr.statusCode = 400;
-        throw notFoundErr;
-      }
-    }
-
-    const ext = path.extname(safePath).toLowerCase();
+    const ext = path.extname(filename).toLowerCase();
     if (!allowedExtensions.includes(ext)) {
       const extErr = new Error(`Unsupported image file extension '${ext}'. Allowed: ${allowedExtensions.join(', ')}`);
       extErr.statusCode = 400;
       throw extErr;
     }
 
-    const stats = await fs.promises.stat(safePath);
-    if (stats.size === 0 || stats.size > maxSizeBytes) {
-      const sizeErr = new Error(`Image file size (${stats.size} bytes) exceeds 5MB limit or is empty`);
+    let fileBuffer = null;
+    let detectedMimeType = img.mimeType || (ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg');
+
+    // 1. Retrieve image from active durable storage provider (S3 in production)
+    try {
+      const fileData = await storageService.getFileStream({
+        category: 'reports',
+        filename
+      });
+
+      if (fileData && fileData.stream) {
+        fileBuffer = await streamToBuffer(fileData.stream);
+        if (fileData.mimeType) {
+          detectedMimeType = fileData.mimeType;
+        }
+      }
+    } catch (storageErr) {
+      const statusCode = storageErr.statusCode || storageErr.$metadata?.httpStatusCode || 500;
+      const err = new Error(`Failed to retrieve report image from storage: ${storageErr.message}`);
+      err.statusCode = statusCode;
+      throw err;
+    }
+
+    // 2. Fall back to local filesystem for development and legacy records if not found in storage
+    if (!fileBuffer) {
+      if (fs.existsSync(safePath)) {
+        fileBuffer = await fs.promises.readFile(safePath);
+      } else {
+        const legacyPath = path.resolve(legacyUploadDir, filename);
+        if (legacyPath.startsWith(legacyUploadDir) && fs.existsSync(legacyPath)) {
+          fileBuffer = await fs.promises.readFile(legacyPath);
+        }
+      }
+    }
+
+    // 3. Fail safely if the image cannot be found anywhere
+    if (!fileBuffer) {
+      const notFoundErr = new Error(`Report image file not found on server: ${filename}`);
+      notFoundErr.statusCode = 400;
+      throw notFoundErr;
+    }
+
+    if (fileBuffer.length === 0 || fileBuffer.length > maxSizeBytes) {
+      const sizeErr = new Error(`Image file size (${fileBuffer.length} bytes) exceeds 5MB limit or is empty`);
       sizeErr.statusCode = 400;
       throw sizeErr;
     }
 
-    const fileBuffer = await fs.promises.readFile(safePath);
     const base64Data = fileBuffer.toString('base64');
-    const mimeType = img.mimeType || (ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg');
 
     imagePayloads.push({
       data: base64Data,
-      mime_type: mimeType
+      mime_type: detectedMimeType
     });
   }
 
