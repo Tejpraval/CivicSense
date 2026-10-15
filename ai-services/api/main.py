@@ -6,7 +6,14 @@ Exposes FastAPI REST application with classification endpoint and health checks.
 
 from fastapi import FastAPI, status
 from fastapi.responses import JSONResponse
-from api.config import OLLAMA_MODEL, VISION_MODEL, OLLAMA_BASE_URL
+from api.config import (
+    OLLAMA_MODEL,
+    VISION_MODEL,
+    OLLAMA_BASE_URL,
+    GEMINI_MODEL,
+    GEMINI_VISION_MODEL,
+)
+from api.clients.factory import get_inference_client, resolve_active_provider
 from api.clients.ollama_client import ProductionOllamaClient
 from api.routers.classify import router as classify_router
 from api.routers.civicfix import router as civicfix_router
@@ -29,26 +36,41 @@ app.include_router(similarity_router)
 @app.get("/health", status_code=status.HTTP_200_OK, tags=["Health"])
 async def health_check():
     """Service liveness endpoint (public liveness probe; does not trigger inference or expose internal URLs)."""
+    provider = resolve_active_provider()
+    configured_model = GEMINI_MODEL if provider == "gemini" else OLLAMA_MODEL
+    configured_vision_model = GEMINI_VISION_MODEL if provider == "gemini" else VISION_MODEL
+
     return {
         "success": True,
         "service": "CivicSense AI Service",
         "status": "operational",
-        "configuredModel": OLLAMA_MODEL,
-        "configuredVisionModel": VISION_MODEL
+        "provider": provider,
+        "configuredModel": configured_model,
+        "configuredVisionModel": configured_vision_model
     }
 
 
 @app.get("/health/ready", status_code=status.HTTP_200_OK, tags=["Health"])
 @app.get("/ready", status_code=status.HTTP_200_OK, tags=["Health"])
 def readiness_check():
-    """Service readiness endpoint (verifies Ollama daemon connectivity without triggering model inference)."""
+    """Service readiness endpoint (verifies active inference backend reachability without triggering model inference)."""
+    provider = resolve_active_provider()
+    client = get_inference_client(client_type="text")
+
     try:
-        client = ProductionOllamaClient(base_url=OLLAMA_BASE_URL)
         is_ready = client.check_health()
     except Exception:
         is_ready = False
 
+    ollama_connected = is_ready if provider == "ollama" else False
+    gemini_connected = is_ready if provider == "gemini" else False
+
     if not is_ready:
+        detail_msg = (
+            "Gemini inference backend unreachable or unauthenticated"
+            if provider == "gemini"
+            else "Inference backend unreachable"
+        )
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={
@@ -56,17 +78,24 @@ def readiness_check():
                 "service": "CivicSense AI Service",
                 "status": "degraded",
                 "ready": False,
-                "ollamaConnected": False,
-                "detail": "Inference backend unreachable"
+                "provider": provider,
+                "geminiConnected": gemini_connected,
+                "ollamaConnected": ollama_connected,
+                "detail": detail_msg
             }
         )
+
+    configured_model = getattr(client, "model", GEMINI_MODEL if provider == "gemini" else OLLAMA_MODEL)
+    configured_vision_model = GEMINI_VISION_MODEL if provider == "gemini" else VISION_MODEL
 
     return {
         "success": True,
         "service": "CivicSense AI Service",
         "status": "operational",
         "ready": True,
-        "ollamaConnected": True,
-        "configuredModel": OLLAMA_MODEL,
-        "configuredVisionModel": VISION_MODEL
+        "provider": provider,
+        "geminiConnected": gemini_connected,
+        "ollamaConnected": ollama_connected,
+        "configuredModel": configured_model,
+        "configuredVisionModel": configured_vision_model
     }
