@@ -5,6 +5,7 @@ Mounts POST /api/v1/vision/analyze endpoint with input validation,
 service-to-service authorization, and structured vision analysis.
 """
 
+import logging
 from fastapi import APIRouter, HTTPException, Depends, status
 from api.routers.classify import verify_service_token
 from api.schemas import (
@@ -20,6 +21,7 @@ router = APIRouter(prefix="/api/v1/vision", tags=["Vision"])
 
 # Shared vision analyzer instance
 analyzer = ProductionVisionAnalyzer()
+logger = logging.getLogger(__name__)
 
 
 @router.post(
@@ -58,16 +60,19 @@ async def analyze_report_vision(request: VisionAnalysisRequest):
             detail=f"Vision Output Validation Error: {err_msg}",
         )
     except TimeoutError as time_err:
+        logger.warning("Vision analysis timeout (504): %s", str(time_err)[:250])
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
             detail=f"Vision Service Timeout: {str(time_err)}",
         )
     except RuntimeError as run_err:
+        logger.error("Vision service unavailable (503): %s", str(run_err)[:250])
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=f"Vision Service Unavailable: {str(run_err)}",
         )
     except Exception as err:
+        logger.error("Vision service unexpected error (500): %s", type(err).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Unexpected Vision Error: {str(err)}",
@@ -108,16 +113,19 @@ async def compare_resolution_vision(request: ResolutionVisionRequest):
             detail=f"Resolution Vision Output Validation Error: {err_msg}",
         )
     except TimeoutError as time_err:
+        logger.warning("Resolution vision timeout (504): %s", str(time_err)[:250])
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
             detail=f"Vision Service Timeout: {str(time_err)}",
         )
     except RuntimeError as run_err:
+        logger.error("Resolution vision service unavailable (503): %s", str(run_err)[:250])
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=f"Vision Service Unavailable: {str(run_err)}",
         )
     except Exception as err:
+        logger.error("Resolution vision unexpected error (500): %s", type(err).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Unexpected Resolution Vision Error: {str(err)}",

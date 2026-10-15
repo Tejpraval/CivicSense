@@ -4,6 +4,7 @@ FastAPI Router for CivicFix AI Workflow Intelligence
 Mounts POST /api/v1/civicfix/analyze endpoint with input validation and service authorization.
 """
 
+import logging
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Depends, status, Header
 
@@ -17,6 +18,7 @@ router = APIRouter(prefix="/api/v1/civicfix", tags=["CivicFix Intelligence"])
 
 # Shared pipeline instance
 pipeline_instance = CivicFixPipeline()
+logger = logging.getLogger(__name__)
 
 
 def get_pipeline() -> CivicFixPipeline:
@@ -96,6 +98,7 @@ async def analyze_report(
             detail=f"AI Output Validation Error: {str(val_err)}"
         )
     except TimeoutError as time_err:
+        logger.warning("CivicFix pipeline timeout (504): %s", str(time_err)[:250])
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
             detail=f"CivicFix Service Timeout: {str(time_err)}"
@@ -103,15 +106,18 @@ async def analyze_report(
     except RuntimeError as run_err:
         err_str = str(run_err)
         if "timed out" in err_str.lower() or "timeout" in err_str.lower():
+            logger.warning("CivicFix pipeline timeout (504): %s", err_str[:250])
             raise HTTPException(
                 status_code=status.HTTP_504_GATEWAY_TIMEOUT,
                 detail=f"CivicFix Service Timeout: {err_str}"
             )
+        logger.error("CivicFix service unavailable (503): %s", err_str[:250])
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=f"AI Service Error: {err_str}"
         )
     except Exception as err:
+        logger.error("CivicFix unexpected pipeline error (500): %s", type(err).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Unexpected CivicFix Pipeline Error: {str(err)}"
