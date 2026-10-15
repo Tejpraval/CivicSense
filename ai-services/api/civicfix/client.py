@@ -5,8 +5,9 @@ Provides a provider-agnostic LLM interface for the CivicFix workflow intelligenc
 Reuses CivicSense's OllamaClient and environment configuration (OLLAMA_BASE_URL, OLLAMA_MODEL).
 """
 
-from typing import Optional, Protocol
+from typing import Optional, Protocol, Any
 from api.clients.ollama_client import ProductionOllamaClient as OllamaClient
+from api.clients.factory import get_inference_client
 from api.config import OLLAMA_BASE_URL, OLLAMA_MODEL, CIVICFIX_OLLAMA_CALL_TIMEOUT
 
 
@@ -17,19 +18,44 @@ class LLMClientProtocol(Protocol):
 
 
 class CivicFixLLMClient:
-    """Production LLM client utilizing OllamaClient with configurable parameters."""
+    """Production LLM client utilizing configurable inference client (Gemini or Ollama)."""
 
     def __init__(
         self,
         base_url: str = OLLAMA_BASE_URL,
-        model_name: str = OLLAMA_MODEL,
+        model_name: Optional[str] = None,
         timeout: int = CIVICFIX_OLLAMA_CALL_TIMEOUT,
-        custom_client: Optional[OllamaClient] = None
+        custom_client: Optional[Any] = None,
     ):
         self.base_url = base_url
-        self.model_name = model_name
         self.timeout = timeout
-        self.client = custom_client or OllamaClient(base_url=self.base_url, timeout=self.timeout)
+        self._custom_model = model_name
+        self._client = custom_client
+
+    @property
+    def client(self):
+        if self._client is not None:
+            return self._client
+        return get_inference_client(
+            client_type="civicfix",
+            timeout=self.timeout,
+            model_name=self._custom_model,
+            base_url=self.base_url,
+        )
+
+    @client.setter
+    def client(self, value):
+        self._client = value
+
+    @property
+    def model_name(self):
+        if self._custom_model:
+            return self._custom_model
+        return getattr(self.client, "model", OLLAMA_MODEL)
+
+    @model_name.setter
+    def model_name(self, value):
+        self._custom_model = value
 
     def generate_response(self, system_prompt: str, user_prompt: str, temperature: float = 0.0) -> str:
         """

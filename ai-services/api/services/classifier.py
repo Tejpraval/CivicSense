@@ -5,7 +5,9 @@ Orchestrates model inference using OllamaClient and Vignesh's evaluated prompt t
 Enforces strict category validation, JSON parsing, and confidence scoring.
 """
 
+from typing import Optional, Any
 from api.clients.ollama_client import ProductionOllamaClient as OllamaClient
+from api.clients.factory import get_inference_client
 from evaluation.prompts.classification_prompts import SYSTEM_PROMPT, build_evaluation_prompt
 from api.config import OLLAMA_BASE_URL, OLLAMA_MODEL, PROMPT_VERSION
 from api.schemas import ClassificationRequest, ClassificationAnalysis
@@ -23,27 +25,55 @@ CANONICAL_CATEGORIES = [
 
 
 class ProductionClassifier:
-    """Production classification service using Ollama inference."""
+    """Production classification service using configurable LLM inference (Gemini or Ollama)."""
 
     def __init__(
         self,
         base_url: str = OLLAMA_BASE_URL,
-        model_name: str = OLLAMA_MODEL,
-        timeout: int = 30
+        model_name: Optional[str] = None,
+        timeout: int = 30,
+        custom_client: Optional[Any] = None,
     ):
-        self.client = OllamaClient(base_url=base_url, timeout=timeout)
-        self.model_name = model_name
+        self.base_url = base_url
+        self.timeout = timeout
+        self._custom_model = model_name
+        self._client = custom_client
+
+    @property
+    def client(self):
+        if self._client is not None:
+            return self._client
+        return get_inference_client(
+            client_type="text",
+            timeout=self.timeout,
+            model_name=self._custom_model,
+            base_url=self.base_url,
+        )
+
+    @client.setter
+    def client(self, value):
+        self._client = value
+
+    @property
+    def model_name(self):
+        if self._custom_model:
+            return self._custom_model
+        return getattr(self.client, "model", OLLAMA_MODEL)
+
+    @model_name.setter
+    def model_name(self, value):
+        self._custom_model = value
 
     def classify_report(self, request: ClassificationRequest) -> ClassificationAnalysis:
         """
-        Submits report text to Ollama, parses structured JSON output, and validates results.
+        Submits report text to inference provider, parses structured JSON output, and validates results.
         Raises ValueError if model output is malformed, category is unallowed, or confidence is invalid.
         """
         # Combine title and description for comprehensive classification input
         complaint_text = f"{request.title}. {request.description}".strip()
         user_prompt = build_evaluation_prompt(complaint_text)
 
-        # Call Ollama non-streaming generation
+        # Call non-streaming generation
         gen_result = self.client.generate(
             model=self.model_name,
             prompt=user_prompt,
@@ -52,7 +82,7 @@ class ProductionClassifier:
         )
 
         if not gen_result.success:
-            raise RuntimeError(f"Ollama inference failed: {gen_result.error_message or 'Unknown error'}")
+            raise RuntimeError(f"AI inference failed: {gen_result.error_message or 'Unknown error'}")
 
         # Parse JSON
         is_valid, parsed_data, parse_error = parse_llm_json(gen_result.raw_text)
@@ -94,6 +124,6 @@ class ProductionClassifier:
             confidence=round(confidence, 4),
             normalizedDescription=reasoning.strip(),
             attributes={},
-            model=self.model_name,
+            model=gen_result.model or self.model_name,
             promptVersion=PROMPT_VERSION
         )

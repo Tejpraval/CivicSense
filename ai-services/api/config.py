@@ -14,6 +14,16 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 AI_SERVICE_PORT = int(os.getenv("AI_SERVICE_PORT", "8000"))
 AI_SERVICE_TOKEN = os.getenv("AI_SERVICE_TOKEN", "")
 
+# Inference Provider Configuration ('gemini', 'ollama', or 'auto')
+AI_PROVIDER = os.getenv("AI_PROVIDER", "auto").lower().strip()
+
+# Google Gemini API Configuration (Official REST API over HTTPS)
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite").strip()
+GEMINI_VISION_MODEL = os.getenv("GEMINI_VISION_MODEL", GEMINI_MODEL).strip()
+GEMINI_TIMEOUT_SECONDS = int(os.getenv("GEMINI_TIMEOUT_SECONDS", "30"))
+GEMINI_BASE_URL = os.getenv("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
+
 # Canonical 6 production categories (matching backend validation & frontend constants)
 CANONICAL_CATEGORIES = [
     "roads",
