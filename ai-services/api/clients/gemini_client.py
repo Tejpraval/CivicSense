@@ -86,6 +86,54 @@ def extract_gemini_error_details(response: requests.Response) -> Tuple[Optional[
     return err_code, err_status, sanitized_msg
 
 
+def classify_connection_error(exc: Exception) -> Tuple[str, str]:
+    """
+    Classifies a requests.exceptions.ConnectionError into a safe diagnostic category
+    and extracts the underlying exception class name without exposing raw messages,
+    hostnames with embedded credentials, or payload data.
+
+    Diagnostic categories:
+    - connection_refused
+    - dns_resolution_failure
+    - tls_failure
+    - proxy_error
+    - other_connection_failure
+
+    Returns: (diagnostic_category, underlying_exception_class)
+    """
+    if not isinstance(exc, Exception):
+        return "other_connection_failure", "Unknown"
+
+    # Traverse to find the innermost or most specific underlying exception
+    underlying: Exception = exc
+    if exc.args and isinstance(exc.args[0], Exception):
+        underlying = exc.args[0]
+        if hasattr(underlying, "reason") and isinstance(getattr(underlying, "reason"), Exception):
+            underlying = getattr(underlying, "reason")
+    elif getattr(exc, "__cause__", None) and isinstance(exc.__cause__, Exception):
+        underlying = exc.__cause__
+    elif getattr(exc, "__context__", None) and isinstance(exc.__context__, Exception):
+        underlying = exc.__context__
+
+    underlying_class = type(underlying).__name__
+    underlying_class = re.sub(r"[^A-Za-z0-9_]", "", underlying_class)[:50] or "ConnectionError"
+
+    exc_str = f"{type(exc).__name__} {type(underlying).__name__} {str(exc)} {str(underlying)}".lower()
+
+    if any(k in exc_str for k in ("refused", "111", "10061", "connectionrefused", "newconnectionerror")):
+        category = "connection_refused"
+    elif any(k in exc_str for k in ("nameresolution", "gaierror", "getaddrinfo", "not known", "nodename", "dns")):
+        category = "dns_resolution_failure"
+    elif any(k in exc_str for k in ("ssl", "tls", "certificate", "handshake", "cert")):
+        category = "tls_failure"
+    elif "proxy" in exc_str:
+        category = "proxy_error"
+    else:
+        category = "other_connection_failure"
+
+    return category, underlying_class
+
+
 def detect_image_mime_type(b64_str: str) -> str:
     """
     Detects image MIME type from Base64 image data without loading image libraries.
@@ -346,17 +394,20 @@ class ProductionGeminiClient:
             )
         except requests.exceptions.ConnectionError as e:
             duration_ms = (time.perf_counter() - start_time) * 1000
+            diag_category, underlying_type = classify_connection_error(e)
             logger.warning(
-                "Gemini generateContent connection error: model=%s exception_class=%s latency_ms=%.1f",
+                "Gemini generateContent connection error: model=%s exception_class=%s underlying_class=%s category=%s latency_ms=%.1f",
                 effective_model,
                 type(e).__name__,
+                underlying_type,
+                diag_category,
                 duration_ms,
             )
             return GenerationResult(
                 success=False,
                 model=effective_model,
                 latency_ms=round(duration_ms, 2),
-                error_message="Could not connect to Gemini API endpoint",
+                error_message=f"Could not connect to Gemini API endpoint ({diag_category})",
             )
         except Exception as e:
             duration_ms = (time.perf_counter() - start_time) * 1000

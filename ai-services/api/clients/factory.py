@@ -64,11 +64,14 @@ def get_inference_client(
     if provider == "gemini":
         default_model = GEMINI_VISION_MODEL if client_type == "vision" else GEMINI_MODEL
         model = model_name or default_model
+        gemini_base_url = os.getenv("GEMINI_BASE_URL", GEMINI_BASE_URL).rstrip("/")
+        if base_url and base_url.strip() and base_url.strip().rstrip("/") != OLLAMA_BASE_URL.strip().rstrip("/"):
+            gemini_base_url = base_url.strip().rstrip("/")
         return ProductionGeminiClient(
             api_key=os.getenv("GEMINI_API_KEY", GEMINI_API_KEY),
             model=model,
             timeout=timeout or GEMINI_TIMEOUT_SECONDS,
-            base_url=base_url or GEMINI_BASE_URL,
+            base_url=gemini_base_url,
         )
 
     # Provider is Ollama

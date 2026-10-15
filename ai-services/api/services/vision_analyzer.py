@@ -103,7 +103,7 @@ class ProductionVisionAnalyzer:
 
     def __init__(
         self,
-        base_url: str = OLLAMA_BASE_URL,
+        base_url: Optional[str] = None,
         model_name: Optional[str] = None,
         timeout: int = VISION_TIMEOUT_SECONDS,
         custom_client: Optional[Any] = None,

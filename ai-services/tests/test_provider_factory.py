@@ -27,6 +27,10 @@ from api.main import app
 from api.clients.factory import resolve_active_provider, get_inference_client
 from api.clients.gemini_client import ProductionGeminiClient
 from api.clients.ollama_client import ProductionOllamaClient, GenerationResult
+from api.config import GEMINI_BASE_URL, OLLAMA_BASE_URL
+from api.services.vision_analyzer import ProductionVisionAnalyzer
+from api.civicfix.client import CivicFixLLMClient
+from api.services.classifier import ProductionClassifier
 
 client = TestClient(app)
 
@@ -312,4 +316,143 @@ def test_gemini_malformed_json_handling():
         assert "AI Output Validation Error" in data["detail"]
         assert "Invalid AI output JSON" in data["detail"]
         assert secret_key not in response.text
+
+
+def test_gemini_base_url_propagation_vision_and_civicfix():
+    """
+    Regression Test: Proves VisionAnalyzer, CivicFixLLMClient, and Classifier receive
+    GEMINI_BASE_URL (and not localhost:11434) when AI_PROVIDER=gemini.
+    """
+    with patch.dict(os.environ, {"AI_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"}):
+        # 1. Vision Analyzer
+        vision_analyzer = ProductionVisionAnalyzer()
+        assert isinstance(vision_analyzer.client, ProductionGeminiClient)
+        assert vision_analyzer.client.base_url == GEMINI_BASE_URL
+        assert "11434" not in vision_analyzer.client.base_url
+
+        # 2. CivicFix LLM Client
+        civicfix_client = CivicFixLLMClient()
+        assert isinstance(civicfix_client.client, ProductionGeminiClient)
+        assert civicfix_client.client.base_url == GEMINI_BASE_URL
+        assert "11434" not in civicfix_client.client.base_url
+
+        # 3. Classifier
+        classifier = ProductionClassifier()
+        assert isinstance(classifier.client, ProductionGeminiClient)
+        assert classifier.client.base_url == GEMINI_BASE_URL
+        assert "11434" not in classifier.client.base_url
+
+        # 4. Direct factory calls
+        assert get_inference_client(client_type="vision").base_url == GEMINI_BASE_URL
+        assert get_inference_client(client_type="civicfix").base_url == GEMINI_BASE_URL
+        assert get_inference_client(client_type="text").base_url == GEMINI_BASE_URL
+
+
+def test_ollama_base_url_preserved_vision_and_civicfix():
+    """
+    Regression Test: Proves VisionAnalyzer, CivicFixLLMClient, and Classifier receive
+    OLLAMA_BASE_URL when AI_PROVIDER=ollama.
+    """
+    with patch.dict(os.environ, {"AI_PROVIDER": "ollama"}):
+        # 1. Vision Analyzer
+        vision_analyzer = ProductionVisionAnalyzer()
+        assert isinstance(vision_analyzer.client, ProductionOllamaClient)
+        assert vision_analyzer.client.base_url == OLLAMA_BASE_URL
+        assert vision_analyzer.client.base_url == "http://localhost:11434"
+
+        # 2. CivicFix LLM Client
+        civicfix_client = CivicFixLLMClient()
+        assert isinstance(civicfix_client.client, ProductionOllamaClient)
+        assert civicfix_client.client.base_url == OLLAMA_BASE_URL
+        assert civicfix_client.client.base_url == "http://localhost:11434"
+
+        # 3. Classifier
+        classifier = ProductionClassifier()
+        assert isinstance(classifier.client, ProductionOllamaClient)
+        assert classifier.client.base_url == OLLAMA_BASE_URL
+        assert classifier.client.base_url == "http://localhost:11434"
+
+        # 4. Direct factory calls
+        assert get_inference_client(client_type="vision").base_url == OLLAMA_BASE_URL
+        assert get_inference_client(client_type="civicfix").base_url == OLLAMA_BASE_URL
+        assert get_inference_client(client_type="text").base_url == OLLAMA_BASE_URL
+
+
+def test_legacy_ollama_base_url_passed_to_gemini_does_not_poison_gemini():
+    """
+    Regression Test: Proves that if an explicit default Ollama base URL (e.g. http://localhost:11434)
+    is passed into factory or services while AI_PROVIDER=gemini, it is safely ignored and Gemini
+    still uses GEMINI_BASE_URL.
+    """
+    with patch.dict(os.environ, {"AI_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"}):
+        # Explicit OLLAMA_BASE_URL passed to factory
+        client_vision = get_inference_client(client_type="vision", base_url="http://localhost:11434")
+        assert client_vision.base_url == GEMINI_BASE_URL
+
+        client_civicfix = get_inference_client(client_type="civicfix", base_url=OLLAMA_BASE_URL)
+        assert client_civicfix.base_url == GEMINI_BASE_URL
+
+        client_slash = get_inference_client(client_type="text", base_url="http://localhost:11434/")
+        assert client_slash.base_url == GEMINI_BASE_URL
+
+        # Explicit OLLAMA_BASE_URL passed to services
+        vision_analyzer = ProductionVisionAnalyzer(base_url="http://localhost:11434")
+        assert vision_analyzer.client.base_url == GEMINI_BASE_URL
+
+        civicfix_client = CivicFixLLMClient(base_url=OLLAMA_BASE_URL)
+        assert civicfix_client.client.base_url == GEMINI_BASE_URL
+
+
+def test_custom_explicit_base_url_propagation():
+    """
+    Regression Test: Proves that explicitly configured custom proxy URLs are honored
+    for both Gemini and Ollama.
+    """
+    # 1. Custom Gemini URL
+    custom_gemini_url = "https://custom-gemini-proxy.internal/v1beta"
+    with patch.dict(os.environ, {"AI_PROVIDER": "gemini", "GEMINI_API_KEY": "test-key"}):
+        client_gemini = get_inference_client(client_type="vision", base_url=custom_gemini_url)
+        assert client_gemini.base_url == custom_gemini_url
+
+        vision_custom = ProductionVisionAnalyzer(base_url=custom_gemini_url)
+        assert vision_custom.client.base_url == custom_gemini_url
+
+    # 2. Custom Ollama URL
+    custom_ollama_url = "http://remote-ollama-host:11434"
+    with patch.dict(os.environ, {"AI_PROVIDER": "ollama"}):
+        client_ollama = get_inference_client(client_type="vision", base_url=custom_ollama_url)
+        assert client_ollama.base_url == custom_ollama_url
+
+        vision_custom_ollama = ProductionVisionAnalyzer(base_url=custom_ollama_url)
+        assert vision_custom_ollama.client.base_url == custom_ollama_url
+
+        civicfix_custom_ollama = CivicFixLLMClient(base_url=custom_ollama_url)
+        assert civicfix_custom_ollama.client.base_url == custom_ollama_url
+
+
+def test_auto_provider_base_url_resolution():
+    """
+    Regression Test: Proves auto provider mode selects the correct base URL
+    depending on GEMINI_API_KEY presence.
+    """
+    # Auto with key -> Gemini
+    with patch.dict(os.environ, {"AI_PROVIDER": "auto", "GEMINI_API_KEY": "auto-gemini-key"}):
+        analyzer = ProductionVisionAnalyzer()
+        assert isinstance(analyzer.client, ProductionGeminiClient)
+        assert analyzer.client.base_url == GEMINI_BASE_URL
+
+        civicfix = CivicFixLLMClient()
+        assert isinstance(civicfix.client, ProductionGeminiClient)
+        assert civicfix.client.base_url == GEMINI_BASE_URL
+
+    # Auto without key -> Ollama
+    with patch.dict(os.environ, {"AI_PROVIDER": "auto", "GEMINI_API_KEY": ""}):
+        analyzer = ProductionVisionAnalyzer()
+        assert isinstance(analyzer.client, ProductionOllamaClient)
+        assert analyzer.client.base_url == OLLAMA_BASE_URL
+
+        civicfix = CivicFixLLMClient()
+        assert isinstance(civicfix.client, ProductionOllamaClient)
+        assert civicfix.client.base_url == OLLAMA_BASE_URL
+
 
