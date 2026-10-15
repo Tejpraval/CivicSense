@@ -14,9 +14,6 @@ from typing import List, Dict, Any, Tuple, Optional
 from collections import OrderedDict
 import numpy as np
 
-from sentence_transformers import SentenceTransformer
-from sklearn.metrics.pairwise import cosine_similarity
-
 from api.similarity.config import (
     SIMILARITY_EMBEDDING_MODEL,
     SIMILARITY_EMBEDDING_CACHE_SIZE,
@@ -76,11 +73,12 @@ class SimilarityEngine:
                     cls._instance = cls()
         return cls._instance
 
-    def _get_model(self) -> SentenceTransformer:
+    def _get_model(self) -> Any:
         """Lazy loads SentenceTransformer once per process."""
         if self._model is None:
             with self._lock:
                 if self._model is None:
+                    from sentence_transformers import SentenceTransformer
                     self._model = SentenceTransformer(self.model_name)
         return self._model
 
@@ -116,6 +114,7 @@ class SimilarityEngine:
         emb_a = self.encode_text(text_a)
         emb_b = self.encode_text(text_b)
 
+        from sklearn.metrics.pairwise import cosine_similarity
         sim = float(cosine_similarity([emb_a], [emb_b])[0][0])
         return max(0.0, min(1.0, round(sim, 4)))
 

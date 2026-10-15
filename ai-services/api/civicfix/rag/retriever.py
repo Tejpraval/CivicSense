@@ -5,9 +5,9 @@ Loads official municipal workflow documents strictly from ai-services/knowledge/
 and uses all-MiniLM-L6-v2 embeddings with cosine similarity to retrieve relevant workflow context.
 """
 
+import threading
 from pathlib import Path
 from typing import List, Optional, Any
-from sklearn.metrics.pairwise import cosine_similarity
 from api.civicfix.schemas.models import RetrievedDocument
 
 # Resolve ai-services/knowledge/workflows dynamically
@@ -23,6 +23,7 @@ class WorkflowRetriever:
     _cached_documents = None
     _cached_filenames = None
     _cached_dir = None
+    _lock = threading.Lock()
 
     def __init__(self, workflow_dir: Optional[Path] = None, model_instance: Optional[Any] = None):
         self.workflow_dir = Path(workflow_dir) if workflow_dir else DEFAULT_WORKFLOW_DIR
@@ -53,8 +54,10 @@ class WorkflowRetriever:
             return self._custom_model
 
         if WorkflowRetriever._cached_model is None:
-            from sentence_transformers import SentenceTransformer
-            WorkflowRetriever._cached_model = SentenceTransformer(MODEL_NAME)
+            with WorkflowRetriever._lock:
+                if WorkflowRetriever._cached_model is None:
+                    from sentence_transformers import SentenceTransformer
+                    WorkflowRetriever._cached_model = SentenceTransformer(MODEL_NAME)
         return WorkflowRetriever._cached_model
 
     def _get_document_embeddings(self, model):
@@ -66,11 +69,19 @@ class WorkflowRetriever:
         ):
             return WorkflowRetriever._cached_embeddings
 
-        embeddings = model.encode(self.documents, normalize_embeddings=True)
-        WorkflowRetriever._cached_embeddings = embeddings
-        WorkflowRetriever._cached_filenames = self.filenames
-        WorkflowRetriever._cached_dir = str(self.workflow_dir)
-        return embeddings
+        with WorkflowRetriever._lock:
+            if (
+                WorkflowRetriever._cached_embeddings is not None
+                and WorkflowRetriever._cached_dir == str(self.workflow_dir)
+                and WorkflowRetriever._cached_filenames == self.filenames
+            ):
+                return WorkflowRetriever._cached_embeddings
+
+            embeddings = model.encode(self.documents, normalize_embeddings=True)
+            WorkflowRetriever._cached_embeddings = embeddings
+            WorkflowRetriever._cached_filenames = self.filenames
+            WorkflowRetriever._cached_dir = str(self.workflow_dir)
+            return embeddings
 
     def retrieve(self, query: str, top_k: int = 1) -> List[RetrievedDocument]:
         """
@@ -84,6 +95,7 @@ class WorkflowRetriever:
         doc_embeddings = self._get_document_embeddings(model)
 
         query_embedding = model.encode([query], normalize_embeddings=True)
+        from sklearn.metrics.pairwise import cosine_similarity
         similarities = cosine_similarity(query_embedding, doc_embeddings)[0]
 
         ranked_indices = similarities.argsort()[::-1]

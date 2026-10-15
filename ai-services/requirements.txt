@@ -1,5 +1,6 @@
 # CivicSense AI Services Dependencies
 # Used for local model evaluation against Ollama API & FastAPI production inference service
+--extra-index-url https://download.pytorch.org/whl/cpu
 requests>=2.28.0
 fastapi>=0.100.0
 uvicorn>=0.22.0

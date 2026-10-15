@@ -19,12 +19,17 @@ from api.similarity.engine import SimilarityEngine
 
 router = APIRouter(prefix="/api/v1/similarity", tags=["Similarity & Incident Intelligence"])
 
-# Shared singleton similarity engine instance
-similarity_engine = SimilarityEngine.get_instance()
-
-
+# Lazy singleton getter for FastAPI dependency injection
 def get_engine() -> SimilarityEngine:
-    return similarity_engine
+    """Returns the singleton SimilarityEngine instance, initializing lazily on first request."""
+    return SimilarityEngine.get_instance()
+
+
+def __getattr__(name: str):
+    """Preserves backwards-compatibility for any caller referencing similarity_engine."""
+    if name == "similarity_engine":
+        return SimilarityEngine.get_instance()
+    raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
 
 
 @router.post(
