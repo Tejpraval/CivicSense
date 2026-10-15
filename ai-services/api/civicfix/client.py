@@ -22,7 +22,7 @@ class CivicFixLLMClient:
 
     def __init__(
         self,
-        base_url: str = OLLAMA_BASE_URL,
+        base_url: Optional[str] = None,
         model_name: Optional[str] = None,
         timeout: int = CIVICFIX_OLLAMA_CALL_TIMEOUT,
         custom_client: Optional[Any] = None,

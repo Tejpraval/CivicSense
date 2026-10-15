@@ -30,6 +30,7 @@ from api.clients.gemini_client import (
     detect_image_mime_type,
     sanitize_gemini_error_message,
     extract_gemini_error_details,
+    classify_connection_error,
 )
 from api.clients.ollama_client import GenerationResult
 import requests
@@ -486,4 +487,70 @@ def test_civicfix_router_logging_503(caplog):
         assert "CivicFix service unavailable (503): CivicFix LLM inference failed" in caplog.text
         # Verify the sensitive citizen complaint text is NOT logged in the router error message
         assert sensitive_complaint not in caplog.text
+
+
+def test_classify_connection_error_categories():
+    """Verifies that connection errors are classified accurately into diagnostic categories."""
+    # 1. Connection Refused
+    exc_refused = requests.exceptions.ConnectionError("Failed to establish a new connection: [Errno 111] Connection refused")
+    cat, cls_name = classify_connection_error(exc_refused)
+    assert cat == "connection_refused"
+    assert cls_name == "ConnectionError"
+
+    # 2. DNS Resolution Failure
+    exc_dns = requests.exceptions.ConnectionError("Failed to resolve 'generativelanguage.googleapis.com' [Errno -2] Name or service not known")
+    cat_dns, cls_dns = classify_connection_error(exc_dns)
+    assert cat_dns == "dns_resolution_failure"
+    assert cls_dns == "ConnectionError"
+
+    # 3. TLS / SSL Failure
+    exc_ssl = requests.exceptions.SSLError("SSL: CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate")
+    cat_ssl, cls_ssl = classify_connection_error(exc_ssl)
+    assert cat_ssl == "tls_failure"
+    assert cls_ssl == "SSLError"
+
+    # 4. Proxy Error
+    exc_proxy = requests.exceptions.ProxyError("Cannot connect to proxy 10.0.0.1:8080")
+    cat_proxy, cls_proxy = classify_connection_error(exc_proxy)
+    assert cat_proxy == "proxy_error"
+    assert cls_proxy == "ProxyError"
+
+    # 5. Other Connection Failure
+    exc_other = requests.exceptions.ConnectionError("Connection reset by peer unexpectedly")
+    cat_other, cls_other = classify_connection_error(exc_other)
+    assert cat_other == "other_connection_failure"
+    assert cls_other == "ConnectionError"
+
+    # 6. Fallback non-exception
+    cat_null, cls_null = classify_connection_error(None)
+    assert cat_null == "other_connection_failure"
+    assert cls_null == "Unknown"
+
+
+@patch("requests.post")
+def test_gemini_client_connection_error_diagnostic_logging(mock_post, caplog):
+    """Verifies that ConnectionError logs the classified category without leaking secrets or data."""
+    mock_post.side_effect = requests.exceptions.ConnectionError("Failed to establish a new connection: [Errno 111] Connection refused")
+
+    secret_key = "super-secret-key-12345"
+    sensitive_prompt = "Citizen private complaint at secret coordinates"
+    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite")
+
+    with caplog.at_level(logging.WARNING):
+        result = client.generate(prompt=sensitive_prompt)
+
+    assert result.success is False
+    assert "Could not connect to Gemini API endpoint (connection_refused)" in result.error_message
+
+    # Verify log output captures category and underlying class
+    assert "Gemini generateContent connection error" in caplog.text
+    assert "category=connection_refused" in caplog.text
+    assert "underlying_class=ConnectionError" in caplog.text
+    assert "model=gemini-3.1-flash-lite" in caplog.text
+
+    # Verify zero secrets or prompt text logged
+    assert secret_key not in caplog.text
+    assert sensitive_prompt not in caplog.text
+    assert "secret coordinates" not in caplog.text
+
 
