@@ -10,8 +10,10 @@ Independent from heavy external SDKs; operates via requests over HTTPS.
 
 import time
 import base64
+import logging
+import re
 import requests
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, Optional, List, Tuple
 from api.clients.ollama_client import GenerationResult
 from api.config import (
     GEMINI_API_KEY,
@@ -19,6 +21,69 @@ from api.config import (
     GEMINI_TIMEOUT_SECONDS,
     GEMINI_BASE_URL,
 )
+
+logger = logging.getLogger(__name__)
+
+
+def sanitize_gemini_error_message(raw_msg: str) -> str:
+    """
+    Sanitizes raw error message from Google Gemini API response:
+    - Normalizes whitespace and newlines
+    - Redacts potential API keys or authorization tokens
+    - Redacts Base64 image payloads if echoed
+    - Caps output length to 200 characters
+    """
+    if not raw_msg or not isinstance(raw_msg, str):
+        return "Unknown error"
+
+    clean = re.sub(r"[\r\n\t]+", " ", raw_msg).strip()
+
+    # Redact Google API keys (AIza...)
+    clean = re.sub(r"AIza[0-9A-Za-z\-_]{35}", "[REDACTED_API_KEY]", clean)
+    # Redact general auth/key patterns
+    clean = re.sub(r"(?i)(?:key|token|secret|password|bearer)[=:\s]+[A-Za-z0-9_\-\.]+", "[REDACTED]", clean)
+    # Redact large base64 chunks if accidentally echoed
+    clean = re.sub(r"[A-Za-z0-9+/=]{40,}", "[REDACTED_PAYLOAD]", clean)
+
+    clean = clean.strip()
+    if len(clean) > 200:
+        clean = clean[:197] + "..."
+    return clean or "Unknown error"
+
+
+def extract_gemini_error_details(response: requests.Response) -> Tuple[Optional[int], Optional[str], str]:
+    """
+    Extracts allowlisted error fields from Google Gemini REST error response:
+    - error.code (int)
+    - error.status (str: safe alphanumeric/underscore)
+    - error.message (sanitized string capped at 200 chars)
+    """
+    err_code: Optional[int] = None
+    err_status: Optional[str] = None
+    raw_msg = ""
+
+    content_type = response.headers.get("content-type", "")
+    if "application/json" in content_type:
+        try:
+            data = response.json()
+            if isinstance(data, dict):
+                error_obj = data.get("error")
+                if isinstance(error_obj, dict):
+                    raw_code = error_obj.get("code")
+                    if isinstance(raw_code, int):
+                        err_code = raw_code
+                    raw_status = error_obj.get("status")
+                    if isinstance(raw_status, str):
+                        err_status = re.sub(r"[^A-Za-z0-9_]", "", raw_status)[:50]
+                    raw_msg = str(error_obj.get("message", ""))
+        except Exception:
+            pass
+
+    if not raw_msg:
+        raw_msg = response.text[:200] if response.text else "N/A"
+
+    sanitized_msg = sanitize_gemini_error_message(raw_msg)
+    return err_code, err_status, sanitized_msg
 
 
 def detect_image_mime_type(b64_str: str) -> str:
@@ -173,6 +238,11 @@ class ProductionGeminiClient:
                 data = response.json()
                 candidates = data.get("candidates", [])
                 if not candidates:
+                    logger.warning(
+                        "Gemini generateContent returned 0 candidates: model=%s latency_ms=%.1f (possible safety filter block)",
+                        effective_model,
+                        duration_ms,
+                    )
                     return GenerationResult(
                         success=False,
                         model=effective_model,
@@ -185,6 +255,13 @@ class ProductionGeminiClient:
                 content_parts = content.get("parts", [])
                 if not content_parts:
                     finish_reason = candidate.get("finishReason", "UNKNOWN")
+                    safe_reason = re.sub(r"[^A-Za-z0-9_]", "", str(finish_reason))[:50]
+                    logger.warning(
+                        "Gemini generateContent response has no text parts: model=%s latency_ms=%.1f finishReason=%s",
+                        effective_model,
+                        duration_ms,
+                        safe_reason,
+                    )
                     return GenerationResult(
                         success=False,
                         model=effective_model,
@@ -207,12 +284,25 @@ class ProductionGeminiClient:
                     latency_ms=round(duration_ms, 2),
                 )
 
-            elif response.status_code == 429:
+            # Handle non-200 responses with sanitized structured logging
+            err_code, err_status, sanitized_msg = extract_gemini_error_details(response)
+            logger.warning(
+                "Gemini generateContent HTTP error: model=%s http_status=%d latency_ms=%.1f err_code=%s err_status=%s message=%s",
+                effective_model,
+                response.status_code,
+                duration_ms,
+                err_code if err_code is not None else "none",
+                err_status or "none",
+                sanitized_msg,
+            )
+
+            status_suffix = f" [{err_status}]" if err_status else ""
+            if response.status_code == 429:
                 return GenerationResult(
                     success=False,
                     model=effective_model,
                     latency_ms=round(duration_ms, 2),
-                    error_message="Gemini API rate limit exceeded (HTTP 429). Free Tier quota may be temporarily exhausted.",
+                    error_message=f"Gemini API rate limit exceeded (HTTP 429). Free Tier quota may be temporarily exhausted.{status_suffix} Details: {sanitized_msg}",
                 )
 
             elif response.status_code in (401, 403):
@@ -220,17 +310,15 @@ class ProductionGeminiClient:
                     success=False,
                     model=effective_model,
                     latency_ms=round(duration_ms, 2),
-                    error_message=f"Gemini API authentication failed (HTTP {response.status_code}). Verify GEMINI_API_KEY.",
+                    error_message=f"Gemini API authentication failed (HTTP {response.status_code}). Verify GEMINI_API_KEY. Details: {sanitized_msg}",
                 )
 
             elif response.status_code == 400:
-                err_data = response.json().get("error", {}) if response.headers.get("content-type", "").startswith("application/json") else {}
-                err_msg = err_data.get("message", response.text[:200])
                 return GenerationResult(
                     success=False,
                     model=effective_model,
                     latency_ms=round(duration_ms, 2),
-                    error_message=f"Gemini API bad request (HTTP 400): {err_msg}",
+                    error_message=f"Gemini API bad request (HTTP 400): {sanitized_msg}",
                 )
 
             else:
@@ -238,19 +326,32 @@ class ProductionGeminiClient:
                     success=False,
                     model=effective_model,
                     latency_ms=round(duration_ms, 2),
-                    error_message=f"Gemini API error (HTTP {response.status_code})",
+                    error_message=f"Gemini API error (HTTP {response.status_code}): {sanitized_msg}",
                 )
 
-        except requests.exceptions.Timeout:
+        except requests.exceptions.Timeout as e:
             duration_ms = (time.perf_counter() - start_time) * 1000
+            logger.warning(
+                "Gemini generateContent network timeout: model=%s exception_class=%s latency_ms=%.1f configured_timeout_s=%d",
+                effective_model,
+                type(e).__name__,
+                duration_ms,
+                self.timeout,
+            )
             return GenerationResult(
                 success=False,
                 model=effective_model,
                 latency_ms=round(duration_ms, 2),
                 error_message=f"Gemini inference timed out after {self.timeout}s",
             )
-        except requests.exceptions.ConnectionError:
+        except requests.exceptions.ConnectionError as e:
             duration_ms = (time.perf_counter() - start_time) * 1000
+            logger.warning(
+                "Gemini generateContent connection error: model=%s exception_class=%s latency_ms=%.1f",
+                effective_model,
+                type(e).__name__,
+                duration_ms,
+            )
             return GenerationResult(
                 success=False,
                 model=effective_model,
@@ -259,6 +360,12 @@ class ProductionGeminiClient:
             )
         except Exception as e:
             duration_ms = (time.perf_counter() - start_time) * 1000
+            logger.error(
+                "Gemini generateContent unexpected error: model=%s exception_class=%s latency_ms=%.1f",
+                effective_model,
+                type(e).__name__,
+                duration_ms,
+            )
             return GenerationResult(
                 success=False,
                 model=effective_model,

@@ -22,7 +22,15 @@ AI_SERVICES_DIR = Path(__file__).resolve().parent.parent
 if str(AI_SERVICES_DIR) not in sys.path:
     sys.path.insert(0, str(AI_SERVICES_DIR))
 
-from api.clients.gemini_client import ProductionGeminiClient, detect_image_mime_type
+import logging
+from fastapi.testclient import TestClient
+from api.main import app
+from api.clients.gemini_client import (
+    ProductionGeminiClient,
+    detect_image_mime_type,
+    sanitize_gemini_error_message,
+    extract_gemini_error_details,
+)
 from api.clients.ollama_client import GenerationResult
 import requests
 
@@ -247,3 +255,235 @@ def test_gemini_client_empty_candidates(mock_post):
 
     assert result.success is False
     assert "returned no candidates" in result.error_message
+
+
+# =====================================================================
+# Diagnostic Logging & Security-Conscious Redaction Tests
+# =====================================================================
+
+def test_sanitize_gemini_error_message():
+    """Verifies that sensitive keys, tokens, and payloads are thoroughly redacted."""
+    # API key redaction
+    msg_with_key = "Request failed for key AIzaSyA1234567890abcdefghijklmnopqrstuv in project"
+    sanitized = sanitize_gemini_error_message(msg_with_key)
+    assert "[REDACTED_API_KEY]" in sanitized
+    assert "AIzaSyA1234567890abcdefghijklmnopqrstuv" not in sanitized
+
+    # Bearer token / secret redaction
+    msg_with_auth = "Error with Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.test and secret=supersecret123"
+    sanitized_auth = sanitize_gemini_error_message(msg_with_auth)
+    assert "supersecret123" not in sanitized_auth
+    assert "[REDACTED]" in sanitized_auth
+
+    # Long base64 chunk redaction
+    long_b64 = "A" * 60
+    msg_with_b64 = f"Payload parse failure near {long_b64}"
+    sanitized_b64 = sanitize_gemini_error_message(msg_with_b64)
+    assert "[REDACTED_PAYLOAD]" in sanitized_b64
+    assert long_b64 not in sanitized_b64
+
+    # Whitespace normalization and length capping (max 200 chars)
+    long_msg = "error\n\t" + ("word " * 60)
+    sanitized_long = sanitize_gemini_error_message(long_msg)
+    assert "\n" not in sanitized_long
+    assert "\t" not in sanitized_long
+    assert len(sanitized_long) <= 200
+    assert sanitized_long.endswith("...")
+
+    # Empty / null fallback
+    assert sanitize_gemini_error_message("") == "Unknown error"
+    assert sanitize_gemini_error_message(None) == "Unknown error"
+
+
+def test_extract_gemini_error_details():
+    """Verifies structured extraction of allowlisted code, status, and message from Google error JSON."""
+    mock_resp = MagicMock()
+    mock_resp.headers = {"content-type": "application/json"}
+    mock_resp.json.return_value = {
+        "error": {
+            "code": 400,
+            "status": "INVALID_ARGUMENT",
+            "message": "Invalid value at 'generation_config.temperature': 2.5",
+        }
+    }
+    code, status, msg = extract_gemini_error_details(mock_resp)
+    assert code == 400
+    assert status == "INVALID_ARGUMENT"
+    assert "Invalid value at" in msg
+
+    # Non-JSON / plain text fallback
+    mock_resp_text = MagicMock()
+    mock_resp_text.headers = {"content-type": "text/plain"}
+    mock_resp_text.text = "Bad Gateway upstream"
+    code_t, status_t, msg_t = extract_gemini_error_details(mock_resp_text)
+    assert code_t is None
+    assert status_t is None
+    assert msg_t == "Bad Gateway upstream"
+
+
+@patch("requests.post")
+def test_gemini_client_logging_429(mock_post, caplog):
+    """Verifies that HTTP 429 quota exhaustion logs structured fields without secrets or prompt data."""
+    mock_resp = MagicMock()
+    mock_resp.status_code = 429
+    mock_resp.headers = {"content-type": "application/json"}
+    mock_resp.json.return_value = {
+        "error": {
+            "code": 429,
+            "status": "RESOURCE_EXHAUSTED",
+            "message": "Resource has been exhausted (e.g. check quota).",
+        }
+    }
+    mock_post.return_value = mock_resp
+
+    secret_key = "my-gemini-secret-token"
+    sensitive_prompt = "Citizen complaint: secret road breakdown at private coordinates"
+    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite")
+
+    with caplog.at_level(logging.WARNING):
+        result = client.generate(prompt=sensitive_prompt)
+
+    assert result.success is False
+    assert "rate limit exceeded" in result.error_message
+    assert "RESOURCE_EXHAUSTED" in result.error_message
+
+    # Verify log output contains safe structured diagnostics
+    assert "Gemini generateContent HTTP error" in caplog.text
+    assert "http_status=429" in caplog.text
+    assert "err_status=RESOURCE_EXHAUSTED" in caplog.text
+    assert "Resource has been exhausted" in caplog.text
+
+    # Verify secrets and sensitive complaint prompt are NEVER logged
+    assert secret_key not in caplog.text
+    assert sensitive_prompt not in caplog.text
+    assert "private coordinates" not in caplog.text
+
+
+@patch("requests.post")
+def test_gemini_client_logging_400_with_redaction(mock_post, caplog):
+    """Verifies HTTP 400 error logging and automatic redaction of reflected secrets in Google messages."""
+    leaked_api_key = "AIzaSyB1234567890abcdefghijklmnopqrstuv"
+    mock_resp = MagicMock()
+    mock_resp.status_code = 400
+    mock_resp.headers = {"content-type": "application/json"}
+    mock_resp.json.return_value = {
+        "error": {
+            "code": 400,
+            "status": "INVALID_ARGUMENT",
+            "message": f"Invalid API parameter associated with key {leaked_api_key} for model",
+        }
+    }
+    mock_post.return_value = mock_resp
+
+    client = ProductionGeminiClient(api_key="actual-api-key", model="gemini-3.1-flash-lite")
+    with caplog.at_level(logging.WARNING):
+        result = client.generate(prompt="Analyze this")
+
+    assert result.success is False
+    assert "Gemini API bad request (HTTP 400)" in result.error_message
+
+    # Verify log captures the event
+    assert "Gemini generateContent HTTP error" in caplog.text
+    assert "http_status=400" in caplog.text
+    assert "err_status=INVALID_ARGUMENT" in caplog.text
+
+    # Verify redaction: [REDACTED_API_KEY] appears, the raw key does not
+    assert "[REDACTED_API_KEY]" in caplog.text
+    assert leaked_api_key not in caplog.text
+
+
+@patch("requests.post", side_effect=requests.exceptions.Timeout("Read timeout after 30s"))
+def test_gemini_client_logging_timeout(mock_post, caplog):
+    """Verifies network timeout logs exception class and model without sensitive request payloads."""
+    secret_key = "top-secret-api-key"
+    sensitive_prompt = "Citizen private grievance details: confidential location"
+    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite", timeout=30)
+
+    with caplog.at_level(logging.WARNING):
+        result = client.generate(prompt=sensitive_prompt)
+
+    assert result.success is False
+    assert "timed out after 30s" in result.error_message
+
+    # Verify log captures timeout specifics
+    assert "Gemini generateContent network timeout" in caplog.text
+    assert "model=gemini-3.1-flash-lite" in caplog.text
+    assert "exception_class=Timeout" in caplog.text
+    assert "configured_timeout_s=30" in caplog.text
+
+    # Verify zero secret or prompt leakage
+    assert secret_key not in caplog.text
+    assert sensitive_prompt not in caplog.text
+    assert "confidential location" not in caplog.text
+
+
+@patch("requests.post", side_effect=requests.exceptions.ConnectionError("DNS resolution failed"))
+def test_gemini_client_logging_connection_error(mock_post, caplog):
+    """Verifies connection error logs exception class and model without sensitive headers or data."""
+    secret_key = "secret-gemini-key"
+    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite")
+
+    with caplog.at_level(logging.WARNING):
+        result = client.generate(prompt="Some prompt")
+
+    assert result.success is False
+    assert "Could not connect to Gemini API endpoint" in result.error_message
+
+    # Verify log captures connection error
+    assert "Gemini generateContent connection error" in caplog.text
+    assert "model=gemini-3.1-flash-lite" in caplog.text
+    assert "exception_class=ConnectionError" in caplog.text
+    assert secret_key not in caplog.text
+
+
+def test_vision_router_logging_503(caplog):
+    """Verifies FastAPI vision router logs concise failure reason on 503 without leaking images."""
+    fastapi_client = TestClient(app)
+    mock_b64 = VALID_PNG_BASE64
+
+    with patch(
+        "api.routers.vision.analyzer.analyze",
+        side_effect=RuntimeError("Vision model inference failed: Gemini API bad request (HTTP 400): Invalid argument")
+    ):
+        payload = {
+            "title": "Road damage",
+            "description": "Crater in the road",
+            "category": "roads",
+            "images": [{"data": mock_b64, "mime_type": "image/png"}]
+        }
+        with caplog.at_level(logging.ERROR):
+            response = fastapi_client.post("/api/v1/vision/analyze", json=payload)
+
+        assert response.status_code == 503
+        assert "Vision Service Unavailable" in response.json()["detail"]
+
+        # Verify router logs the concise failure
+        assert "Vision service unavailable (503): Vision model inference failed" in caplog.text
+        # Verify base64 image data is NOT logged
+        assert mock_b64 not in caplog.text
+
+
+def test_civicfix_router_logging_503(caplog):
+    """Verifies FastAPI CivicFix router logs concise failure reason on 503 without leaking complaint text."""
+    fastapi_client = TestClient(app)
+    sensitive_complaint = "Secret citizen report at specific location 123"
+
+    with patch(
+        "api.routers.civicfix.pipeline_instance.analyze_complaint",
+        side_effect=RuntimeError("CivicFix LLM inference failed (model: gemini-3.1-flash-lite): Gemini API rate limit exceeded")
+    ):
+        payload = {
+            "title": sensitive_complaint,
+            "description": "Urgent attention required"
+        }
+        with caplog.at_level(logging.ERROR):
+            response = fastapi_client.post("/api/v1/civicfix/analyze", json=payload)
+
+        assert response.status_code == 503
+        assert "AI Service Error" in response.json()["detail"]
+
+        # Verify router logs the failure reason
+        assert "CivicFix service unavailable (503): CivicFix LLM inference failed" in caplog.text
+        # Verify the sensitive citizen complaint text is NOT logged in the router error message
+        assert sensitive_complaint not in caplog.text
+
