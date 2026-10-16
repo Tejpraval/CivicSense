@@ -4,11 +4,15 @@
  * Rules:
  * 1. Preserves Report.status and citizen-submitted source fields completely unchanged.
  * 2. Step 1 (Submitted): Unlinked reports without incident grouping.
- * 3. Step 2 (Under Review): Linked to an incident with no active assignment or dispatch.
+ * 3. Step 2 (Under Review): Linked to an incident with no active assignment or dispatch,
+ *    or incident resolved without verified repair evidence.
  * 4. Step 3 (Assigned / In Progress): Dispatched work order, active field work, rework required,
- *    or repair completed pending supervisor verification.
- * 5. Step 4 (Resolved): Requires verified repair evidence (Resolution.verificationStatus === 'verified'
- *    or Incident.status === 'resolved'). Distinguishes supervisor verification from citizen closure.
+ *    repair completed pending supervisor verification, or repair verified pending incident resolution.
+ * 5. Step 4 (Resolved): Strict invariant — reaches Resolved ONLY when the incident is resolved
+ *    AND the repair resolution has supervisor verificationStatus === 'verified'. Never uses an OR
+ *    condition. Never shows Resolved if verification evidence or resolution is missing.
+ *    - 'Resolved': Supervisor verified repairs and incident marked resolved; citizen closure open.
+ *    - 'Resolved & Closed': Verified repairs with official closure (via citizen feedback or policy).
  * 6. Step 0 (Rejected): Incident or report marked rejected.
  */
 
@@ -68,9 +72,10 @@ const deriveCitizenLifecycle = (report, incident, activeAssignment, latestResolu
     };
   }
 
-  // Step 4: Resolved (requires verified repair evidence)
-  const isVerified = verificationStatus === 'verified' || incident.status === 'resolved';
-  if (isVerified) {
+  // Step 4: Resolved ONLY when incident is resolved AND repair resolution is verified by supervisor.
+  // Invariant: Do NOT use an OR condition. Never show Resolved if verification evidence is missing.
+  const isResolvedAndVerified = incident.status === 'resolved' && verificationStatus === 'verified';
+  if (isResolvedAndVerified) {
     const isClosed = closureStatus === 'closed';
     return {
       step: 4,
@@ -78,13 +83,30 @@ const deriveCitizenLifecycle = (report, incident, activeAssignment, latestResolu
       label: isClosed ? 'Resolved & Closed' : 'Resolved',
       description: isClosed
         ? 'Resolution verified by supervisor and officially closed'
-        : 'Repairs completed and verified by municipal supervisor',
+        : 'Repairs completed and verified by municipal supervisor; citizen confirmation/closure open',
       badgeVariant: 'success',
       incidentReferenceId: incidentRef,
       assignmentReferenceId: assignmentRef,
       assignedDepartment: department,
       verificationStatus: 'verified',
-      closureStatus: closureStatus || (incident.status === 'resolved' ? 'open' : null)
+      closureStatus: closureStatus || 'open'
+    };
+  }
+
+  // Inconsistent State: Resolution verified by supervisor, but incident is not yet marked resolved
+  // Invariant: Does NOT reach Step 4. Remains at Step 3 until incident resolution is synchronized.
+  if (verificationStatus === 'verified' && incident.status !== 'resolved') {
+    return {
+      step: 3,
+      status: 'in_progress',
+      label: 'Repairs Verified (Pending Incident Resolution)',
+      description: 'Field repairs have been verified by supervisor; municipal incident resolution pending',
+      badgeVariant: 'primary',
+      incidentReferenceId: incidentRef,
+      assignmentReferenceId: assignmentRef,
+      assignedDepartment: department,
+      verificationStatus: 'verified',
+      closureStatus: closureStatus || 'open'
     };
   }
 
@@ -150,6 +172,22 @@ const deriveCitizenLifecycle = (report, incident, activeAssignment, latestResolu
       assignedDepartment: department,
       verificationStatus,
       closureStatus
+    };
+  }
+
+  // Inconsistent State: Incident marked resolved prematurely without active assignment or verified resolution
+  if (incident.status === 'resolved') {
+    return {
+      step: 2,
+      status: 'under_review',
+      label: 'Under Review',
+      description: 'Awaiting verified repair evidence before resolution can be confirmed',
+      badgeVariant: 'info',
+      incidentReferenceId: incidentRef,
+      assignmentReferenceId: null,
+      assignedDepartment: department,
+      verificationStatus: null,
+      closureStatus: null
     };
   }
 

@@ -139,6 +139,13 @@ export default function ReportDetail() {
   const currentStatusMeta = report.citizenLifecycle || getStatusMeta(report.status);
   const currentStep = currentStatusMeta.step ?? 1;
 
+  // Stepper Lifecycle Contract:
+  // Step 1 (Submitted): Recorded in engine.
+  // Step 2 (Under Review): Assessed and grouped into municipal incident.
+  // Step 3 (Assigned / In Progress): Work order dispatched, active repair on-site, or rework.
+  // Step 4 (Resolved): Reached ONLY when incident is resolved AND supervisor verification passes.
+  //   - 'Resolved': Repairs verified by supervisor; incident resolved; citizen confirmation/closure open.
+  //   - 'Resolved & Closed': Verified repairs with official closure via citizen feedback or policy.
   const STEPS = [
     { step: 1, label: 'Submitted', desc: 'Received & Logged' },
     { step: 2, label: 'Under Review', desc: 'Triage & Assessment' },
@@ -150,7 +157,7 @@ export default function ReportDetail() {
     {
       step: 4,
       label: currentStep === 4 && currentStatusMeta.label ? currentStatusMeta.label : 'Resolved',
-      desc: currentStep === 4 && currentStatusMeta.description ? currentStatusMeta.description : 'Verified & Closed'
+      desc: currentStep === 4 && currentStatusMeta.description ? currentStatusMeta.description : 'Supervisor Verified & Resolved'
     }
   ];
 

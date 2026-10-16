@@ -232,6 +232,89 @@ describe('Citizen Lifecycle Projection & Worker Directory API', () => {
       expect(lifecycle.status).toBe('rejected');
       expect(lifecycle.label).toBe('Rejected / Closed');
     });
+
+    describe('Step 4 Invariant & Inconsistent State Regression Tests', () => {
+      it('Case 1: incident resolved but resolution unverified -> MUST NOT reach Step 4', () => {
+        const report = { status: 'submitted', incidentId: new mongoose.Types.ObjectId() };
+        const incident = { referenceId: 'INC-2026-0001', status: 'resolved' };
+        const assignment = { assignmentReferenceId: 'ASN-2026-0001', department: 'Roads', status: 'work_completed' };
+        const resolution = { verificationStatus: 'pending_supervisor', closureStatus: 'open' };
+
+        const lifecycle = deriveCitizenLifecycle(report, incident, assignment, resolution);
+
+        expect(lifecycle.step).toBe(3);
+        expect(lifecycle.status).toBe('in_progress');
+        expect(lifecycle.label).toBe('Work Completed (Pending Verification)');
+        expect(lifecycle.verificationStatus).toBe('pending_supervisor');
+      });
+
+      it('Case 2: resolution verified but incident not resolved -> MUST NOT reach Step 4', () => {
+        const report = { status: 'submitted', incidentId: new mongoose.Types.ObjectId() };
+        const incident = { referenceId: 'INC-2026-0001', status: 'in_progress' };
+        const assignment = { assignmentReferenceId: 'ASN-2026-0001', department: 'Roads', status: 'work_completed' };
+        const resolution = { verificationStatus: 'verified', closureStatus: 'open' };
+
+        const lifecycle = deriveCitizenLifecycle(report, incident, assignment, resolution);
+
+        expect(lifecycle.step).toBe(3);
+        expect(lifecycle.status).toBe('in_progress');
+        expect(lifecycle.label).toBe('Repairs Verified (Pending Incident Resolution)');
+        expect(lifecycle.verificationStatus).toBe('verified');
+      });
+
+      it('Case 3a: resolution missing completely while incident is resolved (without assignment) -> MUST NOT reach Step 4', () => {
+        const report = { status: 'submitted', incidentId: new mongoose.Types.ObjectId() };
+        const incident = { referenceId: 'INC-2026-0001', status: 'resolved' };
+
+        const lifecycle = deriveCitizenLifecycle(report, incident, null, null);
+
+        expect(lifecycle.step).toBe(2);
+        expect(lifecycle.status).toBe('under_review');
+        expect(lifecycle.label).toBe('Under Review');
+        expect(lifecycle.description).toMatch(/awaiting verified repair evidence/i);
+      });
+
+      it('Case 3b: resolution missing completely while incident is resolved (with assigned work order) -> MUST NOT reach Step 4', () => {
+        const report = { status: 'submitted', incidentId: new mongoose.Types.ObjectId() };
+        const incident = { referenceId: 'INC-2026-0001', status: 'resolved' };
+        const assignment = { assignmentReferenceId: 'ASN-2026-0001', department: 'Roads', status: 'assigned' };
+
+        const lifecycle = deriveCitizenLifecycle(report, incident, assignment, null);
+
+        expect(lifecycle.step).toBe(3);
+        expect(lifecycle.status).toBe('assigned');
+        expect(lifecycle.label).toBe('Assigned');
+      });
+
+      it('Case 4: both conditions satisfied (incident resolved AND resolution verified) -> MUST reach Step 4', () => {
+        const report = { status: 'submitted', incidentId: new mongoose.Types.ObjectId() };
+        const incident = { referenceId: 'INC-2026-0001', status: 'resolved' };
+        const assignment = { assignmentReferenceId: 'ASN-2026-0001', department: 'Roads', status: 'work_completed' };
+        const resolution = { verificationStatus: 'verified', closureStatus: 'open' };
+
+        const lifecycle = deriveCitizenLifecycle(report, incident, assignment, resolution);
+
+        expect(lifecycle.step).toBe(4);
+        expect(lifecycle.status).toBe('resolved');
+        expect(lifecycle.label).toBe('Resolved');
+        expect(lifecycle.verificationStatus).toBe('verified');
+        expect(lifecycle.description).toMatch(/repairs completed and verified/i);
+      });
+
+      it('Case 4b: both conditions satisfied AND officially closed -> MUST reach Step 4 Resolved & Closed', () => {
+        const report = { status: 'submitted', incidentId: new mongoose.Types.ObjectId() };
+        const incident = { referenceId: 'INC-2026-0001', status: 'resolved' };
+        const assignment = { assignmentReferenceId: 'ASN-2026-0001', department: 'Roads', status: 'work_completed' };
+        const resolution = { verificationStatus: 'verified', closureStatus: 'closed' };
+
+        const lifecycle = deriveCitizenLifecycle(report, incident, assignment, resolution);
+
+        expect(lifecycle.step).toBe(4);
+        expect(lifecycle.status).toBe('resolved');
+        expect(lifecycle.label).toBe('Resolved & Closed');
+        expect(lifecycle.closureStatus).toBe('closed');
+      });
+    });
   });
 
   describe('End-to-End Report Endpoint Lifecycle Projection', () => {
@@ -387,6 +470,46 @@ describe('Citizen Lifecycle Projection & Worker Directory API', () => {
       const finalR2 = await Report.findById(r2._id);
       expect(finalR1.status).toBe('submitted');
       expect(finalR2.status).toBe('submitted');
+    });
+
+    it('should NEVER project Step 4 via HTTP API if incident is prematurely resolved without verified repair resolution', async () => {
+      // 1. Citizen submits report
+      const rep = await Report.create({
+        userId: citizenUser._id,
+        referenceId: 'CS-20261017-R999',
+        title: 'Broken Water Main',
+        description: 'Flooding street',
+        category: 'water',
+        location: { address: '99 Boulevard', coordinates: { latitude: 12.91, longitude: 77.51 } },
+        status: 'submitted'
+      });
+
+      // 2. Incident created and immediately/prematurely marked resolved by authority without work order or verification evidence
+      const inc = await Incident.create({
+        referenceId: 'INC-2026-9999',
+        title: 'Water Main Incident',
+        category: 'water',
+        status: 'resolved',
+        resolvedAt: new Date(),
+        priority: 'high',
+        location: { address: '99 Boulevard', coordinates: { latitude: 12.91, longitude: 77.51 } },
+        primaryReportId: rep._id,
+        reportIds: [rep._id],
+        createdBy: authorityUser._id
+      });
+      await Report.updateOne({ _id: rep._id }, { $set: { incidentId: inc._id } });
+
+      // 3. Citizen fetches report detail
+      const res = await request(app)
+        .get(`/api/reports/${rep._id}`)
+        .set('Authorization', `Bearer ${citizenToken}`);
+
+      expect(res.statusCode).toBe(200);
+      // Invariant: MUST NOT reach Step 4 Resolved because repair evidence/verification is completely missing
+      expect(res.body.data.report.citizenLifecycle.step).not.toBe(4);
+      expect(res.body.data.report.citizenLifecycle.step).toBe(2);
+      expect(res.body.data.report.citizenLifecycle.label).toBe('Under Review');
+      expect(res.body.data.report.citizenLifecycle.description).toMatch(/awaiting verified repair evidence/i);
     });
   });
 });
