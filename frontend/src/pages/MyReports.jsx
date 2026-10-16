@@ -313,11 +313,20 @@ export default function MyReports() {
 
               {/* Status & Date */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                <StatusBadge status={report.status} />
+                <StatusBadge
+                  status={report.citizenLifecycle?.status || report.status}
+                  label={report.citizenLifecycle?.label}
+                  badgeVariant={report.citizenLifecycle?.badgeVariant}
+                />
                 <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                   <Calendar size={11} />
                   {report.createdAt ? new Date(report.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'Recently'}
                 </span>
+                {report.citizenLifecycle?.incidentReferenceId && (
+                  <span style={{ fontSize: '0.65rem', fontFamily: 'monospace', color: 'var(--color-primary)', fontWeight: 600 }}>
+                    Linked: {report.citizenLifecycle.incidentReferenceId}
+                  </span>
+                )}
               </div>
 
               {/* Action Button */}

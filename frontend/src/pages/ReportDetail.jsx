@@ -136,14 +136,29 @@ export default function ReportDetail() {
     );
   }
 
-  const currentStatusMeta = getStatusMeta(report.status);
-  const currentStep = currentStatusMeta.step || 1;
+  const currentStatusMeta = report.citizenLifecycle || getStatusMeta(report.status);
+  const currentStep = currentStatusMeta.step ?? 1;
 
+  // Stepper Lifecycle Contract:
+  // Step 1 (Submitted): Recorded in engine.
+  // Step 2 (Under Review): Assessed and grouped into municipal incident.
+  // Step 3 (Assigned / In Progress): Work order dispatched, active repair on-site, or rework.
+  // Step 4 (Resolved): Reached ONLY when incident is resolved AND supervisor verification passes.
+  //   - 'Resolved': Repairs verified by supervisor; incident resolved; citizen confirmation/closure open.
+  //   - 'Resolved & Closed': Verified repairs with official closure via citizen feedback or policy.
   const STEPS = [
     { step: 1, label: 'Submitted', desc: 'Received & Logged' },
     { step: 2, label: 'Under Review', desc: 'Triage & Assessment' },
-    { step: 3, label: 'Assigned', desc: 'Field Team Dispatched' },
-    { step: 4, label: 'Resolved', desc: 'Verified & Closed' }
+    {
+      step: 3,
+      label: currentStep === 3 && currentStatusMeta.label !== 'Assigned' ? currentStatusMeta.label : 'Assigned',
+      desc: currentStep === 3 && currentStatusMeta.description ? currentStatusMeta.description : 'Field Team Dispatched'
+    },
+    {
+      step: 4,
+      label: currentStep === 4 && currentStatusMeta.label ? currentStatusMeta.label : 'Resolved',
+      desc: currentStep === 4 && currentStatusMeta.description ? currentStatusMeta.description : 'Supervisor Verified & Resolved'
+    }
   ];
 
   const hasCoords =
@@ -260,7 +275,11 @@ export default function ReportDetail() {
                 {report.referenceId || report._id}
               </span>
               <CategoryBadge category={report.category} />
-              <StatusBadge status={report.status} />
+              <StatusBadge
+                status={currentStatusMeta.status || report.status}
+                label={currentStatusMeta.label}
+                badgeVariant={currentStatusMeta.badgeVariant}
+              />
             </div>
 
             <h1 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 800, marginTop: '0.5rem' }}>
@@ -438,6 +457,116 @@ export default function ReportDetail() {
           </div>
         </div>
       </div>
+
+      {/* Linked Incident & Operations Tracking */}
+      {report.incidentId && (
+        <div className="card" style={{ padding: '1.5rem', marginBottom: '2rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+            <h3 style={{ fontSize: 'var(--font-size-base)', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Layers size={18} style={{ color: 'var(--color-primary)' }} />
+              <span>Municipal Operations & Resolution Workflow</span>
+            </h3>
+
+            {isAuthority && (
+              <Link
+                to={ROUTES.AUTHORITY_INCIDENT_DETAIL(
+                  typeof report.incidentId === 'object' ? report.incidentId._id : report.incidentId
+                )}
+                className="btn btn-secondary btn-sm"
+                style={{ textDecoration: 'none' }}
+              >
+                <span>View Incident Dashboard</span>
+                <ExternalLink size={13} />
+              </Link>
+            )}
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              gap: '1rem',
+              fontSize: 'var(--font-size-xs)'
+            }}
+          >
+            <div
+              style={{
+                padding: '0.85rem',
+                backgroundColor: 'var(--color-surface-muted)',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--color-border)'
+              }}
+            >
+              <div style={{ color: 'var(--color-text-muted)', fontWeight: 600, marginBottom: '0.25rem' }}>
+                Incident Reference
+              </div>
+              <div style={{ fontFamily: 'monospace', fontWeight: 800, color: 'var(--color-primary)', fontSize: 'var(--font-size-sm)' }}>
+                {typeof report.incidentId === 'object'
+                  ? report.incidentId.referenceId || report.incidentId._id
+                  : report.incidentId}
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: '0.85rem',
+                backgroundColor: 'var(--color-surface-muted)',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--color-border)'
+              }}
+            >
+              <div style={{ color: 'var(--color-text-muted)', fontWeight: 600, marginBottom: '0.25rem' }}>
+                Assigned Department
+              </div>
+              <div style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                {report.citizenLifecycle?.assignedDepartment ||
+                  (typeof report.incidentId === 'object' && report.incidentId.assignedDepartment) ||
+                  'Municipal Operations'}
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: '0.85rem',
+                backgroundColor: 'var(--color-surface-muted)',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--color-border)'
+              }}
+            >
+              <div style={{ color: 'var(--color-text-muted)', fontWeight: 600, marginBottom: '0.25rem' }}>
+                Work Order Dispatch
+              </div>
+              <div style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                {report.citizenLifecycle?.assignmentReferenceId ? (
+                  <span style={{ fontFamily: 'monospace', color: 'var(--color-primary)' }}>
+                    {report.citizenLifecycle.assignmentReferenceId}
+                  </span>
+                ) : (
+                  <span style={{ color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+                    Triage Assessment (Pending Dispatch)
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: '0.85rem',
+                backgroundColor: 'var(--color-surface-muted)',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--color-border)'
+              }}
+            >
+              <div style={{ color: 'var(--color-text-muted)', fontWeight: 600, marginBottom: '0.25rem' }}>
+                Lifecycle Stage
+              </div>
+              <div style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                {currentStatusMeta.label}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Photo Evidence Gallery */}
       {report.images && report.images.length > 0 && (

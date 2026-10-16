@@ -3,7 +3,9 @@ const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 const Report = require('../models/Report');
+const Resolution = require('../models/Resolution');
 const { generateReferenceId } = require('../utils/referenceIdGenerator');
+const { deriveCitizenLifecycle } = require('../utils/lifecycleProjection');
 const aiService = require('../services/aiService');
 const { cleanupUploadedFiles } = require('../middleware/upload');
 const storageService = require('../services/storage');
@@ -118,13 +120,57 @@ const getUserReports = async (req, res, next) => {
 
     const reports = await Report.find(query)
       .sort({ createdAt: -1 })
-      .populate('userId', 'name email role');
+      .populate('userId', 'name email role')
+      .populate({
+        path: 'incidentId',
+        select: 'referenceId title status priority assignedDepartment activeAssignmentId confirmedAt resolvedAt rejectedAt',
+        populate: {
+          path: 'activeAssignmentId',
+          select: 'assignmentReferenceId department status priority assignedWorkerId scheduledDate dueDate completedAt',
+          populate: {
+            path: 'assignedWorkerId',
+            select: 'name email role'
+          }
+        }
+      });
+
+    // Batch query latest resolution for linked incidents
+    const incidentIds = reports
+      .map((r) => r.incidentId?._id || r.incidentId)
+      .filter((id) => id && mongoose.Types.ObjectId.isValid(id));
+
+    let resolutionMap = new Map();
+    if (incidentIds.length > 0) {
+      const resolutions = await Resolution.find({ incidentId: { $in: incidentIds } })
+        .sort({ createdAt: -1 })
+        .lean();
+      for (const resDoc of resolutions) {
+        const key = resDoc.incidentId.toString();
+        if (!resolutionMap.has(key)) {
+          resolutionMap.set(key, resDoc);
+        }
+      }
+    }
+
+    const reportsWithLifecycle = reports.map((r) => {
+      const inc = r.incidentId;
+      const incId = inc?._id ? inc._id.toString() : inc?.toString();
+      const latestRes = incId ? resolutionMap.get(incId) || null : null;
+      const rObj = r.toObject ? r.toObject({ virtuals: true }) : { ...r };
+      rObj.citizenLifecycle = deriveCitizenLifecycle(
+        rObj,
+        inc,
+        inc?.activeAssignmentId,
+        latestRes
+      );
+      return rObj;
+    });
 
     res.status(200).json({
       success: true,
-      count: reports.length,
+      count: reportsWithLifecycle.length,
       data: {
-        reports
+        reports: reportsWithLifecycle
       }
     });
   } catch (error) {
@@ -139,7 +185,20 @@ const getUserReports = async (req, res, next) => {
  */
 const getReportById = async (req, res, next) => {
   try {
-    const report = await Report.findById(req.params.id).populate('userId', 'name email role');
+    const report = await Report.findById(req.params.id)
+      .populate('userId', 'name email role')
+      .populate({
+        path: 'incidentId',
+        select: 'referenceId title status priority assignedDepartment activeAssignmentId confirmedAt resolvedAt rejectedAt',
+        populate: {
+          path: 'activeAssignmentId',
+          select: 'assignmentReferenceId department status priority assignedWorkerId scheduledDate dueDate completedAt',
+          populate: {
+            path: 'assignedWorkerId',
+            select: 'name email role'
+          }
+        }
+      });
 
     if (!report) {
       return res.status(404).json({
@@ -171,10 +230,26 @@ const getReportById = async (req, res, next) => {
       await report.save();
     }
 
+    let latestResolution = null;
+    if (report.incidentId) {
+      const incidentId = report.incidentId._id || report.incidentId;
+      latestResolution = await Resolution.findOne({ incidentId })
+        .sort({ createdAt: -1 })
+        .lean();
+    }
+
+    const reportObj = report.toObject ? report.toObject({ virtuals: true }) : { ...report };
+    reportObj.citizenLifecycle = deriveCitizenLifecycle(
+      reportObj,
+      report.incidentId,
+      report.incidentId?.activeAssignmentId,
+      latestResolution
+    );
+
     res.status(200).json({
       success: true,
       data: {
-        report
+        report: reportObj
       }
     });
   } catch (error) {

@@ -149,5 +149,31 @@ export const incidentService = {
       body: JSON.stringify({ priority, reason })
     });
     return response.data;
+  },
+
+  /**
+   * Dispatch a work order assignment for an incident
+   * Contract: POST /api/incidents/:id/assignments
+   * @param {string} incidentId
+   * @param {Object} data - { department, assignedWorkerId, priority, instructions, scheduledDate, dueDate }
+   * @returns {Promise<Object>} Created assignment
+   */
+  async createAssignment(incidentId, data) {
+    const response = await request(`/incidents/${incidentId}/assignments`, {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    return response.data;
+  },
+
+  /**
+   * List all assignments for an incident
+   * Contract: GET /api/incidents/:id/assignments
+   * @param {string} incidentId
+   * @returns {Promise<Array>} List of assignments with populated workers and resolutions
+   */
+  async getIncidentAssignments(incidentId) {
+    const response = await request(`/incidents/${incidentId}/assignments`);
+    return response.data || [];
   }
 };

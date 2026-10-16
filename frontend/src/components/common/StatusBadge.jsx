@@ -2,8 +2,10 @@ import React from 'react';
 import { getStatusMeta } from '../../constants/reportStatus';
 import { Clock, CheckCircle2, AlertTriangle, PlayCircle, XCircle } from 'lucide-react';
 
-export default function StatusBadge({ status, className = '' }) {
+export default function StatusBadge({ status, label, badgeVariant, className = '' }) {
   const meta = getStatusMeta(status);
+  const displayLabel = label || meta.label;
+  const variant = badgeVariant || meta.badgeVariant;
 
   const renderIcon = () => {
     switch (meta.key) {
@@ -24,9 +26,9 @@ export default function StatusBadge({ status, className = '' }) {
   };
 
   return (
-    <span className={`badge badge-${meta.badgeVariant} ${className}`} title={meta.description}>
+    <span className={`badge badge-${variant} ${className}`} title={meta.description}>
       {renderIcon()}
-      <span>{meta.label}</span>
+      <span>{displayLabel}</span>
     </span>
   );
 }
