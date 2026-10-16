@@ -476,6 +476,100 @@ const formatReportForSimilarity = (report) => {
 };
 
 /**
+ * Builds standard degraded offline ranking payload for fallback operations.
+ * @param {Object} formattedTarget - Formatted target report representation
+ * @param {Array<Object>} formattedCandidates - Formatted candidate report representations
+ * @param {string} [reason] - Reason for fallback degradation
+ * @returns {Object} RankResponse-compatible degraded payload
+ */
+const buildOfflineFallbackRanking = (formattedTarget, formattedCandidates, reason) => {
+  const fallbackRanked = formattedCandidates.map((cand) => ({
+    candidate_id: cand.id,
+    composite_score: 0.3,
+    tier: 'LOW_CONFIDENCE',
+    component_scores: {
+      text_score: 0.3,
+      geo_score: 0.5,
+      category_score: cand.category === formattedTarget.category ? 1.0 : 0.0,
+      time_score: 0.5,
+      vision_score: 0.0,
+      composite_score: 0.3
+    },
+    distance_meters: null,
+    delta_days: null,
+    reasons: [reason || 'AI Similarity microservice offline - fallback basic candidate listing'],
+    safety_flags: {
+      vision_status: 'ABSENT',
+      vision_excluded_reason: 'Service fallback',
+      geo_fallback_used: true,
+      is_null_island_rejected: false,
+      temporal_decay_applied: false
+    },
+    vision_contribution_status: 'ABSENT'
+  }));
+
+  return {
+    success: true,
+    target_report_id: formattedTarget?.id || '',
+    total_candidates: formattedCandidates.length,
+    matched_candidates_count: fallbackRanked.length,
+    ranked_candidates: fallbackRanked,
+    model: 'fallback-offline',
+    execution_time_ms: 0.0
+  };
+};
+
+/**
+ * Determines whether an error from the AI similarity service represents an upstream transient/gateway failure
+ * or network disconnection where deterministic degraded fallback ranking should be provided.
+ * Does NOT treat client errors (HTTP 400, 401, 403, 404, 422) as transient service failures.
+ * @param {Error} err
+ * @returns {boolean}
+ */
+const isSimilarityServiceUnavailable = (err) => {
+  if (!err) return false;
+
+  // Client errors (4xx) must NOT trigger automatic fallback
+  if (err.statusCode && err.statusCode >= 400 && err.statusCode < 500) {
+    return false;
+  }
+
+  // Upstream 5xx server/gateway errors (500, 502, 503, 504)
+  if (err.statusCode && err.statusCode >= 500) {
+    return true;
+  }
+  if (err.message && /Similarity Service HTTP 5\d{2}/.test(err.message)) {
+    return true;
+  }
+
+  // Client abort / timeout
+  if (err.name === 'AbortError') {
+    return true;
+  }
+
+  // Network connection failures
+  const networkCodes = ['ECONNREFUSED', 'ENOTFOUND', 'ECONNRESET', 'ETIMEDOUT', 'EHOSTUNREACH', 'EPIPE'];
+  if (err.cause && networkCodes.includes(err.cause.code)) {
+    return true;
+  }
+  if (err.code && networkCodes.includes(err.code)) {
+    return true;
+  }
+
+  // Node fetch failed
+  if (err instanceof TypeError && err.message && err.message.toLowerCase().includes('fetch failed')) {
+    return true;
+  }
+
+  // Invalid or empty response structure from microservice
+  if (err.message && err.message.includes('invalid or unsuccessful response structure')) {
+    return true;
+  }
+
+  return false;
+};
+
+/**
  * Sends a target report and candidate reports to FastAPI Similarity microservice for multi-signal ranking.
  * @param {Object} targetReport - Target report document
  * @param {Array<Object>} candidateReports - Candidate report documents
@@ -495,38 +589,20 @@ const rankIncidentCandidates = async (targetReport, candidateReports, options = 
     };
   }
 
+  const formattedTarget = formatReportForSimilarity(targetReport);
+  const formattedCandidates = candidateReports.map(formatReportForSimilarity);
+
   const serviceUrl = getAiServiceUrl();
   if (!serviceUrl) {
     console.warn('[aiService.rankIncidentCandidates] AI Service URL not configured, falling back to basic spatial ranking');
-    return {
-      success: true,
-      target_report_id: targetReport?._id ? targetReport._id.toString() : '',
-      total_candidates: formattedCandidates.length,
-      matched_candidates_count: formattedCandidates.length,
-      ranked_candidates: formattedCandidates.map((cand) => ({
-        candidate_id: cand.id,
-        composite_score: 0.3,
-        tier: 'LOW_CONFIDENCE',
-        component_scores: {
-          text_score: 0.3,
-          geo_score: 0.5,
-          category_score: cand.category === formattedTarget.category ? 1.0 : 0.0,
-          time_score: 0.5,
-          vision_score: 0.0,
-          composite_score: 0.3
-        },
-        distance_meters: null,
-        delta_days: null
-      })),
-      model: 'spatial-fallback',
-      execution_time_ms: 0.0
-    };
+    return buildOfflineFallbackRanking(
+      formattedTarget,
+      formattedCandidates,
+      'AI Similarity microservice unconfigured - fallback basic candidate listing'
+    );
   }
   const endpoint = `${serviceUrl}/similarity/rank`;
   const token = process.env.AI_SERVICE_TOKEN || null;
-
-  const formattedTarget = formatReportForSimilarity(targetReport);
-  const formattedCandidates = candidateReports.map(formatReportForSimilarity);
 
   const payload = {
     target_report: formattedTarget,
@@ -574,42 +650,13 @@ const rankIncidentCandidates = async (targetReport, candidateReports, options = 
   } catch (error) {
     clearTimeout(timeoutId);
     // If similarity service is unavailable, provide graceful degraded fallback ranking
-    if (error.name === 'AbortError' || (error.cause && error.cause.code === 'ECONNREFUSED')) {
-      console.warn('[aiService.rankIncidentCandidates] Similarity service unreachable, falling back to basic spatial ranking');
-      const fallbackRanked = formattedCandidates.map((cand) => ({
-        candidate_id: cand.id,
-        composite_score: 0.3,
-        tier: 'LOW_CONFIDENCE',
-        component_scores: {
-          text_score: 0.3,
-          geo_score: 0.5,
-          category_score: cand.category === formattedTarget.category ? 1.0 : 0.0,
-          time_score: 0.5,
-          vision_score: 0.0,
-          composite_score: 0.3
-        },
-        distance_meters: null,
-        delta_days: null,
-        reasons: ['AI Similarity microservice offline - fallback basic candidate listing'],
-        safety_flags: {
-          vision_status: 'ABSENT',
-          vision_excluded_reason: 'Service fallback',
-          geo_fallback_used: true,
-          is_null_island_rejected: false,
-          temporal_decay_applied: false
-        },
-        vision_contribution_status: 'ABSENT'
-      }));
-
-      return {
-        success: true,
-        target_report_id: formattedTarget.id,
-        total_candidates: formattedCandidates.length,
-        matched_candidates_count: fallbackRanked.length,
-        ranked_candidates: fallbackRanked,
-        model: 'fallback-offline',
-        execution_time_ms: 0.0
-      };
+    if (isSimilarityServiceUnavailable(error)) {
+      console.warn(`[aiService.rankIncidentCandidates] Similarity service unreachable (${error.message || error.name}), falling back to basic spatial ranking`);
+      return buildOfflineFallbackRanking(
+        formattedTarget,
+        formattedCandidates,
+        `AI Similarity microservice offline (${error.statusCode ? `HTTP ${error.statusCode}` : error.name || 'network error'}) - fallback basic candidate listing`
+      );
     }
     throw error;
   }
@@ -764,5 +811,7 @@ module.exports = {
   compareResolutionEvidence,
   rankIncidentCandidates,
   formatReportForSimilarity,
+  buildOfflineFallbackRanking,
+  isSimilarityServiceUnavailable,
   getAiServiceUrl
 };

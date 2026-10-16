@@ -305,6 +305,58 @@ describe('Incident Backend Architecture API - /api/incidents', () => {
       expect(res.body.success).toBe(true);
       expect(res.body.data.has_valid_coordinates).toBe(false);
     });
+
+    it('remains usable and returns fallback metadata when upstream similarity service returns HTTP 502', async () => {
+      const target = await createTestReport({
+        location: {
+          address: '100 Main St',
+          coordinates: { latitude: 37.7749, longitude: -122.4194 },
+          geo: { type: 'Point', coordinates: [-122.4194, 37.7749] }
+        }
+      });
+
+      const nearby = await createTestReport({
+        title: 'Deep crater on Main street',
+        description: 'Road damage near intersection',
+        category: 'roads',
+        location: {
+          address: '105 Main St',
+          coordinates: { latitude: 37.7750, longitude: -122.4193 },
+          geo: { type: 'Point', coordinates: [-122.4193, 37.7750] }
+        }
+      });
+
+      const originalFetch = global.fetch;
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: false,
+        status: 502,
+        statusText: 'Bad Gateway',
+        json: async () => {
+          throw new Error('Not JSON (Render 502 HTML)');
+        }
+      });
+
+      try {
+        const res = await request(app)
+          .get(`/api/incidents/candidates/${target._id}`)
+          .set('Authorization', `Bearer ${authorityToken}`);
+
+        expect(res.status).toBe(200);
+        expect(res.body.success).toBe(true);
+        expect(res.body.data.model).toBe('fallback-offline');
+        expect(res.body.data.total_candidates).toBe(1);
+        expect(res.body.data.ranked_candidates).toHaveLength(1);
+
+        const candidate = res.body.data.ranked_candidates[0];
+        expect(candidate.candidate_id).toBe(nearby._id.toString());
+        expect(candidate.tier).toBe('LOW_CONFIDENCE');
+        expect(candidate.reasons[0]).toContain('offline');
+        expect(candidate.report).toBeDefined();
+        expect(candidate.report.title).toBe('Deep crater on Main street');
+      } finally {
+        global.fetch = originalFetch;
+      }
+    });
   });
 
   // =========================================================================
