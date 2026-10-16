@@ -133,11 +133,27 @@ const getCandidatesForReport = async (reportId, options = {}) => {
   }
 
   // Rank via AI similarity service
-  const rankResult = await aiService.rankIncidentCandidates(targetReport, candidates, {
-    max_distance_meters: maxDistanceMeters,
-    temporal_half_life_days: 14.0,
-    min_score_threshold: minScoreThreshold
-  });
+  let rankResult;
+  try {
+    rankResult = await aiService.rankIncidentCandidates(targetReport, candidates, {
+      max_distance_meters: maxDistanceMeters,
+      temporal_half_life_days: 14.0,
+      min_score_threshold: minScoreThreshold
+    });
+  } catch (error) {
+    // If it's a client error (e.g. 400, 401, 403), do not mask it
+    if (error.statusCode && error.statusCode >= 400 && error.statusCode < 500) {
+      throw error;
+    }
+    console.warn('[incidentService.getCandidatesForReport] AI similarity service ranking failed, applying deterministic fallback:', error.message);
+    const formattedTarget = aiService.formatReportForSimilarity(targetReport);
+    const formattedCandidates = candidates.map(aiService.formatReportForSimilarity);
+    rankResult = aiService.buildOfflineFallbackRanking(
+      formattedTarget,
+      formattedCandidates,
+      `AI Similarity ranking exception (${error.statusCode ? `HTTP ${error.statusCode}` : error.message || 'offline'}) - fallback basic candidate listing`
+    );
+  }
 
   // Enrich ranked candidates with report documents
   const candidateMap = new Map(candidates.map((c) => [c._id.toString(), c]));
@@ -160,7 +176,10 @@ const getCandidatesForReport = async (reportId, options = {}) => {
     },
     total_candidates: candidates.length,
     matched_candidates_count: enrichedCandidates.length,
-    ranked_candidates: enrichedCandidates
+    ranked_candidates: enrichedCandidates,
+    model: rankResult.model || 'all-MiniLM-L6-v2',
+    execution_time_ms: rankResult.execution_time_ms ?? 0.0,
+    has_valid_coordinates: hasValidCoordinates
   };
 };
 
