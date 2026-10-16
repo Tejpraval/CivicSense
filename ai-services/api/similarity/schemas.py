@@ -59,8 +59,8 @@ class VisionRepresentation(BaseModel):
 class ReportRepresentation(BaseModel):
     """Lightweight representation of a citizen report for similarity evaluation."""
     id: str = Field(..., min_length=1, description="Report ObjectId or unique identifier")
-    title: str = Field(..., min_length=1, max_length=200, description="Report title")
-    description: str = Field(..., min_length=1, max_length=3000, description="Citizen complaint description")
+    title: Optional[str] = Field(default="", max_length=200, description="Report title")
+    description: Optional[str] = Field(default="", max_length=3000, description="Citizen complaint description")
     normalized_description: Optional[str] = Field(default=None, description="AI-normalized complaint summary")
     category: str = Field(..., min_length=1, max_length=50, description="Report category (e.g. roads, garbage)")
     address: Optional[str] = Field(default=None, description="Textual location address")

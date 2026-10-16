@@ -15,6 +15,8 @@ from collections import OrderedDict
 import numpy as np
 
 from api.similarity.config import (
+    SIMILARITY_TEXT_BACKEND,
+    SIMILARITY_TFIDF_MODEL_NAME,
     SIMILARITY_EMBEDDING_MODEL,
     SIMILARITY_EMBEDDING_CACHE_SIZE,
     SIMILARITY_MAX_DISTANCE_METERS,
@@ -53,33 +55,55 @@ def haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> fl
 
 
 class SimilarityEngine:
-    """Singleton-style production similarity engine with lazy model loading and embedding cache."""
+    """Production similarity engine with configurable lightweight TF-IDF or dense SentenceTransformer backend."""
 
     _instance = None
     _lock = threading.Lock()
 
-    def __init__(self, model_name: str = SIMILARITY_EMBEDDING_MODEL):
-        self.model_name = model_name
+    def __init__(
+        self,
+        backend: str = SIMILARITY_TEXT_BACKEND,
+        model_name: Optional[str] = None
+    ):
+        self.backend = (backend or "tfidf").lower().strip()
+        if model_name:
+            self.model_name = model_name
+        else:
+            self.model_name = (
+                SIMILARITY_TFIDF_MODEL_NAME
+                if self.backend == "tfidf"
+                else SIMILARITY_EMBEDDING_MODEL
+            )
         self._model = None
         self._cache: OrderedDict[str, np.ndarray] = OrderedDict()
         self._cache_lock = threading.Lock()
 
     @classmethod
-    def get_instance(cls) -> "SimilarityEngine":
-        """Thread-safe singleton accessor."""
-        if cls._instance is None:
+    def get_instance(
+        cls,
+        backend: Optional[str] = None,
+        model_name: Optional[str] = None
+    ) -> "SimilarityEngine":
+        """Thread-safe singleton accessor with optional backend specification."""
+        target_backend = (backend or SIMILARITY_TEXT_BACKEND).lower().strip()
+        if cls._instance is None or (backend is not None and cls._instance.backend != target_backend):
             with cls._lock:
-                if cls._instance is None:
-                    cls._instance = cls()
+                if cls._instance is None or (backend is not None and cls._instance.backend != target_backend):
+                    cls._instance = cls(backend=target_backend, model_name=model_name)
         return cls._instance
 
     def _get_model(self) -> Any:
-        """Lazy loads SentenceTransformer once per process."""
+        """Lazy loads SentenceTransformer once per process (only used for dense embeddings)."""
         if self._model is None:
             with self._lock:
                 if self._model is None:
                     from sentence_transformers import SentenceTransformer
-                    self._model = SentenceTransformer(self.model_name)
+                    dense_model = (
+                        self.model_name
+                        if self.backend == "sentence_transformers"
+                        else SIMILARITY_EMBEDDING_MODEL
+                    )
+                    self._model = SentenceTransformer(dense_model)
         return self._model
 
     def encode_text(self, text: str) -> np.ndarray:
@@ -103,13 +127,64 @@ class SimilarityEngine:
 
         return emb
 
+    def _compute_tfidf_similarity(self, text_a: str, text_b: str) -> float:
+        """
+        Computes pairwise TF-IDF cosine similarity using sublinear TF and (1, 2) n-grams.
+        Returns 1.0 for identical text, 0.0 for completely disjoint or empty text.
+        """
+        clean_a = (text_a or "").strip()
+        clean_b = (text_b or "").strip()
+
+        if not clean_a or not clean_b:
+            return 0.0
+
+        if clean_a.lower() == clean_b.lower():
+            return 1.0
+
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.metrics.pairwise import cosine_similarity
+
+        try:
+            vectorizer = TfidfVectorizer(
+                ngram_range=(1, 2),
+                sublinear_tf=True,
+                stop_words="english",
+                token_pattern=r"(?u)\b\w+\b"
+            )
+            tfidf_matrix = vectorizer.fit_transform([clean_a, clean_b])
+            if tfidf_matrix.shape[1] == 0:
+                return 1.0 if clean_a.lower() == clean_b.lower() else 0.0
+
+            sim = float(cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0])
+            return max(0.0, min(1.0, round(sim, 4)))
+        except Exception:
+            # Fallback to Jaccard word token similarity if vectorizer encounters unexpected parsing issue
+            words_a = set(clean_a.lower().split())
+            words_b = set(clean_b.lower().split())
+            if not words_a or not words_b:
+                return 0.0
+            intersection = words_a.intersection(words_b)
+            union = words_a.union(words_b)
+            return round(len(intersection) / len(union), 4) if union else 0.0
+
     def compute_text_similarity(self, r_a: ReportRepresentation, r_b: ReportRepresentation) -> float:
         """
-        Computes cosine similarity over normalized description (or fallback description).
+        Computes text similarity over normalized description (or fallback description).
         Format: "title. normalized_description"
+        Uses lightweight TF-IDF n-gram vectorization when backend == 'tfidf',
+        or dense SentenceTransformer embeddings when backend == 'sentence_transformers'.
+        Produces a safe 0.0 score if text is empty/missing.
         """
-        text_a = f"{r_a.title}. {r_a.normalized_description or r_a.description}".strip()
-        text_b = f"{r_b.title}. {r_b.normalized_description or r_b.description}".strip()
+        desc_a = r_a.normalized_description or r_a.description or ""
+        desc_b = r_b.normalized_description or r_b.description or ""
+        text_a = f"{r_a.title or ''}. {desc_a}".strip().strip(".")
+        text_b = f"{r_b.title or ''}. {desc_b}".strip().strip(".")
+
+        if not text_a or not text_b:
+            return 0.0
+
+        if self.backend == "tfidf":
+            return self._compute_tfidf_similarity(text_a, text_b)
 
         emb_a = self.encode_text(text_a)
         emb_b = self.encode_text(text_b)

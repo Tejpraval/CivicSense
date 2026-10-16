@@ -14,7 +14,13 @@ M4B.2 Benchmark Provenance:
 import os
 from typing import Dict
 
-# Embedding Model (384-dimensional dense semantic representations)
+# Text Similarity Backend: "tfidf" (lightweight free-tier default) or "sentence_transformers"
+SIMILARITY_TEXT_BACKEND = os.getenv("SIMILARITY_TEXT_BACKEND", "tfidf").lower().strip()
+
+# TF-IDF Model Identifier (transparent metadata reporting)
+SIMILARITY_TFIDF_MODEL_NAME = os.getenv("SIMILARITY_TFIDF_MODEL_NAME", "tfidf-ngram-v1")
+
+# Embedding Model (384-dimensional dense semantic representations for sentence_transformers backend)
 SIMILARITY_EMBEDDING_MODEL = os.getenv("SIMILARITY_EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 
 # Cache capacity for pre-computed dense embeddings (LRU in-memory store)

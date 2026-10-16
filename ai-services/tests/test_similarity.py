@@ -105,7 +105,8 @@ def test_same_issue_different_wording(engine):
         lng=77.59465
     )
     res = engine.score_pair(r1, r2)
-    assert res.scores.text_score >= 0.80
+    # TF-IDF n-gram lexical overlap on "deep asphalt road crater" is ~0.44
+    assert res.scores.text_score >= 0.40
     assert res.scores.geo_score >= 0.90
     assert res.scores.composite_score >= 0.75
     assert res.tier == "HIGH_CONFIDENCE_CANDIDATE"
@@ -388,6 +389,7 @@ def test_fastapi_score_endpoint():
     assert "scores" in data
     assert data["scores"]["composite_score"] >= 0.95
     assert data["tier"] == "HIGH_CONFIDENCE_CANDIDATE"
+    assert data["model"] == "tfidf-ngram-v1"
 
 
 def test_fastapi_rank_endpoint():
@@ -402,3 +404,71 @@ def test_fastapi_rank_endpoint():
     assert data["total_candidates"] == 2
     assert len(data["ranked_candidates"]) == 2
     assert data["ranked_candidates"][0]["candidate_id"] == "C1"
+    assert data["model"] == "tfidf-ngram-v1"
+
+
+# ==============================================================================
+# 23. Missing or Empty Text Safety
+# ==============================================================================
+def test_missing_text_safe_score_zero(engine):
+    r_empty1 = make_report(report_id="RE1", title="", desc="", norm_desc="")
+    r_empty2 = make_report(report_id="RE2", title="", desc="", norm_desc="")
+    res = engine.score_pair(r_empty1, r_empty2)
+    assert res.scores.text_score == 0.0
+    # Other signals must remain intact
+    assert res.scores.geo_score == 1.0
+    assert res.scores.category_score == 1.0
+    assert res.scores.time_score == 1.0
+    assert res.scores.composite_score > 0.0
+
+    # One empty, one filled
+    r_filled = make_report(report_id="RF", title="Pothole on Main", desc="Large crater in road")
+    res_one_empty = engine.score_pair(r_empty1, r_filled)
+    assert res_one_empty.scores.text_score == 0.0
+    assert res_one_empty.scores.geo_score == 1.0
+
+
+# ==============================================================================
+# 24. Truthful Model Metadata
+# ==============================================================================
+def test_model_metadata_truthful(engine):
+    assert engine.model_name == "tfidf-ngram-v1"
+    r1 = make_report(report_id="R1")
+    r2 = make_report(report_id="R2")
+    res = engine.score_pair(r1, r2)
+    assert res.model == "tfidf-ngram-v1"
+    assert "MiniLM" not in res.model
+
+
+# ==============================================================================
+# 25. TF-IDF Monotonic Discriminative Power (Identical > Related > Unrelated)
+# ==============================================================================
+def test_tfidf_ngram_discriminative_power(engine):
+    target = make_report(report_id="T", title="Deep road crater", desc="Pothole on 100 Feet Road damaging vehicles")
+    identical = make_report(report_id="ID", title="Deep road crater", desc="Pothole on 100 Feet Road damaging vehicles")
+    related = make_report(report_id="REL", title="Road crater asphalt defect", desc="Pothole on 100 Feet Road tar broken")
+    unrelated = make_report(report_id="UNREL", title="Broken streetlight bulb", desc="Streetlamp dark luminaire fixture failure")
+
+    sim_id = engine.compute_text_similarity(target, identical)
+    sim_rel = engine.compute_text_similarity(target, related)
+    sim_unrel = engine.compute_text_similarity(target, unrelated)
+
+    assert sim_id == 1.0
+    assert 0.30 <= sim_rel <= 0.85
+    assert sim_unrel == 0.0
+    assert sim_id > sim_rel > sim_unrel
+
+
+# ==============================================================================
+# 26. Explicit SentenceTransformer Backend Configurable Preservation
+# ==============================================================================
+def test_explicit_sentence_transformers_backend():
+    st_engine = SimilarityEngine(backend="sentence_transformers")
+    assert st_engine.backend == "sentence_transformers"
+    assert st_engine.model_name == "all-MiniLM-L6-v2"
+    r1 = make_report(report_id="R1")
+    r2 = make_report(report_id="R2")
+    res = st_engine.score_pair(r1, r2)
+    assert res.model == "all-MiniLM-L6-v2"
+    assert res.scores.text_score >= 0.99
+
