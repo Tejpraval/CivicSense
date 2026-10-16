@@ -1,6 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 const Assignment = require('../models/Assignment');
+const User = require('../models/User');
 const assignmentService = require('../services/assignmentService');
 const storageService = require('../services/storage');
 
@@ -285,11 +286,33 @@ const getDraftEvidenceImage = async (req, res, next) => {
   }
 };
 
+/**
+ * GET /api/assignments/workers
+ * Retrieves active field workers for work order assignment.
+ * Allowed: authority, supervisor, admin
+ */
+const getFieldWorkers = async (req, res, next) => {
+  try {
+    const workers = await User.find({ role: 'field_worker' })
+      .select('_id name email role createdAt')
+      .sort({ name: 1 })
+      .lean();
+
+    res.status(200).json({
+      success: true,
+      data: workers
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createAssignment,
   getIncidentAssignments,
   getMyTasks,
   getAssignmentById,
+  getFieldWorkers,
   acceptAssignment,
   startAssignment,
   submitResolution,

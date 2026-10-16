@@ -11,6 +11,7 @@ import IncidentPriorityControl from '../../components/incidents/IncidentPriority
 import IncidentAuditTimeline from '../../components/incidents/IncidentAuditTimeline';
 import CandidateReviewModal from '../../components/incidents/CandidateReviewModal';
 import UnlinkConfirmModal from '../../components/incidents/UnlinkConfirmModal';
+import DispatchWorkOrderModal from '../../components/incidents/DispatchWorkOrderModal';
 import AuthenticatedImage from '../../components/common/AuthenticatedImage';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ErrorAlert from '../../components/common/ErrorAlert';
@@ -24,7 +25,8 @@ import {
   ExternalLink,
   Unlink,
   SearchCheck,
-  Anchor
+  Anchor,
+  Wrench
 } from 'lucide-react';
 
 export default function IncidentDetail() {
@@ -32,6 +34,7 @@ export default function IncidentDetail() {
 
   const [incident, setIncident] = useState(null);
   const [auditTrail, setAuditTrail] = useState([]);
+  const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -39,17 +42,25 @@ export default function IncidentDetail() {
   // Modal states
   const [candidateModalOpen, setCandidateModalOpen] = useState(false);
   const [unlinkModalOpen, setUnlinkModalOpen] = useState(false);
+  const [dispatchModalOpen, setDispatchModalOpen] = useState(false);
   const [selectedReportToUnlink, setSelectedReportToUnlink] = useState(null);
 
   const fetchIncident = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await incidentService.getIncidentById(id);
+      const [response, assignmentsRes] = await Promise.all([
+        incidentService.getIncidentById(id),
+        incidentService.getIncidentAssignments(id).catch((err) => {
+          console.warn('Failed to load incident assignments', err);
+          return [];
+        })
+      ]);
       const incData = response?.data || response?.incident || response;
       const audits = response?.auditTrail || [];
       setIncident(incData);
       setAuditTrail(audits);
+      setAssignments(assignmentsRes || []);
     } catch (err) {
       console.error('Failed to load incident detail', err);
       setError(err.message || `Unable to load incident details for ID: ${id}`);
@@ -129,6 +140,10 @@ export default function IncidentDetail() {
     : null;
 
   const isClosed = incident.status === 'resolved' || incident.status === 'rejected';
+
+  const activeAssignment = assignments.find(
+    (a) => a.status !== 'cancelled'
+  ) || (incident.activeAssignmentId && typeof incident.activeAssignmentId === 'object' ? incident.activeAssignmentId : null);
 
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '3rem' }}>
@@ -347,6 +362,196 @@ export default function IncidentDetail() {
             )}
           </div>
 
+          {/* Work Orders & Field Operations */}
+          <div className="card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div>
+                <h2 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Wrench size={18} style={{ color: 'var(--color-primary)' }} />
+                  <span>Work Orders & Field Operations</span>
+                </h2>
+                <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', marginTop: '0.2rem' }}>
+                  Field dispatch, work order tracking, and supervisor verification evidence.
+                </div>
+              </div>
+
+              {!isClosed && !activeAssignment && (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  icon={Wrench}
+                  onClick={() => setDispatchModalOpen(true)}
+                >
+                  Dispatch Work Order
+                </Button>
+              )}
+            </div>
+
+            {activeAssignment ? (
+              <div
+                style={{
+                  padding: '1.25rem',
+                  backgroundColor: 'var(--color-surface-muted)',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--color-border)'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <span
+                      style={{
+                        fontFamily: 'monospace',
+                        fontWeight: 700,
+                        fontSize: 'var(--font-size-xs)',
+                        backgroundColor: 'var(--color-primary-light)',
+                        color: 'var(--color-primary)',
+                        padding: '0.2rem 0.5rem',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--color-primary-border)'
+                      }}
+                    >
+                      {activeAssignment.assignmentReferenceId}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 'var(--font-size-xs)',
+                        fontWeight: 600,
+                        backgroundColor: 'var(--color-surface)',
+                        padding: '0.2rem 0.5rem',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--color-border)'
+                      }}
+                    >
+                      {activeAssignment.department}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 'var(--font-size-xs)',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        padding: '0.2rem 0.5rem',
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor:
+                          activeAssignment.status === 'work_completed'
+                            ? '#e0f2fe'
+                            : activeAssignment.status === 'rework_required'
+                            ? '#fef3c7'
+                            : 'var(--color-primary-light)',
+                        color:
+                          activeAssignment.status === 'work_completed'
+                            ? '#0284c7'
+                            : activeAssignment.status === 'rework_required'
+                            ? '#d97706'
+                            : 'var(--color-primary)'
+                      }}
+                    >
+                      {activeAssignment.status ? activeAssignment.status.replace(/_/g, ' ') : 'assigned'}
+                    </span>
+                  </div>
+
+                  <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
+                    Priority: <strong style={{ textTransform: 'capitalize' }}>{activeAssignment.priority}</strong>
+                  </span>
+                </div>
+
+                {/* Worker & Date metadata */}
+                <div className="grid-2col" style={{ gap: '0.75rem', fontSize: 'var(--font-size-xs)', marginBottom: '1rem' }}>
+                  <div>
+                    <span style={{ color: 'var(--color-text-muted)' }}>Assigned Worker: </span>
+                    {activeAssignment.assignedWorkerId ? (
+                      <strong style={{ color: 'var(--color-text-primary)' }}>
+                        {activeAssignment.assignedWorkerId.name || activeAssignment.assignedWorkerId.email || 'Assigned'}
+                      </strong>
+                    ) : (
+                      <strong style={{ color: 'var(--color-warning)' }}>
+                        Unassigned (Department Dispatch)
+                      </strong>
+                    )}
+                  </div>
+
+                  <div>
+                    <span style={{ color: 'var(--color-text-muted)' }}>Target Due Date: </span>
+                    <strong>
+                      {activeAssignment.dueDate
+                        ? new Date(activeAssignment.dueDate).toLocaleDateString()
+                        : 'No due date set'}
+                    </strong>
+                  </div>
+                </div>
+
+                {/* Instructions */}
+                <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginBottom: '0.75rem' }}>
+                  <span style={{ fontWeight: 700, color: 'var(--color-text-muted)' }}>Instructions: </span>
+                  {activeAssignment.instructions}
+                </div>
+
+                {/* Resolution Status if available */}
+                {activeAssignment.resolution && (
+                  <div
+                    style={{
+                      marginTop: '0.75rem',
+                      padding: '0.75rem',
+                      backgroundColor: 'var(--color-surface)',
+                      borderRadius: 'var(--radius-sm)',
+                      border: '1px solid var(--color-border)'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                      <span style={{ fontWeight: 700, fontSize: 'var(--font-size-xs)' }}>
+                        Field Resolution Evidence Submitted
+                      </span>
+                      <span
+                        style={{
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                          color:
+                            activeAssignment.resolution.verificationStatus === 'verified'
+                              ? 'var(--color-success)'
+                              : activeAssignment.resolution.verificationStatus === 'rejected_by_supervisor'
+                              ? 'var(--color-danger)'
+                              : 'var(--color-warning)'
+                        }}
+                      >
+                        {activeAssignment.resolution.verificationStatus.replace(/_/g, ' ')}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
+                      {activeAssignment.resolution.summary}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div
+                style={{
+                  padding: '2rem',
+                  textAlign: 'center',
+                  backgroundColor: 'var(--color-surface-muted)',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px dashed var(--color-border)'
+                }}
+              >
+                <div style={{ fontSize: 'var(--font-size-sm)', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '0.25rem' }}>
+                  No active work order dispatched
+                </div>
+                <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', maxWidth: '420px', margin: '0 auto 1.25rem' }}>
+                  Dispatch a work order to assign a field worker and jurisdictional department for on-site execution.
+                </div>
+                {!isClosed && (
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    icon={Wrench}
+                    onClick={() => setDispatchModalOpen(true)}
+                  >
+                    Dispatch Work Order
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+
           {/* Audit History Timeline */}
           <div className="card" style={{ padding: '1.5rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
@@ -497,6 +702,16 @@ export default function IncidentDetail() {
           report={selectedReportToUnlink}
           incident={incident}
           onUnlinked={handleUnlinkSuccess}
+        />
+      )}
+
+      {/* Dispatch Work Order Modal */}
+      {dispatchModalOpen && (
+        <DispatchWorkOrderModal
+          isOpen={dispatchModalOpen}
+          onClose={() => setDispatchModalOpen(false)}
+          incident={incident}
+          onDispatched={() => fetchIncident()}
         />
       )}
     </div>

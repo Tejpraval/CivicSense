@@ -5,6 +5,7 @@ const { handleResolutionEvidenceUpload } = require('../middleware/upload');
 const {
   getMyTasks,
   getAssignmentById,
+  getFieldWorkers,
   acceptAssignment,
   startAssignment,
   uploadEvidence,
@@ -14,6 +15,9 @@ const {
 
 // All assignment routes require authentication
 router.use(protect);
+
+// Field worker directory for assignment dispatch (authority, supervisor, admin)
+router.get('/workers', authorize('authority', 'supervisor', 'admin'), getFieldWorkers);
 
 // Field worker task retrieval (least-privilege tasks assigned to authenticated worker)
 router.get('/my-tasks', authorize('field_worker'), getMyTasks);

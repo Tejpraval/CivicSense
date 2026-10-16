@@ -117,5 +117,15 @@ export const assignmentService = {
       body: JSON.stringify(payload)
     });
     return response.data;
+  },
+
+  /**
+   * Retrieves active field workers for work order assignment.
+   * Contract: GET /api/assignments/workers
+   * @returns {Promise<Array>} List of field worker users
+   */
+  async getFieldWorkers() {
+    const response = await request('/assignments/workers');
+    return response.data || [];
   }
 };
