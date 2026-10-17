@@ -332,6 +332,149 @@ describe('M4C.3 — Field Operations & Work Assignment REST API Suite', () => {
       expect(res.statusCode).toBe(409);
       expect(res.body.error).toMatch(/already has an active assignment/i);
     });
+
+    it('should reject dispatch to a worker from a different department without override with 422', async () => {
+      // Configure fieldWorkerUser2 with a different department
+      await User.updateOne(
+        { _id: fieldWorkerUser2._id },
+        { $set: { department: 'Parks & Recreation' } }
+      );
+
+      const res = await request(app)
+        .post(`/api/incidents/${testIncident._id}/assignments`)
+        .set('Authorization', `Bearer ${authorityToken}`)
+        .send({
+          department: 'Water Supply Board',
+          assignedWorkerId: fieldWorkerUser2._id,
+          instructions: 'Fix broken water main valve.'
+        });
+
+      expect(res.statusCode).toBe(422);
+      expect(res.body.error).toMatch(/Department mismatch/i);
+      expect(res.body.error).toMatch(/Cross-department dispatch requires an explicit override/i);
+    });
+
+    it('should reject cross-department dispatch when override is true but reason is missing or under 10 chars with 400', async () => {
+      await User.updateOne(
+        { _id: fieldWorkerUser2._id },
+        { $set: { department: 'Parks & Recreation' } }
+      );
+
+      const resNoReason = await request(app)
+        .post(`/api/incidents/${testIncident._id}/assignments`)
+        .set('Authorization', `Bearer ${authorityToken}`)
+        .send({
+          department: 'Water Supply Board',
+          assignedWorkerId: fieldWorkerUser2._id,
+          instructions: 'Fix broken water main valve.',
+          crossDepartmentOverride: true
+        });
+
+      expect(resNoReason.statusCode).toBe(400);
+      expect(resNoReason.body.error).toMatch(/operational override reason of at least 10 characters/i);
+
+      const resShortReason = await request(app)
+        .post(`/api/incidents/${testIncident._id}/assignments`)
+        .set('Authorization', `Bearer ${authorityToken}`)
+        .send({
+          department: 'Water Supply Board',
+          assignedWorkerId: fieldWorkerUser2._id,
+          instructions: 'Fix broken water main valve.',
+          crossDepartmentOverride: true,
+          crossDepartmentReason: 'Short'
+        });
+
+      expect(resShortReason.statusCode).toBe(400);
+      expect(resShortReason.body.error).toMatch(/at least 10 characters/i);
+    });
+
+    it('should permit authorized cross-department dispatch with override flag, reason, and audit trail', async () => {
+      await User.updateOne(
+        { _id: fieldWorkerUser2._id },
+        { $set: { department: 'Roads & Infrastructure' } }
+      );
+
+      const overrideReason = 'Emergency mutual aid dispatch for severe storm drainage backlog.';
+
+      const res = await request(app)
+        .post(`/api/incidents/${testIncident._id}/assignments`)
+        .set('Authorization', `Bearer ${authorityToken}`)
+        .send({
+          department: 'Water Supply Board',
+          assignedWorkerId: fieldWorkerUser2._id,
+          instructions: 'Excavate valve trench and assist drainage crew.',
+          crossDepartmentOverride: true,
+          crossDepartmentReason: overrideReason
+        });
+
+      expect(res.statusCode).toBe(201);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.crossDepartmentOverride).toBe(true);
+      expect(res.body.data.crossDepartmentReason).toBe(overrideReason);
+
+      // Verify Assignment document in DB
+      const assignmentDoc = await Assignment.findById(res.body.data._id);
+      expect(assignmentDoc.crossDepartmentOverride).toBe(true);
+      expect(assignmentDoc.crossDepartmentReason).toBe(overrideReason);
+
+      // Verify audit log has cross-department override noted
+      const auditLog = await IncidentAudit.findOne({
+        incidentId: testIncident._id,
+        action: 'assignment_created'
+      });
+      expect(auditLog).toBeDefined();
+      expect(auditLog.reason).toContain('Cross-department override');
+      expect(auditLog.reason).toContain(overrideReason);
+      expect(auditLog.afterState.crossDepartmentOverride).toBe(true);
+      expect(auditLog.afterState.crossDepartmentReason).toBe(overrideReason);
+    });
+
+    it('should prevent client from bypassing department check by sending worker department in request body', async () => {
+      // testIncident.assignedDepartment is 'Water Supply Board'
+      // fieldWorkerUser2 belongs to 'Roads & Infrastructure'
+      await User.updateOne(
+        { _id: fieldWorkerUser2._id },
+        { $set: { department: 'Roads & Infrastructure' } }
+      );
+
+      // Client attempts to claim department is 'Roads & Infrastructure' in request body to match worker
+      const res = await request(app)
+        .post(`/api/incidents/${testIncident._id}/assignments`)
+        .set('Authorization', `Bearer ${authorityToken}`)
+        .send({
+          department: 'Roads & Infrastructure',
+          assignedWorkerId: fieldWorkerUser2._id,
+          instructions: 'Attempting to bypass department matching by sending matching worker department.'
+        });
+
+      // Must be rejected with 422 because incident is authoritatively 'Water Supply Board'
+      expect(res.statusCode).toBe(422);
+      expect(res.body.error).toMatch(/Department mismatch/i);
+      expect(res.body.error).toMatch(/Water Supply Board/i);
+      expect(res.body.error).toMatch(/Roads & Infrastructure/i);
+    });
+
+    it('should return field workers directory with workerId, department, isActive and approvalStatus', async () => {
+      await User.updateOne(
+        { _id: fieldWorkerUser1._id },
+        { $set: { department: 'Water Supply Board', workerId: 'WRK-2026-0001', approvalStatus: 'approved' } }
+      );
+
+      const res = await request(app)
+        .get('/api/assignments/workers')
+        .set('Authorization', `Bearer ${authorityToken}`);
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(Array.isArray(res.body.data)).toBe(true);
+      const worker1 = res.body.data.find((w) => w._id.toString() === fieldWorkerUser1._id.toString());
+      expect(worker1).toBeDefined();
+      expect(worker1.name).toBe(fieldWorkerUser1.name);
+      expect(worker1.workerId).toBe('WRK-2026-0001');
+      expect(worker1.department).toBe('Water Supply Board');
+      expect(worker1.isActive).toBe(true);
+      expect(worker1.approvalStatus).toBe('approved');
+    });
   });
 
   describe('3. GET /api/assignments/my-tasks (Field Worker My Tasks)', () => {

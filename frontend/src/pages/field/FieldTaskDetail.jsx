@@ -20,8 +20,11 @@ import {
   Send,
   Loader2,
   RefreshCw,
-  FileText
+  FileText,
+  Navigation,
+  ExternalLink
 } from 'lucide-react';
+import { normalizeCoordinates, getDirectionsMapUrl, formatCoordinates } from '../../utils/mapUtils';
 
 export default function FieldTaskDetail() {
   const { id: assignmentId } = useParams();
@@ -144,8 +147,9 @@ export default function FieldTaskDetail() {
   const incidentTitle = incidentId?.title || 'Civic Incident Work Order';
   const incidentRef = incidentId?.referenceId || null;
   const category = incidentId?.category || 'General';
-  const address = incidentId?.location?.address || 'No location details provided';
-  const coordinates = incidentId?.location?.coordinates || null;
+  const normalizedCoords = normalizeCoordinates(incidentId?.location || incidentId);
+  const directionsUrl = getDirectionsMapUrl(normalizedCoords);
+  const formattedCoords = formatCoordinates(normalizedCoords);
 
   // Extract rework rejection reason if present
   // Resolution submissionHistory has previous rejection details
@@ -312,9 +316,36 @@ export default function FieldTaskDetail() {
               <MapPin size={14} style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: '2px' }} />
               <strong style={{ color: 'var(--color-text-primary)', wordBreak: 'break-word' }}>{address}</strong>
             </div>
-            {coordinates && Array.isArray(coordinates) && (
-              <span style={{ color: 'var(--color-text-muted)', fontSize: '0.7rem', display: 'block', marginTop: '0.2rem' }}>
-                Coordinates: {coordinates[1]?.toFixed(5)}, {coordinates[0]?.toFixed(5)}
+            {normalizedCoords ? (
+              <div style={{ marginTop: '0.35rem' }}>
+                <span style={{ color: 'var(--color-text-muted)', fontSize: '0.72rem', fontFamily: 'monospace', display: 'block' }}>
+                  GPS: {formattedCoords}
+                </span>
+                {directionsUrl && (
+                  <a
+                    href={directionsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline btn-sm"
+                    style={{
+                      marginTop: '0.35rem',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      fontSize: 'var(--font-size-xs)',
+                      padding: '0.25rem 0.6rem',
+                      textDecoration: 'none'
+                    }}
+                  >
+                    <Navigation size={12} style={{ color: 'var(--color-primary)' }} />
+                    <span>Navigate to Site</span>
+                    <ExternalLink size={11} style={{ color: 'var(--color-text-muted)' }} />
+                  </a>
+                )}
+              </div>
+            ) : (
+              <span style={{ color: 'var(--color-text-muted)', fontSize: '0.72rem', display: 'block', marginTop: '0.2rem', fontStyle: 'italic' }}>
+                GPS coordinates not available
               </span>
             )}
           </div>

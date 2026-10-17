@@ -44,7 +44,16 @@ const executeWithTransactionOrFallback = async (transactionalFn, fallbackFn) => 
  * @returns {Promise<Object>} Created assignment document
  */
 const createAssignment = async (incidentId, data, user) => {
-  const { department, assignedWorkerId, priority, instructions, scheduledDate, dueDate } = data;
+  const {
+    department,
+    assignedWorkerId,
+    priority,
+    instructions,
+    scheduledDate,
+    dueDate,
+    crossDepartmentOverride,
+    crossDepartmentReason
+  } = data;
 
   if (!incidentId || !mongoose.Types.ObjectId.isValid(incidentId)) {
     const err = new Error('Invalid or missing incident ID');
@@ -94,11 +103,51 @@ const createAssignment = async (incidentId, data, user) => {
     }
   }
 
-  const assignedDepartment = department || incident.assignedDepartment;
+  const assignedDepartment = (incident.assignedDepartment || department || '').trim();
   if (!assignedDepartment) {
     const err = new Error('Department is required to create an assignment');
     err.statusCode = 400;
     throw err;
+  }
+
+  // Department compatibility check between assigned worker and target department
+  let isCrossDepartment = false;
+  let normalizedOverrideReason = null;
+
+  if (worker && worker.department) {
+    const workerDept = worker.department.trim().toLowerCase();
+    const targetDept = assignedDepartment.trim().toLowerCase();
+
+    if (workerDept !== targetDept) {
+      isCrossDepartment = true;
+      if (!crossDepartmentOverride) {
+        const err = new Error(
+          `Department mismatch: Worker '${worker.name}' belongs to '${worker.department}', but work order requires '${assignedDepartment}'. Cross-department dispatch requires an explicit override and operational reason (minimum 10 characters).`
+        );
+        err.statusCode = 422;
+        throw err;
+      }
+
+      if (
+        !crossDepartmentReason ||
+        typeof crossDepartmentReason !== 'string' ||
+        crossDepartmentReason.trim().length < 10
+      ) {
+        const err = new Error(
+          'Cross-department dispatch requires an operational override reason of at least 10 characters'
+        );
+        err.statusCode = 400;
+        throw err;
+      }
+
+      if (crossDepartmentReason.trim().length > 2000) {
+        const err = new Error('Cross-department override reason cannot exceed 2000 characters');
+        err.statusCode = 400;
+        throw err;
+      }
+
+      normalizedOverrideReason = crossDepartmentReason.trim();
+    }
   }
 
   if (!instructions || typeof instructions !== 'string' || !instructions.trim()) {
@@ -127,6 +176,10 @@ const createAssignment = async (incidentId, data, user) => {
 
   const assignmentReferenceId = await generateAssignmentReferenceId();
 
+  const auditReason = isCrossDepartment
+    ? `Work order dispatched to ${worker.name} (Cross-department override: ${normalizedOverrideReason})`
+    : `Work order dispatched to ${worker ? worker.name : assignedDepartment}`;
+
   const transactionalWork = async (session) => {
     const assignmentDoc = new Assignment({
       assignmentReferenceId,
@@ -138,7 +191,9 @@ const createAssignment = async (incidentId, data, user) => {
       status: 'assigned',
       instructions: instructions.trim(),
       scheduledDate: scheduledDate ? new Date(scheduledDate) : null,
-      dueDate: dueDate ? new Date(dueDate) : null
+      dueDate: dueDate ? new Date(dueDate) : null,
+      crossDepartmentOverride: isCrossDepartment,
+      crossDepartmentReason: normalizedOverrideReason
     });
 
     await assignmentDoc.save({ session });
@@ -162,9 +217,11 @@ const createAssignment = async (incidentId, data, user) => {
             assignedWorkerId: assignmentDoc.assignedWorkerId,
             priority: assignmentDoc.priority,
             status: assignmentDoc.status,
-            dueDate: assignmentDoc.dueDate
+            dueDate: assignmentDoc.dueDate,
+            crossDepartmentOverride: assignmentDoc.crossDepartmentOverride,
+            crossDepartmentReason: assignmentDoc.crossDepartmentReason
           },
-          reason: `Work order dispatched to ${worker ? worker.name : assignedDepartment}`
+          reason: auditReason
         }
       ],
       { session }
@@ -184,7 +241,9 @@ const createAssignment = async (incidentId, data, user) => {
       status: 'assigned',
       instructions: instructions.trim(),
       scheduledDate: scheduledDate ? new Date(scheduledDate) : null,
-      dueDate: dueDate ? new Date(dueDate) : null
+      dueDate: dueDate ? new Date(dueDate) : null,
+      crossDepartmentOverride: isCrossDepartment,
+      crossDepartmentReason: normalizedOverrideReason
     });
 
     await assignmentDoc.save();
@@ -206,9 +265,11 @@ const createAssignment = async (incidentId, data, user) => {
           assignedWorkerId: assignmentDoc.assignedWorkerId,
           priority: assignmentDoc.priority,
           status: assignmentDoc.status,
-          dueDate: assignmentDoc.dueDate
+          dueDate: assignmentDoc.dueDate,
+          crossDepartmentOverride: assignmentDoc.crossDepartmentOverride,
+          crossDepartmentReason: assignmentDoc.crossDepartmentReason
         },
-        reason: `Work order dispatched to ${worker ? worker.name : assignedDepartment}`
+        reason: auditReason
       });
 
       return assignmentDoc;

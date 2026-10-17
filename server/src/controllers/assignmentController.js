@@ -14,7 +14,16 @@ const storageService = require('../services/storage');
 const createAssignment = async (req, res, next) => {
   try {
     const incidentId = req.params.id || req.params.incidentId;
-    const { department, assignedWorkerId, priority, instructions, scheduledDate, dueDate } = req.body;
+    const {
+      department,
+      assignedWorkerId,
+      priority,
+      instructions,
+      scheduledDate,
+      dueDate,
+      crossDepartmentOverride,
+      crossDepartmentReason
+    } = req.body;
 
     const assignment = await assignmentService.createAssignment(
       incidentId,
@@ -24,7 +33,9 @@ const createAssignment = async (req, res, next) => {
         priority,
         instructions,
         scheduledDate,
-        dueDate
+        dueDate,
+        crossDepartmentOverride,
+        crossDepartmentReason
       },
       req.user
     );
@@ -294,7 +305,7 @@ const getDraftEvidenceImage = async (req, res, next) => {
 const getFieldWorkers = async (req, res, next) => {
   try {
     const workers = await User.find({ role: 'field_worker', isActive: { $ne: false } })
-      .select('_id name email role workerId department createdAt')
+      .select('_id name email role workerId department isActive approvalStatus createdAt')
       .sort({ name: 1 })
       .lean();
 

@@ -156,6 +156,16 @@ const assignmentSchema = new mongoose.Schema(
     evidenceDraft: {
       type: assignmentEvidenceDraftSchema,
       default: () => ({ beforeImages: [], afterImages: [] })
+    },
+    crossDepartmentOverride: {
+      type: Boolean,
+      default: false
+    },
+    crossDepartmentReason: {
+      type: String,
+      trim: true,
+      default: null,
+      maxlength: [2000, 'Cross-department override reason cannot exceed 2000 characters']
     }
   },
   {

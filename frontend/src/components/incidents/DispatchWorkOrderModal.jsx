@@ -13,7 +13,9 @@ import {
   UserCheck,
   Building2,
   FileText,
-  AlertCircle
+  AlertCircle,
+  Filter,
+  CheckCircle2
 } from 'lucide-react';
 
 const MUNICIPAL_DEPARTMENTS = [
@@ -59,6 +61,10 @@ export default function DispatchWorkOrderModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
+  const [crossDepartmentOverride, setCrossDepartmentOverride] = useState(false);
+  const [crossDepartmentReason, setCrossDepartmentReason] = useState('');
+  const [filterCompatibleOnly, setFilterCompatibleOnly] = useState(false);
+
   // Fetch field workers on modal open
   useEffect(() => {
     if (!isOpen) return;
@@ -72,7 +78,11 @@ export default function DispatchWorkOrderModal({
         if (isMounted) {
           setWorkers(workerList || []);
           if (workerList && workerList.length > 0) {
-            setAssignedWorkerId(workerList[0]._id);
+            const targetDept = incident?.assignedDepartment || department;
+            const matched = workerList.find(
+              (w) => w.department && w.department.trim().toLowerCase() === targetDept.trim().toLowerCase()
+            );
+            setAssignedWorkerId(matched ? matched._id : workerList[0]._id);
           } else {
             setAssignedWorkerId('');
           }
@@ -96,6 +106,17 @@ export default function DispatchWorkOrderModal({
   }, [isOpen]);
 
   if (!isOpen || !incident) return null;
+
+  const isWorkerCompatible = (w) => {
+    if (!w || !w.department || !department) return false;
+    return w.department.trim().toLowerCase() === department.trim().toLowerCase();
+  };
+
+  const selectedWorker = workers.find((w) => String(w._id) === String(assignedWorkerId)) || null;
+  const isCrossDepartment = selectedWorker ? !isWorkerCompatible(selectedWorker) : false;
+
+  const compatibleWorkers = workers.filter((w) => isWorkerCompatible(w));
+  const otherWorkers = workers.filter((w) => !isWorkerCompatible(w));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -123,6 +144,26 @@ export default function DispatchWorkOrderModal({
       return;
     }
 
+    // Cross-department dispatch validation
+    if (isCrossDepartment && selectedWorker) {
+      if (!crossDepartmentOverride) {
+        setError(
+          `Worker '${selectedWorker.name}' belongs to '${selectedWorker.department || 'Unassigned'}', but this work order requires '${department}'. Please authorize the cross-department override or select a compatible worker.`
+        );
+        return;
+      }
+
+      if (!crossDepartmentReason || crossDepartmentReason.trim().length < 10) {
+        setError('Cross-department dispatch requires an operational justification of at least 10 characters.');
+        return;
+      }
+
+      if (crossDepartmentReason.trim().length > 2000) {
+        setError('Cross-department override reason cannot exceed 2000 characters.');
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     setError(null);
 
@@ -132,7 +173,9 @@ export default function DispatchWorkOrderModal({
       priority,
       instructions: instructions.trim(),
       scheduledDate: scheduledDate ? new Date(scheduledDate).toISOString() : null,
-      dueDate: dueDate ? new Date(dueDate).toISOString() : null
+      dueDate: dueDate ? new Date(dueDate).toISOString() : null,
+      crossDepartmentOverride: isCrossDepartment ? Boolean(crossDepartmentOverride) : false,
+      crossDepartmentReason: isCrossDepartment ? crossDepartmentReason.trim() : null
     };
 
     try {
@@ -343,22 +386,47 @@ export default function DispatchWorkOrderModal({
             </div>
           </div>
 
-          {/* Field Worker Selection */}
+          {/* Field Worker Selection & Compatibility */}
           <div style={{ marginBottom: '1.25rem' }}>
-            <label
-              htmlFor="dispatch-worker"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                fontSize: 'var(--font-size-xs)',
-                fontWeight: 700,
-                marginBottom: '0.4rem'
-              }}
-            >
-              <UserCheck size={14} style={{ color: 'var(--color-primary)' }} />
-              <span>Assigned Field Worker *</span>
-            </label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <label
+                htmlFor="dispatch-worker"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  fontSize: 'var(--font-size-xs)',
+                  fontWeight: 700,
+                  margin: 0
+                }}
+              >
+                <UserCheck size={14} style={{ color: 'var(--color-primary)' }} />
+                <span>Assigned Field Worker *</span>
+              </label>
+
+              {workers.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setFilterCompatibleOnly(!filterCompatibleOnly)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: filterCompatibleOnly ? 'var(--color-primary)' : 'var(--color-text-muted)',
+                    fontSize: '0.72rem',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.25rem',
+                    padding: '0.1rem 0.3rem',
+                    textDecoration: 'underline'
+                  }}
+                  title={filterCompatibleOnly ? 'Show all registered workers' : 'Filter to compatible workers only'}
+                >
+                  <Filter size={11} />
+                  <span>{filterCompatibleOnly ? `Show All Workers (${workers.length})` : `Compatible Only (${compatibleWorkers.length})`}</span>
+                </button>
+              )}
+            </div>
 
             {loadingWorkers ? (
               <div style={{ padding: '0.5rem 0' }}>
@@ -378,20 +446,208 @@ export default function DispatchWorkOrderModal({
                 No field workers registered. Work order cannot be assigned.
               </div>
             ) : (
-              <select
-                id="dispatch-worker"
-                value={assignedWorkerId}
-                onChange={(e) => setAssignedWorkerId(e.target.value)}
-                className="form-control"
-                disabled={isSubmitting}
-                required
-              >
-                {workers.map((w) => (
-                  <option key={w._id} value={w._id}>
-                    {w.name} ({w.email})
-                  </option>
-                ))}
-              </select>
+              <>
+                <select
+                  id="dispatch-worker"
+                  value={assignedWorkerId}
+                  onChange={(e) => setAssignedWorkerId(e.target.value)}
+                  className="form-control"
+                  disabled={isSubmitting}
+                  required
+                >
+                  {filterCompatibleOnly ? (
+                    compatibleWorkers.length > 0 ? (
+                      compatibleWorkers.map((w) => (
+                        <option key={w._id} value={w._id}>
+                          ✓ {w.name} {w.workerId ? `[${w.workerId}]` : ''} — {w.department || 'Unassigned'} ({w.isActive === false ? 'Inactive' : 'Active'})
+                        </option>
+                      ))
+                    ) : (
+                      <option value="" disabled>
+                        No compatible workers found for {department}
+                      </option>
+                    )
+                  ) : (
+                    <>
+                      {compatibleWorkers.length > 0 && (
+                        <optgroup label={`Department Matches — ${department} (${compatibleWorkers.length})`}>
+                          {compatibleWorkers.map((w) => (
+                            <option key={w._id} value={w._id}>
+                              ✓ {w.name} {w.workerId ? `[${w.workerId}]` : ''} — {w.department} ({w.isActive === false ? 'Inactive' : 'Active'})
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      {otherWorkers.length > 0 && (
+                        <optgroup label={`Other Departments / Cross-Dispatch (${otherWorkers.length})`}>
+                          {otherWorkers.map((w) => (
+                            <option key={w._id} value={w._id}>
+                              ⚠ {w.name} {w.workerId ? `[${w.workerId}]` : ''} — {w.department || 'Unassigned'} ({w.isActive === false ? 'Inactive' : 'Active'})
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                    </>
+                  )}
+                </select>
+
+                {/* Selected Worker Card with Department, ID, and Active Status */}
+                {selectedWorker && (
+                  <div
+                    style={{
+                      marginTop: '0.6rem',
+                      padding: '0.65rem 0.85rem',
+                      borderRadius: 'var(--radius-md)',
+                      backgroundColor: 'var(--color-surface-muted)',
+                      border: isCrossDepartment ? '1px solid #fcd34d' : '1px solid var(--color-border)',
+                      fontSize: 'var(--font-size-xs)'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.35rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                        <strong style={{ color: 'var(--color-text-primary)' }}>{selectedWorker.name}</strong>
+                        {selectedWorker.workerId ? (
+                          <span
+                            style={{
+                              fontFamily: 'monospace',
+                              fontSize: '0.7rem',
+                              fontWeight: 700,
+                              padding: '0.1rem 0.35rem',
+                              borderRadius: 'var(--radius-sm)',
+                              backgroundColor: 'var(--color-surface)',
+                              border: '1px solid var(--color-border)',
+                              color: 'var(--color-text-secondary)'
+                            }}
+                          >
+                            {selectedWorker.workerId}
+                          </span>
+                        ) : (
+                          <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+                            (No ID)
+                          </span>
+                        )}
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
+                        <span
+                          className="badge"
+                          style={{
+                            fontSize: '0.68rem',
+                            padding: '0.15rem 0.45rem',
+                            backgroundColor: selectedWorker.isActive === false ? '#fee2e2' : '#dcfce7',
+                            color: selectedWorker.isActive === false ? '#991b1b' : '#166534',
+                            border: `1px solid ${selectedWorker.isActive === false ? '#f87171' : '#86efac'}`
+                          }}
+                        >
+                          {selectedWorker.isActive === false ? 'Inactive' : 'Active'}
+                        </span>
+                        <span
+                          className="badge"
+                          style={{
+                            fontSize: '0.68rem',
+                            padding: '0.15rem 0.45rem',
+                            backgroundColor: isCrossDepartment ? '#fef3c7' : '#dcfce7',
+                            color: isCrossDepartment ? '#92400e' : '#166534',
+                            border: `1px solid ${isCrossDepartment ? '#fcd34d' : '#86efac'}`,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.2rem'
+                          }}
+                        >
+                          {isCrossDepartment ? <AlertTriangle size={10} /> : <CheckCircle2 size={10} />}
+                          <span>{isCrossDepartment ? 'Cross-Department' : 'Dept Match'}</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '1rem', color: 'var(--color-text-muted)', fontSize: '0.72rem', flexWrap: 'wrap' }}>
+                      <span>Department: <strong style={{ color: 'var(--color-text-primary)' }}>{selectedWorker.department || 'Unassigned'}</strong></span>
+                      <span>Email: <strong style={{ color: 'var(--color-text-primary)' }}>{selectedWorker.email}</strong></span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Cross-Department Override & Justification Panel */}
+                {isCrossDepartment && selectedWorker && (
+                  <div
+                    style={{
+                      marginTop: '0.6rem',
+                      padding: '0.75rem 0.9rem',
+                      borderRadius: 'var(--radius-md)',
+                      backgroundColor: '#fffbeb',
+                      border: '1px solid #fde68a',
+                      fontSize: 'var(--font-size-xs)'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#b45309', fontWeight: 700, marginBottom: '0.35rem' }}>
+                      <AlertTriangle size={15} style={{ flexShrink: 0 }} />
+                      <span>Cross-Department Dispatch Notice</span>
+                    </div>
+                    <p style={{ margin: '0 0 0.5rem 0', color: '#92400e', lineHeight: 1.4, fontSize: '0.75rem' }}>
+                      Worker <strong>{selectedWorker.name}</strong> belongs to <strong>{selectedWorker.department || 'Unassigned'}</strong>, while this work order requires <strong>{department}</strong>. An explicit authorized override and operational reason are required.
+                    </p>
+
+                    <label
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        cursor: 'pointer',
+                        fontWeight: 700,
+                        color: '#78350f',
+                        fontSize: '0.75rem',
+                        marginBottom: crossDepartmentOverride ? '0.5rem' : '0'
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        id="cross-department-override-checkbox"
+                        checked={crossDepartmentOverride}
+                        onChange={(e) => setCrossDepartmentOverride(e.target.checked)}
+                        disabled={isSubmitting}
+                      />
+                      <span>Authorize Cross-Department Dispatch Override</span>
+                    </label>
+
+                    {crossDepartmentOverride && (
+                      <div style={{ marginTop: '0.5rem' }}>
+                        <label
+                          htmlFor="cross-department-reason"
+                          style={{
+                            display: 'block',
+                            fontWeight: 700,
+                            color: '#78350f',
+                            marginBottom: '0.25rem',
+                            fontSize: '0.72rem'
+                          }}
+                        >
+                          Operational Justification / Reason * (min 10 characters)
+                        </label>
+                        <textarea
+                          id="cross-department-reason"
+                          rows={2}
+                          className="form-control"
+                          placeholder="e.g. Roads staff assigned to assist Water Supply emergency surge overflow response..."
+                          value={crossDepartmentReason}
+                          onChange={(e) => setCrossDepartmentReason(e.target.value)}
+                          disabled={isSubmitting}
+                          maxLength={2000}
+                          required
+                          style={{ backgroundColor: '#ffffff', fontSize: '0.75rem' }}
+                        />
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: '#92400e', marginTop: '0.2rem' }}>
+                          <span>
+                            {crossDepartmentReason.trim().length < 10
+                              ? `${10 - crossDepartmentReason.trim().length} more character${10 - crossDepartmentReason.trim().length === 1 ? '' : 's'} required`
+                              : '✓ Justification length valid'}
+                          </span>
+                          <span>{crossDepartmentReason.length} / 2000</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
             )}
           </div>
 

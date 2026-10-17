@@ -7,12 +7,15 @@ import {
   ArrowRight,
   AlertCircle,
   CheckCircle2,
-  Play
+  Play,
+  Navigation,
+  ExternalLink
 } from 'lucide-react';
 import { ROUTES } from '../../constants/routes';
 import { getAssignmentStatusMeta } from '../../constants/assignmentStatus';
 import CategoryBadge from '../common/CategoryBadge';
 import IncidentPriorityBadge from '../incidents/IncidentPriorityBadge';
+import { normalizeCoordinates, getDirectionsMapUrl } from '../../utils/mapUtils';
 
 export default function FieldTaskCard({ assignment }) {
   if (!assignment) return null;
@@ -34,6 +37,8 @@ export default function FieldTaskCard({ assignment }) {
   const incidentRef = incidentId?.referenceId || null;
   const category = incidentId?.category || 'General';
   const address = incidentId?.location?.address || 'Location provided in task instructions';
+  const normalizedCoords = normalizeCoordinates(incidentId?.location || incidentId);
+  const directionsUrl = getDirectionsMapUrl(normalizedCoords);
 
   const getActionInfo = () => {
     switch (status) {
@@ -133,19 +138,47 @@ export default function FieldTaskCard({ assignment }) {
           {incidentTitle}
         </h3>
 
-        {/* Location */}
+        {/* Location & Navigation */}
         <div
           style={{
             display: 'flex',
             alignItems: 'flex-start',
-            gap: '0.4rem',
+            justifyContent: 'space-between',
+            gap: '0.5rem',
             fontSize: 'var(--font-size-xs)',
             color: 'var(--color-text-secondary)',
-            marginBottom: '0.75rem'
+            marginBottom: '0.75rem',
+            flexWrap: 'wrap'
           }}
         >
-          <MapPin size={14} style={{ color: 'var(--color-text-muted)', flexShrink: 0, marginTop: '2px' }} />
-          <span style={{ lineHeight: 1.4, wordBreak: 'break-word' }}>{address}</span>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.4rem', flex: 1, minWidth: '180px' }}>
+            <MapPin size={14} style={{ color: 'var(--color-text-muted)', flexShrink: 0, marginTop: '2px' }} />
+            <span style={{ lineHeight: 1.4, wordBreak: 'break-word' }}>{address}</span>
+          </div>
+          {directionsUrl && (
+            <a
+              href={directionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="btn btn-outline btn-sm"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.3rem',
+                fontSize: '0.72rem',
+                padding: '0.2rem 0.55rem',
+                textDecoration: 'none',
+                flexShrink: 0
+              }}
+              title="Open directions in Google Maps"
+              aria-label="Navigate to site in Google Maps"
+            >
+              <Navigation size={12} style={{ color: 'var(--color-primary)' }} />
+              <span>Navigate</span>
+              <ExternalLink size={10} style={{ color: 'var(--color-text-muted)' }} />
+            </a>
+          )}
         </div>
 
         {/* Dispatch Department & Instructions Snippet */}
