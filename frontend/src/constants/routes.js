@@ -16,6 +16,10 @@ export const ROUTES = {
   FIELD_TASK_DETAIL: (id = ':id') => `/field/tasks/${id}`,
   // Supervisor Verification Routes (M4C.7)
   SUPERVISOR_VERIFICATIONS: '/supervisor/verifications',
-  SUPERVISOR_VERIFICATION_DETAIL: (id = ':id') => `/supervisor/verifications/${id}`
+  SUPERVISOR_VERIFICATION_DETAIL: (id = ':id') => `/supervisor/verifications/${id}`,
+  // Field Worker Onboarding & Administration (Phase B / Phase C)
+  REGISTER_WORKER: '/register/worker',
+  VERIFY_OTP: '/verify-otp',
+  ADMIN_WORKERS: '/admin/workers'
 };
 

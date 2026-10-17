@@ -93,11 +93,36 @@ const INITIAL_MOCK_REPORTS = [
   }
 ];
 
+const memoryStore = new Map();
+
+const safeGetItem = (key) => {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      return localStorage.getItem(key);
+    }
+    return memoryStore.get(key) || null;
+  } catch (e) {
+    return memoryStore.get(key) || null;
+  }
+};
+
+const safeSetItem = (key, val) => {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(key, val);
+    } else {
+      memoryStore.set(key, val);
+    }
+  } catch (e) {
+    memoryStore.set(key, val);
+  }
+};
+
 export const getMockReports = () => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_REPORTS);
+    const raw = safeGetItem(STORAGE_KEY_REPORTS);
     if (!raw) {
-      localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(INITIAL_MOCK_REPORTS));
+      safeSetItem(STORAGE_KEY_REPORTS, JSON.stringify(INITIAL_MOCK_REPORTS));
       return INITIAL_MOCK_REPORTS;
     }
     return JSON.parse(raw);
@@ -108,12 +133,12 @@ export const getMockReports = () => {
 };
 
 export const saveMockReports = (reports) => {
-  localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(reports));
+  safeSetItem(STORAGE_KEY_REPORTS, JSON.stringify(reports));
 };
 
 export const getMockUsers = () => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_USERS);
+    const raw = safeGetItem(STORAGE_KEY_USERS);
     if (!raw) {
       const defaultUsers = [
         {
@@ -125,7 +150,7 @@ export const getMockUsers = () => {
           createdAt: new Date().toISOString()
         }
       ];
-      localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(defaultUsers));
+      safeSetItem(STORAGE_KEY_USERS, JSON.stringify(defaultUsers));
       return defaultUsers;
     }
     return JSON.parse(raw);
@@ -135,5 +160,5 @@ export const getMockUsers = () => {
 };
 
 export const saveMockUsers = (users) => {
-  localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+  safeSetItem(STORAGE_KEY_USERS, JSON.stringify(users));
 };

@@ -74,8 +74,53 @@ export default function Register() {
   };
 
   return (
-    <div className="auth-container">
-      <div className="card auth-card">
+    <div className="auth-container" style={{ padding: '2rem 1rem' }}>
+      {/* Account Type Selector / Tabs */}
+      <div
+        style={{
+          display: 'flex',
+          maxWidth: '540px',
+          margin: '0 auto 1.5rem',
+          backgroundColor: 'var(--color-surface-muted)',
+          padding: '0.35rem',
+          borderRadius: 'var(--radius-lg)',
+          border: '1px solid var(--color-border)'
+        }}
+      >
+        <div
+          style={{
+            flex: 1,
+            textAlign: 'center',
+            padding: '0.6rem 1rem',
+            borderRadius: 'var(--radius-md)',
+            fontSize: 'var(--font-size-sm)',
+            fontWeight: 700,
+            backgroundColor: 'var(--color-surface)',
+            color: 'var(--color-primary)',
+            boxShadow: 'var(--shadow-sm)'
+          }}
+        >
+          Citizen Registration
+        </div>
+        <Link
+          to={ROUTES.REGISTER_WORKER}
+          style={{
+            flex: 1,
+            textAlign: 'center',
+            padding: '0.6rem 1rem',
+            borderRadius: 'var(--radius-md)',
+            textDecoration: 'none',
+            fontSize: 'var(--font-size-sm)',
+            fontWeight: 600,
+            color: 'var(--color-text-secondary)',
+            transition: 'all 0.15s ease'
+          }}
+        >
+          Field Worker Application
+        </Link>
+      </div>
+
+      <div className="card auth-card" style={{ maxWidth: '540px' }}>
         <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
           <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 800 }}>Create Citizen Account</h2>
           <p style={{ marginTop: '0.4rem' }}>

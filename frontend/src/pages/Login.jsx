@@ -147,11 +147,19 @@ export default function Login() {
           </button>
         </div>
 
-        <div style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
-          Don't have an account?{' '}
-          <Link to={ROUTES.REGISTER} style={{ color: 'var(--color-primary)', fontWeight: 600, textDecoration: 'none' }}>
-            Register as a Citizen
-          </Link>
+        <div style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          <div>
+            Don't have an account?{' '}
+            <Link to={ROUTES.REGISTER} style={{ color: 'var(--color-primary)', fontWeight: 600, textDecoration: 'none' }}>
+              Register as a Citizen
+            </Link>
+          </div>
+          <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
+            Municipal operative or technician?{' '}
+            <Link to={ROUTES.REGISTER_WORKER} style={{ color: 'var(--color-secondary)', fontWeight: 600, textDecoration: 'none' }}>
+              Register as Field Worker
+            </Link>
+          </div>
         </div>
       </div>
     </div>

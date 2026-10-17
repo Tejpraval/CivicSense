@@ -3,27 +3,41 @@
  * Handles base URL, auth token injection, response parsing, and standard error normalization.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const getEnvVar = (key, fallback = '') => {
+  if (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env[key] !== undefined) {
+    return import.meta.env[key];
+  }
+  if (typeof process !== 'undefined' && process.env && process.env[key] !== undefined) {
+    return process.env[key];
+  }
+  return fallback;
+};
+
+const API_BASE_URL = getEnvVar('VITE_API_BASE_URL', 'http://localhost:5000/api');
 
 export const isMockMode = () => {
-  return import.meta.env.VITE_USE_MOCK_API === 'true';
+  return getEnvVar('VITE_USE_MOCK_API') === 'true';
 };
 
 export const getAuthToken = () => {
+  if (typeof localStorage === 'undefined') return null;
   return localStorage.getItem('civicsense_token') || null;
 };
 
 export const setAuthSession = (token, user) => {
+  if (typeof localStorage === 'undefined') return;
   if (token) localStorage.setItem('civicsense_token', token);
   if (user) localStorage.setItem('civicsense_user', JSON.stringify(user));
 };
 
 export const clearAuthSession = () => {
+  if (typeof localStorage === 'undefined') return;
   localStorage.removeItem('civicsense_token');
   localStorage.removeItem('civicsense_user');
 };
 
 export const getStoredUser = () => {
+  if (typeof localStorage === 'undefined') return null;
   try {
     const raw = localStorage.getItem('civicsense_user');
     return raw ? JSON.parse(raw) : null;

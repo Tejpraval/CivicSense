@@ -16,6 +16,9 @@ import FieldTaskList from './pages/field/FieldTaskList';
 import FieldTaskDetail from './pages/field/FieldTaskDetail';
 import SupervisorVerificationQueue from './pages/supervisor/SupervisorVerificationQueue';
 import SupervisorVerificationDetail from './pages/supervisor/SupervisorVerificationDetail';
+import RegisterWorker from './pages/RegisterWorker';
+import VerifyOtp from './pages/VerifyOtp';
+import WorkerApprovalQueue from './pages/admin/WorkerApprovalQueue';
 
 import { ROUTES } from './constants/routes';
 
@@ -41,6 +44,18 @@ export default function App() {
                   <Register />
                 </PublicRoute>
               }
+            />
+            <Route
+              path={ROUTES.REGISTER_WORKER}
+              element={
+                <PublicRoute>
+                  <RegisterWorker />
+                </PublicRoute>
+              }
+            />
+            <Route
+              path={ROUTES.VERIFY_OTP}
+              element={<VerifyOtp />}
             />
 
             {/* Protected Citizen Routes */}
@@ -123,6 +138,16 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['supervisor', 'authority', 'admin']}>
                   <SupervisorVerificationDetail />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Protected Worker Applications Queue (Supervisor, Authority, Admin) */}
+            <Route
+              path={ROUTES.ADMIN_WORKERS}
+              element={
+                <ProtectedRoute allowedRoles={['supervisor', 'authority', 'admin']}>
+                  <WorkerApprovalQueue />
                 </ProtectedRoute>
               }
             />

@@ -14,7 +14,8 @@ import {
   X,
   ShieldAlert,
   ClipboardList,
-  ClipboardCheck
+  ClipboardCheck,
+  Users
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -33,6 +34,8 @@ export default function Navbar() {
 
   // Supervisory/Authority verification access (supervisor, authority, admin)
   const canAccessVerification = isSupervisor || isAuthority || isAdmin;
+  // Field worker administration access (supervisor, authority, admin)
+  const canAccessWorkerAdmin = isSupervisor || isAuthority || isAdmin;
   // Incident console access (supervisor, authority, admin)
   const canAccessIncidents = isSupervisor || isAuthority || isAdmin;
   // Citizen reports access (citizen, authority, admin)
@@ -164,6 +167,18 @@ export default function Navbar() {
                 >
                   <ClipboardCheck size={16} />
                   <span>Verification</span>
+                </NavLink>
+              )}
+
+              {/* Worker Approvals: Supervisor, Authority, Admin */}
+              {canAccessWorkerAdmin && (
+                <NavLink
+                  to={ROUTES.ADMIN_WORKERS}
+                  className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                  style={{ textDecoration: 'none' }}
+                >
+                  <Users size={16} />
+                  <span>Workers</span>
                 </NavLink>
               )}
 
@@ -343,6 +358,18 @@ export default function Navbar() {
                 >
                   <ClipboardCheck size={18} />
                   <span>Verification Queue</span>
+                </NavLink>
+              )}
+
+              {/* Worker Approvals: Supervisor, Authority, Admin */}
+              {canAccessWorkerAdmin && (
+                <NavLink
+                  to={ROUTES.ADMIN_WORKERS}
+                  className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                  style={{ textDecoration: 'none', width: '100%', justifyContent: 'flex-start' }}
+                >
+                  <Users size={18} />
+                  <span>Worker Approvals</span>
                 </NavLink>
               )}
 
