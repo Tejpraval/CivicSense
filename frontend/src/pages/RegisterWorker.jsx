@@ -366,6 +366,8 @@ export default function RegisterWorker() {
             purpose="worker_verification"
             initialOtpDelivered={Boolean(registrationResult?.data?.otpDelivered)}
             initialNotice={registrationResult?.message}
+            initialDevOtpCode={registrationResult?.data?.devOtpCode || null}
+            initialIsDevMode={Boolean(registrationResult?.data?.isDevMode)}
             onSuccess={() => {
               // Success callback
             }}

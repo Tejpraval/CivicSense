@@ -117,10 +117,16 @@ const registerWorker = async (req, res, next) => {
     // Automatically trigger OTP verification to applicant's mobile number if delivery provider is operational
     let otpDelivered = false;
     let deliveryNotice = '';
+    let devOtpCode = null;
+    let isDevMode = false;
 
     try {
-      await otpService.sendOtp(normalizedMobile, 'worker_verification');
+      const otpResult = await otpService.sendOtp(normalizedMobile, 'worker_verification');
       otpDelivered = true;
+      if (otpResult.isDevMode && otpResult.devOtpCode) {
+        isDevMode = true;
+        devOtpCode = otpResult.devOtpCode;
+      }
     } catch (otpErr) {
       otpDelivered = false;
       if (otpErr.statusCode === 503) {
@@ -130,9 +136,11 @@ const registerWorker = async (req, res, next) => {
       }
     }
 
-    const message = otpDelivered
-      ? 'Worker application submitted successfully. Verification code sent to your mobile number. Account access is subject to municipal supervisor/admin approval.'
-      : `Worker application submitted successfully.${deliveryNotice} Account access is subject to municipal supervisor/admin approval.`;
+    const message = isDevMode
+      ? 'Worker application submitted successfully. Development verification code generated (no SMS was sent). Account access is subject to municipal supervisor/admin approval.'
+      : otpDelivered
+        ? 'Worker application submitted successfully. Verification code sent to your mobile number. Account access is subject to municipal supervisor/admin approval.'
+        : `Worker application submitted successfully.${deliveryNotice} Account access is subject to municipal supervisor/admin approval.`;
 
     // Do NOT issue or return a JWT token for pending applicants
     res.status(201).json({
@@ -150,7 +158,8 @@ const registerWorker = async (req, res, next) => {
           approvalStatus: workerUser.approvalStatus,
           isMobileVerified: workerUser.isMobileVerified
         },
-        otpDelivered
+        otpDelivered,
+        ...(isDevMode && devOtpCode ? { isDevMode: true, devOtpCode } : {})
       }
     });
   } catch (error) {

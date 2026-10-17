@@ -6,6 +6,8 @@ export default function VerifyOtp() {
   const location = useLocation();
   const initialMobile = location.state?.mobileNumber || '';
   const initialOtpDelivered = location.state?.otpDelivered !== false;
+  const initialDevOtpCode = location.state?.devOtpCode || null;
+  const initialIsDevMode = Boolean(location.state?.isDevMode);
 
   return (
     <div className="container" style={{ padding: '3rem 1rem', maxWidth: '600px' }}>
@@ -13,6 +15,8 @@ export default function VerifyOtp() {
         identifier={initialMobile}
         purpose="worker_verification"
         initialOtpDelivered={initialOtpDelivered}
+        initialDevOtpCode={initialDevOtpCode}
+        initialIsDevMode={initialIsDevMode}
         allowChangeIdentifier={true}
       />
     </div>

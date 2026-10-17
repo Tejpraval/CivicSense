@@ -6,25 +6,45 @@ const Otp = require('../models/Otp');
 const testOtpCapture = new Map();
 
 /**
+ * Determines whether development simulated OTP delivery is permitted.
+ * Strictly requires both NODE_ENV === 'development' and ENABLE_DEV_OTP === 'true'.
+ * Rejects simulation if NODE_ENV is 'production', 'staging', unset, or anything else.
+ * @returns {boolean}
+ */
+const isDevOtpEnabled = () => {
+  return process.env.NODE_ENV === 'development' && process.env.ENABLE_DEV_OTP === 'true';
+};
+
+/**
  * OTP Delivery Adapter interface
  */
 class MockOtpDeliveryAdapter {
   /**
    * Delivers OTP to the recipient. In development/testing, captures OTP safely in memory.
    * In production without an approved delivery adapter, throws 503 rather than simulating delivery.
-   * Never prints raw OTP to console logs.
+   * Only logs OTP in development when ENABLE_DEV_OTP === 'true'.
    * @param {string} identifier - Normalized mobile number or email
    * @param {string} otp - Plaintext 6-digit OTP
    * @param {string} purpose - Purpose of OTP
    * @returns {Promise<boolean>}
    */
   async deliver(identifier, otp, purpose) {
-    if (process.env.NODE_ENV === 'test' || process.env.NODE_ENV === 'development') {
+    if (process.env.NODE_ENV === 'test') {
       const key = `${purpose}:${identifier}`;
       testOtpCapture.set(key, {
         otp,
         timestamp: Date.now()
       });
+      return true;
+    }
+
+    if (isDevOtpEnabled()) {
+      const key = `${purpose}:${identifier}`;
+      testOtpCapture.set(key, {
+        otp,
+        timestamp: Date.now()
+      });
+      console.info(`[DEV OTP SIMULATOR] Purpose: ${purpose} | Mobile: ${identifier} | Code: ${otp}`);
       return true;
     }
 
@@ -155,10 +175,15 @@ const sendOtp = async (identifier, purpose) => {
   // Persist newly delivered OTP to MongoDB
   await otpDoc.save();
 
+  const devModeActive = isDevOtpEnabled();
+
   return {
     success: true,
-    message: 'Verification code sent successfully',
-    resendAvailableAt
+    message: devModeActive
+      ? 'Simulated verification code generated for development testing'
+      : 'Verification code sent successfully',
+    resendAvailableAt,
+    ...(devModeActive ? { isDevMode: true, devOtpCode: rawOtp } : {})
   };
 };
 
@@ -252,5 +277,6 @@ module.exports = {
   setDeliveryAdapter,
   resetDeliveryAdapter,
   getLastSentOtpForTest,
-  clearTestOtpStore
+  clearTestOtpStore,
+  isDevOtpEnabled
 };

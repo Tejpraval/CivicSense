@@ -139,16 +139,18 @@ export const mockRegisterWorker = async ({
   users.push(newApplicant);
   saveMockUsers(users);
 
-  // Generate mock OTP
-  const mockOtp = '123456';
-  mockOtpMap.set(mobileNumber.trim(), { code: mockOtp, createdAt: Date.now() });
+  // Generate mock development OTP
+  const mockOtp = String(Math.floor(100000 + Math.random() * 900000));
+  mockOtpMap.set(mobileNumber.trim(), { code: mockOtp, createdAt: Date.now(), purpose: 'worker_verification' });
 
   return {
     success: true,
-    message: 'Worker application submitted successfully. Verification code sent to your mobile number. Account access is subject to municipal supervisor/admin approval.',
+    message: 'Worker application submitted successfully. Development verification code generated (no SMS was sent). Account access is subject to municipal supervisor/admin approval.',
     data: {
       user: newApplicant,
-      otpDelivered: true
+      otpDelivered: true,
+      isDevMode: true,
+      devOtpCode: mockOtp
     }
   };
 };
@@ -162,13 +164,15 @@ export const mockSendOtp = async ({ identifier, purpose = 'worker_verification' 
     throw error;
   }
 
-  const mockOtp = '123456';
+  const mockOtp = String(Math.floor(100000 + Math.random() * 900000));
   mockOtpMap.set(identifier.trim(), { code: mockOtp, createdAt: Date.now(), purpose });
 
   return {
     success: true,
-    message: 'Verification code sent successfully (Mock Code: 123456)',
-    resendAvailableAt: new Date(Date.now() + 60000).toISOString()
+    message: 'Simulated verification code generated for development testing',
+    resendAvailableAt: new Date(Date.now() + 60000).toISOString(),
+    isDevMode: true,
+    devOtpCode: mockOtp
   };
 };
 

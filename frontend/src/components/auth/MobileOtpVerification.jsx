@@ -11,7 +11,8 @@ import {
   CheckCircle2,
   AlertTriangle,
   Info,
-  ArrowRight
+  ArrowRight,
+  FlaskConical
 } from 'lucide-react';
 
 export default function MobileOtpVerification({
@@ -19,6 +20,8 @@ export default function MobileOtpVerification({
   purpose = 'worker_verification',
   initialOtpDelivered = true,
   initialNotice = null,
+  initialDevOtpCode = null,
+  initialIsDevMode = false,
   onSuccess = null,
   allowChangeIdentifier = false
 }) {
@@ -30,6 +33,8 @@ export default function MobileOtpVerification({
   const [errorDetails, setErrorDetails] = useState(null);
   const [infoNotice, setInfoNotice] = useState(initialNotice);
   const [otpDelivered, setOtpDelivered] = useState(initialOtpDelivered);
+  const [devOtpCode, setDevOtpCode] = useState(initialDevOtpCode);
+  const [isDevMode, setIsDevMode] = useState(initialIsDevMode);
   const [isVerified, setIsVerified] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [resendCooldown, setResendCooldown] = useState(initialOtpDelivered ? 60 : 0);
@@ -70,10 +75,18 @@ export default function MobileOtpVerification({
       });
       setOtpDelivered(true);
       setResendCooldown(60);
-      setInfoNotice(res.message || 'Verification code resent successfully.');
+      if (res.isDevMode && res.devOtpCode) {
+        setDevOtpCode(res.devOtpCode);
+        setIsDevMode(true);
+        setInfoNotice('Simulated verification code refreshed for development testing.');
+      } else {
+        setInfoNotice(res.message || 'Verification code resent successfully.');
+      }
     } catch (err) {
       if (err.status === 503) {
         setOtpDelivered(false);
+        setIsDevMode(false);
+        setDevOtpCode(null);
         setInfoNotice(
           'SMS delivery service is currently unavailable. No approved production SMS delivery provider is configured. Live SMS dispatch is disabled; please contact your municipal supervisor to complete verification.'
         );
@@ -231,7 +244,12 @@ export default function MobileOtpVerification({
           Mobile Number Verification
         </h3>
         <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', marginTop: '0.35rem' }}>
-          {mobileNumber ? (
+          {isDevMode ? (
+            <>
+              Development Mode: Enter the simulated 6-digit code for{' '}
+              <strong style={{ color: 'var(--color-text-primary)' }}>{mobileNumber}</strong> (no SMS was sent)
+            </>
+          ) : mobileNumber ? (
             <>
               Enter the 6-digit verification code sent to{' '}
               <strong style={{ color: 'var(--color-text-primary)' }}>{mobileNumber}</strong>
@@ -242,8 +260,59 @@ export default function MobileOtpVerification({
         </p>
       </div>
 
+      {/* Development / Demo Mode Alert Banner */}
+      {isDevMode && devOtpCode && (
+        <div
+          data-testid="dev-otp-banner"
+          style={{
+            padding: '1rem',
+            backgroundColor: '#eff6ff',
+            border: '1px solid #93c5fd',
+            borderRadius: 'var(--radius-md)',
+            marginBottom: '1.25rem'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#1e40af', fontWeight: 700, fontSize: 'var(--font-size-sm)' }}>
+            <FlaskConical size={18} />
+            <span>DEMO / DEVELOPMENT VERIFICATION ACTIVE</span>
+          </div>
+          <p style={{ fontSize: 'var(--font-size-xs)', color: '#1e3a8a', marginTop: '0.35rem', lineHeight: 1.5 }}>
+            Live SMS delivery is disabled in this environment. <strong>No SMS was sent.</strong> Use this simulated verification code to complete verification:
+          </p>
+          <div style={{ marginTop: '0.6rem', display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <span
+              data-testid="dev-otp-code"
+              style={{
+                fontFamily: 'monospace',
+                fontSize: '1.25rem',
+                fontWeight: 800,
+                letterSpacing: '0.25em',
+                color: '#1d4ed8',
+                backgroundColor: '#ffffff',
+                padding: '0.25rem 0.65rem',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px dashed #3b82f6'
+              }}
+            >
+              {devOtpCode}
+            </span>
+            <button
+              type="button"
+              className="btn btn-outline btn-xs"
+              onClick={() => {
+                setOtpCode(devOtpCode);
+                if (error) setError(null);
+              }}
+              style={{ fontSize: '0.75rem', padding: '0.25rem 0.6rem' }}
+            >
+              Auto-fill Code
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Truthful SMS Delivery Unavailable Banner */}
-      {!otpDelivered && (
+      {!otpDelivered && !isDevMode && (
         <div
           style={{
             padding: '0.875rem 1rem',
@@ -270,7 +339,7 @@ export default function MobileOtpVerification({
       )}
 
       {/* Info / Notice Alert */}
-      {infoNotice && otpDelivered && (
+      {infoNotice && otpDelivered && !isDevMode && (
         <div
           style={{
             padding: '0.75rem 1rem',
