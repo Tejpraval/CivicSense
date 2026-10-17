@@ -9,6 +9,7 @@ const incidentRoutes = require('./routes/incidentRoutes');
 const assignmentRoutes = require('./routes/assignmentRoutes');
 const resolutionRoutes = require('./routes/resolutionRoutes');
 const adminWorkerRoutes = require('./routes/adminWorkerRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const path = require('path');
@@ -144,6 +145,7 @@ app.use('/api/incidents', incidentRoutes);
 app.use('/api/assignments', assignmentRoutes);
 app.use('/api/resolutions', resolutionRoutes);
 app.use('/api/admin/workers', adminWorkerRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // 404 Route Handler
 app.use((req, res) => {

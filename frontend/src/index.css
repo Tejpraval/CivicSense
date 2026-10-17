@@ -418,6 +418,10 @@ p {
   display: flex;
 }
 
+.nav-mobile-actions {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .nav-desktop {
     display: none;
@@ -425,6 +429,12 @@ p {
 
   .nav-mobile-toggle {
     display: inline-flex;
+  }
+
+  .nav-mobile-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 }
 

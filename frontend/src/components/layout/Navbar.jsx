@@ -17,6 +17,7 @@ import {
   ClipboardCheck,
   Users
 } from 'lucide-react';
+import NotificationBell from '../notifications/NotificationBell';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -103,15 +104,18 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Mobile Navigation Toggle */}
-        <button
-          type="button"
-          className="nav-mobile-toggle"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label={mobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
-        >
-          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        {/* Mobile Navigation Actions */}
+        <div className="nav-mobile-actions">
+          {isAuthenticated && <NotificationBell />}
+          <button
+            type="button"
+            className="nav-mobile-toggle"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
 
         {/* Desktop Navigation */}
         <nav className="nav-desktop">
@@ -206,6 +210,9 @@ export default function Navbar() {
                   <span>New Report</span>
                 </Link>
               )}
+
+              {/* Persisted Notification Bell */}
+              <NotificationBell />
 
               {/* User Pill */}
               <div

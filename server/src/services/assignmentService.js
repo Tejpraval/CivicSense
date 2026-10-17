@@ -7,6 +7,12 @@ const IncidentAudit = require('../models/IncidentAudit');
 const User = require('../models/User');
 const { generateAssignmentReferenceId } = require('../models/Assignment');
 const { cleanupUploadedFiles } = require('../middleware/upload');
+const {
+  notifyWorkDispatched,
+  notifyAssignmentAccepted,
+  notifyWorkStarted,
+  notifyResolutionSubmitted
+} = require('./notificationService');
 
 /**
  * Helper to run an operation inside a MongoDB transaction when supported,
@@ -280,7 +286,21 @@ const createAssignment = async (incidentId, data, user) => {
     }
   };
 
-  return await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+  const createdAssignment = await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+
+  // Trigger persisted notification to assigned field worker (non-blocking)
+  try {
+    await notifyWorkDispatched({
+      assignment: createdAssignment,
+      incident,
+      worker,
+      assignedBy: user
+    });
+  } catch (err) {
+    console.error('[NotificationService] Work dispatched notification failed:', err.message);
+  }
+
+  return createdAssignment;
 };
 
 /**
@@ -438,6 +458,16 @@ const acceptAssignment = async (assignmentId, user) => {
     reason: `Field worker ${user.name || user.email} accepted assignment ${assignment.assignmentReferenceId}`
   });
 
+  // Trigger persisted notification to assigning supervisor (non-blocking)
+  try {
+    await notifyAssignmentAccepted({
+      assignment: updatedAssignment,
+      actor: user
+    });
+  } catch (err) {
+    console.error('[NotificationService] Assignment accepted notification failed:', err.message);
+  }
+
   return updatedAssignment;
 };
 
@@ -499,6 +529,16 @@ const startAssignment = async (assignmentId, user) => {
     afterState: { status: 'in_progress', startedAt },
     reason: `Field worker ${user.name || user.email} started work on assignment ${assignment.assignmentReferenceId}`
   });
+
+  // Trigger persisted notification to citizens linked to affected incident (non-blocking)
+  try {
+    await notifyWorkStarted({
+      assignment: updatedAssignment,
+      actor: user
+    });
+  } catch (err) {
+    console.error('[NotificationService] Work started notification failed:', err.message);
+  }
 
   return updatedAssignment;
 };
@@ -902,7 +942,20 @@ const submitResolution = async (assignmentId, data, user) => {
     }
   };
 
-  return await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+  const result = await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+
+  // Trigger persisted notification to assigning supervisor (non-blocking)
+  try {
+    await notifyResolutionSubmitted({
+      assignment: result.assignment,
+      resolution: result.resolution,
+      actor: user
+    });
+  } catch (err) {
+    console.error('[NotificationService] Resolution submitted notification failed:', err.message);
+  }
+
+  return result;
 };
 
 

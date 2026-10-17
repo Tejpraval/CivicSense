@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { NotificationProvider } from './context/NotificationContext';
 import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/routes/ProtectedRoute';
 import PublicRoute from './components/routes/PublicRoute';
@@ -26,7 +27,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Layout>
+        <NotificationProvider>
+          <Layout>
           <Routes>
             {/* Public Routes (Redirect to role default if already authenticated) */}
             <Route
@@ -157,7 +159,8 @@ export default function App() {
             <Route path="*" element={<Navigate to={ROUTES.REPORTS} replace />} />
           </Routes>
         </Layout>
-      </AuthProvider>
-    </BrowserRouter>
+      </NotificationProvider>
+    </AuthProvider>
+  </BrowserRouter>
   );
 }

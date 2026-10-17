@@ -5,6 +5,10 @@ const Incident = require('../models/Incident');
 const IncidentAudit = require('../models/IncidentAudit');
 const Report = require('../models/Report');
 const aiService = require('./aiService');
+const {
+  notifyResolutionVerified,
+  notifyResolutionRejected
+} = require('./notificationService');
 
 
 /**
@@ -420,7 +424,20 @@ const verifyResolution = async (resolutionId, data = {}, user) => {
     }
   };
 
-  return await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+  const result = await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+
+  // Trigger persisted notifications to assigned worker and affected citizens (non-blocking)
+  try {
+    await notifyResolutionVerified({
+      resolution: result.resolution,
+      incident: result.incident,
+      actor: user
+    });
+  } catch (err) {
+    console.error('[NotificationService] Resolution verified notification failed:', err.message);
+  }
+
+  return result;
 };
 
 /**
@@ -667,7 +684,21 @@ const rejectResolution = async (resolutionId, data = {}, user) => {
     }
   };
 
-  return await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+  const result = await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+
+  // Trigger persisted notification to assigned worker with supervisor's rework reason (non-blocking)
+  try {
+    await notifyResolutionRejected({
+      resolution: result.resolution,
+      assignment: result.assignment,
+      reason: rejectionReason,
+      actor: user
+    });
+  } catch (err) {
+    console.error('[NotificationService] Resolution rejected notification failed:', err.message);
+  }
+
+  return result;
 };
 
 /**

@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const app = require('./app');
 const connectDB = require('./config/db');
 const { validateEnv } = require('./config/validateEnv');
+const { startOverdueScheduler, stopOverdueScheduler } = require('./services/notificationService');
 
 // Validate environment configuration before starting
 const envValidation = validateEnv();
@@ -23,6 +24,8 @@ const PORT = process.env.PORT || 5000;
 // Connect to Database and start server
 const startServer = async () => {
   await connectDB();
+  // Start in-process overdue follow-up evaluator (unreferenced timer for Render runtime)
+  startOverdueScheduler();
   const server = app.listen(PORT, () => {
     console.log(`CivicSense Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
   });
@@ -30,6 +33,7 @@ const startServer = async () => {
   // Graceful shutdown handler
   const gracefulShutdown = (signal) => {
     console.log(`Received ${signal}. Starting graceful shutdown...`);
+    stopOverdueScheduler();
     server.close(async () => {
       console.log('HTTP server closed.');
       try {
