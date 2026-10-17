@@ -86,6 +86,12 @@ const createAssignment = async (incidentId, data, user) => {
       err.statusCode = 422;
       throw err;
     }
+
+    if (worker.isActive === false) {
+      const err = new Error(`Cannot dispatch assignment to deactivated or suspended worker ${worker.name}`);
+      err.statusCode = 422;
+      throw err;
+    }
   }
 
   const assignedDepartment = department || incident.assignedDepartment;

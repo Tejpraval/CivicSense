@@ -25,6 +25,13 @@ const protect = async (req, res, next) => {
         });
       }
 
+      if (req.user.isActive === false) {
+        return res.status(403).json({
+          success: false,
+          error: 'Account has been suspended or deactivated. Please contact municipal administration.'
+        });
+      }
+
       return next();
     } catch (error) {
       return res.status(401).json({
@@ -54,6 +61,14 @@ const authorize = (...roles) => {
         error: `User role '${req.user ? req.user.role : 'guest'}' is not authorized to access this resource`
       });
     }
+
+    if (req.user.role === 'field_worker' && (req.user.approvalStatus === 'pending' || req.user.approvalStatus === 'rejected')) {
+      return res.status(403).json({
+        success: false,
+        error: 'Field worker account requires verified administrative approval.'
+      });
+    }
+
     next();
   };
 };

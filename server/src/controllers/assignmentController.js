@@ -293,8 +293,8 @@ const getDraftEvidenceImage = async (req, res, next) => {
  */
 const getFieldWorkers = async (req, res, next) => {
   try {
-    const workers = await User.find({ role: 'field_worker' })
-      .select('_id name email role createdAt')
+    const workers = await User.find({ role: 'field_worker', isActive: { $ne: false } })
+      .select('_id name email role workerId department createdAt')
       .sort({ name: 1 })
       .lean();
 
