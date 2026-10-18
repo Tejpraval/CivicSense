@@ -15,7 +15,8 @@ import {
   ShieldAlert,
   ClipboardList,
   ClipboardCheck,
-  Users
+  Users,
+  BarChart3
 } from 'lucide-react';
 import NotificationBell from '../notifications/NotificationBell';
 
@@ -41,6 +42,8 @@ export default function Navbar() {
   const canAccessIncidents = isSupervisor || isAuthority || isAdmin;
   // Citizen reports access (citizen, authority, admin)
   const canAccessReports = isCitizen || isAuthority || isAdmin;
+  // Operational Intelligence access (supervisor, authority, admin)
+  const canAccessOperations = isSupervisor || isAuthority || isAdmin;
 
   // Determine brand link target based on role
   const getBrandLink = () => {
@@ -183,6 +186,18 @@ export default function Navbar() {
                 >
                   <Users size={16} />
                   <span>Workers</span>
+                </NavLink>
+              )}
+
+              {/* Operational Intelligence: Supervisor, Authority, Admin */}
+              {canAccessOperations && (
+                <NavLink
+                  to={ROUTES.OPERATIONAL_DASHBOARD}
+                  className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                  style={{ textDecoration: 'none' }}
+                >
+                  <BarChart3 size={16} />
+                  <span>Operations</span>
                 </NavLink>
               )}
 
@@ -377,6 +392,18 @@ export default function Navbar() {
                 >
                   <Users size={18} />
                   <span>Worker Approvals</span>
+                </NavLink>
+              )}
+
+              {/* Operational Intelligence: Supervisor, Authority, Admin */}
+              {canAccessOperations && (
+                <NavLink
+                  to={ROUTES.OPERATIONAL_DASHBOARD}
+                  className={({ isActive }) => `btn ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+                  style={{ textDecoration: 'none', width: '100%', justifyContent: 'flex-start' }}
+                >
+                  <BarChart3 size={18} />
+                  <span>Operations Intelligence</span>
                 </NavLink>
               )}
 

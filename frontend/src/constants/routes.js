@@ -20,6 +20,9 @@ export const ROUTES = {
   // Field Worker Onboarding & Administration (Phase B / Phase C)
   REGISTER_WORKER: '/register/worker',
   VERIFY_OTP: '/verify-otp',
-  ADMIN_WORKERS: '/admin/workers'
+  ADMIN_WORKERS: '/admin/workers',
+  // Operational Intelligence & Performance (Phase G)
+  OPERATIONAL_DASHBOARD: '/operations/dashboard',
+  ANALYTICS: '/operations/dashboard'
 };
 

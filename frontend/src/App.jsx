@@ -20,6 +20,7 @@ import SupervisorVerificationDetail from './pages/supervisor/SupervisorVerificat
 import RegisterWorker from './pages/RegisterWorker';
 import VerifyOtp from './pages/VerifyOtp';
 import WorkerApprovalQueue from './pages/admin/WorkerApprovalQueue';
+import OperationalDashboard from './pages/operations/OperationalDashboard';
 
 import { ROUTES } from './constants/routes';
 
@@ -152,6 +153,20 @@ export default function App() {
                   <WorkerApprovalQueue />
                 </ProtectedRoute>
               }
+            />
+
+            {/* Protected Operational Intelligence & Dashboard (Phase G) */}
+            <Route
+              path={ROUTES.OPERATIONAL_DASHBOARD}
+              element={
+                <ProtectedRoute allowedRoles={['supervisor', 'authority', 'admin']}>
+                  <OperationalDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/analytics"
+              element={<Navigate to={ROUTES.OPERATIONAL_DASHBOARD} replace />}
             />
 
             {/* Default & Fallback Redirects */}
