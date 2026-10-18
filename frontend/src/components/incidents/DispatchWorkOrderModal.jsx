@@ -211,10 +211,13 @@ export default function DispatchWorkOrderModal({
       onClick={() => !isSubmitting && onClose()}
     >
       <div
-        className="vision-modal-content"
+        className="vision-modal-content dispatch-work-order-modal"
         style={{
           maxWidth: '620px',
           width: '95%',
+          maxHeight: 'calc(100dvh - 2rem)',
+          display: 'flex',
+          flexDirection: 'column',
           backgroundColor: 'var(--color-surface)',
           borderRadius: 'var(--radius-lg)',
           overflow: 'hidden',
@@ -230,7 +233,8 @@ export default function DispatchWorkOrderModal({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            backgroundColor: 'var(--color-surface)'
+            backgroundColor: 'var(--color-surface)',
+            flexShrink: 0
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -273,8 +277,30 @@ export default function DispatchWorkOrderModal({
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} style={{ padding: '1.5rem' }}>
+        {/* Form Body and Persistent Footer */}
+        <form
+          onSubmit={handleSubmit}
+          className="dispatch-modal-form"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            flex: '1 1 auto',
+            minHeight: 0,
+            overflow: 'hidden'
+          }}
+        >
+          {/* Scrollable Form Body */}
+          <div
+            className="dispatch-modal-scrollable-body"
+            data-testid="dispatch-modal-scrollable-body"
+            style={{
+              padding: '1.5rem',
+              overflowY: 'auto',
+              flex: '1 1 auto',
+              minHeight: 0,
+              WebkitOverflowScrolling: 'touch'
+            }}
+          >
           {error && (
             <div
               className="alert alert-danger"
@@ -736,38 +762,48 @@ export default function DispatchWorkOrderModal({
               required
             />
           </div>
+        </div>
 
-          {/* Action Buttons */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              gap: '0.75rem',
-              borderTop: '1px solid var(--color-border)',
-              paddingTop: '1.25rem'
-            }}
+        {/* Persistent Action Footer */}
+        <div
+          className="dispatch-modal-footer modal-action-bar"
+          data-testid="dispatch-modal-sticky-footer"
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+            gap: '0.75rem',
+            borderTop: '1px solid var(--color-border)',
+            padding: '1rem 1.5rem',
+            backgroundColor: 'var(--color-surface)',
+            flexShrink: 0,
+            position: 'sticky',
+            bottom: 0,
+            zIndex: 10,
+            boxShadow: '0 -4px 6px -1px rgba(0, 0, 0, 0.05)'
+          }}
+        >
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onClose}
+            disabled={isSubmitting}
           >
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={onClose}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              icon={Send}
-              loading={isSubmitting}
-              disabled={isSubmitting || hasNoWorkers}
-              title={hasNoWorkers ? 'Cannot dispatch: No field workers available' : 'Dispatch work order'}
-            >
-              {hasNoWorkers ? 'Field Worker Required' : 'Dispatch Work Order'}
-            </Button>
-          </div>
-        </form>
-      </div>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            icon={Send}
+            loading={isSubmitting}
+            disabled={isSubmitting || hasNoWorkers}
+            title={hasNoWorkers ? 'Cannot dispatch: No field workers available' : 'Dispatch work order'}
+          >
+            {hasNoWorkers ? 'Field Worker Required' : 'Dispatch Work Order'}
+          </Button>
+        </div>
+      </form>
     </div>
-  );
+  </div>
+);
 }

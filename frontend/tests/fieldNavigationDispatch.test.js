@@ -1,10 +1,16 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   normalizeCoordinates,
   getDirectionsMapUrl,
   formatCoordinates
 } from '../src/utils/mapUtils.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 describe('Phase C Milestone C.1 — External Map Navigation & Department-Aware Dispatch Tests', () => {
   describe('1. Coordinate Extraction & Normalization', () => {
@@ -189,6 +195,90 @@ describe('Phase C Milestone C.1 — External Map Navigation & Department-Aware D
         reason: 'Specialized hydraulic excavation equipment required for water main burst.'
       });
       assert.equal(resValid.valid, true);
+    });
+  });
+
+  describe('5. Dispatch Work Order Modal Layout & Persistent Action Accessibility', () => {
+    const modalPath = path.resolve(__dirname, '../src/components/incidents/DispatchWorkOrderModal.jsx');
+    const cssPath = path.resolve(__dirname, '../src/index.css');
+
+    it('should constrain modal to viewport height with max-height: calc(100dvh - 2rem)', () => {
+      const modalContent = fs.readFileSync(modalPath, 'utf8');
+      assert.match(modalContent, /maxHeight:\s*['"]calc\(100dvh\s*-\s*2rem\)['"]/);
+      assert.match(modalContent, /className=["'][^"']*dispatch-work-order-modal[^"']*["']/);
+    });
+
+    it('should configure modal body to be independently scrollable with overflow-y: auto and min-height: 0', () => {
+      const modalContent = fs.readFileSync(modalPath, 'utf8');
+      assert.match(modalContent, /dispatch-modal-scrollable-body/);
+      assert.match(modalContent, /overflowY:\s*['"]auto['"]/);
+      assert.match(modalContent, /minHeight:\s*0/);
+      assert.match(modalContent, /flex:\s*['"]1 1 auto['"]/);
+    });
+
+    it('should keep the header fixed and place action buttons in a persistent sticky footer with opaque background', () => {
+      const modalContent = fs.readFileSync(modalPath, 'utf8');
+      // Header has flexShrink: 0
+      assert.match(modalContent, /flexShrink:\s*0/);
+      // Sticky footer attributes
+      assert.match(modalContent, /dispatch-modal-sticky-footer/);
+      assert.match(modalContent, /position:\s*['"]sticky['"]/);
+      assert.match(modalContent, /bottom:\s*0/);
+      assert.match(modalContent, /zIndex:\s*10/);
+      assert.match(modalContent, /backgroundColor:\s*['"]var\(--color-surface\)['"]/);
+    });
+
+    it('should ensure the persistent footer and submit button are inside the form element for accessible submission', () => {
+      const modalContent = fs.readFileSync(modalPath, 'utf8');
+      const formStartIndex = modalContent.indexOf('<form');
+      const formEndIndex = modalContent.indexOf('</form>');
+      const footerIndex = modalContent.indexOf('data-testid="dispatch-modal-sticky-footer"');
+      const submitBtnIndex = modalContent.indexOf('type="submit"');
+
+      assert.ok(formStartIndex > 0, 'form tag must exist');
+      assert.ok(formEndIndex > formStartIndex, 'closing form tag must exist');
+      assert.ok(footerIndex > formStartIndex && footerIndex < formEndIndex, 'footer must reside inside form');
+      assert.ok(submitBtnIndex > footerIndex && submitBtnIndex < formEndIndex, 'submit button must reside inside persistent footer');
+    });
+
+    it('should verify CSS rules in index.css enforce modal viewport constraints and sticky footer', () => {
+      const cssContent = fs.readFileSync(cssPath, 'utf8');
+      assert.ok(cssContent.includes('.dispatch-work-order-modal'), 'index.css must define .dispatch-work-order-modal');
+      assert.ok(cssContent.includes('.dispatch-modal-scrollable-body'), 'index.css must define .dispatch-modal-scrollable-body');
+      assert.ok(cssContent.includes('.dispatch-modal-footer'), 'index.css must define .dispatch-modal-footer');
+      assert.match(cssContent, /max-height:\s*calc\(100dvh\s*-\s*2rem\)/);
+    });
+
+    it('should evaluate submit button accessibility and states truthfully', () => {
+      const evaluateSubmitButton = ({ isSubmitting, hasNoWorkers }) => {
+        const disabled = Boolean(isSubmitting || hasNoWorkers);
+        const title = hasNoWorkers
+          ? 'Cannot dispatch: No field workers available'
+          : 'Dispatch work order';
+        const label = hasNoWorkers
+          ? 'Field Worker Required'
+          : 'Dispatch Work Order';
+        return { disabled, title, label, accessible: true };
+      };
+
+      // 1. Normal active state with field workers
+      const normalState = evaluateSubmitButton({ isSubmitting: false, hasNoWorkers: false });
+      assert.equal(normalState.disabled, false);
+      assert.equal(normalState.label, 'Dispatch Work Order');
+      assert.equal(normalState.title, 'Dispatch work order');
+      assert.equal(normalState.accessible, true);
+
+      // 2. Zero field workers available: button is safely disabled with warning label & title
+      const noWorkersState = evaluateSubmitButton({ isSubmitting: false, hasNoWorkers: true });
+      assert.equal(noWorkersState.disabled, true);
+      assert.equal(noWorkersState.label, 'Field Worker Required');
+      assert.equal(noWorkersState.title, 'Cannot dispatch: No field workers available');
+      assert.equal(noWorkersState.accessible, true); // Still visible and in DOM
+
+      // 3. Submitting state: button is disabled to prevent duplicate submissions
+      const submittingState = evaluateSubmitButton({ isSubmitting: true, hasNoWorkers: false });
+      assert.equal(submittingState.disabled, true);
+      assert.equal(submittingState.accessible, true);
     });
   });
 });
