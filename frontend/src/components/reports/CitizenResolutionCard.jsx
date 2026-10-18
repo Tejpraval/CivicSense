@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   CheckCircle2,
   AlertTriangle,
@@ -77,14 +77,7 @@ export default function CitizenResolutionCard({
   const isDisputed = citizenFeedback.status === 'disputed';
   const isReopened = citizenFeedback.status === 'reopened';
 
-  // Synchronize confirmation code from resolution prop updates
-  useEffect(() => {
-    if (resolution?.confirmationCode) {
-      setConfirmationCode(resolution.confirmationCode);
-      setDevOtpCode(resolution.confirmationCode);
-      setOtpCode(resolution.confirmationCode);
-    }
-  }, [resolution?.confirmationCode]);
+  const activeConfirmationCode = confirmationCode || devOtpCode || resolution?.confirmationCode || null;
 
   // Request Confirmation OTP Code
   const handleRequestOtp = async () => {
@@ -735,7 +728,7 @@ export default function CitizenResolutionCard({
                 <KeyRound size={18} />
                 <span>On-Site Repair Confirmation Code</span>
               </div>
-              {!confirmationCode && !devOtpCode && (
+              {!activeConfirmationCode && (
                 <button
                   type="button"
                   onClick={handleRequestOtp}
@@ -760,7 +753,7 @@ export default function CitizenResolutionCard({
               Please inspect the repaired site in person. Only share this 6-digit confirmation code with the municipal field worker after you have confirmed the repair was completed satisfactorily.
             </p>
 
-            {(confirmationCode || devOtpCode) && (
+            {activeConfirmationCode && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <code
                   style={{
@@ -775,12 +768,12 @@ export default function CitizenResolutionCard({
                     border: '1.5px solid #93c5fd'
                   }}
                 >
-                  {confirmationCode || devOtpCode}
+                  {activeConfirmationCode}
                 </code>
                 <button
                   type="button"
                   onClick={() => {
-                    navigator.clipboard.writeText(confirmationCode || devOtpCode);
+                    navigator.clipboard.writeText(activeConfirmationCode);
                     setCopiedCode(true);
                     setTimeout(() => setCopiedCode(false), 2000);
                   }}
@@ -826,6 +819,9 @@ export default function CitizenResolutionCard({
               variant="primary"
               onClick={() => {
                 setErrorMessage(null);
+                if (!otpCode && activeConfirmationCode) {
+                  setOtpCode(activeConfirmationCode);
+                }
                 setShowConfirmModal(true);
               }}
               icon={CheckCircle2}
@@ -989,7 +985,7 @@ export default function CitizenResolutionCard({
                 </div>
 
                 {/* 6-Digit Repair Confirmation Code Banner */}
-                {(confirmationCode || devOtpCode) && (
+                {activeConfirmationCode && (
                   <div
                     style={{
                       padding: '0.85rem 1rem',
@@ -1013,12 +1009,12 @@ export default function CitizenResolutionCard({
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', margin: '0.5rem 0' }}>
                       <code style={{ fontSize: '1.35rem', fontWeight: 800, fontFamily: 'monospace', letterSpacing: '0.25rem', color: '#1e3a8a', backgroundColor: '#ffffff', padding: '0.25rem 0.75rem', borderRadius: '6px', border: '1px solid #bfdbfe' }}>
-                        {confirmationCode || devOtpCode}
+                        {activeConfirmationCode}
                       </code>
                       <button
                         type="button"
                         onClick={() => {
-                          navigator.clipboard.writeText(confirmationCode || devOtpCode);
+                          navigator.clipboard.writeText(activeConfirmationCode);
                           setCopiedCode(true);
                           setTimeout(() => setCopiedCode(false), 2000);
                         }}
