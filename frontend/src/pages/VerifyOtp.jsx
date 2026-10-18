@@ -5,7 +5,7 @@ import MobileOtpVerification from '../components/auth/MobileOtpVerification';
 export default function VerifyOtp() {
   const location = useLocation();
   const initialMobile = location.state?.mobileNumber || '';
-  const initialOtpDelivered = location.state?.otpDelivered !== false;
+  const initialOtpDelivered = Boolean(location.state?.otpDelivered);
   const initialDevOtpCode = location.state?.devOtpCode || null;
   const initialIsDevMode = Boolean(location.state?.isDevMode);
 

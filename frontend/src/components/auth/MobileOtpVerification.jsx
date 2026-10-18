@@ -75,10 +75,10 @@ export default function MobileOtpVerification({
       });
       setOtpDelivered(true);
       setResendCooldown(60);
-      if (res.isDevMode && res.devOtpCode) {
+      if ((res.isDevMode || res.isDemoMode) && res.devOtpCode) {
         setDevOtpCode(res.devOtpCode);
         setIsDevMode(true);
-        setInfoNotice('Simulated verification code refreshed for development testing.');
+        setInfoNotice(res.isDemoMode ? 'DEMO ONLY — simulated verification code generated (no SMS was sent).' : 'Simulated verification code refreshed for development testing.');
       } else {
         setInfoNotice(res.message || 'Verification code resent successfully.');
       }
@@ -453,7 +453,7 @@ export default function MobileOtpVerification({
             color: 'var(--color-text-secondary)'
           }}
         >
-          <span>Didn't receive the code?</span>
+          <span>{otpDelivered ? "Didn't receive the code?" : 'Need a verification code?'}</span>
           <button
             type="button"
             className="btn btn-outline btn-sm"
@@ -465,7 +465,7 @@ export default function MobileOtpVerification({
             {resendCooldown > 0 ? (
               <span>Resend in {resendCooldown}s</span>
             ) : (
-              <span>Resend Code</span>
+              <span>{otpDelivered ? 'Resend Code' : 'Send Verification Code'}</span>
             )}
           </button>
         </div>

@@ -16,6 +16,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [unverifiedMobile, setUnverifiedMobile] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
 
   const from = location.state?.from?.pathname || ROUTES.REPORTS;
@@ -40,6 +41,7 @@ export default function Login() {
 
     setLoading(true);
     setError(null);
+    setUnverifiedMobile(null);
 
     try {
       const authData = await login({ email, password });
@@ -56,9 +58,11 @@ export default function Login() {
       }
       navigate(targetPath, { replace: true });
     } catch (err) {
-
       console.error('Login error', err);
       setError(err.message || 'Failed to authenticate. Please check your credentials.');
+      if (err.code === 'MOBILE_VERIFICATION_PENDING' || err.message?.toLowerCase().includes('mobile phone verification')) {
+        setUnverifiedMobile(err.data?.mobileNumber || email);
+      }
     } finally {
       setLoading(false);
     }
@@ -81,6 +85,32 @@ export default function Login() {
         </div>
 
         <ErrorAlert message={error} />
+
+        {unverifiedMobile && (
+          <div
+            data-testid="login-mobile-verify-banner"
+            style={{
+              marginTop: '0.75rem',
+              marginBottom: '1.25rem',
+              padding: '0.85rem 1rem',
+              backgroundColor: 'var(--color-info-bg)',
+              border: '1px solid var(--color-info-border)',
+              borderRadius: 'var(--radius-md)'
+            }}
+          >
+            <p style={{ margin: 0, fontSize: 'var(--font-size-xs)', color: '#1e3a8a', lineHeight: 1.5 }}>
+              <strong>Mobile Verification Incomplete:</strong> Your worker application requires mobile phone verification before a supervisor can approve access.
+            </p>
+            <Link
+              to={ROUTES.VERIFY_OTP}
+              state={{ mobileNumber: unverifiedMobile, otpDelivered: false }}
+              className="btn btn-outline btn-sm"
+              style={{ marginTop: '0.5rem', display: 'inline-flex', fontSize: '0.75rem', padding: '0.3rem 0.75rem' }}
+            >
+              Verify Mobile Number
+            </Link>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} noValidate>
           <Input

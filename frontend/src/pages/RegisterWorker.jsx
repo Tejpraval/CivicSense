@@ -218,6 +218,32 @@ export default function RegisterWorker() {
 
           <ErrorAlert message={error} details={errorDetails} />
 
+          {error && error.toLowerCase().includes('already exists') && (
+            <div
+              data-testid="existing-worker-verify-banner"
+              style={{
+                marginTop: '0.75rem',
+                marginBottom: '1.25rem',
+                padding: '0.85rem 1rem',
+                backgroundColor: 'var(--color-info-bg)',
+                border: '1px solid var(--color-info-border)',
+                borderRadius: 'var(--radius-md)'
+              }}
+            >
+              <p style={{ margin: 0, fontSize: 'var(--font-size-xs)', color: '#1e3a8a', lineHeight: 1.5 }}>
+                An application already exists for this mobile number or email. If you need to complete mobile verification:
+              </p>
+              <Link
+                to={ROUTES.VERIFY_OTP}
+                state={{ mobileNumber: mobileNumber.trim() || email.trim(), otpDelivered: false }}
+                className="btn btn-outline btn-sm"
+                style={{ marginTop: '0.5rem', display: 'inline-flex', fontSize: '0.75rem', padding: '0.3rem 0.75rem' }}
+              >
+                Verify Existing Application
+              </Link>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} noValidate>
             <Input
               label="Full Legal Name"

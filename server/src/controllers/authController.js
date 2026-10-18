@@ -199,9 +199,17 @@ const login = async (req, res, next) => {
     // Check account active and approval status
     if (user.isActive === false) {
       if (user.approvalStatus === 'pending') {
+        const isMobileUnverified = !user.isMobileVerified;
         return res.status(403).json({
           success: false,
-          error: 'Your worker application is currently pending administrative review. You will receive access once approved by a supervisor or administrator.'
+          code: isMobileUnverified ? 'MOBILE_VERIFICATION_PENDING' : 'APPROVAL_PENDING',
+          error: isMobileUnverified
+            ? 'Your worker application is pending administrative review, but mobile phone verification is incomplete. Please complete mobile verification so a supervisor can approve your application.'
+            : 'Your worker application is currently pending administrative review. You will receive access once approved by a supervisor or administrator.',
+          data: {
+            mobileNumber: user.mobileNumber,
+            isMobileVerified: user.isMobileVerified || false
+          }
         });
       }
       if (user.approvalStatus === 'rejected') {
@@ -241,6 +249,47 @@ const login = async (req, res, next) => {
 };
 
 /**
+ * Helper to locate an existing worker applicant by exact phone, email, or trailing digits.
+ * Strict security: Prioritizes exact matches. Only uses trailing 10 digits if unambiguous (exactly 1 match).
+ */
+const findWorkerApplicant = async (identifier) => {
+  if (!identifier || typeof identifier !== 'string' || !identifier.trim()) return null;
+  const trimmed = identifier.trim();
+  const lower = trimmed.toLowerCase();
+  const cleanDigits = trimmed.replace(/\D/g, '');
+
+  // 1. Stage 1: Exact match first (exact email or exact mobileNumber with country code)
+  const exactApplicant = await User.findOne({
+    $or: [
+      { mobileNumber: trimmed },
+      { email: lower }
+    ],
+    approvalStatus: { $in: ['pending', 'approved'] }
+  });
+
+  if (exactApplicant) {
+    return exactApplicant;
+  }
+
+  // 2. Stage 2: Fallback to trailing 10 digits ONLY if cleanDigits has at least 10 digits and input is not an email
+  if (!trimmed.includes('@') && cleanDigits.length >= 10) {
+    const last10 = cleanDigits.slice(-10);
+    const matches = await User.find({
+      mobileNumber: new RegExp(`${last10}$`),
+      approvalStatus: { $in: ['pending', 'approved'] }
+    });
+
+    // Security invariant: If multiple distinct records exist with the same trailing 10 digits
+    // (e.g. different country codes), do NOT guess; require the user to provide the exact country code.
+    if (matches.length === 1) {
+      return matches[0];
+    }
+  }
+
+  return null;
+};
+
+/**
  * @desc    Request a verification OTP
  * @route   POST /api/auth/otp/send
  * @access  Public
@@ -257,18 +306,25 @@ const sendOtp = async (req, res, next) => {
       });
     }
 
+    let targetIdentifier = identifier?.trim();
+
     // In deployed demo mode, prevent arbitrary code generation: verify worker applicant exists
     if (purpose === 'worker_verification' && otpService.isDeployedDemoOtpEnabled()) {
-      const existingWorker = await User.findOne({ mobileNumber: identifier?.trim() });
+      const existingWorker = await findWorkerApplicant(identifier);
       if (!existingWorker) {
         return res.status(404).json({
           success: false,
-          error: 'No worker application found with this mobile number'
+          error: 'No worker application found with this mobile number or email'
         });
+      }
+
+      // If applicant exists and an email was provided, prefer dispatching to their registered mobile number
+      if (targetIdentifier && targetIdentifier.includes('@') && existingWorker.mobileNumber) {
+        targetIdentifier = existingWorker.mobileNumber;
       }
     }
 
-    const result = await otpService.sendOtp(identifier, purpose);
+    const result = await otpService.sendOtp(targetIdentifier, purpose);
 
     res.status(200).json(result);
   } catch (error) {
@@ -284,14 +340,49 @@ const sendOtp = async (req, res, next) => {
 const verifyOtp = async (req, res, next) => {
   try {
     const { identifier, otp, purpose } = req.body;
-    const result = await otpService.verifyOtp(identifier, otp, purpose);
 
-    // If verification succeeded for worker or citizen mobile number, update user record
+    let result;
+    try {
+      result = await otpService.verifyOtp(identifier, otp, purpose);
+    } catch (firstErr) {
+      // If direct match failed for worker_verification, check if an existing worker applicant has an alternate identifier format
+      if (purpose === 'worker_verification') {
+        const applicant = await findWorkerApplicant(identifier);
+        let recovered = false;
+        if (applicant) {
+          const alternateIdentifiers = [applicant.mobileNumber, applicant.email].filter(
+            (id) => id && id.toLowerCase() !== identifier.trim().toLowerCase()
+          );
+          for (const altId of alternateIdentifiers) {
+            try {
+              result = await otpService.verifyOtp(altId, otp, purpose);
+              recovered = true;
+              break;
+            } catch (_) {
+              // try next alternate identifier
+            }
+          }
+        }
+        if (!recovered) {
+          throw firstErr;
+        }
+      } else {
+        throw firstErr;
+      }
+    }
+
+    // If verification succeeded, update applicant document
     if (purpose === 'worker_verification' || purpose === 'citizen_verification') {
-      await User.updateMany(
-        { mobileNumber: identifier.trim() },
-        { $set: { isMobileVerified: true } }
-      );
+      const applicant = await findWorkerApplicant(identifier);
+      if (applicant) {
+        // Securely update the exact applicant record by unique _id
+        await User.findByIdAndUpdate(applicant._id, { $set: { isMobileVerified: true } });
+      } else {
+        await User.updateMany(
+          { $or: [{ mobileNumber: identifier.trim() }, { email: identifier.trim().toLowerCase() }] },
+          { $set: { isMobileVerified: true } }
+        );
+      }
     }
 
     res.status(200).json(result);

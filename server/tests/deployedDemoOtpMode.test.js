@@ -624,4 +624,219 @@ describe('CivicSense — Deployed Demo Mode for End-to-End Testing Suite', () =>
       expect(resConfirm.body.data.resolution.citizenFeedback.confirmationMethod).toBe('direct_authenticated');
     });
   });
+
+  describe('6. Existing Worker Applicant Mobile OTP Recovery Flow', () => {
+    it('notifies existing pending applicant of unverified mobile on login, allows OTP recovery via phone/email, and enables supervisor approval', async () => {
+      process.env.NODE_ENV = 'production';
+      process.env.ENABLE_DEPLOYED_DEMO_OTP = 'true';
+      process.env.DEMO_OTP_ALLOWLIST = '+919876543210,existing.worker@cityworks.gov';
+
+      // 1. Existing worker in MongoDB with isMobileVerified: false and approvalStatus: 'pending'
+      const existingWorker = await User.create({
+        name: 'Recoverable Worker',
+        email: 'existing.worker@cityworks.gov',
+        password: 'WorkerSecurePassword123',
+        mobileNumber: '+919876543210',
+        department: 'Solid Waste Management',
+        role: 'citizen',
+        approvalStatus: 'pending',
+        isActive: false,
+        isMobileVerified: false
+      });
+
+      // 2. Login returns 403 with MOBILE_VERIFICATION_PENDING code and mobile hint
+      const resLogin = await request(app)
+        .post('/api/auth/login')
+        .send({
+          email: 'existing.worker@cityworks.gov',
+          password: 'WorkerSecurePassword123'
+        });
+
+      expect(resLogin.status).toBe(403);
+      expect(resLogin.body.code).toBe('MOBILE_VERIFICATION_PENDING');
+      expect(resLogin.body.data.isMobileVerified).toBe(false);
+      expect(resLogin.body.data.mobileNumber).toBe('+919876543210');
+      expect(resLogin.body.error).toMatch(/mobile phone verification is incomplete/i);
+
+      // 3. Supervisor attempts to approve before verification -> blocked with 422
+      const supervisor = await User.create({
+        name: 'Senior Supervisor',
+        email: 'senior.sup@cityworks.gov',
+        password: 'SupervisorPassword123',
+        role: 'supervisor',
+        department: 'Solid Waste Management',
+        isActive: true
+      });
+      const resSupLogin = await request(app).post('/api/auth/login').send({
+        email: 'senior.sup@cityworks.gov',
+        password: 'SupervisorPassword123'
+      });
+      const supervisorToken = resSupLogin.body.data.token;
+
+      const resApproveBlocked = await request(app)
+        .post(`/api/admin/workers/${existingWorker._id}/approve`)
+        .set('Authorization', `Bearer ${supervisorToken}`);
+      expect(resApproveBlocked.status).toBe(422);
+      expect(resApproveBlocked.body.error).toMatch(/mobile number has not been verified/i);
+
+      // 4. Request OTP using email identifier
+      const resSendEmail = await request(app)
+        .post('/api/auth/otp/send')
+        .send({
+          identifier: 'existing.worker@cityworks.gov',
+          purpose: 'worker_verification'
+        });
+
+      expect(resSendEmail.status).toBe(200);
+      expect(resSendEmail.body.success).toBe(true);
+      expect(resSendEmail.body.isDemoMode).toBe(true);
+      expect(resSendEmail.body.devOtpCode).toMatch(/^\d{6}$/);
+      const emailOtpCode = resSendEmail.body.devOtpCode;
+
+      // 5. Verify using the code and national 10-digit number (without country code)
+      const resVerify = await request(app)
+        .post('/api/auth/otp/verify')
+        .send({
+          identifier: '9876543210',
+          otp: emailOtpCode,
+          purpose: 'worker_verification'
+        });
+
+      expect(resVerify.status).toBe(200);
+      expect(resVerify.body.success).toBe(true);
+
+      // Verify that user in DB is now marked isMobileVerified: true
+      const workerInDb = await User.findById(existingWorker._id);
+      expect(workerInDb.isMobileVerified).toBe(true);
+      expect(workerInDb.approvalStatus).toBe('pending');
+
+      // 6. Supervisor can now approve successfully
+      const resApproveSuccess = await request(app)
+        .post(`/api/admin/workers/${existingWorker._id}/approve`)
+        .set('Authorization', `Bearer ${supervisorToken}`);
+
+      expect(resApproveSuccess.status).toBe(200);
+      expect(resApproveSuccess.body.data.approvalStatus).toBe('approved');
+      expect(resApproveSuccess.body.data.role).toBe('field_worker');
+      expect(resApproveSuccess.body.data.workerId).toMatch(/^WRK-\d{4}-\d{4}$/);
+
+      // 7. Worker can now log in successfully
+      const resWorkerLoginSuccess = await request(app)
+        .post('/api/auth/login')
+        .send({
+          email: 'existing.worker@cityworks.gov',
+          password: 'WorkerSecurePassword123'
+        });
+
+      expect(resWorkerLoginSuccess.status).toBe(200);
+      expect(resWorkerLoginSuccess.body.success).toBe(true);
+      expect(resWorkerLoginSuccess.body.data.user.role).toBe('field_worker');
+    });
+
+    it('rejects OTP recovery for non-allowlisted existing worker with 503 SMS_UNAVAILABLE in production', async () => {
+      process.env.NODE_ENV = 'production';
+      process.env.ENABLE_DEPLOYED_DEMO_OTP = 'true';
+      process.env.DEMO_OTP_ALLOWLIST = '+919999999999'; // different number
+
+      await User.create({
+        name: 'Non Demo Worker',
+        email: 'nondemo.worker@cityworks.gov',
+        password: 'Password123',
+        mobileNumber: '+919111111111',
+        department: 'Sanitation',
+        role: 'citizen',
+        approvalStatus: 'pending',
+        isActive: false,
+        isMobileVerified: false
+      });
+
+      const res = await request(app)
+        .post('/api/auth/otp/send')
+        .send({
+          identifier: '+919111111111',
+          purpose: 'worker_verification'
+        });
+
+      expect(res.status).toBe(503);
+      expect(res.body.devOtpCode).toBeUndefined();
+    });
+
+    it('rejects ambiguous trailing 10-digit match when multiple records exist with different country codes, requiring exact country code', async () => {
+      process.env.NODE_ENV = 'production';
+      process.env.ENABLE_DEPLOYED_DEMO_OTP = 'true';
+      process.env.DEMO_OTP_ALLOWLIST = '+919876543210,+19876543210';
+
+      // Two distinct applicants with identical trailing 10 digits but different country codes (+91 India and +1 US)
+      await User.create({
+        name: 'India Worker',
+        email: 'india.worker@cityworks.gov',
+        password: 'Password123',
+        mobileNumber: '+919876543210',
+        department: 'Roads',
+        role: 'citizen',
+        approvalStatus: 'pending',
+        isActive: false,
+        isMobileVerified: false
+      });
+
+      await User.create({
+        name: 'US Worker',
+        email: 'us.worker@cityworks.gov',
+        password: 'Password123',
+        mobileNumber: '+19876543210',
+        department: 'Sanitation',
+        role: 'citizen',
+        approvalStatus: 'pending',
+        isActive: false,
+        isMobileVerified: false
+      });
+
+      // 1. Ambiguous 10-digit request (without country code) -> must be rejected with 404 to avoid matching wrong account
+      const resAmbiguous = await request(app)
+        .post('/api/auth/otp/send')
+        .send({
+          identifier: '9876543210',
+          purpose: 'worker_verification'
+        });
+
+      expect(resAmbiguous.status).toBe(404);
+      expect(resAmbiguous.body.error).toMatch(/No worker application found with this mobile number or email/i);
+
+      // 2. Exact request with country code +91 -> matches India Worker unambiguously
+      const resIndia = await request(app)
+        .post('/api/auth/otp/send')
+        .send({
+          identifier: '+919876543210',
+          purpose: 'worker_verification'
+        });
+
+      expect(resIndia.status).toBe(200);
+      expect(resIndia.body.devOtpCode).toBeDefined();
+
+      // 3. Exact request with country code +1 -> matches US Worker unambiguously
+      const resUS = await request(app)
+        .post('/api/auth/otp/send')
+        .send({
+          identifier: '+19876543210',
+          purpose: 'worker_verification'
+        });
+
+      expect(resUS.status).toBe(200);
+      expect(resUS.body.devOtpCode).toBeDefined();
+
+      // 4. Verify India worker -> only India worker's isMobileVerified becomes true
+      await request(app)
+        .post('/api/auth/otp/verify')
+        .send({
+          identifier: '+919876543210',
+          otp: resIndia.body.devOtpCode,
+          purpose: 'worker_verification'
+        });
+
+      const indiaInDb = await User.findOne({ email: 'india.worker@cityworks.gov' });
+      const usInDb = await User.findOne({ email: 'us.worker@cityworks.gov' });
+      expect(indiaInDb.isMobileVerified).toBe(true);
+      expect(usInDb.isMobileVerified).toBe(false); // Unaffected
+    });
+  });
 });

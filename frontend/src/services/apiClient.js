@@ -95,6 +95,7 @@ export const request = async (endpoint, options = {}) => {
       error.status = response.status;
       error.details = data?.details || null;
       error.data = data?.data || null;
+      error.code = data?.code || null;
       throw error;
     }
 
