@@ -281,4 +281,82 @@ describe('Phase C Milestone C.1 — External Map Navigation & Department-Aware D
       assert.equal(submittingState.accessible, true);
     });
   });
+
+  describe('6. Field Task Detail Location & Address Rendering Invariants', () => {
+    const detailPath = path.resolve(__dirname, '../src/pages/field/FieldTaskDetail.jsx');
+
+    it('should declare address variable in scope before referencing it in JSX (no ReferenceError)', () => {
+      const detailContent = fs.readFileSync(detailPath, 'utf8');
+      assert.match(detailContent, /const\s+address\s*=/);
+      assert.match(detailContent, /\{address\}/);
+
+      const addressDeclIndex = detailContent.indexOf('const address =');
+      const addressUsageIndex = detailContent.indexOf('{address}');
+      assert.ok(addressDeclIndex > 0, 'const address must be declared in FieldTaskDetail.jsx');
+      assert.ok(addressUsageIndex > addressDeclIndex, '{address} must be used after its declaration in scope');
+    });
+
+    const resolveFieldTaskLocation = ({ incidentId, assignment }) => {
+      const address =
+        (typeof incidentId?.location?.address === 'string' && incidentId.location.address.trim()) ||
+        (typeof incidentId?.address === 'string' && incidentId.address.trim()) ||
+        (typeof assignment?.location?.address === 'string' && assignment.location.address.trim()) ||
+        'Location provided in task instructions';
+
+      const normalizedCoords = normalizeCoordinates(incidentId?.location || incidentId);
+      const directionsUrl = getDirectionsMapUrl(normalizedCoords);
+      const formattedCoords = formatCoordinates(normalizedCoords);
+
+      return {
+        address,
+        normalizedCoords,
+        directionsUrl,
+        formattedCoords,
+        hasValidCoords: Boolean(normalizedCoords)
+      };
+    };
+
+    it('should correctly extract and display address from incidentId.location.address', () => {
+      const result = resolveFieldTaskLocation({
+        incidentId: {
+          location: {
+            address: '100 North Main St, Civic Zone 1',
+            coordinates: { latitude: 12.9716, longitude: 77.5946 }
+          }
+        }
+      });
+      assert.equal(result.address, '100 North Main St, Civic Zone 1');
+      assert.equal(result.hasValidCoords, true);
+      assert.equal(result.formattedCoords, '12.97160, 77.59460');
+      assert.ok(result.directionsUrl.includes('12.9716%2C77.5946'));
+    });
+
+    it('should safely fall back to default text when address is missing or empty without throwing', () => {
+      // 1. Missing location object entirely
+      const resNoLoc = resolveFieldTaskLocation({ incidentId: { title: 'Broken curb' } });
+      assert.equal(resNoLoc.address, 'Location provided in task instructions');
+      assert.equal(resNoLoc.hasValidCoords, false);
+      assert.equal(resNoLoc.directionsUrl, null);
+
+      // 2. Null location
+      const resNullLoc = resolveFieldTaskLocation({ incidentId: { location: null } });
+      assert.equal(resNullLoc.address, 'Location provided in task instructions');
+
+      // 3. Whitespace-only address
+      const resWhitespace = resolveFieldTaskLocation({ incidentId: { location: { address: '   ' } } });
+      assert.equal(resWhitespace.address, 'Location provided in task instructions');
+
+      // 4. Null incidentId
+      const resNullIncident = resolveFieldTaskLocation({ incidentId: null });
+      assert.equal(resNullIncident.address, 'Location provided in task instructions');
+    });
+
+    it('should fall back to assignment-level location address if incidentId location address is absent', () => {
+      const result = resolveFieldTaskLocation({
+        incidentId: { title: 'Water log' },
+        assignment: { location: { address: 'Depot Central Yard' } }
+      });
+      assert.equal(result.address, 'Depot Central Yard');
+    });
+  });
 });

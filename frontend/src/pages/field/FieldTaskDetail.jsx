@@ -180,6 +180,11 @@ export default function FieldTaskDetail() {
   const incidentTitle = incidentId?.title || 'Civic Incident Work Order';
   const incidentRef = incidentId?.referenceId || null;
   const category = incidentId?.category || 'General';
+  const address =
+    (typeof incidentId?.location?.address === 'string' && incidentId.location.address.trim()) ||
+    (typeof incidentId?.address === 'string' && incidentId.address.trim()) ||
+    (typeof assignment?.location?.address === 'string' && assignment.location.address.trim()) ||
+    'Location provided in task instructions';
   const normalizedCoords = normalizeCoordinates(incidentId?.location || incidentId);
   const directionsUrl = getDirectionsMapUrl(normalizedCoords);
   const formattedCoords = formatCoordinates(normalizedCoords);
