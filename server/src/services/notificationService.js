@@ -611,6 +611,214 @@ const notifyResolutionRejected = async ({ resolution, assignment, reason, actor 
   }
 };
 
+/**
+ * 7. Citizen confirms resolution -> supervisor and assigned worker
+ */
+const notifyCitizenConfirmed = async ({ resolution, incident, actor, rating, comments }) => {
+  try {
+    const results = { supervisor: null, worker: null };
+    const assignment = await Assignment.findById(resolution.assignmentId).select(
+      'assignedWorkerId assignedBy assignmentReferenceId'
+    );
+    const refId = assignment?.assignmentReferenceId || 'Work Order';
+    const citizenName = actor?.name || 'Citizen';
+    const ratingText = rating ? ` (${rating} stars)` : '';
+
+    // 7a. Notify responsible supervisor
+    const supervisorId = resolution.verifiedBy || assignment?.assignedBy;
+    if (supervisorId) {
+      const supervisorUser = await User.findById(supervisorId).select('name email role');
+      if (supervisorUser && ['supervisor', 'authority', 'admin'].includes(supervisorUser.role)) {
+        const idempotencyKey = `resolution:${resolution._id}:confirmed:supervisor:${supervisorId.toString()}`;
+        results.supervisor = await createNotification({
+          recipient: supervisorId,
+          recipientRole: supervisorUser.role,
+          type: 'resolution_confirmed',
+          title: `Resolution Confirmed: ${refId}`,
+          message: `${citizenName} confirmed the repair work for ${refId}${ratingText}. The ticket has been officially closed.`,
+          priority: 'medium',
+          relatedEntity: {
+            entityType: 'resolution',
+            entityId: resolution._id
+          },
+          actionUrl: `/supervisor/verifications/${resolution._id}`,
+          idempotencyKey
+        }).catch((err) => {
+          console.error('[NotificationService] Supervisor resolution confirmed notification failed:', err.message);
+          return null;
+        });
+      }
+    }
+
+    // 7b. Notify assigned field worker
+    const workerId = assignment?.assignedWorkerId || resolution.submittedBy;
+    if (workerId) {
+      const workerUser = await User.findById(workerId).select('name email role');
+      if (workerUser && workerUser.role === 'field_worker') {
+        const idempotencyKey = `resolution:${resolution._id}:confirmed:worker:${workerId.toString()}`;
+        results.worker = await createNotification({
+          recipient: workerId,
+          recipientRole: 'field_worker',
+          type: 'resolution_confirmed',
+          title: `Repair Confirmed: ${refId}`,
+          message: `${citizenName} verified and confirmed your repair work for ${refId}${ratingText}!`,
+          priority: 'medium',
+          relatedEntity: {
+            entityType: 'assignment',
+            entityId: assignment._id
+          },
+          actionUrl: `/field/tasks/${assignment._id}`,
+          idempotencyKey
+        }).catch((err) => {
+          console.error('[NotificationService] Worker repair confirmed notification failed:', err.message);
+          return null;
+        });
+      }
+    }
+
+    // 7c. If confirmed by worker using citizen-presented code, notify reporting citizen
+    if (actor?.role === 'field_worker') {
+      const report = await Report.findOne({ incidentId: resolution.incidentId });
+      if (report && report.userId) {
+        const idempotencyKey = `resolution:${resolution._id}:confirmed:citizen:${report.userId.toString()}`;
+        results.citizen = await createNotification({
+          recipient: report.userId,
+          recipientRole: 'citizen',
+          type: 'resolution_confirmed',
+          title: `Repair Completed & Confirmed: ${refId}`,
+          message: `Your repair for "${report.title || refId}" has been confirmed on-site using your verification code and closed.`,
+          priority: 'medium',
+          relatedEntity: {
+            entityType: 'report',
+            entityId: report._id
+          },
+          actionUrl: `/reports/${report._id}`,
+          idempotencyKey
+        }).catch((err) => {
+          console.error('[NotificationService] Citizen repair confirmed notification failed:', err.message);
+          return null;
+        });
+      }
+    }
+
+    return results;
+  } catch (error) {
+    console.error('[NotificationService] Failed to deliver citizen confirmed notification:', {
+      resolutionId: resolution?._id,
+      error: error.message
+    });
+    return null;
+  }
+};
+
+/**
+ * 8. Citizen disputes resolution or requests reopening -> supervisor, authority, and assigned worker
+ */
+const notifyCitizenDisputed = async ({ resolution, incident, actor, reason, isReopen = false }) => {
+  try {
+    const results = { supervisor: null, authority: null, worker: null };
+    const assignment = await Assignment.findById(resolution.assignmentId).select(
+      'assignedWorkerId assignedBy assignmentReferenceId department'
+    );
+    const refId = assignment?.assignmentReferenceId || 'Work Order';
+    const incidentRef = incident?.referenceId || 'Incident';
+    const citizenName = actor?.name || 'Citizen';
+    const actionLabel = isReopen ? 'reopened' : 'disputed';
+    const notifType = isReopen ? 'incident_reopened' : 'resolution_disputed';
+    const cycle = resolution.currentCycle || 1;
+    const reopenCount = incident?.reopenCount || 0;
+
+    // 8a. Notify responsible supervisor
+    const supervisorId = resolution.verifiedBy || assignment?.assignedBy;
+    if (supervisorId) {
+      const supervisorUser = await User.findById(supervisorId).select('name email role');
+      if (supervisorUser && ['supervisor', 'authority', 'admin'].includes(supervisorUser.role)) {
+        const idempotencyKey = `resolution:${resolution._id}:cycle:${cycle}:reopen:${reopenCount}:${notifType}:supervisor:${supervisorId.toString()}`;
+        results.supervisor = await createNotification({
+          recipient: supervisorId,
+          recipientRole: supervisorUser.role,
+          type: notifType,
+          title: isReopen ? `Incident Reopened: ${incidentRef}` : `Resolution Disputed: ${refId}`,
+          message: `${citizenName} ${actionLabel} the resolution for ${refId}: "${reason}". The incident has been returned to investigation.`,
+          priority: 'high',
+          relatedEntity: {
+            entityType: 'resolution',
+            entityId: resolution._id
+          },
+          actionUrl: `/supervisor/verifications/${resolution._id}`,
+          idempotencyKey
+        }).catch((err) => {
+          console.error('[NotificationService] Supervisor dispute notification failed:', err.message);
+          return null;
+        });
+      }
+    }
+
+    // 8b. Notify municipal authorities in this department
+    const targetDept = assignment?.department || incident?.assignedDepartment;
+    const authorities = await User.find({
+      role: 'authority',
+      isActive: { $ne: false },
+      ...(targetDept ? { department: targetDept } : {})
+    }).select('_id role');
+
+    for (const authUser of authorities) {
+      const idempotencyKey = `incident:${incident?._id || resolution.incidentId}:reopen:${reopenCount}:authority:${authUser._id.toString()}`;
+      await createNotification({
+        recipient: authUser._id,
+        recipientRole: 'authority',
+        type: notifType,
+        title: `Incident ${isReopen ? 'Reopened' : 'Disputed'}: ${incidentRef}`,
+        message: `${citizenName} ${actionLabel} resolution for ${incidentRef}: "${reason}".`,
+        priority: 'high',
+        relatedEntity: {
+          entityType: 'incident',
+          entityId: incident?._id || resolution.incidentId
+        },
+        actionUrl: `/authority/incidents/${incident?._id || resolution.incidentId}`,
+        idempotencyKey
+      }).catch((err) => {
+        console.error('[NotificationService] Authority dispute notification failed:', err.message);
+        return null;
+      });
+    }
+
+    // 8c. Notify assigned field worker (informative alert, non-punitive)
+    const workerId = assignment?.assignedWorkerId || resolution.submittedBy;
+    if (workerId) {
+      const workerUser = await User.findById(workerId).select('name email role');
+      if (workerUser && workerUser.role === 'field_worker') {
+        const idempotencyKey = `resolution:${resolution._id}:cycle:${cycle}:reopen:${reopenCount}:worker:${workerId.toString()}`;
+        results.worker = await createNotification({
+          recipient: workerId,
+          recipientRole: 'field_worker',
+          type: notifType,
+          title: `Repair Follow-up: ${refId}`,
+          message: `Citizen reported follow-up concerns regarding ${refId}. Supervisor is reviewing the report.`,
+          priority: 'medium',
+          relatedEntity: {
+            entityType: 'assignment',
+            entityId: assignment._id
+          },
+          actionUrl: `/field/tasks/${assignment._id}`,
+          idempotencyKey
+        }).catch((err) => {
+          console.error('[NotificationService] Worker dispute notification failed:', err.message);
+          return null;
+        });
+      }
+    }
+
+    return results;
+  } catch (error) {
+    console.error('[NotificationService] Failed to deliver dispute notification:', {
+      resolutionId: resolution?._id,
+      error: error.message
+    });
+    return null;
+  }
+};
+
 // ============================================================================
 // Overdue Follow-up Evaluator & Scheduler
 // ============================================================================
@@ -761,8 +969,11 @@ module.exports = {
   notifyResolutionSubmitted,
   notifyResolutionVerified,
   notifyResolutionRejected,
+  notifyCitizenConfirmed,
+  notifyCitizenDisputed,
   evaluateOverdueAssignments,
   startOverdueScheduler,
   stopOverdueScheduler,
   formatDate
 };
+

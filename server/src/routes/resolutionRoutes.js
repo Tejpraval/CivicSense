@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { protect, authorize } = require('../middleware/auth');
+const { handleReportUpload } = require('../middleware/upload');
 const {
   getPendingResolutions,
   getResolutionById,
@@ -8,7 +9,10 @@ const {
   verifyResolution,
   rejectResolution,
   confirmResolution,
+  confirmResolutionWithWorker,
   disputeResolution,
+  requestConfirmationOtp,
+  reopenResolution,
   getResolutionImage,
   analyzeVision
 } = require('../controllers/resolutionController');
@@ -33,11 +37,17 @@ router.get('/:id', authorize('supervisor', 'authority', 'admin', 'field_worker',
 router.post('/:id/verify', authorize('supervisor', 'authority', 'admin'), verifyResolution);
 router.post('/:id/reject', authorize('supervisor', 'authority', 'admin'), rejectResolution);
 
-// Citizen confirmation and dispute endpoints (strictly citizen only)
+// Citizen confirmation, dispute, and controlled reopening endpoints (strictly citizen only)
+router.post('/:id/confirmation-otp', authorize('citizen'), requestConfirmationOtp);
 router.post('/:id/confirm', authorize('citizen'), confirmResolution);
-router.post('/:id/dispute', authorize('citizen'), disputeResolution);
+router.post('/:id/dispute', authorize('citizen'), handleReportUpload, disputeResolution);
+router.post('/:id/reopen', authorize('citizen'), handleReportUpload, reopenResolution);
+
+// Field worker repair confirmation with citizen-presented code (field_worker only)
+router.post('/:id/worker-confirm', authorize('field_worker'), confirmResolutionWithWorker);
 
 // Vision AI comparative advisory assessment trigger (supervisor, authority, admin only)
 router.post('/:id/analyze-vision', authorize('supervisor', 'authority', 'admin'), analyzeVision);
 
 module.exports = router;
+

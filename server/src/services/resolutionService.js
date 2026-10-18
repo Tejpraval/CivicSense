@@ -7,8 +7,11 @@ const Report = require('../models/Report');
 const aiService = require('./aiService');
 const {
   notifyResolutionVerified,
-  notifyResolutionRejected
+  notifyResolutionRejected,
+  notifyCitizenConfirmed,
+  notifyCitizenDisputed
 } = require('./notificationService');
+const otpService = require('./otpService');
 
 
 /**
@@ -933,10 +936,92 @@ const getResolutionForReport = async (reportId, user) => {
 };
 
 /**
+ * Generates and dispatches a repair confirmation OTP to the citizen.
+ * Strictly uses purpose: 'repair_confirmation' (completely isolated from worker verification).
+ * Allowed: citizen who owns a report linked to the incident
+ * @param {string} resolutionId
+ * @param {Object} user - Authenticated citizen user
+ * @returns {Promise<Object>}
+ */
+const requestConfirmationOtp = async (resolutionId, user) => {
+  if (!user || user.role !== 'citizen') {
+    const err = new Error('Access denied. Only citizens can request repair confirmation verification codes.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  if (!resolutionId || !mongoose.Types.ObjectId.isValid(resolutionId)) {
+    const err = new Error('Invalid resolution ID format');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const existingRes = await Resolution.findById(resolutionId);
+  if (!existingRes) {
+    const err = new Error(`Resolution not found with ID: ${resolutionId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const hasLinkedReport = await Report.exists({
+    userId: user._id || user.id,
+    incidentId: existingRes.incidentId
+  });
+
+  if (!hasLinkedReport) {
+    const err = new Error('Access denied. You do not own a report associated with this resolution incident.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  if (existingRes.verificationStatus !== 'verified') {
+    const err = new Error(`Resolution cannot be confirmed while in '${existingRes.verificationStatus}' status. Must be 'verified'.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  if (existingRes.closureStatus !== 'open') {
+    const err = new Error(`Resolution is already closed (closure status: '${existingRes.closureStatus}')`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const identifier = user.mobileNumber || user.email;
+  if (!identifier || typeof identifier !== 'string' || !identifier.trim()) {
+    const err = new Error('Citizen account requires a registered mobile number or email address for verification code delivery.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  try {
+    const otpResult = await otpService.sendOtp(identifier, 'repair_confirmation');
+    return {
+      success: true,
+      message: otpResult.message,
+      resendAvailableAt: otpResult.resendAvailableAt,
+      isDevMode: Boolean(otpResult.isDevMode),
+      ...(otpResult.devOtpCode ? { devOtpCode: otpResult.devOtpCode } : {}),
+      deliveryChannel: user.mobileNumber ? 'sms' : 'email'
+    };
+  } catch (otpErr) {
+    if (otpErr.statusCode === 503) {
+      return {
+        success: false,
+        code: 'SMS_UNAVAILABLE',
+        message: 'SMS delivery service is currently unavailable. You may confirm directly using your authenticated citizen session.',
+        fallbackAllowed: true,
+        deliveryChannel: 'none'
+      };
+    }
+    throw otpErr;
+  }
+};
+
+/**
  * Confirms a verified resolution and officially marks it as closed.
  * Allowed: citizen who owns a report linked to the incident
  * @param {string} resolutionId
- * @param {Object} data - { feedbackRating, comments }
+ * @param {Object} data - { feedbackRating, comments, otpCode }
  * @param {Object} user - Authenticated citizen user
  * @returns {Promise<Object>} { resolution, incident }
  */
@@ -953,7 +1038,7 @@ const confirmResolution = async (resolutionId, data = {}, user) => {
     throw err;
   }
 
-  const { feedbackRating, comments } = data;
+  const { feedbackRating, comments, otpCode } = data;
 
   if (feedbackRating !== undefined && feedbackRating !== null) {
     const parsedRating = Number(feedbackRating);
@@ -994,6 +1079,20 @@ const confirmResolution = async (resolutionId, data = {}, user) => {
     const err = new Error('Access denied. You do not own a report associated with this resolution incident.');
     err.statusCode = 403;
     throw err;
+  }
+
+  let confirmationMethod = 'direct_authenticated';
+
+  // Handle OTP verification if code supplied, or direct authenticated session if omitted
+  if (otpCode !== undefined && otpCode !== null && String(otpCode).trim() !== '') {
+    const identifier = user.mobileNumber || user.email;
+    if (!identifier) {
+      const err = new Error('User profile lacks a valid mobile or email identifier for OTP verification');
+      err.statusCode = 400;
+      throw err;
+    }
+    await otpService.verifyOtp(identifier, String(otpCode).trim(), 'repair_confirmation');
+    confirmationMethod = otpService.isDevOtpEnabled() ? 'demo_otp' : 'otp_verified';
   }
 
   // State preconditions
@@ -1047,6 +1146,8 @@ const confirmResolution = async (resolutionId, data = {}, user) => {
           'citizenFeedback.respondedBy': user._id || user.id,
           'citizenFeedback.respondedAt': confirmedAt,
           'citizenFeedback.feedbackRating': validRating,
+          'citizenFeedback.comments': validComments,
+          'citizenFeedback.confirmationMethod': confirmationMethod,
           closureStatus: 'closed'
         }
       },
@@ -1074,9 +1175,14 @@ const confirmResolution = async (resolutionId, data = {}, user) => {
             closureStatus: 'closed',
             citizenFeedbackStatus: 'confirmed',
             feedbackRating: validRating,
+            confirmationMethod,
             confirmedAt
           },
-          reason: validComments || 'Citizen confirmed verified field resolution'
+          reason:
+            validComments ||
+            (user.role === 'field_worker'
+              ? 'Confirmed by assigned field worker with citizen-presented verification code'
+              : 'Citizen confirmed verified field resolution')
         },
         {
           incidentId: updatedResolution.incidentId,
@@ -1090,7 +1196,10 @@ const confirmResolution = async (resolutionId, data = {}, user) => {
             closureStatus: 'closed',
             closedAt: confirmedAt
           },
-          reason: 'Resolution closed following citizen confirmation'
+          reason:
+            user.role === 'field_worker'
+              ? 'Resolution closed following worker presentation of citizen verification code'
+              : 'Resolution closed following citizen confirmation'
         }
       ],
       { session }
@@ -1116,6 +1225,8 @@ const confirmResolution = async (resolutionId, data = {}, user) => {
           'citizenFeedback.respondedBy': user._id || user.id,
           'citizenFeedback.respondedAt': confirmedAt,
           'citizenFeedback.feedbackRating': validRating,
+          'citizenFeedback.comments': validComments,
+          'citizenFeedback.confirmationMethod': confirmationMethod,
           closureStatus: 'closed'
         }
       },
@@ -1142,6 +1253,7 @@ const confirmResolution = async (resolutionId, data = {}, user) => {
           closureStatus: 'closed',
           citizenFeedbackStatus: 'confirmed',
           feedbackRating: validRating,
+          confirmationMethod,
           confirmedAt
         },
         reason: validComments || 'Citizen confirmed verified field resolution'
@@ -1168,14 +1280,293 @@ const confirmResolution = async (resolutionId, data = {}, user) => {
     };
   };
 
-  return await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+  const result = await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+
+  // Trigger persisted notifications to supervisor and assigned worker (non-blocking)
+  try {
+    await notifyCitizenConfirmed({
+      resolution: result.resolution,
+      incident: result.incident,
+      actor: user,
+      rating: validRating,
+      comments: validComments
+    });
+  } catch (err) {
+    console.error('[NotificationService] Resolution confirmed notification failed:', err.message);
+  }
+
+  return result;
+};
+
+/**
+ * Confirms a verified resolution on-site by assigned field worker presenting citizen's verification code.
+ * Allowed: assigned field worker only
+ * @param {string} resolutionId
+ * @param {Object} data - { otpCode, comments }
+ * @param {Object} user - Authenticated field_worker user
+ * @returns {Promise<Object>} { resolution, incident }
+ */
+const confirmResolutionWithWorker = async (resolutionId, data = {}, user) => {
+  if (!user || user.role !== 'field_worker') {
+    const err = new Error('Access denied. Only the assigned field worker can submit worker repair confirmation.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  if (!resolutionId || !mongoose.Types.ObjectId.isValid(resolutionId)) {
+    const err = new Error('Invalid resolution ID format');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const { otpCode, comments } = data;
+
+  if (!otpCode || !String(otpCode).trim()) {
+    const err = new Error('Verification code provided by citizen is required for field worker confirmation.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const existingRes = await Resolution.findById(resolutionId);
+  if (!existingRes) {
+    const err = new Error(`Resolution not found with ID: ${resolutionId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  // Verify that the worker is the assigned worker for this resolution's assignment
+  const existingAssignment = await Assignment.findById(existingRes.assignmentId);
+  const assignedWorkerIdStr = (existingAssignment?.assignedWorkerId?._id || existingAssignment?.assignedWorkerId || '').toString();
+  const userIdStr = (user._id || user.id || '').toString();
+
+  if (!existingAssignment || assignedWorkerIdStr !== userIdStr) {
+    const err = new Error('Access denied. Only the assigned field worker can submit citizen confirmation code.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  // Find linked citizen contact identifiers
+  const linkedReports = await Report.find({ incidentId: existingRes.incidentId }).populate('userId');
+  const citizenIdentifiers = linkedReports
+    .map((r) => r.userId?.mobileNumber || r.userId?.email)
+    .filter(Boolean);
+
+  if (citizenIdentifiers.length === 0) {
+    const err = new Error('No valid citizen contact found for this incident.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  let verified = false;
+  let lastError = null;
+  for (const ident of citizenIdentifiers) {
+    try {
+      await otpService.verifyOtp(ident, String(otpCode).trim(), 'repair_confirmation');
+      verified = true;
+      break;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  if (!verified) {
+    throw lastError || new Error('Invalid citizen confirmation code');
+  }
+
+  // State preconditions
+  if (existingRes.verificationStatus !== 'verified') {
+    const err = new Error(`Resolution cannot be confirmed while in '${existingRes.verificationStatus}' status. Must be 'verified'.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  if (existingRes.closureStatus !== 'open') {
+    const err = new Error(`Resolution is already closed (closure status: '${existingRes.closureStatus}')`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  if (existingRes.citizenFeedback?.status !== 'pending') {
+    const err = new Error(`Citizen feedback has already been submitted with status '${existingRes.citizenFeedback?.status}'`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const existingIncident = await Incident.findById(existingRes.incidentId);
+  if (!existingIncident) {
+    const err = new Error(`Associated incident not found with ID: ${existingRes.incidentId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (existingIncident.status !== 'resolved') {
+    const err = new Error(`Associated incident is in '${existingIncident.status}' status. Incident must be 'resolved' for citizen confirmation.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const confirmedAt = new Date();
+  const validComments = comments && typeof comments === 'string' ? comments.trim() : null;
+
+  const transactionalWork = async (session) => {
+    const updatedResolution = await Resolution.findOneAndUpdate(
+      {
+        _id: resolutionId,
+        verificationStatus: 'verified',
+        closureStatus: 'open',
+        'citizenFeedback.status': 'pending'
+      },
+      {
+        $set: {
+          'citizenFeedback.status': 'confirmed',
+          'citizenFeedback.respondedBy': user._id || user.id,
+          'citizenFeedback.respondedAt': confirmedAt,
+          'citizenFeedback.comments': validComments,
+          'citizenFeedback.confirmationMethod': 'worker_presented_code',
+          closureStatus: 'closed'
+        }
+      },
+      { returnDocument: 'after', session }
+    );
+
+    if (!updatedResolution) {
+      const err = new Error('Resolution was already confirmed or closed by another request');
+      err.statusCode = 409;
+      throw err;
+    }
+
+    await IncidentAudit.create(
+      [
+        {
+          incidentId: updatedResolution.incidentId,
+          actorId: user._id || user.id,
+          actorRole: user.role,
+          action: 'citizen_confirmed',
+          beforeState: {
+            closureStatus: 'open',
+            citizenFeedbackStatus: 'pending'
+          },
+          afterState: {
+            closureStatus: 'closed',
+            citizenFeedbackStatus: 'confirmed',
+            confirmationMethod: 'worker_presented_code',
+            confirmedAt
+          },
+          reason: validComments || 'Confirmed by assigned field worker with citizen-presented verification code'
+        },
+        {
+          incidentId: updatedResolution.incidentId,
+          actorId: user._id || user.id,
+          actorRole: user.role,
+          action: 'resolution_closed',
+          beforeState: {
+            closureStatus: 'open'
+          },
+          afterState: {
+            closureStatus: 'closed',
+            closedAt: confirmedAt
+          },
+          reason: 'Resolution closed following worker presentation of citizen verification code'
+        }
+      ],
+      { session }
+    );
+
+    return {
+      resolution: updatedResolution,
+      incident: existingIncident
+    };
+  };
+
+  const fallbackWork = async () => {
+    const updatedResolution = await Resolution.findOneAndUpdate(
+      {
+        _id: resolutionId,
+        verificationStatus: 'verified',
+        closureStatus: 'open',
+        'citizenFeedback.status': 'pending'
+      },
+      {
+        $set: {
+          'citizenFeedback.status': 'confirmed',
+          'citizenFeedback.respondedBy': user._id || user.id,
+          'citizenFeedback.respondedAt': confirmedAt,
+          'citizenFeedback.comments': validComments,
+          'citizenFeedback.confirmationMethod': 'worker_presented_code',
+          closureStatus: 'closed'
+        }
+      },
+      { returnDocument: 'after' }
+    );
+
+    if (!updatedResolution) {
+      const err = new Error('Resolution was already confirmed or closed by another request');
+      err.statusCode = 409;
+      throw err;
+    }
+
+    await IncidentAudit.create([
+      {
+        incidentId: updatedResolution.incidentId,
+        actorId: user._id || user.id,
+        actorRole: user.role,
+        action: 'citizen_confirmed',
+        beforeState: {
+          closureStatus: 'open',
+          citizenFeedbackStatus: 'pending'
+        },
+        afterState: {
+          closureStatus: 'closed',
+          citizenFeedbackStatus: 'confirmed',
+          confirmationMethod: 'worker_presented_code',
+          confirmedAt
+        },
+        reason: validComments || 'Confirmed by assigned field worker with citizen-presented verification code'
+      },
+      {
+        incidentId: updatedResolution.incidentId,
+        actorId: user._id || user.id,
+        actorRole: user.role,
+        action: 'resolution_closed',
+        beforeState: {
+          closureStatus: 'open'
+        },
+        afterState: {
+          closureStatus: 'closed',
+          closedAt: confirmedAt
+        },
+        reason: 'Resolution closed following worker presentation of citizen verification code'
+      }
+    ]);
+
+    return {
+      resolution: updatedResolution,
+      incident: existingIncident
+    };
+  };
+
+  const result = await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+
+  // Trigger persisted notifications (non-blocking)
+  try {
+    await notifyCitizenConfirmed({
+      resolution: result.resolution,
+      incident: result.incident,
+      actor: user,
+      comments: validComments
+    });
+  } catch (err) {
+    console.error('[NotificationService] Resolution confirmed notification failed:', err.message);
+  }
+
+  return result;
 };
 
 /**
  * Disputes a verified resolution and transitions Incident from 'resolved' back to 'investigating'.
  * Allowed: citizen who owns a report linked to the incident
  * @param {string} resolutionId
- * @param {Object} data - { disputeReason }
+ * @param {Object} data - { disputeReason, evidenceImages }
  * @param {Object} user - Authenticated citizen user
  * @returns {Promise<Object>} { resolution, incident }
  */
@@ -1265,6 +1656,7 @@ const disputeResolution = async (resolutionId, data = {}, user) => {
   }
 
   const disputedAt = new Date();
+  const evidenceImages = Array.isArray(data.evidenceImages) ? data.evidenceImages : [];
 
   const transactionalWork = async (session) => {
     // Atomic conditional update on verified + closureStatus open + citizenFeedback pending
@@ -1280,7 +1672,8 @@ const disputeResolution = async (resolutionId, data = {}, user) => {
           'citizenFeedback.status': 'disputed',
           'citizenFeedback.respondedBy': user._id || user.id,
           'citizenFeedback.respondedAt': disputedAt,
-          'citizenFeedback.disputeReason': trimmedReason
+          'citizenFeedback.disputeReason': trimmedReason,
+          'citizenFeedback.reopeningEvidence': evidenceImages
         }
       },
       { returnDocument: 'after', session }
@@ -1299,8 +1692,13 @@ const disputeResolution = async (resolutionId, data = {}, user) => {
       },
       {
         $set: {
-          status: 'investigating'
-        }
+          status: 'investigating',
+          activeAssignmentId: null,
+          lastReopenedAt: disputedAt,
+          lastReopenedBy: user._id || user.id,
+          reopenReason: trimmedReason
+        },
+        $inc: { reopenCount: 1 }
       },
       { returnDocument: 'after', session }
     );
@@ -1328,6 +1726,7 @@ const disputeResolution = async (resolutionId, data = {}, user) => {
             closureStatus: 'open',
             citizenFeedbackStatus: 'disputed',
             disputeReason: trimmedReason,
+            reopenCount: updatedIncident.reopenCount,
             disputedAt
           },
           reason: `Resolution disputed by citizen: ${trimmedReason}`
@@ -1355,7 +1754,8 @@ const disputeResolution = async (resolutionId, data = {}, user) => {
           'citizenFeedback.status': 'disputed',
           'citizenFeedback.respondedBy': user._id || user.id,
           'citizenFeedback.respondedAt': disputedAt,
-          'citizenFeedback.disputeReason': trimmedReason
+          'citizenFeedback.disputeReason': trimmedReason,
+          'citizenFeedback.reopeningEvidence': evidenceImages
         }
       },
       { returnDocument: 'after' }
@@ -1375,8 +1775,13 @@ const disputeResolution = async (resolutionId, data = {}, user) => {
         },
         {
           $set: {
-            status: 'investigating'
-          }
+            status: 'investigating',
+            activeAssignmentId: null,
+            lastReopenedAt: disputedAt,
+            lastReopenedBy: user._id || user.id,
+            reopenReason: trimmedReason
+          },
+          $inc: { reopenCount: 1 }
         },
         { returnDocument: 'after' }
       );
@@ -1403,6 +1808,7 @@ const disputeResolution = async (resolutionId, data = {}, user) => {
             closureStatus: 'open',
             citizenFeedbackStatus: 'disputed',
             disputeReason: trimmedReason,
+            reopenCount: updatedIncident.reopenCount,
             disputedAt
           },
           reason: `Resolution disputed by citizen: ${trimmedReason}`
@@ -1420,7 +1826,8 @@ const disputeResolution = async (resolutionId, data = {}, user) => {
           'citizenFeedback.status': 'pending',
           'citizenFeedback.respondedBy': null,
           'citizenFeedback.respondedAt': null,
-          'citizenFeedback.disputeReason': null
+          'citizenFeedback.disputeReason': null,
+          'citizenFeedback.reopeningEvidence': []
         }
       }).catch(() => {});
 
@@ -1428,7 +1835,300 @@ const disputeResolution = async (resolutionId, data = {}, user) => {
     }
   };
 
-  return await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+  const result = await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+
+  // Trigger persisted notifications (non-blocking)
+  try {
+    await notifyCitizenDisputed({
+      resolution: result.resolution,
+      incident: result.incident,
+      actor: user,
+      reason: trimmedReason,
+      isReopen: false
+    });
+  } catch (err) {
+    console.error('[NotificationService] Dispute notification failed:', err.message);
+  }
+
+  return result;
+};
+
+/**
+ * Reopens a previously verified and closed resolution for recurring or unaddressed issues.
+ * Rate limited to max 3 reopenings per incident. Transitions incident back to 'investigating'.
+ * Allowed: citizen who owns a report linked to the incident
+ * @param {string} resolutionId
+ * @param {Object} data - { reopenReason, evidenceImages }
+ * @param {Object} user - Authenticated citizen user
+ * @returns {Promise<Object>} { resolution, incident }
+ */
+const reopenResolution = async (resolutionId, data = {}, user) => {
+  if (!user || user.role !== 'citizen') {
+    const err = new Error('Access denied. Only citizens who submitted a report for this incident can request reopening.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  if (!resolutionId || !mongoose.Types.ObjectId.isValid(resolutionId)) {
+    const err = new Error('Invalid resolution ID format');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const reason = data.reopenReason || data.disputeReason || data.reason;
+  if (!reason || typeof reason !== 'string' || !reason.trim()) {
+    const err = new Error('Reopening reason is required');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const trimmedReason = reason.trim();
+  if (trimmedReason.length < 10) {
+    const err = new Error('Reopening reason must be at least 10 characters long');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (trimmedReason.length > 2000) {
+    const err = new Error('Reopening reason cannot exceed 2000 characters');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const existingRes = await Resolution.findById(resolutionId);
+  if (!existingRes) {
+    const err = new Error(`Resolution not found with ID: ${resolutionId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const hasLinkedReport = await Report.exists({
+    userId: user._id || user.id,
+    incidentId: existingRes.incidentId
+  });
+
+  if (!hasLinkedReport) {
+    const err = new Error('Access denied. You do not own a report associated with this resolution incident.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  if (existingRes.verificationStatus !== 'verified') {
+    const err = new Error(`Cannot reopen resolution with verification status '${existingRes.verificationStatus}'. Must be 'verified'.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  if (existingRes.closureStatus !== 'closed' && existingRes.citizenFeedback?.status !== 'confirmed') {
+    const err = new Error('Cannot reopen an open resolution. If the resolution is open, submit a dispute instead.');
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const existingIncident = await Incident.findById(existingRes.incidentId);
+  if (!existingIncident) {
+    const err = new Error(`Associated incident not found with ID: ${existingRes.incidentId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  // Rate limiting / circuit breaker: maximum 3 reopenings
+  const currentReopenCount = existingIncident.reopenCount || 0;
+  if (currentReopenCount >= 3) {
+    const err = new Error('Maximum reopening limit reached (3). For recurring concerns, please contact municipal authorities directly or file a new report.');
+    err.statusCode = 409;
+    throw err;
+  }
+
+  if (existingIncident.status === 'investigating' || existingIncident.status === 'in_progress') {
+    const err = new Error(`Incident is already active in '${existingIncident.status}' status and undergoing review.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const reopenedAt = new Date();
+  const evidenceImages = Array.isArray(data.evidenceImages) ? data.evidenceImages : [];
+
+  const transactionalWork = async (session) => {
+    // Atomic update to prevent concurrent duplicate reopenings
+    const updatedIncident = await Incident.findOneAndUpdate(
+      {
+        _id: existingIncident._id,
+        status: { $in: ['resolved', 'open'] },
+        reopenCount: { $lt: 3 }
+      },
+      {
+        $set: {
+          status: 'investigating',
+          activeAssignmentId: null,
+          lastReopenedAt: reopenedAt,
+          lastReopenedBy: user._id || user.id,
+          reopenReason: trimmedReason
+        },
+        $inc: { reopenCount: 1 }
+      },
+      { returnDocument: 'after', session }
+    );
+
+    if (!updatedIncident) {
+      const err = new Error('Incident cannot be reopened because its state has changed or maximum limit was reached');
+      err.statusCode = 409;
+      throw err;
+    }
+
+    const resolutionUpdate = {
+      $set: {
+        'citizenFeedback.status': 'reopened',
+        'citizenFeedback.disputeReason': trimmedReason,
+        'citizenFeedback.respondedBy': user._id || user.id,
+        'citizenFeedback.respondedAt': reopenedAt
+      }
+    };
+
+    if (evidenceImages.length > 0) {
+      resolutionUpdate.$push = {
+        'citizenFeedback.reopeningEvidence': { $each: evidenceImages }
+      };
+    }
+
+    const updatedResolution = await Resolution.findByIdAndUpdate(
+      resolutionId,
+      resolutionUpdate,
+      { returnDocument: 'after', session }
+    );
+
+    await IncidentAudit.create(
+      [
+        {
+          incidentId: updatedIncident._id,
+          actorId: user._id || user.id,
+          actorRole: user.role,
+          action: 'incident_reopened',
+          beforeState: {
+            incidentStatus: existingIncident.status,
+            closureStatus: existingRes.closureStatus,
+            reopenCount: currentReopenCount
+          },
+          afterState: {
+            incidentStatus: 'investigating',
+            closureStatus: existingRes.closureStatus,
+            reopenCount: updatedIncident.reopenCount,
+            reopenReason: trimmedReason
+          },
+          reason: `Incident reopened by citizen: ${trimmedReason}`
+        }
+      ],
+      { session }
+    );
+
+    return {
+      resolution: updatedResolution,
+      incident: updatedIncident
+    };
+  };
+
+  const fallbackWork = async () => {
+    const updatedIncident = await Incident.findOneAndUpdate(
+      {
+        _id: existingIncident._id,
+        status: { $in: ['resolved', 'open'] },
+        reopenCount: { $lt: 3 }
+      },
+      {
+        $set: {
+          status: 'investigating',
+          activeAssignmentId: null,
+          lastReopenedAt: reopenedAt,
+          lastReopenedBy: user._id || user.id,
+          reopenReason: trimmedReason
+        },
+        $inc: { reopenCount: 1 }
+      },
+      { returnDocument: 'after' }
+    );
+
+    if (!updatedIncident) {
+      const err = new Error('Incident cannot be reopened because its state has changed or maximum limit was reached');
+      err.statusCode = 409;
+      throw err;
+    }
+
+    try {
+      const resolutionUpdate = {
+        $set: {
+          'citizenFeedback.status': 'reopened',
+          'citizenFeedback.disputeReason': trimmedReason,
+          'citizenFeedback.respondedBy': user._id || user.id,
+          'citizenFeedback.respondedAt': reopenedAt
+        }
+      };
+
+      if (evidenceImages.length > 0) {
+        resolutionUpdate.$push = {
+          'citizenFeedback.reopeningEvidence': { $each: evidenceImages }
+        };
+      }
+
+      const updatedResolution = await Resolution.findByIdAndUpdate(
+        resolutionId,
+        resolutionUpdate,
+        { returnDocument: 'after' }
+      );
+
+      await IncidentAudit.create({
+        incidentId: updatedIncident._id,
+        actorId: user._id || user.id,
+        actorRole: user.role,
+        action: 'incident_reopened',
+        beforeState: {
+          incidentStatus: existingIncident.status,
+          closureStatus: existingRes.closureStatus,
+          reopenCount: currentReopenCount
+        },
+        afterState: {
+          incidentStatus: 'investigating',
+          closureStatus: existingRes.closureStatus,
+          reopenCount: updatedIncident.reopenCount,
+          reopenReason: trimmedReason
+        },
+        reason: `Incident reopened by citizen: ${trimmedReason}`
+      });
+
+      return {
+        resolution: updatedResolution,
+        incident: updatedIncident
+      };
+    } catch (err) {
+      // Rollback incident state
+      await Incident.findByIdAndUpdate(existingIncident._id, {
+        $set: {
+          status: existingIncident.status,
+          lastReopenedAt: existingIncident.lastReopenedAt,
+          lastReopenedBy: existingIncident.lastReopenedBy,
+          reopenReason: existingIncident.reopenReason,
+          reopenCount: currentReopenCount
+        }
+      }).catch(() => {});
+      throw err;
+    }
+  };
+
+  const result = await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+
+  // Trigger persisted notifications
+  try {
+    await notifyCitizenDisputed({
+      resolution: result.resolution,
+      incident: result.incident,
+      actor: user,
+      reason: trimmedReason,
+      isReopen: true
+    });
+  } catch (err) {
+    console.error('[NotificationService] Reopen notification failed:', err.message);
+  }
+
+  return result;
 };
 
 module.exports = {
@@ -1439,5 +2139,9 @@ module.exports = {
   rejectResolution,
   analyzeResolutionVision,
   confirmResolution,
-  disputeResolution
+  confirmResolutionWithWorker,
+  disputeResolution,
+  requestConfirmationOtp,
+  reopenResolution
 };
+

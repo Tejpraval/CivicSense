@@ -70,7 +70,10 @@ export default function ReportDetail() {
       try {
         const resData = await resolutionService.getResolutionForReport(id);
         if (resData?.resolution) {
-          setResolutionData(resData.resolution);
+          setResolutionData({
+            ...resData.resolution,
+            incident: resData.incident
+          });
         } else {
           setResolutionData(null);
         }

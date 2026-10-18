@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { assignmentService } from '../../services/assignmentService';
+import { resolutionService } from '../../services/resolutionService';
 import { ROUTES } from '../../constants/routes';
 import { getAssignmentStatusMeta } from '../../constants/assignmentStatus';
 import CategoryBadge from '../../components/common/CategoryBadge';
@@ -22,7 +23,8 @@ import {
   RefreshCw,
   FileText,
   Navigation,
-  ExternalLink
+  ExternalLink,
+  KeyRound
 } from 'lucide-react';
 import { normalizeCoordinates, getDirectionsMapUrl, formatCoordinates } from '../../utils/mapUtils';
 
@@ -36,6 +38,11 @@ export default function FieldTaskDetail() {
   const [actionLoading, setActionLoading] = useState(false);
   const [actionMessage, setActionMessage] = useState(null);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [showCitizenCodeModal, setShowCitizenCodeModal] = useState(false);
+  const [citizenOtpCode, setCitizenOtpCode] = useState('');
+  const [workerConfirmNotes, setWorkerConfirmNotes] = useState('');
+  const [confirmSubmitting, setConfirmSubmitting] = useState(false);
+  const [confirmError, setConfirmError] = useState(null);
 
   const fetchTaskDetails = useCallback(async () => {
     setLoading(true);
@@ -101,6 +108,32 @@ export default function FieldTaskDetail() {
     if (result?.resolution) setResolution(result.resolution);
     setActionMessage('Work completed and resolution submitted for supervisor verification.');
     fetchTaskDetails();
+  };
+
+  // Handle Worker Confirm with Citizen Code
+  const handleWorkerConfirmWithCitizenCode = async (e) => {
+    e.preventDefault();
+    if (!citizenOtpCode || !citizenOtpCode.trim()) {
+      setConfirmError('Please enter the 6-digit confirmation code provided by the citizen.');
+      return;
+    }
+    setConfirmSubmitting(true);
+    setConfirmError(null);
+    try {
+      await resolutionService.workerConfirmResolution(resolution._id, {
+        otpCode: citizenOtpCode.trim(),
+        comments: workerConfirmNotes.trim() || 'Confirmed on-site with citizen-presented code'
+      });
+      setShowCitizenCodeModal(false);
+      setCitizenOtpCode('');
+      setWorkerConfirmNotes('');
+      setActionMessage('Repair confirmed and work order closed using citizen verification code!');
+      fetchTaskDetails();
+    } catch (err) {
+      setConfirmError(err.message || 'Failed to confirm resolution with code.');
+    } finally {
+      setConfirmSubmitting(false);
+    }
   };
 
   if (loading) {
@@ -520,10 +553,20 @@ export default function FieldTaskDetail() {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-success)', fontWeight: 800, marginBottom: '0.5rem', flexWrap: 'wrap' }}>
             <CheckCircle2 size={22} />
-            <span style={{ fontSize: 'var(--font-size-base)' }}>Work Completed — Awaiting Supervisor Verification</span>
+            <span style={{ fontSize: 'var(--font-size-base)' }}>
+              {resolution?.verificationStatus === 'verified'
+                ? resolution?.closureStatus === 'closed'
+                  ? 'Work Verified & Closed by Citizen'
+                  : 'Supervisor Verified — Citizen Confirmation Open'
+                : 'Work Completed — Awaiting Supervisor Verification'}
+            </span>
           </div>
           <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', margin: '0 0 1rem 0' }}>
-            Submitted on {completedAt ? new Date(completedAt).toLocaleString() : 'recently'}. Your work is in the municipal supervisor queue.
+            {resolution?.verificationStatus === 'verified'
+              ? resolution?.closureStatus === 'closed'
+                ? `Officially closed following citizen verification (${resolution?.citizenFeedback?.confirmationMethod || 'confirmed'}).`
+                : 'Supervisor has verified repair evidence. The citizen may inspect and provide their 6-digit confirmation code on-site.'
+              : `Submitted on ${completedAt ? new Date(completedAt).toLocaleString() : 'recently'}. Your work is in the municipal supervisor queue.`}
           </p>
 
           {resolution && (
@@ -563,6 +606,29 @@ export default function FieldTaskDetail() {
                   </div>
                 </div>
               </div>
+
+              {/* On-Site Citizen Code Confirmation Option for Worker */}
+              {resolution?.verificationStatus === 'verified' && resolution?.closureStatus !== 'closed' && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginTop: '1.25rem', padding: '1rem', backgroundColor: '#eff6ff', borderRadius: 'var(--radius-md)', border: '1px solid #bfdbfe' }}>
+                  <div>
+                    <strong style={{ display: 'block', color: '#1e40af', fontSize: '0.9rem' }}>
+                      Citizen On-Site Confirmation
+                    </strong>
+                    <span style={{ fontSize: '0.8rem', color: '#475569' }}>
+                      If the reporting citizen has inspected the repair and provided their 6-digit code, confirm it here.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => { setConfirmError(null); setCitizenOtpCode(''); setShowCitizenCodeModal(true); }}
+                    style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}
+                  >
+                    <KeyRound size={16} />
+                    <span>Enter Citizen Code</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -617,6 +683,92 @@ export default function FieldTaskDetail() {
           onClose={() => setShowSubmitModal(false)}
           onSubmitted={handleResolutionSubmitted}
         />
+      )}
+
+      {/* Worker Confirmation Modal */}
+      {showCitizenCodeModal && (
+        <div
+          className="modal-backdrop"
+          onClick={() => !confirmSubmitting && setShowCitizenCodeModal(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1rem'
+          }}
+        >
+          <div
+            className="card"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: '440px', width: '100%', padding: '1.5rem', borderRadius: 'var(--radius-lg)' }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
+              <KeyRound size={22} color="var(--color-primary, #2563eb)" />
+              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700 }}>
+                Confirm Repair with Citizen Code
+              </h3>
+            </div>
+            <form onSubmit={handleWorkerConfirmWithCitizenCode}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {confirmError && <ErrorAlert message={confirmError} />}
+                <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--color-text-secondary, #64748b)' }}>
+                  Enter the 6-digit confirmation code provided by the reporting citizen after on-site inspection.
+                </p>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem' }}>
+                    Citizen 6-Digit Code *
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    placeholder="e.g. 123456"
+                    value={citizenOtpCode}
+                    onChange={(e) => setCitizenOtpCode(e.target.value.replace(/\D/g, ''))}
+                    className="form-control"
+                    style={{ fontSize: '1.25rem', letterSpacing: '0.25rem', textAlign: 'center', fontWeight: 700, padding: '0.5rem' }}
+                    autoFocus
+                    required
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.35rem' }}>
+                    On-Site Notes (Optional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="e.g. Citizen inspected pavement and verified work on-site"
+                    value={workerConfirmNotes}
+                    onChange={(e) => setWorkerConfirmNotes(e.target.value)}
+                    className="form-control"
+                    style={{ fontSize: '0.85rem' }}
+                  />
+                </div>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1.25rem' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setShowCitizenCodeModal(false)}
+                  disabled={confirmSubmitting}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-sm"
+                  disabled={confirmSubmitting || citizenOtpCode.length < 6}
+                >
+                  {confirmSubmitting ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
+                  <span>Confirm & Close</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

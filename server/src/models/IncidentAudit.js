@@ -19,7 +19,8 @@ const incidentAuditActions = [
   'resolution_analysis_completed',
   'citizen_confirmed',
   'citizen_disputed',
-  'resolution_closed'
+  'resolution_closed',
+  'incident_reopened'
 ];
 
 

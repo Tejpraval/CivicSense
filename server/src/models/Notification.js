@@ -7,7 +7,10 @@ const notificationTypes = [
   'resolution_submitted',
   'resolution_verified',
   'resolution_rejected',
-  'work_overdue'
+  'work_overdue',
+  'resolution_confirmed',
+  'resolution_disputed',
+  'incident_reopened'
 ];
 
 const notificationPriorities = ['low', 'medium', 'high', 'critical'];

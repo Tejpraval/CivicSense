@@ -96,6 +96,27 @@ const deriveCitizenLifecycle = (report, incident, activeAssignment, latestResolu
   // Inconsistent State: Resolution verified by supervisor, but incident is not yet marked resolved
   // Invariant: Does NOT reach Step 4. Remains at Step 3 until incident resolution is synchronized.
   if (verificationStatus === 'verified' && incident.status !== 'resolved') {
+    // If citizen disputed or reopened the resolution, project as Under Re-investigation
+    if (
+      incident.status === 'investigating' &&
+      (latestResolution?.citizenFeedback?.status === 'disputed' ||
+        latestResolution?.citizenFeedback?.status === 'reopened' ||
+        (incident.reopenCount && incident.reopenCount > 0))
+    ) {
+      return {
+        step: 2,
+        status: 'under_review',
+        label: 'Under Re-investigation',
+        description: 'Citizen reported issue unresolved or recurring; ticket returned to municipal investigation',
+        badgeVariant: 'warning',
+        incidentReferenceId: incidentRef,
+        assignmentReferenceId: assignmentRef,
+        assignedDepartment: department,
+        verificationStatus,
+        closureStatus
+      };
+    }
+
     return {
       step: 3,
       status: 'in_progress',

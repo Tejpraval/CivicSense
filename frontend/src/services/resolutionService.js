@@ -19,19 +19,35 @@ export const resolutionService = {
   },
 
   /**
+   * Request a repair confirmation OTP code for the citizen
+   * Contract: POST /api/resolutions/:id/confirmation-otp
+   * @param {string} resolutionId
+   * @returns {Promise<Object>}
+   */
+  async requestConfirmationOtp(resolutionId) {
+    const response = await request(`/resolutions/${resolutionId}/confirmation-otp`, {
+      method: 'POST'
+    });
+    return response;
+  },
+
+  /**
    * Citizen confirms verified resolution and closes it
    * Contract: POST /api/resolutions/:id/confirm
    * @param {string} resolutionId
-   * @param {Object} payload - { feedbackRating?: number, comments?: string }
+   * @param {Object} payload - { feedbackRating?: number, comments?: string, otpCode?: string }
    * @returns {Promise<Object>} { resolution, incident }
    */
-  async confirmResolution(resolutionId, { feedbackRating = null, comments = '' } = {}) {
+  async confirmResolution(resolutionId, { feedbackRating = null, comments = '', otpCode = '' } = {}) {
     const payload = {};
     if (feedbackRating !== null && feedbackRating !== undefined) {
       payload.feedbackRating = Number(feedbackRating);
     }
     if (comments && typeof comments === 'string' && comments.trim()) {
       payload.comments = comments.trim();
+    }
+    if (otpCode && typeof otpCode === 'string' && otpCode.trim()) {
+      payload.otpCode = otpCode.trim();
     }
 
     const response = await request(`/resolutions/${resolutionId}/confirm`, {
@@ -42,16 +58,73 @@ export const resolutionService = {
   },
 
   /**
+   * Assigned field worker confirms repair on-site using citizen-provided code
+   * Contract: POST /api/resolutions/:id/worker-confirm
+   * @param {string} resolutionId
+   * @param {Object} payload - { otpCode: string, comments?: string }
+   * @returns {Promise<Object>} { resolution, incident }
+   */
+  async workerConfirmResolution(resolutionId, { otpCode = '', comments = '' } = {}) {
+    const payload = {
+      otpCode: typeof otpCode === 'string' ? otpCode.trim() : ''
+    };
+    if (comments && typeof comments === 'string' && comments.trim()) {
+      payload.comments = comments.trim();
+    }
+
+    const response = await request(`/resolutions/${resolutionId}/worker-confirm`, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    return response.data;
+  },
+
+  /**
    * Citizen disputes verified resolution, returning incident to investigation
    * Contract: POST /api/resolutions/:id/dispute
    * @param {string} resolutionId
-   * @param {Object} payload - { disputeReason: string }
+   * @param {Object} payload - { disputeReason: string, images?: File[] }
    * @returns {Promise<Object>} { resolution, incident }
    */
-  async disputeResolution(resolutionId, { disputeReason }) {
+  async disputeResolution(resolutionId, { disputeReason, images = [] } = {}) {
+    let body;
+    if (Array.isArray(images) && images.length > 0) {
+      const formData = new FormData();
+      formData.append('disputeReason', disputeReason.trim());
+      images.forEach((file) => formData.append('images', file));
+      body = formData;
+    } else {
+      body = JSON.stringify({ disputeReason: disputeReason.trim() });
+    }
+
     const response = await request(`/resolutions/${resolutionId}/dispute`, {
       method: 'POST',
-      body: JSON.stringify({ disputeReason: disputeReason.trim() })
+      body
+    });
+    return response.data;
+  },
+
+  /**
+   * Citizen requests controlled reopening of a closed resolution for recurring or unaddressed issues.
+   * Contract: POST /api/resolutions/:id/reopen
+   * @param {string} resolutionId
+   * @param {Object} payload - { reopenReason: string, images?: File[] }
+   * @returns {Promise<Object>} { resolution, incident }
+   */
+  async reopenResolution(resolutionId, { reopenReason, images = [] } = {}) {
+    let body;
+    if (Array.isArray(images) && images.length > 0) {
+      const formData = new FormData();
+      formData.append('reopenReason', reopenReason.trim());
+      images.forEach((file) => formData.append('images', file));
+      body = formData;
+    } else {
+      body = JSON.stringify({ reopenReason: reopenReason.trim() });
+    }
+
+    const response = await request(`/resolutions/${resolutionId}/reopen`, {
+      method: 'POST',
+      body
     });
     return response.data;
   },

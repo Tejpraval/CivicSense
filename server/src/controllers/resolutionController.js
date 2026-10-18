@@ -139,6 +139,33 @@ const rejectResolution = async (req, res, next) => {
 };
 
 /**
+ * POST /api/resolutions/:id/confirmation-otp
+ * Requests a repair confirmation OTP code for the citizen.
+ * Allowed: citizen only
+ */
+const requestConfirmationOtp = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const result = await resolutionService.requestConfirmationOtp(id, req.user);
+
+    res.status(200).json({
+      success: result.success,
+      code: result.code,
+      message: result.message,
+      data: {
+        resendAvailableAt: result.resendAvailableAt,
+        isDevMode: result.isDevMode,
+        devOtpCode: result.devOtpCode,
+        fallbackAllowed: result.fallbackAllowed,
+        deliveryChannel: result.deliveryChannel
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * POST /api/resolutions/:id/confirm
  * Citizen confirms verified resolution and closes it.
  * Allowed: citizen only
@@ -146,17 +173,46 @@ const rejectResolution = async (req, res, next) => {
 const confirmResolution = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { feedbackRating, comments } = req.body;
+    const { feedbackRating, comments, otpCode } = req.body;
 
     const result = await resolutionService.confirmResolution(
       id,
-      { feedbackRating, comments },
+      { feedbackRating, comments, otpCode },
       req.user
     );
 
     res.status(200).json({
       success: true,
       message: 'Resolution confirmed successfully and officially closed',
+      data: {
+        resolution: result.resolution,
+        incident: result.incident
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/resolutions/:id/worker-confirm
+ * Assigned field worker confirms resolution using citizen-presented verification code.
+ * Allowed: field_worker only
+ */
+const confirmResolutionWithWorker = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { comments, otpCode } = req.body;
+
+    const result = await resolutionService.confirmResolutionWithWorker(
+      id,
+      { comments, otpCode },
+      req.user
+    );
+
+    res.status(200).json({
+      success: true,
+      message: 'Resolution confirmed and closed using citizen verification code',
       data: {
         resolution: result.resolution,
         incident: result.incident
@@ -177,15 +233,65 @@ const disputeResolution = async (req, res, next) => {
     const { id } = req.params;
     const { disputeReason } = req.body;
 
+    const evidenceImages = (req.files || []).map((file) => ({
+      url: `/api/resolutions/${id}/evidence/${file.filename}`,
+      filename: file.filename,
+      originalName: file.originalName || file.filename,
+      mimeType: file.mimetype || 'image/webp',
+      size: file.size || 0,
+      uploadedAt: new Date()
+    }));
+
     const result = await resolutionService.disputeResolution(
       id,
-      { disputeReason },
+      { disputeReason, evidenceImages },
       req.user
     );
 
     res.status(200).json({
       success: true,
       message: 'Resolution disputed and incident returned to investigation',
+      data: {
+        resolution: result.resolution,
+        incident: result.incident
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/resolutions/:id/reopen
+ * Citizen requests controlled reopening of a closed resolution for recurring or unaddressed issues.
+ * Allowed: citizen only
+ */
+const reopenResolution = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { reopenReason, disputeReason, reason } = req.body;
+
+    const evidenceImages = (req.files || []).map((file) => ({
+      url: `/api/resolutions/${id}/evidence/${file.filename}`,
+      filename: file.filename,
+      originalName: file.originalName || file.filename,
+      mimeType: file.mimetype || 'image/webp',
+      size: file.size || 0,
+      uploadedAt: new Date()
+    }));
+
+    const result = await resolutionService.reopenResolution(
+      id,
+      {
+        reopenReason: reopenReason || disputeReason || reason,
+        evidenceImages
+      },
+      req.user
+    );
+
+    res.status(200).json({
+      success: true,
+      message: 'Incident reopened successfully and returned to municipal investigation',
       data: {
         resolution: result.resolution,
         incident: result.incident
@@ -251,15 +357,16 @@ const getResolutionImage = async (req, res, next) => {
       });
     }
 
-    // Verify filename exists in currentSubmission or submissionHistory or root arrays
+    // Verify filename exists in currentSubmission, submissionHistory, reopeningEvidence, or root arrays
     const currentBefore = resolution.currentSubmission?.beforeImages || resolution.beforeImages || [];
     const currentAfter = resolution.currentSubmission?.afterImages || resolution.afterImages || [];
     const historicalImages = (resolution.submissionHistory || []).flatMap((h) => [
       ...(h.beforeImages || []),
       ...(h.afterImages || [])
     ]);
+    const reopeningEvidence = resolution.citizenFeedback?.reopeningEvidence || [];
 
-    const allImages = [...currentBefore, ...currentAfter, ...historicalImages];
+    const allImages = [...currentBefore, ...currentAfter, ...historicalImages, ...reopeningEvidence];
 
     const matchingImage = allImages.find((img) => {
       if (img.filename === safeFilename) return true;
@@ -274,10 +381,17 @@ const getResolutionImage = async (req, res, next) => {
       });
     }
 
-    const fileData = await storageService.getFileStream({
+    let fileData = await storageService.getFileStream({
       category: 'resolutions',
       filename: safeFilename
     });
+
+    if (!fileData) {
+      fileData = await storageService.getFileStream({
+        category: 'reports',
+        filename: safeFilename
+      });
+    }
 
     if (!fileData) {
       return res.status(404).json({
@@ -332,7 +446,11 @@ module.exports = {
   verifyResolution,
   rejectResolution,
   confirmResolution,
+  confirmResolutionWithWorker,
   disputeResolution,
+  requestConfirmationOtp,
+  reopenResolution,
   getResolutionImage,
   analyzeVision
 };
+

@@ -11,7 +11,8 @@ const citizenFeedbackStatuses = [
   'pending',
   'confirmed',
   'disputed',
-  'closed_by_policy'
+  'closed_by_policy',
+  'reopened'
 ];
 
 const resolutionClosureStatuses = [
@@ -308,7 +309,19 @@ const resolutionSchema = new mongoose.Schema(
         trim: true,
         default: null,
         maxlength: [2000, 'Dispute reason cannot exceed 2000 characters']
-      }
+      },
+      comments: {
+        type: String,
+        trim: true,
+        default: null,
+        maxlength: [2000, 'Comments cannot exceed 2000 characters']
+      },
+      confirmationMethod: {
+        type: String,
+        enum: ['direct_authenticated', 'otp_verified', 'demo_otp', 'worker_presented_code'],
+        default: 'direct_authenticated'
+      },
+      reopeningEvidence: [evidenceImageSchema]
     },
     closureStatus: {
       type: String,

@@ -123,6 +123,25 @@ const incidentSchema = new mongoose.Schema(
     rejectedAt: {
       type: Date,
       default: null
+    },
+    reopenCount: {
+      type: Number,
+      default: 0
+    },
+    lastReopenedAt: {
+      type: Date,
+      default: null
+    },
+    lastReopenedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null
+    },
+    reopenReason: {
+      type: String,
+      trim: true,
+      default: null,
+      maxlength: [2000, 'Reopen reason cannot exceed 2000 characters']
     }
   },
   {
