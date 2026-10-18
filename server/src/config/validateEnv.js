@@ -109,6 +109,15 @@ const validateEnv = (env = process.env) => {
     if (!corsOrigins || !corsOrigins.trim()) {
       errors.push('CORS_ORIGINS is required in production to permit browser access.');
     }
+
+    // 6. Deployed Demo Mode check
+    if (env.ENABLE_DEPLOYED_DEMO_OTP === 'true') {
+      if (!env.DEMO_OTP_ALLOWLIST || !env.DEMO_OTP_ALLOWLIST.trim()) {
+        errors.push('DEMO_OTP_ALLOWLIST is required when ENABLE_DEPLOYED_DEMO_OTP is true in production.');
+      } else {
+        warnings.push('ENABLE_DEPLOYED_DEMO_OTP is active in production. Demo OTP simulation is enabled strictly for allowlisted test accounts.');
+      }
+    }
   }
 
   return {

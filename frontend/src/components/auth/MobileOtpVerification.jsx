@@ -277,7 +277,7 @@ export default function MobileOtpVerification({
             <span>DEMO / DEVELOPMENT VERIFICATION ACTIVE</span>
           </div>
           <p style={{ fontSize: 'var(--font-size-xs)', color: '#1e3a8a', marginTop: '0.35rem', lineHeight: 1.5 }}>
-            Live SMS delivery is disabled in this environment. <strong>No SMS was sent.</strong> Use this simulated verification code to complete verification:
+            Live SMS delivery is disabled in this environment. <strong>DEMO ONLY — no SMS was sent.</strong> Use this simulated verification code to complete verification:
           </p>
           <div style={{ marginTop: '0.6rem', display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
             <span

@@ -894,7 +894,7 @@ export default function CitizenResolutionCard({
                     }}
                   >
                     <div>
-                      <strong>[Demo / In-Portal Code]</strong> Verification code: <code style={{ fontSize: '0.95rem', fontWeight: 700 }}>{devOtpCode}</code>
+                      <strong>[DEMO ONLY — No SMS was sent]</strong> Verification code: <code style={{ fontSize: '0.95rem', fontWeight: 700 }}>{devOtpCode}</code>
                     </div>
                     <div style={{ marginTop: '0.25rem', fontSize: '0.75rem', color: '#065f46' }}>
                       You can share this 6-digit code with the field worker on-site after inspecting the repair, or use it below to confirm directly.

@@ -995,11 +995,13 @@ const requestConfirmationOtp = async (resolutionId, user) => {
 
   try {
     const otpResult = await otpService.sendOtp(identifier, 'repair_confirmation');
+    const isSimulated = Boolean(otpResult.isDevMode || otpResult.isDemoMode);
     return {
       success: true,
       message: otpResult.message,
       resendAvailableAt: otpResult.resendAvailableAt,
-      isDevMode: Boolean(otpResult.isDevMode),
+      isDevMode: isSimulated,
+      isDemoMode: isSimulated,
       ...(otpResult.devOtpCode ? { devOtpCode: otpResult.devOtpCode } : {}),
       deliveryChannel: user.mobileNumber ? 'sms' : 'email'
     };
@@ -1010,7 +1012,9 @@ const requestConfirmationOtp = async (resolutionId, user) => {
         code: 'SMS_UNAVAILABLE',
         message: 'SMS delivery service is currently unavailable. You may confirm directly using your authenticated citizen session.',
         fallbackAllowed: true,
-        deliveryChannel: 'none'
+        deliveryChannel: 'none',
+        isDevMode: false,
+        isDemoMode: false
       };
     }
     throw otpErr;
@@ -1092,7 +1096,7 @@ const confirmResolution = async (resolutionId, data = {}, user) => {
       throw err;
     }
     await otpService.verifyOtp(identifier, String(otpCode).trim(), 'repair_confirmation');
-    confirmationMethod = otpService.isDevOtpEnabled() ? 'demo_otp' : 'otp_verified';
+    confirmationMethod = (otpService.isDevOtpEnabled() || otpService.isDeployedDemoOtpEnabled()) ? 'demo_otp' : 'otp_verified';
   }
 
   // State preconditions

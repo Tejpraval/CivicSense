@@ -119,12 +119,14 @@ const registerWorker = async (req, res, next) => {
     let deliveryNotice = '';
     let devOtpCode = null;
     let isDevMode = false;
+    let isDemoMode = false;
 
     try {
       const otpResult = await otpService.sendOtp(normalizedMobile, 'worker_verification');
       otpDelivered = true;
-      if (otpResult.isDevMode && otpResult.devOtpCode) {
+      if ((otpResult.isDevMode || otpResult.isDemoMode) && otpResult.devOtpCode) {
         isDevMode = true;
+        isDemoMode = true;
         devOtpCode = otpResult.devOtpCode;
       }
     } catch (otpErr) {
@@ -136,8 +138,8 @@ const registerWorker = async (req, res, next) => {
       }
     }
 
-    const message = isDevMode
-      ? 'Worker application submitted successfully. Development verification code generated (no SMS was sent). Account access is subject to municipal supervisor/admin approval.'
+    const message = (isDevMode || isDemoMode)
+      ? 'Worker application submitted successfully. DEMO ONLY verification code generated (no SMS was sent). Account access is subject to municipal supervisor/admin approval.'
       : otpDelivered
         ? 'Worker application submitted successfully. Verification code sent to your mobile number. Account access is subject to municipal supervisor/admin approval.'
         : `Worker application submitted successfully.${deliveryNotice} Account access is subject to municipal supervisor/admin approval.`;
@@ -159,7 +161,7 @@ const registerWorker = async (req, res, next) => {
           isMobileVerified: workerUser.isMobileVerified
         },
         otpDelivered,
-        ...(isDevMode && devOtpCode ? { isDevMode: true, devOtpCode } : {})
+        ...((isDevMode || isDemoMode) && devOtpCode ? { isDevMode: true, isDemoMode: true, devOtpCode } : {})
       }
     });
   } catch (error) {
@@ -246,6 +248,26 @@ const login = async (req, res, next) => {
 const sendOtp = async (req, res, next) => {
   try {
     const { identifier, purpose } = req.body;
+
+    // Strict purpose isolation: repair confirmation codes MUST NOT be requested via public auth endpoints in production or deployed demo mode
+    if (purpose === 'repair_confirmation' && (otpService.isDeployedDemoOtpEnabled() || process.env.NODE_ENV === 'production')) {
+      return res.status(400).json({
+        success: false,
+        error: 'Repair confirmation codes cannot be requested through public authentication endpoints. Use the authenticated resolution endpoint.'
+      });
+    }
+
+    // In deployed demo mode, prevent arbitrary code generation: verify worker applicant exists
+    if (purpose === 'worker_verification' && otpService.isDeployedDemoOtpEnabled()) {
+      const existingWorker = await User.findOne({ mobileNumber: identifier?.trim() });
+      if (!existingWorker) {
+        return res.status(404).json({
+          success: false,
+          error: 'No worker application found with this mobile number'
+        });
+      }
+    }
+
     const result = await otpService.sendOtp(identifier, purpose);
 
     res.status(200).json(result);

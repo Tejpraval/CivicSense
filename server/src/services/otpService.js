@@ -16,13 +16,62 @@ const isDevOtpEnabled = () => {
 };
 
 /**
+ * Determines whether deployed capstone demo OTP mode is explicitly enabled on the server.
+ * Requires ENABLE_DEPLOYED_DEMO_OTP === 'true'.
+ * Disabled by default.
+ * @returns {boolean}
+ */
+const isDeployedDemoOtpEnabled = () => {
+  return process.env.ENABLE_DEPLOYED_DEMO_OTP === 'true';
+};
+
+/**
+ * Checks whether a given identifier (mobile number or email) is explicitly allowlisted
+ * for deployed capstone demo OTP simulation via the DEMO_OTP_ALLOWLIST environment variable.
+ * Does not trust frontend flags; validates strictly on the server.
+ * Normalizes entries by trimming and lowercasing.
+ * @param {string} identifier - Mobile number or email address
+ * @returns {boolean}
+ */
+const isIdentifierAllowlistedForDemo = (identifier) => {
+  if (!isDeployedDemoOtpEnabled()) {
+    return false;
+  }
+  if (!identifier || typeof identifier !== 'string' || !identifier.trim()) {
+    return false;
+  }
+  const allowlistRaw = process.env.DEMO_OTP_ALLOWLIST || '';
+  if (!allowlistRaw.trim()) {
+    return false;
+  }
+
+  const normalized = identifier.trim().toLowerCase();
+  const allowlist = allowlistRaw
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+
+  const cleanDigits = normalized.replace(/\D/g, '');
+  return allowlist.some((allowed) => {
+    if (allowed === normalized) return true;
+    const allowedDigits = allowed.replace(/\D/g, '');
+    if (cleanDigits.length >= 10 && allowedDigits.length >= 10) {
+      if (allowedDigits === cleanDigits) return true;
+      if (allowedDigits.slice(-10) === cleanDigits.slice(-10)) return true;
+    }
+    return false;
+  });
+};
+
+/**
  * OTP Delivery Adapter interface
  */
 class MockOtpDeliveryAdapter {
   /**
    * Delivers OTP to the recipient. In development/testing, captures OTP safely in memory.
-   * In production without an approved delivery adapter, throws 503 rather than simulating delivery.
-   * Only logs OTP in development when ENABLE_DEV_OTP === 'true'.
+   * In deployed demo mode with allowlisted account, captures OTP in memory without logging.
+   * In production without an approved delivery adapter or allowlist match, throws 503 rather than simulating delivery.
+   * Security: NEVER logs OTP values to console or persistent storage.
    * @param {string} identifier - Normalized mobile number or email
    * @param {string} otp - Plaintext 6-digit OTP
    * @param {string} purpose - Purpose of OTP
@@ -44,7 +93,17 @@ class MockOtpDeliveryAdapter {
         otp,
         timestamp: Date.now()
       });
-      console.info(`[DEV OTP SIMULATOR] Purpose: ${purpose} | Mobile: ${identifier} | Code: ${otp}`);
+      // Security: do NOT log raw OTP value to console or files
+      return true;
+    }
+
+    if (isDeployedDemoOtpEnabled() && isIdentifierAllowlistedForDemo(identifier)) {
+      const key = `${purpose}:${identifier}`;
+      testOtpCapture.set(key, {
+        otp,
+        timestamp: Date.now()
+      });
+      // Security: do NOT log raw OTP value to console or files
       return true;
     }
 
@@ -113,6 +172,13 @@ const sendOtp = async (identifier, purpose) => {
     throw err;
   }
 
+  const validPurposes = ['worker_verification', 'citizen_verification', 'repair_confirmation'];
+  if (!purpose || !validPurposes.includes(purpose)) {
+    const err = new Error(`Invalid or unsupported OTP purpose: ${purpose}`);
+    err.statusCode = 400;
+    throw err;
+  }
+
   const normalizedIdentifier = identifier.trim().toLowerCase();
   const now = new Date();
 
@@ -176,14 +242,21 @@ const sendOtp = async (identifier, purpose) => {
   await otpDoc.save();
 
   const devModeActive = isDevOtpEnabled();
+  const deployedDemoActive = isDeployedDemoOtpEnabled() && isIdentifierAllowlistedForDemo(normalizedIdentifier);
+  const isDemoSimulation = devModeActive || deployedDemoActive;
+
+  let message = 'Verification code sent successfully';
+  if (deployedDemoActive) {
+    message = 'DEMO ONLY — simulated verification code generated (no SMS was sent)';
+  } else if (devModeActive) {
+    message = 'Simulated verification code generated for development testing';
+  }
 
   return {
     success: true,
-    message: devModeActive
-      ? 'Simulated verification code generated for development testing'
-      : 'Verification code sent successfully',
+    message,
     resendAvailableAt,
-    ...(devModeActive ? { isDevMode: true, devOtpCode: rawOtp } : {})
+    ...(isDemoSimulation ? { isDevMode: true, isDemoMode: deployedDemoActive, devOtpCode: rawOtp } : {})
   };
 };
 
@@ -278,5 +351,7 @@ module.exports = {
   resetDeliveryAdapter,
   getLastSentOtpForTest,
   clearTestOtpStore,
-  isDevOtpEnabled
+  isDevOtpEnabled,
+  isDeployedDemoOtpEnabled,
+  isIdentifierAllowlistedForDemo
 };

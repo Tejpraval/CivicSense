@@ -52,3 +52,7 @@ services:
         sync: false
       - key: ALLOW_DEGRADED_AI
         value: "false"
+      - key: ENABLE_DEPLOYED_DEMO_OTP
+        value: "false"
+      - key: DEMO_OTP_ALLOWLIST
+        sync: false
