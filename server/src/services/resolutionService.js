@@ -227,6 +227,26 @@ const verifyResolution = async (resolutionId, data = {}, user) => {
     throw err;
   }
 
+  const userIdStr = (user._id || user.id || '').toString();
+
+  if (user && user.isActive === false) {
+    const err = new Error('Access denied. Account is inactive.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  // Anti-self-verification: Workers cannot verify their own repairs
+  const submitterIdStr = (existingRes.submittedBy?._id || existingRes.submittedBy || '').toString();
+  const assignedWorkerIdStr = (existingAssignment.assignedWorkerId?._id || existingAssignment.assignedWorkerId || '').toString();
+  const isSubmitter = Boolean(submitterIdStr && submitterIdStr === userIdStr);
+  const isAssignedWorker = Boolean(assignedWorkerIdStr && assignedWorkerIdStr === userIdStr);
+
+  if (isSubmitter || isAssignedWorker) {
+    const err = new Error('Access denied. Workers cannot verify their own repairs. A different supervisor or administrator must verify this resolution.');
+    err.statusCode = 403;
+    throw err;
+  }
+
   const verifiedAt = new Date();
   const notes = verificationNotes && typeof verificationNotes === 'string' ? verificationNotes.trim() : null;
 
@@ -509,6 +529,26 @@ const rejectResolution = async (resolutionId, data = {}, user) => {
   if (!existingAssignment) {
     const err = new Error('Associated assignment does not belong to the referenced incident');
     err.statusCode = 409;
+    throw err;
+  }
+
+  const userIdStr = (user._id || user.id || '').toString();
+
+  if (user && user.isActive === false) {
+    const err = new Error('Access denied. Account is inactive.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  // Anti-self-decision: Workers cannot review or reject their own repairs
+  const submitterIdStr = (existingRes.submittedBy?._id || existingRes.submittedBy || '').toString();
+  const assignedWorkerIdStr = (existingAssignment.assignedWorkerId?._id || existingAssignment.assignedWorkerId || '').toString();
+  const isSubmitter = Boolean(submitterIdStr && submitterIdStr === userIdStr);
+  const isAssignedWorker = Boolean(assignedWorkerIdStr && assignedWorkerIdStr === userIdStr);
+
+  if (isSubmitter || isAssignedWorker) {
+    const err = new Error('Access denied. Workers cannot review or reject their own repairs. A different supervisor or administrator must review this resolution.');
+    err.statusCode = 403;
     throw err;
   }
 

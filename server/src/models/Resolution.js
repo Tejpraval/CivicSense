@@ -58,6 +58,10 @@ const evidenceImageSchema = new mongoose.Schema(
     uploadedAt: {
       type: Date,
       default: Date.now
+    },
+    cycle: {
+      type: Number,
+      default: 1
     }
   },
   { _id: false }

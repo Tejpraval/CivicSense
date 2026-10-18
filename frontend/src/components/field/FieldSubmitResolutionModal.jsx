@@ -12,6 +12,7 @@ import {
 
 export default function FieldSubmitResolutionModal({
   assignment,
+  resolution,
   isOpen,
   onClose,
   onSubmitted
@@ -30,13 +31,26 @@ export default function FieldSubmitResolutionModal({
     evidenceDraft = { beforeImages: [], afterImages: [] }
   } = assignment;
 
-  const beforeImages = evidenceDraft?.beforeImages || [];
-  const afterImages = evidenceDraft?.afterImages || [];
+  const draftBefore = evidenceDraft?.beforeImages || [];
+  const draftAfter = evidenceDraft?.afterImages || [];
+
+  // In rework cycle, if new before images were not re-uploaded, carry forward existing before photos
+  const beforeImages = draftBefore.length > 0
+    ? draftBefore
+    : (resolution?.beforeImages || resolution?.currentSubmission?.beforeImages || []);
+  const afterImages = draftAfter;
+
+  const hasRequiredEvidence = beforeImages.length > 0 && afterImages.length > 0;
   const incidentTitle = incidentId?.title || 'Civic Incident Task';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
+
+    if (!hasRequiredEvidence) {
+      setErrorMessage('Both Before and After photos are required to submit a resolution. Please upload the required evidence before submitting.');
+      return;
+    }
 
     if (!summary.trim()) {
       setErrorMessage('Please provide a work completion summary.');
@@ -126,6 +140,31 @@ export default function FieldSubmitResolutionModal({
             >
               Submitting this work report will transfer your draft evidence into a formal municipal resolution. Your submission will immediately enter the <strong>Supervisor Verification Queue</strong> for review.
             </div>
+
+            {/* Required Evidence Warning Notice if before or after missing */}
+            {!hasRequiredEvidence && (
+              <div
+                style={{
+                  padding: '0.75rem 1rem',
+                  backgroundColor: 'var(--color-warning-bg)',
+                  border: '1px solid var(--color-warning-border)',
+                  borderRadius: 'var(--radius-md)',
+                  fontSize: 'var(--font-size-xs)',
+                  color: 'var(--color-warning)',
+                  fontWeight: 600,
+                  lineHeight: 1.5,
+                  marginBottom: '1.25rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem'
+                }}
+              >
+                <AlertTriangle size={18} style={{ flexShrink: 0 }} />
+                <span>
+                  Evidence Required: At least one &quot;Before&quot; photo and one &quot;After&quot; photo are required to submit resolution.
+                </span>
+              </div>
+            )}
 
             {/* Evidence Review Summary */}
             <div style={{ marginBottom: '1.25rem' }}>
@@ -283,7 +322,7 @@ export default function FieldSubmitResolutionModal({
             <button
               type="submit"
               className="btn btn-primary"
-              disabled={isSubmitting || !summary.trim() || !confirmed}
+              disabled={isSubmitting || !summary.trim() || !confirmed || !hasRequiredEvidence}
               style={{ minHeight: '44px', minWidth: '170px' }}
             >
               {isSubmitting ? (

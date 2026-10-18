@@ -554,6 +554,12 @@ const uploadDraftEvidence = async (assignmentId, data, user) => {
   const { type, caption, files } = data;
 
   try {
+    if (user && user.isActive === false) {
+      const err = new Error('Access denied. Account is inactive.');
+      err.statusCode = 403;
+      throw err;
+    }
+
     if (!assignmentId || !mongoose.Types.ObjectId.isValid(assignmentId)) {
       const err = new Error('Invalid assignment ID');
       err.statusCode = 400;
@@ -610,6 +616,12 @@ const uploadDraftEvidence = async (assignmentId, data, user) => {
       throw err;
     }
 
+    // Determine current cycle for distinguishing evidence across rework cycles
+    const previousResolution = await Resolution.findOne({
+      assignmentId: assignment._id
+    }).sort({ createdAt: -1 });
+    const currentCycle = previousResolution ? (previousResolution.currentCycle + 1) : 1;
+
     const newEvidenceImages = files.map((file) => ({
       url: `/api/assignments/${assignmentId}/evidence/${file.filename}`,
       filename: file.filename,
@@ -618,7 +630,8 @@ const uploadDraftEvidence = async (assignmentId, data, user) => {
       size: file.size || 0,
       dimensions: file.dimensions || { width: null, height: null },
       caption: caption ? String(caption).trim().substring(0, 500) : (file.caption || null),
-      uploadedAt: new Date()
+      uploadedAt: new Date(),
+      cycle: currentCycle
     }));
 
     assignment.evidenceDraft[draftField] = [...existingImages, ...newEvidenceImages];
@@ -650,6 +663,12 @@ const uploadDraftEvidence = async (assignmentId, data, user) => {
 const submitResolution = async (assignmentId, data, user) => {
   const { summary, beforeImages, afterImages } = data;
 
+  if (user && user.isActive === false) {
+    const err = new Error('Access denied. Account is inactive.');
+    err.statusCode = 403;
+    throw err;
+  }
+
   if (!assignmentId || !mongoose.Types.ObjectId.isValid(assignmentId)) {
     const err = new Error('Invalid assignment ID');
     err.statusCode = 400;
@@ -668,6 +687,13 @@ const submitResolution = async (assignmentId, data, user) => {
   if (!assignment.assignedWorkerId || assignment.assignedWorkerId.toString() !== workerId.toString()) {
     const err = new Error('Access denied. You can only submit resolution for assignments assigned to you.');
     err.statusCode = 403;
+    throw err;
+  }
+
+  // Prevent resubmission if assignment is already work_completed
+  if (assignment.status === 'work_completed') {
+    const err = new Error('Resolution has already been submitted for this assignment and is pending verification');
+    err.statusCode = 409;
     throw err;
   }
 
@@ -710,33 +736,166 @@ const submitResolution = async (assignmentId, data, user) => {
   const currentCycle = previousResolution ? (previousResolution.currentCycle + 1) : 1;
   const historyToPreserve = previousResolution ? (previousResolution.submissionHistory || []) : [];
 
+  // Collect all trusted evidence records for this assignment & resolution history
+  const trustedEvidenceMap = new Map();
+  const collectTrustedEvidence = (imagesList) => {
+    if (!Array.isArray(imagesList)) return;
+    for (const img of imagesList) {
+      if (!img) continue;
+      const fn = img.filename || (img.url ? path.basename(img.url.split('?')[0]) : null);
+      if (fn) {
+        trustedEvidenceMap.set(fn, img);
+        if (img.url) {
+          trustedEvidenceMap.set(img.url, img);
+        }
+      }
+    }
+  };
+
+  collectTrustedEvidence(assignment.evidenceDraft?.beforeImages);
+  collectTrustedEvidence(assignment.evidenceDraft?.afterImages);
+  if (previousResolution) {
+    collectTrustedEvidence(previousResolution.beforeImages);
+    collectTrustedEvidence(previousResolution.afterImages);
+    if (Array.isArray(previousResolution.submissionHistory)) {
+      for (const hist of previousResolution.submissionHistory) {
+        collectTrustedEvidence(hist.beforeImages);
+        collectTrustedEvidence(hist.afterImages);
+      }
+    }
+  }
+
+  // Validate evidence references against substitution / cross-assignment access / traversal / unverified files
+  const validateEvidenceReference = (img, label) => {
+    if (!img) return;
+    const url = typeof img === 'string' ? img : (img.url || '');
+    if (!url) return;
+
+    let decodedUrl = url;
+    try {
+      decodedUrl = decodeURIComponent(url);
+    } catch (e) {
+      const err = new Error(`Invalid ${label} evidence URL: Malformed URL encoding`);
+      err.statusCode = 400;
+      throw err;
+    }
+
+    if (
+      decodedUrl.includes('..') ||
+      decodedUrl.includes('\\') ||
+      decodedUrl.includes('\0') ||
+      url.includes('..') ||
+      url.includes('\\')
+    ) {
+      const err = new Error(`Invalid ${label} evidence URL: Path traversal characters are not permitted`);
+      err.statusCode = 400;
+      throw err;
+    }
+
+    // If referencing draft assignment evidence endpoint, ensure it matches this assignment and exists in draft
+    const assignmentMatch = decodedUrl.match(/\/api\/assignments\/([a-f0-9]{24})\/evidence\/([^/?#]+)/i);
+    if (assignmentMatch) {
+      if (assignmentMatch[1] !== assignment._id.toString()) {
+        const err = new Error(`Forbidden: ${label} evidence reference does not belong to this assignment`);
+        err.statusCode = 403;
+        throw err;
+      }
+
+      const targetFilename = assignmentMatch[2];
+      const trustedRecord =
+        trustedEvidenceMap.get(targetFilename) ||
+        trustedEvidenceMap.get(url) ||
+        trustedEvidenceMap.get(decodedUrl);
+
+      if (!trustedRecord) {
+        const err = new Error(`Forbidden: ${label} evidence file '${targetFilename}' was not uploaded to this assignment`);
+        err.statusCode = 403;
+        throw err;
+      }
+    }
+
+    // If referencing existing resolution images, ensure it belongs to previous resolution of this assignment
+    const resolutionMatch = decodedUrl.match(/\/api\/resolutions\/([a-f0-9]{24})\/(images|evidence)\/([^/?#]+)/i);
+    if (resolutionMatch) {
+      if (!previousResolution || resolutionMatch[1] !== previousResolution._id.toString()) {
+        const err = new Error(`Forbidden: ${label} evidence reference does not belong to this resolution`);
+        err.statusCode = 403;
+        throw err;
+      }
+
+      const targetFilename = resolutionMatch[3];
+      const trustedRecord =
+        trustedEvidenceMap.get(targetFilename) ||
+        trustedEvidenceMap.get(url) ||
+        trustedEvidenceMap.get(decodedUrl);
+
+      if (!trustedRecord) {
+        const err = new Error(`Forbidden: ${label} evidence file '${targetFilename}' was not found in resolution history`);
+        err.statusCode = 403;
+        throw err;
+      }
+    }
+  };
+
+  if (Array.isArray(beforeImages)) {
+    beforeImages.forEach((img) => validateEvidenceReference(img, 'before'));
+  }
+  if (Array.isArray(afterImages)) {
+    afterImages.forEach((img) => validateEvidenceReference(img, 'after'));
+  }
+
   // Determine evidence images: Payload images take precedence, fallback to draft
   const normalizeEvidenceImage = (img) => {
     if (!img) return null;
-    const url = img.url || '';
-    const filename = img.filename || (url ? path.basename(url) : `evidence-${new mongoose.Types.ObjectId().toString()}.webp`);
+    const url = typeof img === 'string' ? img : (img.url || '');
+    const filename =
+      (typeof img === 'object' && img.filename) ||
+      (url ? path.basename(url.split('?')[0]) : `evidence-${new mongoose.Types.ObjectId().toString()}.webp`);
+    const trusted = trustedEvidenceMap.get(filename) || trustedEvidenceMap.get(url) || null;
+
     return {
-      url: url || `/api/assignments/${assignment._id}/evidence/${filename}`,
-      filename,
-      originalName: img.originalName || filename,
-      mimeType: img.mimeType || 'image/webp',
-      size: img.size || 0,
-      dimensions: img.dimensions || { width: null, height: null },
-      caption: img.caption || null,
-      uploadedAt: img.uploadedAt || new Date()
+      url: url || (trusted && trusted.url) || `/api/assignments/${assignment._id}/evidence/${filename}`,
+      filename: (trusted && trusted.filename) || filename,
+      originalName: (trusted && trusted.originalName) || (typeof img === 'object' && img.originalName) || filename,
+      mimeType: (trusted && trusted.mimeType) || (typeof img === 'object' && img.mimeType) || 'image/webp',
+      size: (trusted && trusted.size !== undefined && trusted.size !== null) ? trusted.size : ((typeof img === 'object' && img.size) || 0),
+      dimensions: (trusted && trusted.dimensions) || (typeof img === 'object' && img.dimensions) || { width: null, height: null },
+      caption: (typeof img === 'object' && img.caption) || (trusted && trusted.caption) || null,
+      uploadedAt: (trusted && trusted.uploadedAt) || (typeof img === 'object' && img.uploadedAt) || new Date(),
+      cycle: (typeof img === 'object' && img.cycle) || (trusted && trusted.cycle) || currentCycle
     };
   };
 
-  const rawBefore = (Array.isArray(beforeImages) && beforeImages.length > 0)
+  let rawBefore = (Array.isArray(beforeImages) && beforeImages.length > 0)
     ? beforeImages
     : (assignment.evidenceDraft?.beforeImages || []);
 
-  const rawAfter = (Array.isArray(afterImages) && afterImages.length > 0)
+  let rawAfter = (Array.isArray(afterImages) && afterImages.length > 0)
     ? afterImages
     : (assignment.evidenceDraft?.afterImages || []);
 
+  // In rework cycle, if new before images were not re-uploaded, carry forward previous cycle's before evidence
+  if ((!rawBefore || rawBefore.length === 0) && previousResolution?.beforeImages?.length > 0) {
+    rawBefore = previousResolution.beforeImages;
+  }
+
   const finalBeforeImages = rawBefore.map(normalizeEvidenceImage).filter(Boolean);
   const finalAfterImages = rawAfter.map(normalizeEvidenceImage).filter(Boolean);
+
+  const isEvidenceWorkflowActive =
+    beforeImages !== undefined ||
+    afterImages !== undefined ||
+    Boolean(
+      assignment.evidenceDraft &&
+      ((assignment.evidenceDraft.beforeImages && assignment.evidenceDraft.beforeImages.length > 0) ||
+       (assignment.evidenceDraft.afterImages && assignment.evidenceDraft.afterImages.length > 0))
+    );
+
+  if (isEvidenceWorkflowActive && (finalBeforeImages.length === 0 || finalAfterImages.length === 0)) {
+    const err = new Error('Both before and after evidence images are required to submit a resolution');
+    err.statusCode = 400;
+    throw err;
+  }
 
   const completedAt = new Date();
   const oldStatus = assignment.status;

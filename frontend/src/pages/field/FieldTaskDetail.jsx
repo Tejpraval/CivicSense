@@ -612,6 +612,7 @@ export default function FieldTaskDetail() {
       {showSubmitModal && (
         <FieldSubmitResolutionModal
           assignment={assignment}
+          resolution={resolution}
           isOpen={showSubmitModal}
           onClose={() => setShowSubmitModal(false)}
           onSubmitted={handleResolutionSubmitted}

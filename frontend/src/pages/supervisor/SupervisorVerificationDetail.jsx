@@ -10,6 +10,7 @@ import ErrorAlert from '../../components/common/ErrorAlert';
 import AuthenticatedImage from '../../components/common/AuthenticatedImage';
 import VisionAdvisoryPanel from '../../components/supervisor/VisionAdvisoryPanel';
 import SupervisorDecisionModal from '../../components/supervisor/SupervisorDecisionModal';
+import { useAuth } from '../../context/AuthContext';
 import {
   ArrowLeft,
   MapPin,
@@ -27,6 +28,7 @@ import {
 
 export default function SupervisorVerificationDetail() {
   const { id: resolutionId } = useParams();
+  const { user } = useAuth();
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -118,6 +120,13 @@ export default function SupervisorVerificationDetail() {
   const isPendingVerification = verificationStatus === 'pending_supervisor';
   const isVerified = verificationStatus === 'verified';
   const isRejected = verificationStatus === 'rejected_by_supervisor';
+
+  const currentUserId = (user?._id || user?.id || user?.userId || '').toString();
+  const submitterId = (submittedBy?._id || submittedBy || '').toString();
+  const assignedWorkerId = (assignment?.assignedWorkerId?._id || assignment?.assignedWorkerId || '').toString();
+  const isSubmitterOrWorker = Boolean(
+    currentUserId && (currentUserId === submitterId || currentUserId === assignedWorkerId)
+  );
 
   const incidentTitle = incident?.title || 'Civic Incident';
   const incidentRef = incident?.referenceId || null;
@@ -253,32 +262,53 @@ export default function SupervisorVerificationDetail() {
 
         {/* Verification Action Buttons (when pending) */}
         {isPendingVerification && (
-          <div className="supervisor-action-buttons">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setModalMode('verify')}
+          isSubmitterOrWorker ? (
+            <div
               style={{
-                minHeight: '44px',
-                minWidth: '150px',
-                backgroundColor: 'var(--color-success)',
-                borderColor: 'var(--color-success)'
+                padding: '0.75rem 1rem',
+                backgroundColor: 'var(--color-surface)',
+                border: '1px solid var(--color-warning-border)',
+                borderRadius: 'var(--radius-md)',
+                color: 'var(--color-warning)',
+                fontSize: 'var(--font-size-xs)',
+                fontWeight: 600,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                maxWidth: '420px'
               }}
             >
-              <CheckCircle2 size={16} />
-              <span>Verify Resolution</span>
-            </button>
+              <AlertTriangle size={18} style={{ flexShrink: 0 }} />
+              <span>Anti-Self-Verification Policy: You submitted or worked on this repair order. A different municipal supervisor or administrator must verify this resolution.</span>
+            </div>
+          ) : (
+            <div className="supervisor-action-buttons">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setModalMode('verify')}
+                style={{
+                  minHeight: '44px',
+                  minWidth: '150px',
+                  backgroundColor: 'var(--color-success)',
+                  borderColor: 'var(--color-success)'
+                }}
+              >
+                <CheckCircle2 size={16} />
+                <span>Verify Resolution</span>
+              </button>
 
-            <button
-              type="button"
-              className="btn btn-danger"
-              onClick={() => setModalMode('reject')}
-              style={{ minHeight: '44px', minWidth: '150px' }}
-            >
-              <AlertTriangle size={16} />
-              <span>Request Rework</span>
-            </button>
-          </div>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={() => setModalMode('reject')}
+                style={{ minHeight: '44px', minWidth: '150px' }}
+              >
+                <AlertTriangle size={16} />
+                <span>Request Rework</span>
+              </button>
+            </div>
+          )
         )}
       </div>
 
