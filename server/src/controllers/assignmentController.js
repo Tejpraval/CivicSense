@@ -1,6 +1,8 @@
 const path = require('path');
 const fs = require('fs');
 const Assignment = require('../models/Assignment');
+const Resolution = require('../models/Resolution');
+const Report = require('../models/Report');
 const User = require('../models/User');
 const assignmentService = require('../services/assignmentService');
 const storageService = require('../services/storage');
@@ -243,44 +245,130 @@ const getDraftEvidenceImage = async (req, res, next) => {
       });
     }
 
-    // RBAC: Assigned field worker or municipal staff
-    const isAssigned = assignment.assignedWorkerId && assignment.assignedWorkerId.toString() === req.user._id.toString();
-    const isStaff = ['supervisor', 'authority', 'admin'].includes(req.user.role);
-
-    if (!isAssigned && !isStaff) {
-      return res.status(403).json({
-        success: false,
-        error: 'Access denied. You do not have permission to access this draft evidence.'
-      });
-    }
-
-    // Verify filename exists in evidenceDraft
+    // 1. Check draft evidence on assignment first
     const draftBefore = assignment.evidenceDraft?.beforeImages || [];
     const draftAfter = assignment.evidenceDraft?.afterImages || [];
     const allDraftImages = [...draftBefore, ...draftAfter];
 
-    const matchingImage = allDraftImages.find((img) => {
+    const matchingDraftImage = allDraftImages.find((img) => {
       if (img.filename === safeFilename) return true;
-      if (img.url && path.basename(img.url) === safeFilename) return true;
+      if (img.url && path.basename(img.url.split('?')[0]) === safeFilename) return true;
       return false;
     });
 
-    if (!matchingImage) {
+    if (matchingDraftImage) {
+      // Draft RBAC: Assigned field worker or municipal staff only (citizens NEVER access in-progress draft evidence)
+      const isAssigned = assignment.assignedWorkerId && assignment.assignedWorkerId.toString() === req.user._id.toString();
+      const isStaff = ['supervisor', 'authority', 'admin'].includes(req.user.role);
+
+      if (!isAssigned && !isStaff) {
+        return res.status(403).json({
+          success: false,
+          error: 'Access denied. You do not have permission to access this draft evidence.'
+        });
+      }
+
+      let fileData = await storageService.getFileStream({
+        category: 'resolutions',
+        filename: safeFilename
+      });
+
+      if (!fileData) {
+        fileData = await storageService.getFileStream({
+          category: 'reports',
+          filename: safeFilename
+        });
+      }
+
+      if (!fileData) {
+        return res.status(404).json({
+          success: false,
+          error: 'Evidence image file not found'
+        });
+      }
+
+      res.setHeader('Content-Type', fileData.mimeType || 'image/webp');
+      res.setHeader('Cache-Control', 'private, max-age=86400, no-transform');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      if (fileData.size) {
+        res.setHeader('Content-Length', fileData.size);
+      }
+
+      return fileData.stream.pipe(res);
+    }
+
+    // 2. Compatibility fallback: If draft has been cleared/submitted, check associated submitted Resolution
+    const resolution = await Resolution.findOne({ assignmentId: assignment._id }).sort({ createdAt: -1 });
+    if (!resolution) {
       return res.status(404).json({
         success: false,
         error: 'Draft evidence image not found or draft has already been submitted/cleared'
       });
     }
 
-    const fileData = await storageService.getFileStream({
+    // Verify filename belongs to this resolution
+    const currentBefore = resolution.currentSubmission?.beforeImages || resolution.beforeImages || [];
+    const currentAfter = resolution.currentSubmission?.afterImages || resolution.afterImages || [];
+    const historicalImages = (resolution.submissionHistory || []).flatMap((h) => [
+      ...(h.beforeImages || []),
+      ...(h.afterImages || [])
+    ]);
+    const reopeningEvidence = resolution.citizenFeedback?.reopeningEvidence || [];
+    const allResolutionImages = [...currentBefore, ...currentAfter, ...historicalImages, ...reopeningEvidence];
+
+    const matchingResolutionImage = allResolutionImages.find((img) => {
+      if (img.filename === safeFilename) return true;
+      if (img.url && path.basename(img.url.split('?')[0]) === safeFilename) return true;
+      return false;
+    });
+
+    if (!matchingResolutionImage) {
+      return res.status(404).json({
+        success: false,
+        error: 'Image not associated with this assignment or resolution'
+      });
+    }
+
+    // RBAC for submitted resolution image:
+    // Submitting field worker, assigned field worker, supervisor, authority, admin, or citizen with linked report
+    const isSubmitter = resolution.submittedBy && resolution.submittedBy.toString() === req.user._id.toString();
+    const isAssigned = assignment.assignedWorkerId && assignment.assignedWorkerId.toString() === req.user._id.toString();
+    const isStaff = ['supervisor', 'authority', 'admin'].includes(req.user.role);
+    let isAuthorizedCitizen = false;
+
+    if (req.user.role === 'citizen') {
+      const hasLinkedReport = await Report.exists({
+        userId: req.user._id || req.user.id,
+        incidentId: resolution.incidentId || assignment.incidentId
+      });
+      if (hasLinkedReport) {
+        isAuthorizedCitizen = true;
+      }
+    }
+
+    if (!isSubmitter && !isAssigned && !isStaff && !isAuthorizedCitizen) {
+      return res.status(403).json({
+        success: false,
+        error: 'Access denied. You do not have permission to access this resolution evidence.'
+      });
+    }
+
+    let fileData = await storageService.getFileStream({
       category: 'resolutions',
       filename: safeFilename
     });
 
     if (!fileData) {
+      fileData = await storageService.getFileStream({
+        category: 'reports',
+        filename: safeFilename
+      });
+    }
+
+    if (!fileData) {
       return res.status(404).json({
         success: false,
-        error: 'Evidence image file not found'
+        error: 'Resolution evidence image file not found'
       });
     }
 

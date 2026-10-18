@@ -844,6 +844,9 @@ const submitResolution = async (assignmentId, data, user) => {
     afterImages.forEach((img) => validateEvidenceReference(img, 'after'));
   }
 
+  // Pre-determine target resolution ID so evidence image URLs reference canonical endpoint
+  const targetResolutionId = previousResolution ? previousResolution._id : new mongoose.Types.ObjectId();
+
   // Determine evidence images: Payload images take precedence, fallback to draft
   const normalizeEvidenceImage = (img) => {
     if (!img) return null;
@@ -852,11 +855,12 @@ const submitResolution = async (assignmentId, data, user) => {
       (typeof img === 'object' && img.filename) ||
       (url ? path.basename(url.split('?')[0]) : `evidence-${new mongoose.Types.ObjectId().toString()}.webp`);
     const trusted = trustedEvidenceMap.get(filename) || trustedEvidenceMap.get(url) || null;
+    const finalFilename = (trusted && trusted.filename) || filename;
 
     return {
-      url: url || (trusted && trusted.url) || `/api/assignments/${assignment._id}/evidence/${filename}`,
-      filename: (trusted && trusted.filename) || filename,
-      originalName: (trusted && trusted.originalName) || (typeof img === 'object' && img.originalName) || filename,
+      url: `/api/resolutions/${targetResolutionId}/images/${finalFilename}`,
+      filename: finalFilename,
+      originalName: (trusted && trusted.originalName) || (typeof img === 'object' && img.originalName) || finalFilename,
       mimeType: (trusted && trusted.mimeType) || (typeof img === 'object' && img.mimeType) || 'image/webp',
       size: (trusted && trusted.size !== undefined && trusted.size !== null) ? trusted.size : ((typeof img === 'object' && img.size) || 0),
       dimensions: (trusted && trusted.dimensions) || (typeof img === 'object' && img.dimensions) || { width: null, height: null },
@@ -932,6 +936,7 @@ const submitResolution = async (assignmentId, data, user) => {
       );
     } else {
       resolutionDoc = new Resolution({
+        _id: targetResolutionId,
         incidentId: assignment.incidentId,
         assignmentId: assignment._id,
         submittedBy: workerId,
@@ -1025,6 +1030,7 @@ const submitResolution = async (assignmentId, data, user) => {
       );
     } else {
       resolutionDoc = new Resolution({
+        _id: targetResolutionId,
         incidentId: assignment.incidentId,
         assignmentId: assignment._id,
         submittedBy: workerId,

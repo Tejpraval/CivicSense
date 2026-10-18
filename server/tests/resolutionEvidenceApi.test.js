@@ -443,6 +443,12 @@ describe('M4C.5 — Secure Resolution Evidence Pipeline & Vision-Assisted Field 
       );
       expect(resolutionData.currentSubmission.beforeImages.length).toBe(1);
       expect(resolutionData.currentSubmission.afterImages.length).toBe(1);
+      expect(resolutionData.currentSubmission.beforeImages[0].url).toBe(
+        `/api/resolutions/${resolutionData._id}/images/${beforeFilename}`
+      );
+      expect(resolutionData.currentSubmission.afterImages[0].url).toBe(
+        `/api/resolutions/${resolutionData._id}/images/${afterFilename}`
+      );
 
       // Verify Assignment evidenceDraft is cleared and status is work_completed
       const updatedAssignment = await Assignment.findById(testAssignment._id);
@@ -450,11 +456,18 @@ describe('M4C.5 — Secure Resolution Evidence Pipeline & Vision-Assisted Field 
       expect(updatedAssignment.evidenceDraft.beforeImages.length).toBe(0);
       expect(updatedAssignment.evidenceDraft.afterImages.length).toBe(0);
 
-      // Verify draft retrieval now returns 404 (draft cleared)
-      const draftRes = await request(app)
+      // Compatibility fallback: legacy draft URL /api/assignments/:id/evidence/:filename streams submitted evidence
+      const legacyDraftRes = await request(app)
         .get(`/api/assignments/${testAssignment._id}/evidence/${beforeFilename}`)
         .set('Authorization', `Bearer ${workerToken1}`);
-      expect(draftRes.status).toBe(404);
+      expect(legacyDraftRes.status).toBe(200);
+      expect(legacyDraftRes.headers['content-type']).toMatch(/image\/webp/);
+
+      // Verify unassociated filename returns 404
+      const unknownRes = await request(app)
+        .get(`/api/assignments/${testAssignment._id}/evidence/unknown-not-found.webp`)
+        .set('Authorization', `Bearer ${workerToken1}`);
+      expect(unknownRes.status).toBe(404);
 
       // Verify submitted image retrieval works via GET /api/resolutions/:id/images/:filename
       const subImageRes = await request(app)

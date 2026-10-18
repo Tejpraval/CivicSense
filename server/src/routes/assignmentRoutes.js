@@ -34,7 +34,7 @@ router.post(
 );
 router.get(
   '/:id/evidence/:filename',
-  authorize('field_worker', 'supervisor', 'authority', 'admin'),
+  authorize('field_worker', 'supervisor', 'authority', 'admin', 'citizen'),
   getDraftEvidenceImage
 );
 

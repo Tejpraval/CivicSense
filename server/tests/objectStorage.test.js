@@ -733,11 +733,17 @@ describe('M5.4B — Object Storage Production Readiness Suite', () => {
       expect(submitRes.status).toBe(201);
       const resolutionId = submitRes.body.data.resolution._id;
 
-      // Verify draft evidence is cleared and draft route now returns 404
+      // Verify legacy assignment evidence route streams submitted evidence via compatibility fallback
       const draftAfterSubmitRes = await request(app)
         .get(`/api/assignments/${testAssignment._id}/evidence/${beforeFilename}`)
         .set('Authorization', `Bearer ${workerToken}`);
-      expect(draftAfterSubmitRes.status).toBe(404);
+      expect(draftAfterSubmitRes.status).toBe(200);
+
+      // Verify unassociated filename returns 404
+      const unassociatedRes = await request(app)
+        .get(`/api/assignments/${testAssignment._id}/evidence/unassociated-file.webp`)
+        .set('Authorization', `Bearer ${workerToken}`);
+      expect(unassociatedRes.status).toBe(404);
 
       // Verify resolution route streams evidence
       const resStreamRes = await request(app)

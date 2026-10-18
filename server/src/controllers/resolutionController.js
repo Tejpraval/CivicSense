@@ -2,6 +2,7 @@ const path = require('path');
 const fs = require('fs');
 const Resolution = require('../models/Resolution');
 const Report = require('../models/Report');
+const Assignment = require('../models/Assignment');
 const resolutionService = require('../services/resolutionService');
 const storageService = require('../services/storage');
 
@@ -335,11 +336,19 @@ const getResolutionImage = async (req, res, next) => {
       });
     }
 
-    // RBAC: Submitting worker, municipal supervisor/authority/admin, or citizen with linked report
+    // RBAC: Submitting worker, assigned worker, municipal supervisor/authority/admin, or citizen with linked report
     const isSubmitter = resolution.submittedBy && resolution.submittedBy.toString() === req.user._id.toString();
     const isStaff = ['supervisor', 'authority', 'admin'].includes(req.user.role);
-    let isAuthorizedCitizen = false;
+    let isAssignedWorker = false;
 
+    if (req.user.role === 'field_worker' && resolution.assignmentId) {
+      const assignment = await Assignment.findById(resolution.assignmentId);
+      if (assignment && assignment.assignedWorkerId && assignment.assignedWorkerId.toString() === req.user._id.toString()) {
+        isAssignedWorker = true;
+      }
+    }
+
+    let isAuthorizedCitizen = false;
     if (req.user.role === 'citizen') {
       const hasLinkedReport = await Report.exists({
         userId: req.user._id || req.user.id,
@@ -350,7 +359,7 @@ const getResolutionImage = async (req, res, next) => {
       }
     }
 
-    if (!isSubmitter && !isStaff && !isAuthorizedCitizen) {
+    if (!isSubmitter && !isAssignedWorker && !isStaff && !isAuthorizedCitizen) {
       return res.status(403).json({
         success: false,
         error: 'Access denied. You do not have permission to access this resolution evidence.'

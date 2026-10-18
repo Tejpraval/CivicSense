@@ -687,43 +687,86 @@ const compareResolutionEvidence = async (resolution, incident) => {
   const loadBase64Images = async (imageArray) => {
     const payloads = [];
     for (const img of (imageArray || []).slice(0, 3)) {
-      if (!img.filename && !img.url) continue;
-      const filename = path.basename(img.filename || img.url);
-      const safePath = path.resolve(privateResolutionDir, filename);
+      if (!img || (!img.filename && !img.url)) continue;
 
+      const rawName = img.filename || (img.url ? path.basename(img.url.split('?')[0]) : '');
+      const filename = path.basename(rawName);
+
+      if (!filename || filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+        const secErr = new Error('Invalid image path: Path traversal detected');
+        secErr.statusCode = 400;
+        throw secErr;
+      }
+
+      const safePath = path.resolve(privateResolutionDir, filename);
       if (!safePath.startsWith(privateResolutionDir)) {
         const secErr = new Error('Invalid image path: Path traversal detected');
         secErr.statusCode = 400;
         throw secErr;
       }
 
-      if (!fs.existsSync(safePath)) {
-        const notFoundErr = new Error(`Resolution image file not found on server: ${filename}`);
-        notFoundErr.statusCode = 400;
-        throw notFoundErr;
-      }
-
-      const ext = path.extname(safePath).toLowerCase();
+      const ext = path.extname(filename).toLowerCase();
       if (!allowedExtensions.includes(ext)) {
         const extErr = new Error(`Unsupported image file extension '${ext}'. Allowed: ${allowedExtensions.join(', ')}`);
         extErr.statusCode = 400;
         throw extErr;
       }
 
-      const stats = await fs.promises.stat(safePath);
-      if (stats.size === 0 || stats.size > maxSizeBytes) {
-        const sizeErr = new Error(`Image file size (${stats.size} bytes) exceeds 5MB limit or is empty`);
+      let fileBuffer = null;
+      let detectedMimeType = img.mimeType || (ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg');
+
+      // 1. Retrieve image from active durable storage provider (S3 in production)
+      try {
+        let fileData = await storageService.getFileStream({
+          category: 'resolutions',
+          filename
+        });
+
+        if (!fileData) {
+          fileData = await storageService.getFileStream({
+            category: 'reports',
+            filename
+          });
+        }
+
+        if (fileData && fileData.stream) {
+          fileBuffer = await streamToBuffer(fileData.stream);
+          if (fileData.mimeType) {
+            detectedMimeType = fileData.mimeType;
+          }
+        }
+      } catch (storageErr) {
+        const statusCode = storageErr.statusCode || storageErr.$metadata?.httpStatusCode || 500;
+        const err = new Error(`Failed to retrieve resolution image from storage: ${storageErr.message}`);
+        err.statusCode = statusCode;
+        throw err;
+      }
+
+      // 2. Fall back to local filesystem for development/tests if not found in storage
+      if (!fileBuffer) {
+        if (fs.existsSync(safePath)) {
+          fileBuffer = await fs.promises.readFile(safePath);
+        }
+      }
+
+      // 3. Fail safely if the image cannot be found anywhere
+      if (!fileBuffer) {
+        const notFoundErr = new Error(`Resolution image file not found on server: ${filename}`);
+        notFoundErr.statusCode = 400;
+        throw notFoundErr;
+      }
+
+      if (fileBuffer.length === 0 || fileBuffer.length > maxSizeBytes) {
+        const sizeErr = new Error(`Image file size (${fileBuffer.length} bytes) exceeds 5MB limit or is empty`);
         sizeErr.statusCode = 400;
         throw sizeErr;
       }
 
-      const fileBuffer = await fs.promises.readFile(safePath);
       const base64Data = fileBuffer.toString('base64');
-      const mimeType = img.mimeType || (ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg');
 
       payloads.push({
         data: base64Data,
-        mime_type: mimeType
+        mime_type: detectedMimeType
       });
     }
     return payloads;
