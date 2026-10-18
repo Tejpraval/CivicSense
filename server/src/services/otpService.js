@@ -218,9 +218,12 @@ const sendOtp = async (identifier, purpose) => {
   const salt = await bcrypt.genSalt(10);
   const otpHash = await bcrypt.hash(rawOtp, salt);
 
-  // Set lifetimes: 60s resend cooldown, 5 minutes expiration
+  // Set lifetimes: 60s resend cooldown.
+  // For repair_confirmation on-site inspection: 48 hours.
+  // For worker/citizen registration verification: 5 minutes.
   const resendAvailableAt = new Date(now.getTime() + 60 * 1000);
-  const expiresAt = new Date(now.getTime() + 5 * 60 * 1000);
+  const isRepairConfirmation = purpose === 'repair_confirmation';
+  const expiresAt = new Date(now.getTime() + (isRepairConfirmation ? 48 * 60 * 60 * 1000 : 5 * 60 * 1000));
 
   const otpDoc = new Otp({
     identifier: normalizedIdentifier,
@@ -233,13 +236,33 @@ const sendOtp = async (identifier, purpose) => {
     consumed: false
   });
 
-  // Attempt delivery via configured adapter first.
-  // If delivery throws (e.g. 503 Service Unavailable in production or carrier failure),
-  // otpDoc is NOT saved to the database, ensuring no undelivered OTP can ever be verified.
-  await activeDeliveryAdapter.deliver(normalizedIdentifier, rawOtp, purpose);
+  // Attempt delivery via configured adapter
+  let deliveryError = null;
+  let delivered = false;
+  try {
+    await activeDeliveryAdapter.deliver(normalizedIdentifier, rawOtp, purpose);
+    delivered = true;
+  } catch (err) {
+    deliveryError = err;
+  }
 
-  // Persist newly delivered OTP to MongoDB
+  // If purpose is NOT repair_confirmation and delivery failed, do not save and throw
+  if (!delivered && !isRepairConfirmation) {
+    throw deliveryError;
+  }
+
+  // Persist newly delivered or in-portal OTP to MongoDB
   await otpDoc.save();
+
+  // If delivery failed with 503 for repair_confirmation, attach rawOtp and rethrow so caller can format SMS_UNAVAILABLE response
+  if (!delivered && isRepairConfirmation) {
+    if (deliveryError) {
+      deliveryError.rawOtp = rawOtp;
+      deliveryError.resendAvailableAt = resendAvailableAt;
+      deliveryError.expiresAt = expiresAt;
+      throw deliveryError;
+    }
+  }
 
   const devModeActive = isDevOtpEnabled();
   const deployedDemoActive = isDeployedDemoOtpEnabled() && isIdentifierAllowlistedForDemo(normalizedIdentifier);
@@ -256,8 +279,43 @@ const sendOtp = async (identifier, purpose) => {
     success: true,
     message,
     resendAvailableAt,
+    expiresAt,
+    rawOtp,
     ...(isDemoSimulation ? { isDevMode: true, isDemoMode: deployedDemoActive, devOtpCode: rawOtp } : {})
   };
+};
+
+/**
+ * Creates a linked OTP record for an additional identifier (e.g. secondary citizen on an incident)
+ * using the same raw OTP code and expiration.
+ */
+const createLinkedOtpForIdentifier = async (identifier, rawOtp, purpose, expiresAt) => {
+  if (!identifier || !rawOtp || !purpose) return null;
+  const normalizedIdentifier = identifier.trim().toLowerCase();
+  const salt = await bcrypt.genSalt(10);
+  const otpHash = await bcrypt.hash(rawOtp, salt);
+  const now = new Date();
+  const resendAvailableAt = new Date(now.getTime() + 60 * 1000);
+
+  // Invalidate any existing unconsumed OTPs for this identifier & purpose
+  await Otp.updateMany(
+    { identifier: normalizedIdentifier, purpose, consumed: false },
+    { $set: { consumed: true } }
+  );
+
+  const otpDoc = new Otp({
+    identifier: normalizedIdentifier,
+    otpHash,
+    purpose,
+    attempts: 0,
+    maxAttempts: 3,
+    resendAvailableAt,
+    expiresAt: expiresAt || new Date(now.getTime() + 48 * 60 * 60 * 1000),
+    consumed: false
+  });
+
+  await otpDoc.save();
+  return otpDoc;
 };
 
 /**
@@ -353,5 +411,6 @@ module.exports = {
   clearTestOtpStore,
   isDevOtpEnabled,
   isDeployedDemoOtpEnabled,
-  isIdentifierAllowlistedForDemo
+  isIdentifierAllowlistedForDemo,
+  createLinkedOtpForIdentifier
 };

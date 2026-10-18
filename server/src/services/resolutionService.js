@@ -12,6 +12,11 @@ const {
   notifyCitizenDisputed
 } = require('./notificationService');
 const otpService = require('./otpService');
+const Otp = require('../models/Otp');
+const {
+  encryptRepairConfirmationCode,
+  decryptRepairConfirmationCode
+} = require('../utils/cryptoUtils');
 
 
 /**
@@ -107,6 +112,95 @@ const getPendingResolutions = async (filterParams = {}, pagination = {}) => {
  * @param {Object} user - Authenticated user
  * @returns {Promise<Object>} { resolution, incident, assignment, auditTrail }
  */
+/**
+ * Populates decrypted confirmationCode on the resolution object ONLY for the authorized citizen
+ * who owns a report linked to the incident when the resolution is verified and open.
+ * Completely strips internal encryption payload before returning to ANY user role.
+ * Ensures field workers, supervisors, authorities, and unrelated citizens NEVER receive the code.
+ * @param {Object} resolution
+ * @param {Object} user - Authenticated user
+ * @returns {Promise<Object>} Cleaned resolution object
+ */
+const populateCitizenConfirmationCode = async (resolution, user) => {
+  if (!resolution) return resolution;
+
+  const isCitizen = user && user.role === 'citizen';
+  const isVerifiedAndOpen =
+    resolution.verificationStatus === 'verified' &&
+    resolution.closureStatus === 'open';
+
+  if (isCitizen && isVerifiedAndOpen) {
+    let code = null;
+    const encryptedPayload = resolution.repairConfirmation?.codeEncrypted;
+    const expiresAt = resolution.repairConfirmation?.expiresAt;
+
+    if (encryptedPayload && (!expiresAt || new Date(expiresAt) > new Date())) {
+      code = decryptRepairConfirmationCode(encryptedPayload);
+    }
+
+    const citizenIdent = (user.mobileNumber || user.email || '').trim().toLowerCase();
+    if (code && citizenIdent) {
+      const activeOtp = await Otp.findOne({
+        identifier: citizenIdent,
+        purpose: 'repair_confirmation',
+        consumed: false,
+        expiresAt: { $gt: new Date() }
+      });
+      if (!activeOtp) {
+        code = null;
+      }
+    }
+
+    // If no active valid code exists yet, dynamically generate and activate one on demand
+    if (!code && citizenIdent) {
+      try {
+        let rawCode = null;
+        let exp = null;
+        try {
+          const otpRes = await otpService.sendOtp(citizenIdent, 'repair_confirmation');
+          rawCode = otpRes.rawOtp;
+          exp = otpRes.expiresAt;
+        } catch (otpErr) {
+          if (otpErr.statusCode === 503 && otpErr.rawOtp) {
+            rawCode = otpErr.rawOtp;
+            exp = otpErr.expiresAt;
+          }
+        }
+
+        if (rawCode) {
+          code = rawCode;
+          const codeEncrypted = encryptRepairConfirmationCode(rawCode);
+          const repairConfirmation = {
+            codeEncrypted,
+            generatedAt: new Date(),
+            expiresAt: exp || new Date(Date.now() + 48 * 60 * 60 * 1000)
+          };
+          await Resolution.findByIdAndUpdate(resolution._id, {
+            $set: { repairConfirmation }
+          });
+        }
+      } catch {
+        // Fallback gracefully if rate limit or network error
+      }
+    }
+
+    if (code) {
+      resolution.confirmationCode = code;
+    }
+  }
+
+  // Security: ALWAYS strip internal encryption details so ciphertext is never exposed
+  if (resolution.repairConfirmation) {
+    delete resolution.repairConfirmation;
+  }
+  // Ensure non-citizens and closed resolutions never have confirmationCode
+  if (!isCitizen || !isVerifiedAndOpen) {
+    delete resolution.confirmationCode;
+  }
+
+  return resolution;
+};
+
 const getResolutionById = async (resolutionId, user) => {
   if (!resolutionId || !mongoose.Types.ObjectId.isValid(resolutionId)) {
     const err = new Error('Invalid resolution ID format');
@@ -156,6 +250,9 @@ const getResolutionById = async (resolutionId, user) => {
     }
   }
 
+  // Sanitize and populate confirmation code if authorized citizen
+  const cleanResolution = await populateCitizenConfirmationCode(resolution, user);
+
   // Fetch relevant incident audit trail
   const auditTrail = await IncidentAudit.find({ incidentId: resolution.incidentId._id })
     .sort({ timestamp: -1 })
@@ -163,7 +260,7 @@ const getResolutionById = async (resolutionId, user) => {
     .lean();
 
   return {
-    resolution,
+    resolution: cleanResolution,
     incident: resolution.incidentId,
     assignment: resolution.assignmentId,
     auditTrail
@@ -448,6 +545,56 @@ const verifyResolution = async (resolutionId, data = {}, user) => {
   };
 
   const result = await executeWithTransactionOrFallback(transactionalWork, fallbackWork);
+
+  // Auto-generate and securely persist on-site repair confirmation code for reporting citizen(s)
+  try {
+    const linkedReports = await Report.find({ incidentId: result.resolution.incidentId }).populate('userId');
+    const reportingCitizens = linkedReports
+      .map((r) => r.userId)
+      .filter(Boolean);
+
+    if (reportingCitizens.length > 0) {
+      const primaryCitizen = reportingCitizens[0];
+      const primaryIdent = (primaryCitizen.mobileNumber || primaryCitizen.email || '').trim().toLowerCase();
+      if (primaryIdent) {
+        let rawCode = null;
+        let expiresAt = null;
+        try {
+          const otpRes = await otpService.sendOtp(primaryIdent, 'repair_confirmation');
+          rawCode = otpRes.rawOtp;
+          expiresAt = otpRes.expiresAt;
+        } catch (otpErr) {
+          if (otpErr.statusCode === 503 && otpErr.rawOtp) {
+            rawCode = otpErr.rawOtp;
+            expiresAt = otpErr.expiresAt;
+          }
+        }
+
+        if (rawCode) {
+          const codeEncrypted = encryptRepairConfirmationCode(rawCode);
+          const repairConfirmation = {
+            codeEncrypted,
+            generatedAt: new Date(),
+            expiresAt: expiresAt || new Date(Date.now() + 48 * 60 * 60 * 1000)
+          };
+          await Resolution.findByIdAndUpdate(result.resolution._id, {
+            $set: { repairConfirmation }
+          });
+          result.resolution.repairConfirmation = repairConfirmation;
+
+          // If there are additional linked citizens on this incident, create linked OTP records
+          for (let i = 1; i < reportingCitizens.length; i++) {
+            const altIdent = (reportingCitizens[i].mobileNumber || reportingCitizens[i].email || '').trim().toLowerCase();
+            if (altIdent && altIdent !== primaryIdent) {
+              await otpService.createLinkedOtpForIdentifier(altIdent, rawCode, 'repair_confirmation', expiresAt).catch(() => {});
+            }
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Failed to auto-generate repair confirmation code during verification:', err.message);
+  }
 
   // Trigger persisted notifications to assigned worker and affected citizens (non-blocking)
   try {
@@ -923,11 +1070,15 @@ const getResolutionForReport = async (reportId, user) => {
   }
 
   // Find the latest resolution for this incident
-  const resolution = await Resolution.findOne({ incidentId: report.incidentId })
+  let resolution = await Resolution.findOne({ incidentId: report.incidentId })
     .sort({ createdAt: -1 })
     .populate('submittedBy', 'name email role')
     .populate('verifiedBy', 'name email role')
     .lean();
+
+  if (resolution) {
+    resolution = await populateCitizenConfirmationCode(resolution, user);
+  }
 
   return {
     resolution: resolution || null,
@@ -995,26 +1146,62 @@ const requestConfirmationOtp = async (resolutionId, user) => {
 
   try {
     const otpResult = await otpService.sendOtp(identifier, 'repair_confirmation');
+    const rawCode = otpResult.rawOtp || (otpResult.isDevMode ? otpResult.devOtpCode : null);
+
+    if (rawCode) {
+      const codeEncrypted = encryptRepairConfirmationCode(rawCode);
+      await Resolution.findByIdAndUpdate(resolutionId, {
+        $set: {
+          repairConfirmation: {
+            codeEncrypted,
+            generatedAt: new Date(),
+            expiresAt: otpResult.expiresAt || new Date(Date.now() + 48 * 60 * 60 * 1000)
+          }
+        }
+      });
+    }
+
     const isSimulated = Boolean(otpResult.isDevMode || otpResult.isDemoMode);
     return {
       success: true,
-      message: otpResult.message,
+      code: 'CODE_READY',
+      message: otpResult.message || 'Verification code generated for on-site inspection.',
       resendAvailableAt: otpResult.resendAvailableAt,
       isDevMode: isSimulated,
       isDemoMode: isSimulated,
-      ...(otpResult.devOtpCode ? { devOtpCode: otpResult.devOtpCode } : {}),
-      deliveryChannel: user.mobileNumber ? 'sms' : 'email'
+      confirmationCode: rawCode,
+      ...(isSimulated ? { devOtpCode: rawCode } : {}),
+      fallbackAllowed: true,
+      deliveryChannel: user.mobileNumber ? 'sms' : 'email',
+      smsDelivered: true
     };
   } catch (otpErr) {
     if (otpErr.statusCode === 503) {
+      const rawCode = otpErr.rawOtp;
+      if (rawCode) {
+        const codeEncrypted = encryptRepairConfirmationCode(rawCode);
+        await Resolution.findByIdAndUpdate(resolutionId, {
+          $set: {
+            repairConfirmation: {
+              codeEncrypted,
+              generatedAt: new Date(),
+              expiresAt: otpErr.expiresAt || new Date(Date.now() + 48 * 60 * 60 * 1000)
+            }
+          }
+        });
+      }
+
       return {
         success: false,
         code: 'SMS_UNAVAILABLE',
-        message: 'SMS delivery service is currently unavailable. You may confirm directly using your authenticated citizen session.',
+        message: 'SMS delivery service is currently unavailable. Your on-site repair confirmation code is displayed in your portal, or you may confirm directly.',
         fallbackAllowed: true,
-        deliveryChannel: 'none',
+        deliveryChannel: 'portal',
+        smsDelivered: false,
         isDevMode: false,
-        isDemoMode: false
+        isDemoMode: false,
+        confirmationCode: rawCode || null,
+        resendAvailableAt: otpErr.resendAvailableAt
       };
     }
     throw otpErr;
@@ -1152,7 +1339,8 @@ const confirmResolution = async (resolutionId, data = {}, user) => {
           'citizenFeedback.feedbackRating': validRating,
           'citizenFeedback.comments': validComments,
           'citizenFeedback.confirmationMethod': confirmationMethod,
-          closureStatus: 'closed'
+          closureStatus: 'closed',
+          'repairConfirmation.codeEncrypted': null
         }
       },
       { returnDocument: 'after', session }
@@ -1231,7 +1419,8 @@ const confirmResolution = async (resolutionId, data = {}, user) => {
           'citizenFeedback.feedbackRating': validRating,
           'citizenFeedback.comments': validComments,
           'citizenFeedback.confirmationMethod': confirmationMethod,
-          closureStatus: 'closed'
+          closureStatus: 'closed',
+          'repairConfirmation.codeEncrypted': null
         }
       },
       { returnDocument: 'after' }
@@ -1427,7 +1616,8 @@ const confirmResolutionWithWorker = async (resolutionId, data = {}, user) => {
           'citizenFeedback.respondedAt': confirmedAt,
           'citizenFeedback.comments': validComments,
           'citizenFeedback.confirmationMethod': 'worker_presented_code',
-          closureStatus: 'closed'
+          closureStatus: 'closed',
+          'repairConfirmation.codeEncrypted': null
         }
       },
       { returnDocument: 'after', session }
@@ -1497,7 +1687,8 @@ const confirmResolutionWithWorker = async (resolutionId, data = {}, user) => {
           'citizenFeedback.respondedAt': confirmedAt,
           'citizenFeedback.comments': validComments,
           'citizenFeedback.confirmationMethod': 'worker_presented_code',
-          closureStatus: 'closed'
+          closureStatus: 'closed',
+          'repairConfirmation.codeEncrypted': null
         }
       },
       { returnDocument: 'after' }

@@ -156,9 +156,11 @@ const requestConfirmationOtp = async (req, res, next) => {
       data: {
         resendAvailableAt: result.resendAvailableAt,
         isDevMode: result.isDevMode,
-        devOtpCode: result.devOtpCode,
+        ...(result.devOtpCode !== undefined ? { devOtpCode: result.devOtpCode } : {}),
+        confirmationCode: result.confirmationCode,
         fallbackAllowed: result.fallbackAllowed,
-        deliveryChannel: result.deliveryChannel
+        deliveryChannel: result.deliveryChannel,
+        smsDelivered: result.smsDelivered
       }
     });
   } catch (error) {

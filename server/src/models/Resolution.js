@@ -335,6 +335,20 @@ const resolutionSchema = new mongoose.Schema(
     aiVerificationAssistance: {
       type: aiVerificationAssistanceSchema,
       default: () => ({})
+    },
+    repairConfirmation: {
+      codeEncrypted: {
+        type: String,
+        default: null
+      },
+      generatedAt: {
+        type: Date,
+        default: null
+      },
+      expiresAt: {
+        type: Date,
+        default: null
+      }
     }
   },
   {

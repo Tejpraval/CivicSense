@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   CheckCircle2,
   AlertTriangle,
@@ -11,7 +11,9 @@ import {
   Loader2,
   KeyRound,
   RotateCcw,
-  UploadCloud
+  UploadCloud,
+  Copy,
+  Check
 } from 'lucide-react';
 import AuthenticatedImage from '../common/AuthenticatedImage';
 import Button from '../common/Button';
@@ -34,11 +36,13 @@ export default function CitizenResolutionCard({
   const [selectedImage, setSelectedImage] = useState(null);
 
   // OTP State for Repair Confirmation
+  const [confirmationCode, setConfirmationCode] = useState(resolution?.confirmationCode || null);
+  const [copiedCode, setCopiedCode] = useState(false);
   const [otpRequested, setOtpRequested] = useState(false);
   const [isRequestingOtp, setIsRequestingOtp] = useState(false);
-  const [otpCode, setOtpCode] = useState('');
+  const [otpCode, setOtpCode] = useState(resolution?.confirmationCode || '');
   const [otpMessage, setOtpMessage] = useState(null);
-  const [devOtpCode, setDevOtpCode] = useState(null);
+  const [devOtpCode, setDevOtpCode] = useState(resolution?.confirmationCode || null);
   const [isDevMode, setIsDevMode] = useState(false);
   const [smsUnavailable, setSmsUnavailable] = useState(false);
 
@@ -73,22 +77,41 @@ export default function CitizenResolutionCard({
   const isDisputed = citizenFeedback.status === 'disputed';
   const isReopened = citizenFeedback.status === 'reopened';
 
+  // Synchronize confirmation code from resolution prop updates
+  useEffect(() => {
+    if (resolution?.confirmationCode) {
+      setConfirmationCode(resolution.confirmationCode);
+      setDevOtpCode(resolution.confirmationCode);
+      setOtpCode(resolution.confirmationCode);
+    }
+  }, [resolution?.confirmationCode]);
+
   // Request Confirmation OTP Code
   const handleRequestOtp = async () => {
     setIsRequestingOtp(true);
     setErrorMessage(null);
     try {
       const res = await resolutionService.requestConfirmationOtp(resolutionId);
+      const returnedCode =
+        res.data?.confirmationCode ||
+        res.confirmationCode ||
+        res.data?.devOtpCode ||
+        res.devOtpCode;
+
+      if (returnedCode) {
+        setConfirmationCode(returnedCode);
+        setDevOtpCode(returnedCode);
+        setOtpCode(returnedCode);
+      }
+
       if (res.code === 'SMS_UNAVAILABLE') {
         setSmsUnavailable(true);
         setOtpMessage(res.message);
+        setOtpRequested(true);
       } else if (res.success) {
         setOtpRequested(true);
         setOtpMessage(res.message);
-        setIsDevMode(Boolean(res.data?.isDevMode));
-        if (res.data?.devOtpCode) {
-          setDevOtpCode(res.data.devOtpCode);
-        }
+        setIsDevMode(Boolean(res.data?.isDevMode || res.isDevMode));
       }
     } catch (err) {
       setErrorMessage(err.message || 'Failed to request verification code.');
@@ -697,6 +720,91 @@ export default function CitizenResolutionCard({
             </p>
           </div>
 
+          {/* On-Site Repair Confirmation Code Card */}
+          <div
+            style={{
+              marginBottom: '1.25rem',
+              padding: '1.25rem',
+              backgroundColor: '#eff6ff',
+              borderRadius: 'var(--radius-md, 8px)',
+              border: '1.5px solid #bfdbfe'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#1d4ed8', fontWeight: 700, fontSize: '0.9rem' }}>
+                <KeyRound size={18} />
+                <span>On-Site Repair Confirmation Code</span>
+              </div>
+              {!confirmationCode && !devOtpCode && (
+                <button
+                  type="button"
+                  onClick={handleRequestOtp}
+                  disabled={isRequestingOtp}
+                  style={{
+                    background: '#ffffff',
+                    border: '1px solid #2563eb',
+                    color: '#2563eb',
+                    borderRadius: '4px',
+                    padding: '0.25rem 0.6rem',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  {isRequestingOtp ? 'Generating...' : 'Get Confirmation Code'}
+                </button>
+              )}
+            </div>
+
+            <p style={{ margin: '0 0 0.75rem 0', fontSize: '0.825rem', color: '#334155', lineHeight: 1.45 }}>
+              Please inspect the repaired site in person. Only share this 6-digit confirmation code with the municipal field worker after you have confirmed the repair was completed satisfactorily.
+            </p>
+
+            {(confirmationCode || devOtpCode) && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <code
+                  style={{
+                    fontSize: '1.4rem',
+                    fontWeight: 800,
+                    fontFamily: 'monospace',
+                    letterSpacing: '0.25rem',
+                    color: '#1e3a8a',
+                    backgroundColor: '#ffffff',
+                    padding: '0.35rem 0.85rem',
+                    borderRadius: '6px',
+                    border: '1.5px solid #93c5fd'
+                  }}
+                >
+                  {confirmationCode || devOtpCode}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(confirmationCode || devOtpCode);
+                    setCopiedCode(true);
+                    setTimeout(() => setCopiedCode(false), 2000);
+                  }}
+                  style={{
+                    background: '#ffffff',
+                    border: '1px solid #93c5fd',
+                    color: '#2563eb',
+                    borderRadius: '6px',
+                    padding: '0.35rem 0.65rem',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.25rem'
+                  }}
+                >
+                  {copiedCode ? <Check size={14} /> : <Copy size={14} />}
+                  <span>{copiedCode ? 'Copied' : 'Copy Code'}</span>
+                </button>
+              </div>
+            )}
+          </div>
+
           {errorMessage && (
             <div
               style={{
@@ -880,24 +988,60 @@ export default function CitizenResolutionCard({
                   )}
                 </div>
 
-                {/* Dev / In-Portal Demo Mode Banner */}
-                {isDevMode && devOtpCode && (
+                {/* 6-Digit Repair Confirmation Code Banner */}
+                {(confirmationCode || devOtpCode) && (
                   <div
                     style={{
-                      padding: '0.6rem 0.75rem',
-                      backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                      border: '1px solid rgba(16, 185, 129, 0.3)',
-                      color: '#047857',
-                      borderRadius: '6px',
-                      fontSize: '0.8rem',
-                      marginBottom: '0.75rem'
+                      padding: '0.85rem 1rem',
+                      backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                      border: '1.5px solid rgba(37, 99, 235, 0.3)',
+                      color: '#1e40af',
+                      borderRadius: '8px',
+                      fontSize: '0.85rem',
+                      marginBottom: '0.85rem'
                     }}
                   >
-                    <div>
-                      <strong>[DEMO ONLY — No SMS was sent]</strong> Verification code: <code style={{ fontSize: '0.95rem', fontWeight: 700 }}>{devOtpCode}</code>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.35rem' }}>
+                      <span style={{ fontWeight: 700, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05rem', color: '#1d4ed8' }}>
+                        Repair Confirmation Code
+                      </span>
+                      {isDevMode && (
+                        <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#047857', backgroundColor: 'rgba(16, 185, 129, 0.15)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>
+                          DEMO MODE
+                        </span>
+                      )}
                     </div>
-                    <div style={{ marginTop: '0.25rem', fontSize: '0.75rem', color: '#065f46' }}>
-                      You can share this 6-digit code with the field worker on-site after inspecting the repair, or use it below to confirm directly.
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', margin: '0.5rem 0' }}>
+                      <code style={{ fontSize: '1.35rem', fontWeight: 800, fontFamily: 'monospace', letterSpacing: '0.25rem', color: '#1e3a8a', backgroundColor: '#ffffff', padding: '0.25rem 0.75rem', borderRadius: '6px', border: '1px solid #bfdbfe' }}>
+                        {confirmationCode || devOtpCode}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(confirmationCode || devOtpCode);
+                          setCopiedCode(true);
+                          setTimeout(() => setCopiedCode(false), 2000);
+                        }}
+                        style={{
+                          background: '#ffffff',
+                          border: '1px solid #93c5fd',
+                          color: '#2563eb',
+                          borderRadius: '6px',
+                          padding: '0.35rem 0.6rem',
+                          fontSize: '0.75rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.25rem'
+                        }}
+                      >
+                        {copiedCode ? <Check size={14} /> : <Copy size={14} />}
+                        <span>{copiedCode ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: '#334155', lineHeight: 1.4 }}>
+                      Inspect the repair on-site first. Share this 6-digit code with the field worker after inspecting the repair, or confirm directly below.
                     </div>
                   </div>
                 )}
@@ -915,11 +1059,11 @@ export default function CitizenResolutionCard({
                       marginBottom: '0.75rem'
                     }}
                   >
-                    SMS delivery service is currently unavailable. You may confirm directly using your authenticated citizen session.
+                    SMS delivery is currently unavailable. Your 6-digit confirmation code is displayed above for on-site sharing with the field worker, or you may confirm directly using your citizen session.
                   </div>
                 )}
 
-                {otpMessage && !smsUnavailable && !devOtpCode && (
+                {otpMessage && !smsUnavailable && (
                   <div style={{ fontSize: '0.8rem', color: '#16a34a', marginBottom: '0.5rem' }}>
                     {otpMessage}
                   </div>
