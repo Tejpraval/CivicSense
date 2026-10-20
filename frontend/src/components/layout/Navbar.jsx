@@ -16,9 +16,11 @@ import {
   ClipboardList,
   ClipboardCheck,
   Users,
-  BarChart3
+  BarChart3,
+  Sparkles
 } from 'lucide-react';
 import NotificationBell from '../notifications/NotificationBell';
+import CivicAssistantModal from '../assistant/CivicAssistantModal';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -26,6 +28,7 @@ export default function Navbar() {
   const location = useLocation();
   const mockActive = isMockMode();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
 
   const role = user?.role || 'citizen';
   const isCitizen = role === 'citizen';
@@ -109,6 +112,17 @@ export default function Navbar() {
 
         {/* Mobile Navigation Actions */}
         <div className="nav-mobile-actions">
+          {isAuthenticated && (
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setAssistantOpen(true)}
+              title="CivicSense Assistant"
+              style={{ padding: '0.4rem 0.6rem' }}
+            >
+              <Sparkles size={16} />
+            </button>
+          )}
           {isAuthenticated && <NotificationBell />}
           <button
             type="button"
@@ -225,6 +239,24 @@ export default function Navbar() {
                   <span>New Report</span>
                 </Link>
               )}
+
+              {/* CivicSense Assistant Button */}
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setAssistantOpen(true)}
+                title="Open CivicSense Assistant"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  color: 'var(--color-primary)',
+                  borderColor: 'var(--color-primary-border)'
+                }}
+              >
+                <Sparkles size={16} />
+                <span>Assistant</span>
+              </button>
 
               {/* Persisted Notification Bell */}
               <NotificationBell />
@@ -434,6 +466,19 @@ export default function Navbar() {
 
               <button
                 type="button"
+                className="btn btn-outline"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setAssistantOpen(true);
+                }}
+                style={{ width: '100%', justifyContent: 'flex-start' }}
+              >
+                <Sparkles size={18} />
+                <span>Civic Assistant</span>
+              </button>
+
+              <button
+                type="button"
                 className="btn btn-danger"
                 onClick={handleLogout}
                 style={{ width: '100%', justifyContent: 'flex-start', marginTop: '0.5rem' }}
@@ -454,6 +499,12 @@ export default function Navbar() {
           )}
         </div>
       </div>
+
+      {/* CivicSense Assistant Modal */}
+      <CivicAssistantModal
+        isOpen={assistantOpen}
+        onClose={() => setAssistantOpen(false)}
+      />
     </header>
   );
 }

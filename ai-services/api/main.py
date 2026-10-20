@@ -19,6 +19,7 @@ from api.routers.classify import router as classify_router
 from api.routers.civicfix import router as civicfix_router
 from api.routers.vision import router as vision_router
 from api.routers.similarity import router as similarity_router
+from api.routers.agent import router as agent_router
 
 app = FastAPI(
     title="CivicSense AI Production API",
@@ -31,6 +32,7 @@ app.include_router(classify_router)
 app.include_router(civicfix_router)
 app.include_router(vision_router)
 app.include_router(similarity_router)
+app.include_router(agent_router)
 
 
 @app.get("/health", status_code=status.HTTP_200_OK, tags=["Health"])

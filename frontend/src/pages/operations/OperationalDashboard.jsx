@@ -23,7 +23,10 @@ import {
   Lock,
   ArrowUpDown,
   Briefcase,
-  Activity
+  Activity,
+  MapPin,
+  Compass,
+  Info
 } from 'lucide-react';
 
 const MUNICIPAL_DEPARTMENTS = [
@@ -58,6 +61,7 @@ export default function OperationalDashboard() {
   const [departments, setDepartments] = useState([]);
   const [workersData, setWorkersData] = useState({ workers: [], pagination: { total: 0, pages: 1 } });
   const [trends, setTrends] = useState({ timeline: [] });
+  const [cityIntelligence, setCityIntelligence] = useState(null);
 
   // UI state
   const [loading, setLoading] = useState(true);
@@ -90,7 +94,7 @@ export default function OperationalDashboard() {
     setError(null);
 
     try {
-      const [overviewRes, deptsRes, workersRes, trendsRes] = await Promise.all([
+      const [overviewRes, deptsRes, workersRes, trendsRes, cityIntelRes] = await Promise.all([
         analyticsService.getOperationalOverview(queryParams),
         analyticsService.getDepartmentPerformance(queryParams),
         analyticsService.getWorkerPerformance({
@@ -104,13 +108,15 @@ export default function OperationalDashboard() {
         analyticsService.getTimeSeriesTrends({
           ...queryParams,
           interval: trendInterval
-        })
+        }),
+        analyticsService.getCityLevelIntelligence(queryParams)
       ]);
 
       setOverview(overviewRes?.data || null);
       setDepartments(deptsRes?.data?.departments || []);
       setWorkersData(workersRes?.data || { workers: [], pagination: { total: 0, pages: 1 } });
       setTrends(trendsRes?.data || { timeline: [] });
+      setCityIntelligence(cityIntelRes?.data || null);
     } catch (err) {
       console.error('Failed to load operational intelligence data', err);
       setError(err.message || 'Failed to load operational metrics. Please check network connection or retry.');
@@ -1098,6 +1104,240 @@ export default function OperationalDashboard() {
                 </div>
               </div>
             )}
+          </div>
+
+          {/* SECTION E: CITY-LEVEL INTELLIGENCE & SPATIAL HOTSPOTS (PHASE F) */}
+          <div
+            className="card"
+            style={{
+              padding: '1.5rem',
+              backgroundColor: '#ffffff',
+              border: '1px solid var(--color-border)',
+              borderRadius: 'var(--radius-lg)',
+              marginTop: '2rem'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.5rem' }}>
+              <div>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 0.25rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Compass size={22} style={{ color: 'var(--color-primary)' }} />
+                  <span>City-Level Intelligence & Spatial Hotspots</span>
+                </h3>
+                <p style={{ margin: 0, fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
+                  Transparent spatial clustering, recurring incident hotspots, chronic defect tracking, and sample-size-aware worker fairness.
+                </p>
+              </div>
+
+              {cityIntelligence?.spatialHotspots && (
+                <div style={{ display: 'flex', gap: '0.75rem', fontSize: 'var(--font-size-xs)' }}>
+                  <span className="badge badge-primary">
+                    {cityIntelligence.spatialHotspots.totalGeolocatedIncidents} Geolocated
+                  </span>
+                  {cityIntelligence.spatialHotspots.unmappedIncidentsCount > 0 && (
+                    <span className="badge badge-warning" title="Missing coordinates excluded from spatial binning to prevent false clusters">
+                      {cityIntelligence.spatialHotspots.unmappedIncidentsCount} Unmapped (No GPS)
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Sub-grid: Hotspots & Chronic Defects */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))',
+                gap: '1.5rem',
+                marginBottom: '1.5rem'
+              }}
+            >
+              {/* Spatial Hotspots Card */}
+              <div
+                style={{
+                  padding: '1.25rem',
+                  backgroundColor: 'var(--color-surface-muted)',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--color-border)'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.75rem' }}>
+                  <MapPin size={16} style={{ color: 'var(--color-danger)' }} />
+                  <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>
+                    Recurring Geographic Hotspots
+                  </h4>
+                </div>
+
+                {(!cityIntelligence?.spatialHotspots?.hotspotClusters ||
+                  cityIntelligence.spatialHotspots.hotspotClusters.length === 0) ? (
+                  <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', margin: 0 }}>
+                    No concentrated incident clusters detected in the selected timeframe.
+                  </p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    {cityIntelligence.spatialHotspots.hotspotClusters.slice(0, 5).map((cluster) => (
+                      <div
+                        key={cluster.gridKey}
+                        style={{
+                          backgroundColor: '#ffffff',
+                          padding: '0.75rem',
+                          borderRadius: 'var(--radius-sm)',
+                          border: '1px solid var(--color-border)',
+                          fontSize: 'var(--font-size-xs)'
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
+                          <span style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                            {cluster.primaryAddress}
+                          </span>
+                          <span
+                            className={`badge ${cluster.isRecurringHotspot ? 'badge-danger' : 'badge-neutral'}`}
+                            style={{ fontSize: '0.65rem' }}
+                          >
+                            {cluster.incidentCount} Incidents
+                          </span>
+                        </div>
+                        <div style={{ color: 'var(--color-text-muted)', fontSize: '0.7rem' }}>
+                          Grid: {cluster.gridKey} · Top Types:{' '}
+                          {Object.entries(cluster.categories || {})
+                            .map(([k, v]) => `${k} (${v})`)
+                            .join(', ')}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Chronic Defects & Repair Cycles Card */}
+              <div
+                style={{
+                  padding: '1.25rem',
+                  backgroundColor: 'var(--color-surface-muted)',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--color-border)'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.75rem' }}>
+                  <RotateCcw size={16} style={{ color: 'var(--color-warning)' }} />
+                  <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>
+                    Chronic Defects & Multi-Cycle Repairs
+                  </h4>
+                </div>
+
+                {(!cityIntelligence?.chronicDefects?.cases ||
+                  cityIntelligence.chronicDefects.cases.length === 0) ? (
+                  <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', margin: 0 }}>
+                    No recurring rework or citizen-disputed repairs recorded.
+                  </p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    {cityIntelligence.chronicDefects.cases.slice(0, 5).map((c, idx) => (
+                      <div
+                        key={idx}
+                        style={{
+                          backgroundColor: '#ffffff',
+                          padding: '0.75rem',
+                          borderRadius: 'var(--radius-sm)',
+                          border: '1px solid var(--color-border)',
+                          fontSize: 'var(--font-size-xs)'
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
+                          <span style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                            {c.assignmentRef} ({c.department})
+                          </span>
+                          <span className="badge badge-warning" style={{ fontSize: '0.65rem' }}>
+                            Cycle {c.currentCycle}
+                          </span>
+                        </div>
+                        <div style={{ color: 'var(--color-text-secondary)', marginBottom: '0.2rem' }}>
+                          {c.summary}
+                        </div>
+                        <div style={{ color: 'var(--color-text-muted)', fontSize: '0.7rem' }}>
+                          Status: {c.verificationStatus} · Citizen: {c.citizenStatus}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Worker Sample-Size Confidence & Fairness Table */}
+            {cityIntelligence?.workerFairnessAnalysis?.workers?.length > 0 && (
+              <div style={{ marginBottom: '1.5rem' }}>
+                <h4 style={{ fontSize: '1rem', fontWeight: 700, margin: '0 0 0.75rem 0' }}>
+                  Worker Evaluation & Sample Size Confidence
+                </h4>
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 'var(--font-size-xs)' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '2px solid var(--color-border)', backgroundColor: 'var(--color-surface-muted)' }}>
+                        <th style={{ padding: '0.5rem', fontWeight: 700 }}>Worker</th>
+                        <th style={{ padding: '0.5rem', fontWeight: 700 }}>Department</th>
+                        <th style={{ padding: '0.5rem', fontWeight: 700, textAlign: 'center' }}>Verified Tasks</th>
+                        <th style={{ padding: '0.5rem', fontWeight: 700, textAlign: 'center' }}>Rework Rate</th>
+                        <th style={{ padding: '0.5rem', fontWeight: 700, textAlign: 'center' }}>Rating</th>
+                        <th style={{ padding: '0.5rem', fontWeight: 700 }}>Confidence Assessment</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {cityIntelligence.workerFairnessAnalysis.workers.map((w) => (
+                        <tr key={w._id} style={{ borderBottom: '1px solid var(--color-border)' }}>
+                          <td style={{ padding: '0.5rem', fontWeight: 700 }}>{w.name} ({w.workerId})</td>
+                          <td style={{ padding: '0.5rem', color: 'var(--color-text-secondary)' }}>{w.department}</td>
+                          <td style={{ padding: '0.5rem', textAlign: 'center', fontWeight: 700 }}>{w.verifiedTasks}</td>
+                          <td style={{ padding: '0.5rem', textAlign: 'center' }}>{w.reworkRate}%</td>
+                          <td style={{ padding: '0.5rem', textAlign: 'center' }}>{w.avgCitizenRating != null ? `${w.avgCitizenRating} ★` : '—'}</td>
+                          <td style={{ padding: '0.5rem' }}>
+                            <span
+                              className={`badge ${
+                                w.confidenceLevel === 'reliable_sample'
+                                  ? 'badge-success'
+                                  : w.confidenceLevel === 'moderate_sample'
+                                  ? 'badge-primary'
+                                  : 'badge-warning'
+                              }`}
+                              style={{ fontSize: '0.65rem' }}
+                            >
+                              {w.confidenceLevel.replace('_', ' ')}
+                            </span>
+                            <span style={{ marginLeft: '0.5rem', color: 'var(--color-text-muted)', fontSize: '0.7rem' }}>
+                              {w.sampleExplanation}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* Methodology & Calculation Transparency */}
+            <div
+              style={{
+                padding: '0.85rem 1rem',
+                backgroundColor: 'rgba(15, 118, 110, 0.06)',
+                border: '1px solid rgba(15, 118, 110, 0.2)',
+                borderRadius: 'var(--radius-md)',
+                fontSize: '0.75rem',
+                color: 'var(--color-text-secondary)',
+                display: 'flex',
+                gap: '0.6rem',
+                alignItems: 'flex-start'
+              }}
+            >
+              <Info size={16} style={{ color: 'var(--color-secondary)', flexShrink: 0, marginTop: '2px' }} />
+              <div>
+                <strong>Calculation Methodology & Governance:</strong>
+                <ul style={{ margin: '0.25rem 0 0 0', paddingLeft: '1.25rem' }}>
+                  <li><strong>Spatial Clustering:</strong> Binned by ~1.1km latitude/longitude grid cells. Records lacking GPS coordinates are tracked separately as unmapped.</li>
+                  <li><strong>Rework Tracking:</strong> Identified when repair cycle &gt; 1, supervisor rejected resolution, or citizen disputed/reopened.</li>
+                  <li><strong>Fair Evaluation:</strong> Workers with &lt;3 verified completions are classified as &quot;insufficient sample&quot; to prevent unfair performance conclusions.</li>
+                </ul>
+              </div>
+            </div>
           </div>
         </>
       )}

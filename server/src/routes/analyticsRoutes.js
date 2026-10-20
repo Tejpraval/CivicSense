@@ -20,4 +20,7 @@ router.get('/workers', analyticsController.getWorkers);
 // Time-Series Trends
 router.get('/trends', analyticsController.getTrends);
 
+// City-Level Intelligence (Phase F)
+router.get('/city-intelligence', analyticsController.getCityIntelligence);
+
 module.exports = router;

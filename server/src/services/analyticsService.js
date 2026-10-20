@@ -1426,11 +1426,178 @@ const getTimeSeriesTrends = async (query = {}, user) => {
   };
 };
 
+/**
+ * 5. City-Level Intelligence (Phase F)
+ * Transparent spatial hotspot clustering, repeated repair failure identification,
+ * and sample-size-aware worker evaluation.
+ */
+const getCityLevelIntelligence = async (query = {}, user) => {
+  const scopedDept = resolveDepartmentScope(user, query.department);
+  const { start, end, range } = parseDateFilter(query);
+
+  const incidentMatch = {};
+  if (scopedDept) incidentMatch.assignedDepartment = scopedDept;
+  if (start || end) {
+    incidentMatch.createdAt = {};
+    if (start) incidentMatch.createdAt.$gte = start;
+    if (end) incidentMatch.createdAt.$lte = end;
+  }
+
+  // 1. Spatial Clustering & Recurring Complaints Hotspots
+  const incidents = await Incident.find({
+    ...incidentMatch,
+    'location.coordinates.latitude': { $ne: null, $gte: -90, $lte: 90 },
+    'location.coordinates.longitude': { $ne: null, $gte: -180, $lte: 180 }
+  })
+    .select('referenceId title category status priority location assignedDepartment createdAt')
+    .lean();
+
+  const unmappedCount = await Incident.countDocuments({
+    ...incidentMatch,
+    $or: [
+      { 'location.coordinates.latitude': null },
+      { 'location.coordinates.longitude': null }
+    ]
+  });
+
+  const clusterMap = {};
+
+  incidents.forEach((inc) => {
+    const lat = inc.location?.coordinates?.latitude;
+    const lon = inc.location?.coordinates?.longitude;
+    const gridKey = `${lat.toFixed(2)},${lon.toFixed(2)}`;
+
+    if (!clusterMap[gridKey]) {
+      clusterMap[gridKey] = {
+        gridKey,
+        approxCoordinates: {
+          latitude: Number(lat.toFixed(2)),
+          longitude: Number(lon.toFixed(2))
+        },
+        primaryAddress: inc.location?.address || `Sector (${gridKey})`,
+        incidentCount: 0,
+        categories: {},
+        incidents: [],
+        isRecurringHotspot: false
+      };
+    }
+
+    const cluster = clusterMap[gridKey];
+    cluster.incidentCount++;
+    cluster.categories[inc.category] = (cluster.categories[inc.category] || 0) + 1;
+    cluster.incidents.push({
+      referenceId: inc.referenceId,
+      title: inc.title,
+      category: inc.category,
+      status: inc.status,
+      createdAt: inc.createdAt
+    });
+    if (cluster.incidentCount >= 2) {
+      cluster.isRecurringHotspot = true;
+    }
+  });
+
+  const hotspots = Object.values(clusterMap)
+    .sort((a, b) => b.incidentCount - a.incidentCount)
+    .slice(0, 15);
+
+  // 2. Repeated Repair Failures & Chronic Issues
+  const reworkResolutions = await Resolution.find({
+    $or: [
+      { currentCycle: { $gt: 1 } },
+      { 'submissionHistory.0': { $exists: true } },
+      { verificationStatus: 'rejected_by_supervisor' },
+      { 'citizenFeedback.status': { $in: ['disputed', 'reopened'] } }
+    ]
+  })
+    .populate({
+      path: 'assignmentId',
+      select: 'assignmentReferenceId department incidentId assignedWorkerId'
+    })
+    .populate('submittedBy', 'name workerId department')
+    .limit(20)
+    .lean();
+
+  const chronicIssues = reworkResolutions
+    .filter((resDoc) => !scopedDept || resDoc.assignmentId?.department === scopedDept)
+    .map((resDoc) => ({
+      resolutionId: resDoc._id,
+      assignmentRef: resDoc.assignmentId?.assignmentReferenceId || 'N/A',
+      department: resDoc.assignmentId?.department || 'Unassigned',
+      currentCycle: resDoc.currentCycle || 1,
+      verificationStatus: resDoc.verificationStatus,
+      closureStatus: resDoc.closureStatus,
+      citizenStatus: resDoc.citizenFeedback?.status || 'pending',
+      summary: resDoc.summary || 'Repair resolution in multiple cycles'
+    }));
+
+  // 3. Transparent Worker Sample Size Confidence
+  const workerPerf = await getWorkerPerformance(query, user);
+  const evaluatedWorkers = (workerPerf.workers || []).map((w) => {
+    const verifiedTasks = w.outcomes.verifiedTasks || 0;
+    let confidenceLevel = 'insufficient_sample';
+    let sampleExplanation = 'Sample size too small (<3 verified tasks) for comparative ranking';
+
+    if (verifiedTasks >= 10) {
+      confidenceLevel = 'reliable_sample';
+      sampleExplanation = 'Robust sample size (10+ verified tasks)';
+    } else if (verifiedTasks >= 3) {
+      confidenceLevel = 'moderate_sample';
+      sampleExplanation = 'Preliminary sample size (3-9 verified tasks); interpret with caution';
+    }
+
+    return {
+      _id: w._id,
+      workerId: w.workerId,
+      name: w.name,
+      department: w.department,
+      verifiedTasks,
+      reworkRate: w.outcomes.reworkRate,
+      reworkCount: w.outcomes.reworkCount,
+      avgCompletionHours: w.qualityAndSpeed.avgCompletionHours,
+      avgCitizenRating: w.qualityAndSpeed.avgCitizenRating,
+      confidenceLevel,
+      sampleExplanation
+    };
+  });
+
+  return {
+    period: {
+      range,
+      startDate: start ? start.toISOString() : null,
+      endDate: end ? end.toISOString() : null
+    },
+    scope: {
+      department: scopedDept || 'All Departments',
+      userRole: user.role
+    },
+    spatialHotspots: {
+      totalGeolocatedIncidents: incidents.length,
+      unmappedIncidentsCount: unmappedCount,
+      hotspotClusters: hotspots
+    },
+    chronicDefects: {
+      totalChronicCases: chronicIssues.length,
+      cases: chronicIssues
+    },
+    workerFairnessAnalysis: {
+      totalEvaluatedWorkers: evaluatedWorkers.length,
+      workers: evaluatedWorkers
+    },
+    methodology: {
+      spatialClustering: 'Grid-based spatial binning (~1.1km latitude/longitude resolution). Requires valid, verified GPS coordinates.',
+      reworkDefinition: 'Cases where currentCycle > 1, submission history exists, supervisor rejected, or citizen disputed/reopened.',
+      fairnessPolicy: 'Workers with fewer than 3 verified tasks are marked "insufficient_sample" to prevent misleading performance rankings.'
+    }
+  };
+};
+
 module.exports = {
   getOperationalOverview,
   getDepartmentPerformance,
   getWorkerPerformance,
   getTimeSeriesTrends,
+  getCityLevelIntelligence,
   parseDateFilter,
   resolveDepartmentScope,
   STANDARD_DEPARTMENTS

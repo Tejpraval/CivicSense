@@ -500,5 +500,140 @@ export const analyticsService = {
     }
     const endpoint = `/analytics/trends${buildQueryString(params)}`;
     return await request(endpoint, { method: 'GET' });
+  },
+
+  /**
+   * City-Level Intelligence & Spatial Hotspots (Phase F)
+   * Contract: GET /api/analytics/city-intelligence
+   */
+  async getCityLevelIntelligence(params = {}) {
+    if (isMockMode()) {
+      await delay(250);
+      return {
+        success: true,
+        data: {
+          period: { range: params.range || '30d', startDate: null, endDate: null },
+          scope: { department: params.department || 'All Departments', userRole: 'supervisor' },
+          spatialHotspots: {
+            totalGeolocatedIncidents: 42,
+            unmappedIncidentsCount: 3,
+            hotspotClusters: [
+              {
+                gridKey: '12.97,77.59',
+                approxCoordinates: { latitude: 12.97, longitude: 77.59 },
+                primaryAddress: 'MG Road Metro Junction, Central Ward',
+                incidentCount: 8,
+                categories: { pothole: 5, street_light: 3 },
+                isRecurringHotspot: true,
+                incidents: [
+                  { referenceId: 'INC-2026-0012', title: 'Deep Pothole at junction', category: 'pothole', status: 'in_progress', createdAt: new Date().toISOString() },
+                  { referenceId: 'INC-2026-0015', title: 'Non-functional street lamp', category: 'street_light', status: 'open', createdAt: new Date().toISOString() }
+                ]
+              },
+              {
+                gridKey: '12.93,77.62',
+                approxCoordinates: { latitude: 12.93, longitude: 77.62 },
+                primaryAddress: 'Koramangala 4th Block Main Road',
+                incidentCount: 5,
+                categories: { drainage: 3, garbage: 2 },
+                isRecurringHotspot: true,
+                incidents: [
+                  { referenceId: 'INC-2026-0021', title: 'Drainage overflow after rain', category: 'drainage', status: 'resolved', createdAt: new Date().toISOString() }
+                ]
+              }
+            ]
+          },
+          chronicDefects: {
+            totalChronicCases: 2,
+            cases: [
+              {
+                resolutionId: 'res_mock_01',
+                assignmentRef: 'WO-2026-0044',
+                department: 'Roads & Infrastructure',
+                currentCycle: 2,
+                verificationStatus: 'rejected_by_supervisor',
+                closureStatus: 'open',
+                citizenStatus: 'pending',
+                summary: 'Asphalt patching failed compaction verification; returned for rework.'
+              },
+              {
+                resolutionId: 'res_mock_02',
+                assignmentRef: 'WO-2026-0051',
+                department: 'Water Supply & Drainage',
+                currentCycle: 2,
+                verificationStatus: 'verified',
+                closureStatus: 'open',
+                citizenStatus: 'reopened',
+                summary: 'Citizen reopened ticket: water leak recurring after initial pipe joint seal.'
+              }
+            ]
+          },
+          workerFairnessAnalysis: {
+            totalEvaluatedWorkers: 4,
+            workers: [
+              {
+                _id: 'wrk_01',
+                workerId: 'WRK-2026-0001',
+                name: 'Ramesh Kumar',
+                department: 'Roads & Infrastructure',
+                verifiedTasks: 11,
+                reworkRate: 8.3,
+                reworkCount: 1,
+                avgCompletionHours: 26.5,
+                avgCitizenRating: 4.8,
+                confidenceLevel: 'reliable_sample',
+                sampleExplanation: 'Robust sample size (10+ verified tasks)'
+              },
+              {
+                _id: 'wrk_02',
+                workerId: 'WRK-2026-0002',
+                name: 'Priya Sharma',
+                department: 'Water Supply & Drainage',
+                verifiedTasks: 11,
+                reworkRate: 0,
+                reworkCount: 0,
+                avgCompletionHours: 18.2,
+                avgCitizenRating: 4.9,
+                confidenceLevel: 'reliable_sample',
+                sampleExplanation: 'Robust sample size (10+ verified tasks)'
+              },
+              {
+                _id: 'wrk_03',
+                workerId: 'WRK-2026-0003',
+                name: 'Anil Desai',
+                department: 'Solid Waste Management',
+                verifiedTasks: 10,
+                reworkRate: 9.1,
+                reworkCount: 1,
+                avgCompletionHours: 14.1,
+                avgCitizenRating: 4.5,
+                confidenceLevel: 'reliable_sample',
+                sampleExplanation: 'Robust sample size (10+ verified tasks)'
+              },
+              {
+                _id: 'wrk_04',
+                workerId: 'WRK-2026-0004',
+                name: 'Sunita Patil',
+                department: 'Electrical & Street Lighting',
+                verifiedTasks: 2,
+                reworkRate: 0,
+                reworkCount: 0,
+                avgCompletionHours: 17.8,
+                avgCitizenRating: 4.7,
+                confidenceLevel: 'insufficient_sample',
+                sampleExplanation: 'Sample size too small (<3 verified tasks) for comparative ranking'
+              }
+            ]
+          },
+          methodology: {
+            spatialClustering: 'Grid-based spatial binning (~1.1km latitude/longitude resolution). Requires valid, verified GPS coordinates.',
+            reworkDefinition: 'Cases where currentCycle > 1, submission history exists, supervisor rejected, or citizen disputed/reopened.',
+            fairnessPolicy: 'Workers with fewer than 3 verified tasks are marked "insufficient_sample" to prevent misleading performance rankings.'
+          }
+        }
+      };
+    }
+    const endpoint = `/analytics/city-intelligence${buildQueryString(params)}`;
+    return await request(endpoint, { method: 'GET' });
   }
 };
