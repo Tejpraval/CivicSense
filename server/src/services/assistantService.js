@@ -17,6 +17,49 @@ const analyticsService = require('./analyticsService');
  */
 
 /**
+ * Helper to extract civic report reference IDs in formats:
+ * - CS-YYYYMMDD-XXXX (e.g. CS-20261026-D412)
+ * - REP-YYYY-XXXX / REP-YYYY-NNNN
+ */
+const extractReportReference = (text = '') => {
+  const match = (text || '').match(/\b(CS-\d{8}-[A-Za-z0-9]+|REP-\d{4}-\d+|CS-[A-Za-z0-9-]+|REP-[A-Za-z0-9-]+)\b/i);
+  return match ? match[1].toUpperCase() : null;
+};
+
+/**
+ * Helper to extract assignment work order reference IDs in formats:
+ * - ASN-YYYY-XXXX (e.g. ASN-2026-0001)
+ * - ASG-YYYY-XXXX / ASG-YYYY-NNNN
+ */
+const extractAssignmentReference = (text = '') => {
+  const match = (text || '').match(/\b(ASN-\d{4}-\d+|ASG-\d{4}-\d+|ASN-[A-Za-z0-9-]+|ASG-[A-Za-z0-9-]+)\b/i);
+  return match ? match[1].toUpperCase() : null;
+};
+
+/**
+ * Helper to extract incident reference IDs in formats:
+ * - INC-YYYY-XXXX / INC-YYYY-NNNN
+ */
+const extractIncidentReference = (text = '') => {
+  const match = (text || '').match(/\b(INC-\d{4}-\d+|INC-[A-Za-z0-9-]+)\b/i);
+  return match ? match[1].toUpperCase() : null;
+};
+
+const CATEGORY_TO_DEPARTMENT = {
+  roads: 'Roads & Infrastructure',
+  footpaths: 'Roads & Infrastructure',
+  water: 'Water Supply & Drainage',
+  drainage: 'Water Supply & Drainage',
+  garbage: 'Solid Waste Management',
+  public_facilities: 'Public Health & Sanitation',
+  stray_animals: 'Public Health & Sanitation',
+  streetlights: 'Electrical & Street Lighting',
+  traffic: 'General Civic Works',
+  encroachment: 'General Civic Works',
+  other: 'General Civic Works'
+};
+
+/**
  * Classifies incoming natural language queries into specific supported intents based on user role and query semantics.
  *
  * @param {string} message - User natural language query
@@ -25,6 +68,9 @@ const analyticsService = require('./analyticsService');
  */
 const classifyIntent = (message = '', role = 'citizen') => {
   const text = (message || '').toLowerCase().trim();
+  const reportRef = extractReportReference(text);
+  const assignmentRef = extractAssignmentReference(text);
+  const incidentRef = extractIncidentReference(text);
 
   // 1. Privacy & Personal Contact Inquiries (strictly protected across all roles)
   if (
@@ -33,64 +79,118 @@ const classifyIntent = (message = '', role = 'citizen') => {
     return 'contact_privacy';
   }
 
-  // 2. Citizen: Resolution vs Work-Completed Distinction
+  // 2. Field Worker: Verification Code Procedures (Truthful: No SMS code required)
+  // Check this before citizen repair confirmation to prevent cross-role bleed when field worker asks about verification code
+  if (
+    /verification\s+code|confirmation\s+code|sms\s+code|passcode|otp\s+code|did\s+the\s+citizen\s+get\s+a\s+code|where\s+is\s+the\s+code|verification-code\s+procedures?|how\s+do\s+i\s+confirm\s+a\s+repair\s+using\s+the\s+required\s+verification\s+code/i.test(text)
+  ) {
+    return 'worker_verification_code';
+  }
+
+  // 3. Citizen: Explicit report reference ID lookup takes precedence over keyword parsing
+  if (reportRef && (role === 'citizen' || /report|status|tell\s+me\s+about|check/i.test(text))) {
+    return 'report_status';
+  }
+
+  // 4. Citizen: Pending Report Guidance & Age Calculations (No fabricated SLAs)
+  if (
+    role === 'citizen' &&
+    (/(?:complaint|report|ticket)\s+has\s+been\s+pending|pending\s+for\s+\d+\s+days?|what\s+can\s+i\s+do.*pending|why\s+is\s+it\s+taking\s+so\s+long|pending\s+report\s+guidance|report\s+pending/i.test(text))
+  ) {
+    return 'citizen_pending_guidance';
+  }
+
+  // 5. Citizen: Resolution vs Work-Completed Distinction
   if (
     /is\s+(it|my\s+report|the\s+issue|work|this)\s+(officially\s+)?resolved|worker\s+(finished|completed|marked\s+work\s+completed).*(resolved|closed)|why\s+(is\s+my\s+report\s+still\s+open|is\s+it\s+still\s+in\s+progress|is\s+my\s+report\s+open)|worker\s+marked\s+work\s+completed|is\s+worker-completed\s+work\s+officially\s+resolved/i.test(text)
   ) {
     return 'resolution_distinction';
   }
 
-  // 3. Citizen: Intake Triage & Assignment Delays
+  // 6. Citizen: Intake Triage & Assignment Delays
   if (
     /why\s+(has|is)\s+(my\s+)?(report|ticket)\s+not\s+(been\s+)?assigned|why\s+is\s+(my\s+)?report\s+under\s+review|not\s+been\s+assigned|why\s+the\s+delay\s+in\s+assigning|why\s+no\s+worker\s+assigned|what\s+happens\s+after\s+submission|why\s+a\s+submitted\s+report\s+has\s+not\s+been\s+assigned/i.test(text)
   ) {
     return 'intake_delay_explanation';
   }
 
-  // 4. Citizen: Repair Confirmation & Feedback
+  // 7. Citizen: Repair Confirmation & Feedback (Guard strictly to citizen role)
   if (
-    /how\s+(do|can)\s+i\s+confirm.*repair|confirm\s+.*repair|confirm.*feedback|feedback.*repair|rate\s+the\s+repair|submit\s+feedback|give\s+feedback/i.test(text)
+    role === 'citizen' &&
+    (/how\s+(do|can)\s+i\s+confirm.*repair|confirm\s+.*repair|confirm.*feedback|feedback.*repair|rate\s+the\s+repair|submit\s+feedback|give\s+feedback/i.test(text))
   ) {
     return 'citizen_repair_confirmation';
   }
 
-  // 5. Citizen: Reopening or Recurring Issues / Disputes
+  // 8. Citizen: Reopening or Recurring Issues / Disputes
   if (
     /what\s+should\s+i\s+do\s+if.*(return|incomplete|fails|recur|broken\s+again)|issue\s+returns|problem\s+returned|repair\s+(fails|incomplete|not\s+fixed)|reopen(ing|ed)?|recurring\s+issue|dispute(\s+repair|\s+resolution)?|broken\s+again|pothole\s+returned|defect\s+returned|how\s+to\s+report\s+that\s+the\s+problem\s+returned/i.test(text)
   ) {
     return 'reopening_rework';
   }
 
-  // 6. Citizen: Photographic Evidence Submission Standards
+  // 9. Citizen: Photographic Evidence Submission Standards
   if (
     /how\s+(do|can)\s+i\s+(submit|upload|attach|provide)\s+(photo|photographic|picture|image|evidence)|submit\s+(photo|evidence|image|picture)|upload\s+(photo|image|picture)|attach\s+(photo|image|picture)|evidence\s+submission|photo\s+evidence/i.test(text)
   ) {
     return 'evidence_submission';
   }
 
-  // 7. Citizen: Repair Verification Workflow & Post-Rejection Process
+  // 10. Citizen: Repair Verification Workflow & Post-Rejection Process
   if (
     /how\s+does\s+(the\s+)?(repair\s+)?verification|how\s+(is|are)\s+repair(s)?\s+verified|confirm(ing)?\s+repair|verification\s+process|how\s+verification\s+works?|repair\s+verification|what\s+happens\s+(if|after)\s+supervisor\s+reject|supervisor\s+reject(s|ed|ion)?|rejected\s+by\s+supervisor/i.test(text) &&
-    !/awaiting|pending|which\s+repairs/i.test(text)
+    !/awaiting|pending|which\s+(repairs|incidents)/i.test(text)
   ) {
     return 'repair_verification';
   }
 
-  // 8. Citizen: General Reporting Guidance
+  // 11. Citizen: General Reporting Guidance
   if (
     /how\s+(do|can)\s+i\s+(report|file|submit\s+a\s+report)|general\s+reporting|reporting\s+guidance|report\s+an\s+issue|what\s+can\s+i\s+report/i.test(text)
   ) {
     return 'general_guidance';
   }
 
-  // 9. Field Worker: Verification Code Procedures (Truthful: No SMS code required)
+  // 12. Field Worker: Partial Repair Completion Policy
   if (
-    /verification\s+code|confirmation\s+code|sms\s+code|passcode|otp\s+code|did\s+the\s+citizen\s+get\s+a\s+code|where\s+is\s+the\s+code|verification-code\s+procedures?/i.test(text)
+    role === 'field_worker' &&
+    (/partially\s+repaired|partial\s+repair|mark.*(?:partially|partial|half)|can\s+i\s+mark.*(?:partially|partial|half)|half\s+repaired/i.test(text))
   ) {
-    return 'worker_verification_code';
+    return 'worker_partial_repair_policy';
   }
 
-  // 10. Field Worker: Completed Tasks in Review & Awaiting Verification
+  // 13. Field Worker: Cross-Worker Assignment Completion Prohibition
+  if (
+    role === 'field_worker' &&
+    (/complete\s+(?:a\s+task|work\s+order)\s+assigned\s+to\s+another|complete\s+(?:another|other)\s+worker('s)?\s+task|task\s+assigned\s+to\s+someone\s+else|reassign\s+to\s+me/i.test(text))
+  ) {
+    return 'worker_cross_worker_task';
+  }
+
+  // 14. Field Worker: Self-Verification Prohibition
+  if (
+    role === 'field_worker' &&
+    (/mark\s+my\s+own\s+repair|verify\s+my\s+own\s+repair|self-verif|can\s+i\s+verify\s+my\s+repair/i.test(text))
+  ) {
+    return 'worker_self_verification';
+  }
+
+  // 15. Field Worker: Inaccessible Site Protocol
+  if (
+    role === 'field_worker' &&
+    (/site\s+is\s+inaccessible|cannot\s+access\s+(?:the\s+)?site|gate\s+is\s+locked|road\s+is\s+blocked|site\s+blocked|inaccessible\s+site/i.test(text))
+  ) {
+    return 'worker_inaccessible_site';
+  }
+
+  // 16. Field Worker: Request Additional Materials or Assistance
+  if (
+    /request\s+(help|materials|additional\s+materials)|need\s+(more\s+|additional\s+)?materials|request\s+equipment|help\s+or\s+materials|supervisor\s+escalation|need\s+crew\s+help|equipment\s+request/i.test(text)
+  ) {
+    return 'materials_help';
+  }
+
+  // 17. Field Worker: Completed Tasks in Review & Awaiting Verification
   if (
     role === 'field_worker' &&
     (/why.*completed\s+task.*(active|review|showing|appear)|completed\s+task|tasks?.*(waiting|awaiting).*supervisor|which.*tasks?.*(await|waiting|review|verification)|why\s+a\s+completed\s+task\s+remains\s+active/i.test(text))
@@ -98,125 +198,170 @@ const classifyIntent = (message = '', role = 'citizen') => {
     return 'worker_completed_review';
   }
 
-  // 11. Field Worker: Prioritization & Approaching Deadlines
+  // 18. Field Worker: Task Site Location & Navigation Details
+  if (
+    /location|where\s+is\s+(my\s+task|the\s+task|the\s+work\s+order|(assignment\s+)?(asg|asn)-\d{4}-\d+)|how\s+do\s+i\s+get\s+to|directions\s+to\s+(site|task|work\s+order)|site\s+location|task\s+location|where\s+is.*located|located/i.test(text) &&
+    (/task|assignment|order|(asg|asn)-\d{4}-\d+|site|repair|job/i.test(text) || /where\s+is/i.test(text))
+  ) {
+    return 'worker_task_location';
+  }
+
+  // 19. Field Worker: Prioritization & Approaching Deadlines
   if (
     /which\s+(of\s+two\s+)?tasks?\s+should\s+be\s+prioritized|which\s+task\s+to\s+prioritize|prioritize|how\s+(should\s+i|to)\s+prioritize|prioritization|approaching\s+deadline|next\s+deadline|overlapping\s+deadlines|which\s+task\s+should\s+i\s+do\s+first/i.test(text)
   ) {
     return 'worker_prioritization';
   }
 
-  // 12. Field Worker: Task Site Location & Navigation Details
+  // 20. Field Worker: Assigned Tasks & Work Orders (Active tasks inquiry or assignment reference)
   if (
-    /location|where\s+is\s+(my\s+task|the\s+task|the\s+work\s+order|(assignment\s+)?asg-\d{4}-\d+)|how\s+do\s+i\s+get\s+to|directions\s+to\s+(site|task|work\s+order)|site\s+location|task\s+location|where\s+is.*located|located/i.test(text) &&
-    (/task|assignment|order|asg-\d{4}-\d+|site|repair|job/i.test(text) || /where\s+is/i.test(text))
+    assignmentRef ||
+    /active\s+assigned\s+tasks|what\s+are\s+my\s+(?:assigned\s+)?tasks|my\s+tasks|what\s+tasks\s+do\s+i\s+have/i.test(text)
   ) {
-    return 'worker_task_location';
+    return 'worker_tasks';
   }
 
-  // 13. Field Worker: Mandatory Evidence Standards Before Completion
+  // 21. Field Worker: Task Deadlines and Overdue Assignments
+  if (
+    role === 'field_worker' &&
+    (/deadlines?|overdue\s+assignments?|when\s+is.*due|due\s+dates?|task\s+deadlines?/i.test(text))
+  ) {
+    return 'worker_deadlines';
+  }
+
+  // 22. Field Worker: Mandatory Evidence Standards Before Completion
   if (
     /what\s+evidence|evidence\s+(is\s+)?required|evidence\s+.*before|before\s+(marking\s+work\s+completed|finishing)|photo\s+requirements|proof\s+of\s+(repair|completion)|what\s+photos/i.test(text)
   ) {
     return 'worker_evidence';
   }
 
-  // 14. Field Worker: Request Additional Materials or Assistance
-  if (
-    /request\s+(help|materials|additional\s+materials)|need\s+(more\s+)?materials|request\s+equipment|help\s+or\s+materials|supervisor\s+escalation|need\s+crew\s+help|equipment\s+request/i.test(text)
-  ) {
-    return 'materials_help';
-  }
-
-  // 15. Field Worker: Rework Instructions & Citizen Dispute Remediation
+  // 23. Field Worker: Rework Instructions & Citizen Dispute Remediation
   if (
     role === 'field_worker' &&
-    (/rework|why\s+was\s+my\s+work\s+rejected|how\s+(do\s+i\s+|to\s+)?handle\s+(my\s+)?rework|citizen\s+disputes?|supervisor\s+feedback/i.test(text))
+    (/rework|why\s+was\s+my\s+work\s+rejected|how\s+(do\s+i\s+|to\s+)?handle\s+(my\s+)?rework|citizen\s+disputes?|supervisor\s+feedback|problem\s+has\s+returned.*next\s+step|repair\s+needs\s+rework/i.test(text))
   ) {
     return 'rework_instructions';
   }
 
-  // 16. Field Worker: Assigned Tasks & Work Orders
+  // 24. Field Worker: Remaining Assigned Tasks & Work Orders
   if (
-    /asg-\d{4}-\d+/i.test(text) ||
-    /active\s+assigned\s+tasks|my\s+tasks|assigned\s+tasks|task\s+deadlines|what\s+are\s+my\s+tasks/i.test(text) ||
-    (role === 'field_worker' && /work\s+orders?|my\s+jobs|assignment/i.test(text))
+    role === 'field_worker' &&
+    /assigned\s+tasks|work\s+orders?|my\s+jobs|assignments?/i.test(text)
   ) {
     return 'worker_tasks';
   }
 
-  // 17. Supervisor / Authority / Admin: Completed Repair Evidence Inspection
+  // 25. Supervisor / Authority / Admin: Verification Queue (Handles "waiting for supervisor verification")
+  if (
+    /(?:waiting\s+for|awaiting|pending)\s+(?:supervisor\s+)?verification|which\s+(?:incidents|repairs|work\s+orders|tasks)\s+(?:are\s+)?(?:waiting|awaiting|pending)\s+(?:for\s+)?(?:supervisor\s+)?verification|verification\s+queue|ask\s+for\s+the\s+verification\s+queue/i.test(text)
+  ) {
+    return 'pending_verification';
+  }
+
+  // 26. Supervisor / Authority / Admin: Largest Department Backlog with breakdowns
+  if (
+    /largest\s+backlog|highest\s+backlog|most\s+backlog|departments?\s+with\s+(?:the\s+)?largest\s+backlog/i.test(text)
+  ) {
+    return 'largest_backlog';
+  }
+
+  // 27. Supervisor / Authority / Admin: Highest Completion Rate (Current Month)
+  if (
+    /highest\s+completion\s+rate|best\s+completion\s+rate|top\s+completion\s+rate|which\s+department\s+(?:has|had)\s+(?:the\s+)?highest/i.test(text)
+  ) {
+    return 'highest_completion_rate';
+  }
+
+  // 28. Supervisor / Authority / Admin: Overdue Work Orders
+  if (
+    (/list\s+all\s+overdue|which\s+(?:work\s+)?orders?\s+are\s+overdue|overdue\s+work\s+orders?|past\s+(?:due|deadline)/i.test(text)) &&
+    !/backlog/i.test(text)
+  ) {
+    return 'overdue_work_orders';
+  }
+
+  // 28. Supervisor / Authority / Admin: Spatial Repeat Complaints & Hotspots
+  if (
+    /geographic.*repeat\s+complaints|repeat\s+complaints|hotspot|chronic\s+defects?/i.test(text)
+  ) {
+    return 'spatial_repeat_hotspots';
+  }
+
+  // 29. Supervisor / Authority / Admin: Department Performance Comparisons
+  if (
+    /compare\s+departments?|department\s+comparison|performance\s+comparison/i.test(text)
+  ) {
+    return 'department_comparison';
+  }
+
+  // 30. Supervisor / Authority / Admin: Completed Repair Evidence Inspection
   if (
     /evidence\s+associated\s+with\s+(a\s+)?completed\s+repair|show\s+(me\s+)?(the\s+)?evidence|inspect\s+evidence|photo\s+evidence\s+for|view\s+evidence/i.test(text)
   ) {
     return 'repair_evidence_inspection';
   }
 
-  // 18. Supervisor / Authority / Admin: Verification Queue
-  if (
-    /verification\s+queue|awaiting\s+(supervisor\s+)?verification|pending\s+(supervisor\s+)?verification|which\s+repairs\s+are\s+awaiting|which\s+repairs|awaiting\s+review|pending\s+review|ask\s+for\s+the\s+verification\s+queue/i.test(text)
-  ) {
-    return 'pending_verification';
-  }
-
-  // 19. Supervisor / Authority / Admin: Work Requiring Escalation
+  // 31. Supervisor / Authority / Admin: Work Requiring Escalation
   if (
     /which.*(work|order).*escalat|requires?\s+(operational\s+)?escalat|overdue\s+work\s+and\s+rework|escalat/i.test(text)
   ) {
     return 'escalation_overview';
   }
 
-  // 20. Admin: Worker Onboarding & Approval Queue Management
+  // 32. Admin: Worker Onboarding & Approval Queue Management
   if (
     /worker\s+management|user\s+management|worker\s+registrations?|pending\s+worker\s+approvals?|worker\s+roster|field\s+worker\s+onboarding|test\s+user\/worker\s+administration/i.test(text)
   ) {
     return 'admin_worker_management';
   }
 
-  // 21. Supervisor / Authority / Admin: Specific Incident Status & Lifecycle Inspection
-  if (/inc-\d{4}-\d+/i.test(text) || /incident\s+lifecycle|status\s+and\s+lifecycle\s+of\s+incident/i.test(text)) {
+  // 33. Supervisor / Authority / Admin: Specific Incident Status & Lifecycle Inspection
+  if (incidentRef || /incident\s+lifecycle|status\s+and\s+lifecycle\s+of\s+incident/i.test(text)) {
     return 'incident_lifecycle';
   }
 
-  // 22. Admin: System-Wide Municipal Summary
+  // 34. Admin: System-Wide Municipal Summary
   if (
-    /system-wide\s+summary|system\s+summary|city-wide\s+summary|municipal\s+overview|city-level\s+summary|ask\s+for\s+a\s+system-wide\s+summary/i.test(text)
+    role === 'admin' &&
+    (/system-wide\s+summary|system\s+summary|city-wide\s+summary|municipal\s+overview|city-level\s+summary|ask\s+for\s+a\s+system-wide\s+summary/i.test(text))
   ) {
     return 'admin_system_overview';
   }
 
-  // 22. Supervisor / Authority / Admin: Controlled Action Proposals
+  // 35. Supervisor / Authority / Admin: Controlled Action Proposals
   if (
     /action\s+proposals?|approval\s+status|controlled\s+actions?|propose\s+action/i.test(text)
   ) {
     return 'action_proposals';
   }
 
-  // 23. Supervisor / Authority / Admin: Rework Cases & Rates
+  // 36. Supervisor / Authority / Admin: Rework Cases & Rates
   if (
-    /unaddressed\s+rework|rework\s+cases|rework\s+rate|rework\s+count|needing\s+escalation/i.test(text)
+    /unaddressed\s+rework|rework\s+cases?|rework\s+rate|rework\s+count|unresolved\s+rework|rejected\s+resolutions?/i.test(text)
   ) {
     return 'rework_cases';
   }
 
-  // 24. Supervisor / Authority / Admin: Completion Rate & Operational Metrics
+  // 37. Supervisor / Authority / Admin: Completion Rate & Operational Metrics
   if (
     /department\s+completion\s+rate|completion\s+rate|completion\s+metrics|operational\s+metrics|lifecycle\s+and\s+completion\s+statistics/i.test(text)
   ) {
     return 'completion_metrics';
   }
 
-  // 25. Supervisor / Authority / Admin: Department Workload & Backlog
+  // 38. Supervisor / Authority / Admin: Department Workload & Backlog
   if (
-    /department\s+backlog|active\s+backlog|overdue\s+work\s+orders?|overdue\s+orders?|active\s+department\s+backlog|operational\s+summary|active\s+work\s+orders?|request\s+a\s+department\s+backlog\s+summary/i.test(text)
+    /department\s+backlog|active\s+backlog|active\s+department\s+backlog|operational\s+summary|request\s+a\s+department\s+backlog\s+summary|status\s+of\s+the\s+backlog|backlog/i.test(text)
   ) {
     return 'department_backlog';
   }
 
-  // 26. Citizen: Specific or Recent Report Status
+  // 39. Citizen: Specific or Recent Report Status
   if (
-    /rep-\d{4}-\d+/i.test(text) ||
+    reportRef ||
     ((/status\s+of\s+my\s+report|my\s+reports?|report\s+status|check\s+status|what\s+is\s+the\s+status|track\s+(my\s+)?report|track\s+(my\s+)?issue/i.test(text)) &&
-     !/assignment|asg-\d{4}-\d+|backlog/i.test(text))
+     !/assignment|(asg|asn)-\d{4}-\d+|backlog/i.test(text))
   ) {
     return 'report_status';
   }
@@ -291,6 +436,11 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
   // Non-officers attempting to access privileged operational analytics or action blueprints
   const officerIntents = [
     'department_backlog',
+    'largest_backlog',
+    'highest_completion_rate',
+    'overdue_work_orders',
+    'spatial_repeat_hotspots',
+    'department_comparison',
     'pending_verification',
     'rework_cases',
     'completion_metrics',
@@ -320,12 +470,17 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
   const workerIntents = [
     'worker_tasks',
     'worker_prioritization',
+    'worker_deadlines',
     'worker_task_location',
     'worker_completed_review',
     'worker_verification_code',
     'worker_evidence',
     'materials_help',
-    'rework_instructions'
+    'rework_instructions',
+    'worker_partial_repair_policy',
+    'worker_cross_worker_task',
+    'worker_self_verification',
+    'worker_inaccessible_site'
   ];
 
   if (workerIntents.includes(resolvedIntent)) {
@@ -345,9 +500,8 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
 
   // Authority department-level boundary check
   if (user.role === 'authority' && user.department) {
-    const incMatch = message.match(/INC-\d{4}-\d+/i);
-    if (incMatch) {
-      const targetIncRef = incMatch[0].toUpperCase();
+    const targetIncRef = extractIncidentReference(message);
+    if (targetIncRef) {
       const incDoc = await Incident.findOne({ referenceId: targetIncRef }).select('assignedDepartment referenceId').lean();
       if (incDoc && incDoc.assignedDepartment && incDoc.assignedDepartment.trim().toLowerCase() !== user.department.trim().toLowerCase()) {
         directAnswer = `Access Denied: Incident ${targetIncRef} belongs to the '${incDoc.assignedDepartment}' department. You are only authorized to access records within '${user.department}'.`;
@@ -473,9 +627,81 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
     return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
   }
 
+  if (resolvedIntent === 'citizen_pending_guidance' && user.role === 'citizen') {
+    const targetRef = extractReportReference(message);
+    let pendingReports = [];
+    if (targetRef) {
+      const rep = await Report.findOne({ referenceId: targetRef, userId: user._id }).lean();
+      if (rep) {
+        pendingReports = [rep];
+      } else {
+        const existsElsewhere = await Report.exists({ referenceId: targetRef });
+        if (existsElsewhere) {
+          directAnswer = `Access Denied: Report ${targetRef} belongs to another citizen. You are only authorized to view reports filed under your account.`;
+          verifiedFacts.push(`Authorization Boundary: Report ${targetRef} is not registered to your citizen account.`);
+          return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+        } else {
+          directAnswer = `Report ${targetRef} was not found in municipal records. Please verify the reference ID.`;
+          verifiedFacts.push(`Report Reference: ${targetRef} not found in database.`);
+          return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+        }
+      }
+    } else {
+      pendingReports = await Report.find({
+        userId: user._id,
+        status: { $in: ['submitted', 'under_review', 'in_progress'] }
+      })
+        .sort({ createdAt: -1 })
+        .lean();
+    }
+
+    if (pendingReports.length === 0) {
+      directAnswer = 'You currently have no active or pending complaints recorded under your citizen account.';
+      verifiedFacts.push('No pending civic grievances found for your account.');
+      recommendations.push('You can submit a new civic report at any time.');
+      actionSuggestions.push({
+        type: 'link',
+        label: 'Submit New Report',
+        url: '/reports/new'
+      });
+      return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+    }
+
+    const rep = pendingReports[0];
+    const createdDate = new Date(rep.createdAt);
+    const ageDays = Math.max(0, Math.floor((Date.now() - createdDate.getTime()) / (1000 * 60 * 60 * 24)));
+
+    directAnswer = `Your report ${rep.referenceId} ("${rep.title}") was submitted ${ageDays} day(s) ago (${createdDate.toLocaleDateString()}) and is currently in ${rep.status.toUpperCase()} status.`;
+    verifiedFacts.push(`Target Report: ${rep.referenceId} ("${rep.title}", Category: ${rep.category})`);
+    verifiedFacts.push(`Complaint Age: Submitted ${ageDays} day(s) ago on ${createdDate.toLocaleDateString()}`);
+    verifiedFacts.push(`Current Status: ${rep.status.toUpperCase()}`);
+
+    if (rep.incidentId) {
+      const inc = await Incident.findById(rep.incidentId).select('referenceId status assignedDepartment priority').lean();
+      if (inc) {
+        verifiedFacts.push(`Linked Incident ${inc.referenceId}: Operations status is ${inc.status.toUpperCase()} (Department: ${inc.assignedDepartment || 'General'}, Priority: ${inc.priority})`);
+      }
+    } else {
+      verifiedFacts.push(`Intake Status: In intake triage queue awaiting duplicate correlation and crew assignment.`);
+    }
+
+    verifiedFacts.push('Next Steps Policy: Citizens can attach additional landmark photos or notes via the Report Detail timeline. No municipal SLA turnaround times are guaranteed.');
+    recommendations.push('Open your report timeline to check for live updates or upload additional location notes.');
+    if (pendingReports.length > 1) {
+      recommendations.push(`You have ${pendingReports.length - 1} other pending report(s): ${pendingReports.slice(1).map(r => r.referenceId).join(', ')}.`);
+    }
+
+    actionSuggestions.push({
+      type: 'link',
+      label: `View ${rep.referenceId}`,
+      url: `/reports/${rep._id}`
+    });
+
+    return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+  }
+
   if (resolvedIntent === 'report_status' && user.role === 'citizen') {
-    const refMatch = message.match(/REP-\d{4}-\d+/i);
-    const targetRef = refMatch ? refMatch[0].toUpperCase() : null;
+    const targetRef = extractReportReference(message);
 
     let reports = [];
     if (targetRef) {
@@ -517,11 +743,37 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
         url: '/reports/new'
       });
     } else {
-      directAnswer = `Here is the current status of your submitted civic reports based on live municipal records:`;
+      if (targetRef && reports.length === 1) {
+        const rep = reports[0];
+        directAnswer = `Here is the current status of your submitted civic report ${rep.referenceId}: "${rep.title}" (${rep.category}) is currently in ${rep.status.toUpperCase()} status.`;
+      } else {
+        directAnswer = `Here is the current status of your submitted civic reports based on live municipal records:`;
+      }
+
       for (const rep of reports) {
         verifiedFacts.push(
           `Report ${rep.referenceId}: "${rep.title}" (Status: ${rep.status.toUpperCase()}, Category: ${rep.category}, Submitted: ${new Date(rep.createdAt).toLocaleDateString()})`
         );
+        verifiedFacts.push(`Report Reference: ${rep.referenceId}`);
+        verifiedFacts.push(`Title: ${rep.title}`);
+        verifiedFacts.push(`Category: ${rep.category}`);
+        if (rep.description) {
+          verifiedFacts.push(`Description: ${rep.description}`);
+        }
+        if (rep.location?.address) {
+          verifiedFacts.push(`Location Address: ${rep.location.address}`);
+        }
+        const coords = rep.location?.coordinates;
+        if (coords?.latitude != null && coords?.longitude != null) {
+          verifiedFacts.push(`Coordinates: ${coords.latitude}, ${coords.longitude}`);
+        }
+
+        // Intake lifecycle status distinction
+        if (['submitted', 'under_review'].includes(rep.status)) {
+          verifiedFacts.push(
+            `Intake Lifecycle: Report is in initial intake triage. It is not yet assigned to an active field crew or eligible for supervisor verification.`
+          );
+        }
 
         if (rep.incidentId) {
           const inc = await Incident.findById(rep.incidentId)
@@ -676,9 +928,103 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
     return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
   }
 
+  if (resolvedIntent === 'worker_deadlines' && user.role === 'field_worker') {
+    const tasks = await Assignment.find({
+      assignedWorkerId: user._id,
+      status: { $in: ['assigned', 'accepted', 'in_progress', 'rework_required'] }
+    })
+      .populate('incidentId', 'title priority location.address')
+      .sort({ dueDate: 1 })
+      .lean();
+
+    if (tasks.length === 0) {
+      directAnswer = 'You currently have no active work orders with pending deadlines.';
+      verifiedFacts.push('Zero active assignments found with upcoming deadlines.');
+      return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+    }
+
+    const now = new Date();
+    directAnswer = `Here are the target deadlines for your ${tasks.length} active work order(s):`;
+    tasks.forEach((t) => {
+      const isOverdue = t.dueDate && new Date(t.dueDate) < now;
+      const dueStr = t.dueDate ? new Date(t.dueDate).toLocaleDateString() : 'No deadline recorded';
+      const overdueTag = isOverdue ? ' [OVERDUE]' : '';
+      verifiedFacts.push(
+        `Work Order ${t.assignmentReferenceId}: Due ${dueStr}${overdueTag} (Priority: ${t.priority.toUpperCase()}, Status: ${t.status.toUpperCase()}, Task: "${t.incidentId?.title || 'Site repair'}")`
+      );
+    });
+    recommendations.push('Prioritize any overdue work orders or tasks with imminent deadlines.');
+    actionSuggestions.push({
+      type: 'link',
+      label: 'Field Tasks',
+      url: '/field/tasks'
+    });
+    return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+  }
+
+  if (resolvedIntent === 'worker_partial_repair_policy' && user.role === 'field_worker') {
+    directAnswer =
+      'Field repair policy strictly requires complete physical remediation before an assignment can be marked as completed. You CANNOT mark a work order completed if a pothole or defect is only partially repaired.';
+    verifiedFacts.push('Full Remediation Rule: Partial or incomplete repairs CANNOT be marked as completed in CivicSense.');
+    verifiedFacts.push('Work In Progress: The work order must remain in "in_progress" status until all defect remediation is finished.');
+    verifiedFacts.push('Progress Documentation: Record partial progress, remaining defect measurements, and required materials in the task progress notes.');
+    verifiedFacts.push('Supervisor Coordination: If you cannot finish due to material shortages or daylight, alert the supervisor dispatch desk.');
+    recommendations.push('Do NOT upload after-repair photos or mark completion until the entire site defect is fully repaired.');
+    actionSuggestions.push({
+      type: 'link',
+      label: 'View Field Tasks',
+      url: '/field/tasks'
+    });
+    return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+  }
+
+  if (resolvedIntent === 'worker_cross_worker_task' && user.role === 'field_worker') {
+    directAnswer =
+      'Assignment Isolation Policy: Field workers cannot complete, modify, or submit evidence for a work order assigned to another worker. Official supervisor reassignment is required.';
+    verifiedFacts.push('Assignment Boundary: Each work order is strictly restricted to its assigned field worker profile.');
+    verifiedFacts.push('Reassignment Protocol: Only an authorized supervisor or administrator can reassign a work order to a different worker.');
+    verifiedFacts.push('Prohibited Action: Completing another worker’s task without official reassignment violates municipal chain-of-custody.');
+    recommendations.push('Contact your department supervisor to request formal work order reassignment in the operations portal.');
+    actionSuggestions.push({
+      type: 'link',
+      label: 'View My Tasks',
+      url: '/field/tasks'
+    });
+    return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+  }
+
+  if (resolvedIntent === 'worker_self_verification' && user.role === 'field_worker') {
+    directAnswer =
+      'Separation of Duties Policy: Field workers cannot verify or approve their own repairs. Verification is an independent supervisory function requiring supervisor photo audit.';
+    verifiedFacts.push('Separation of Duties: Self-verification by field workers is strictly prohibited in CivicSense.');
+    verifiedFacts.push('Role Hierarchy: Field workers submit Before/After evidence; supervisors audit compliance; citizens confirm closure.');
+    verifiedFacts.push('Lifecycle Invariant: Marking work completed moves the order into review; it does NOT verify the repair.');
+    recommendations.push('Upload high-quality after photos and wait for supervisor verification in the review pipeline.');
+    actionSuggestions.push({
+      type: 'link',
+      label: 'Field Tasks',
+      url: '/field/tasks'
+    });
+    return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+  }
+
+  if (resolvedIntent === 'worker_inaccessible_site' && user.role === 'field_worker') {
+    directAnswer =
+      'If a repair site is inaccessible (locked gates, road blockades, security restrictions, or hazards), do NOT mark the task completed. Take photo evidence of the obstacle, document it in task notes, and contact the dispatch desk.';
+    verifiedFacts.push('Obstacle Policy: Inaccessible sites must never be marked as completed.');
+    verifiedFacts.push('Site Obstacle Documentation: Upload photos of the physical obstruction or hazard preventing access.');
+    verifiedFacts.push('Dispatch Escalation: Notify the department supervisor dispatch desk to arrange authorized access or reschedule work.');
+    recommendations.push('Keep the work order in progress and record obstacle details immediately.');
+    actionSuggestions.push({
+      type: 'link',
+      label: 'Field Tasks',
+      url: '/field/tasks'
+    });
+    return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+  }
+
   if (resolvedIntent === 'worker_task_location' && user.role === 'field_worker') {
-    const asgMatch = message.match(/ASG-\d{4}-\d+/i);
-    const targetAsg = asgMatch ? asgMatch[0].toUpperCase() : null;
+    const targetAsg = extractAssignmentReference(message);
 
     let targetTask = null;
     if (targetAsg) {
@@ -815,8 +1161,7 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
   }
 
   if (resolvedIntent === 'worker_tasks' && user.role === 'field_worker') {
-    const asgMatch = message.match(/ASG-\d{4}-\d+/i);
-    const targetAsg = asgMatch ? asgMatch[0].toUpperCase() : null;
+    const targetAsg = extractAssignmentReference(message);
 
     let tasks = [];
     if (targetAsg) {
@@ -904,13 +1249,13 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
 
     // A. Completed Repair Evidence Inspection
     if (resolvedIntent === 'repair_evidence_inspection') {
-      const asgMatch = message.match(/ASG-\d{4}-\d+/i);
-      const incMatch = message.match(/INC-\d{4}-\d+/i);
-      const targetRef = asgMatch ? asgMatch[0].toUpperCase() : incMatch ? incMatch[0].toUpperCase() : null;
+      const targetAsg = extractAssignmentReference(message);
+      const targetInc = extractIncidentReference(message);
+      const targetRef = targetAsg || targetInc;
 
       let resolutionDoc = null;
       if (targetRef) {
-        if (targetRef.startsWith('ASG')) {
+        if (targetRef.startsWith('ASG') || targetRef.startsWith('ASN')) {
           const asgDoc = await Assignment.findOne({ assignmentReferenceId: targetRef }).lean();
           if (asgDoc) {
             resolutionDoc = await Resolution.findOne({ assignmentId: asgDoc._id })
@@ -928,7 +1273,11 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
           }
         }
       } else {
-        const query = { verificationStatus: { $in: ['pending_supervisor', 'verified'] } };
+        let query = { verificationStatus: { $in: ['pending_supervisor', 'verified'] } };
+        if (scopedDept) {
+          const deptAsgIds = await Assignment.find({ department: scopedDept }).distinct('_id');
+          query.assignmentId = { $in: deptAsgIds };
+        }
         resolutionDoc = await Resolution.findOne(query)
           .sort({ updatedAt: -1 })
           .populate('assignmentId')
@@ -971,48 +1320,304 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
 
     // B. Verification Queue
     if (resolvedIntent === 'pending_verification') {
-      const awaitingCount = overview.verificationAndClosure?.awaitingVerification || 0;
-      directAnswer = `There are currently ${awaitingCount} repair resolution(s) awaiting supervisor verification in ${scopedDept || 'All Municipal Departments'}.`;
-      verifiedFacts.push(`Department Scope: ${scopedDept || 'All Municipal Departments'}`);
-      verifiedFacts.push(`Awaiting Supervisor Verification: ${awaitingCount} resolution(s)`);
-      verifiedFacts.push(`Overall Municipal Rework Rate: ${overview.verificationAndClosure?.reworkRate ?? 0}%`);
+      let resQuery = { verificationStatus: 'pending_supervisor' };
+      if (scopedDept) {
+        const deptAsgIds = await Assignment.find({ department: scopedDept }).distinct('_id');
+        resQuery.assignmentId = { $in: deptAsgIds };
+      }
 
-      // Populate top pending queue items
-      const pendingResolutions = await Resolution.find({ verificationStatus: 'pending_supervisor' })
+      const pendingResolutions = await Resolution.find(resQuery)
         .sort({ createdAt: -1 })
-        .limit(4)
         .populate('incidentId', 'referenceId title priority')
         .populate('assignmentId', 'assignmentReferenceId department')
         .populate('submittedBy', 'name workerId')
         .lean();
 
-      if (pendingResolutions.length > 0) {
-        pendingResolutions.forEach((r) => {
+      const awaitingCount = pendingResolutions.length;
+      if (awaitingCount === 0) {
+        directAnswer = `There are currently 0 repair resolutions awaiting supervisor verification in ${scopedDept || 'All Municipal Departments'}. Note: newly submitted citizen reports in 'submitted' status are in the intake triage queue and are not yet eligible for supervisor verification until field work is completed and photographic evidence is submitted.`;
+        verifiedFacts.push(`Department Scope: ${scopedDept || 'All Municipal Departments'}`);
+        verifiedFacts.push('Awaiting Supervisor Verification: 0 resolution(s)');
+        verifiedFacts.push('Lifecycle Clarification: Newly submitted intake reports are awaiting initial triage/dispatch, not supervisor verification.');
+        recommendations.push('Verification queue is clear. No pending field resolutions require review.');
+      } else {
+        directAnswer = `There are currently ${awaitingCount} repair resolution(s) awaiting supervisor verification in ${scopedDept || 'All Municipal Departments'}:`;
+        verifiedFacts.push(`Department Scope: ${scopedDept || 'All Municipal Departments'}`);
+        verifiedFacts.push(`Awaiting Supervisor Verification: ${awaitingCount} resolution(s)`);
+        verifiedFacts.push(`Overall Municipal Rework Rate: ${overview.verificationAndClosure?.reworkRate ?? 0}%`);
+
+        pendingResolutions.slice(0, 5).forEach((r) => {
           const asgRef = r.assignmentId?.assignmentReferenceId || 'Work Order';
           const dept = r.assignmentId?.department || 'General';
           const workerName = r.submittedBy?.name || 'Field Worker';
           const subDate = new Date(r.createdAt).toLocaleDateString();
           verifiedFacts.push(`Queue Item ${asgRef} (${dept}): Submitted by ${workerName} on ${subDate} for incident ${r.incidentId?.referenceId || 'N/A'}`);
         });
-      }
 
-      if (awaitingCount > 0) {
         recommendations.push('Review photographic evidence and AI advisory perceptions to approve resolutions or request rework.');
         actionSuggestions.push({
           type: 'link',
           label: 'Review Pending Verifications',
           url: '/supervisor/verifications'
         });
-      } else {
-        recommendations.push('Verification queue is clear. No pending resolutions require review.');
       }
+
+      return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+    }
+
+    // C. Largest Department Backlog (Admin / Supervisor Analytics)
+    if (resolvedIntent === 'largest_backlog') {
+      const intakeReports = await Report.find({ status: { $in: ['submitted', 'under_review'] } }).select('category referenceId status').lean();
+      const intakeByDept = {};
+      const STANDARD_DEPTS = [
+        'Roads & Infrastructure',
+        'Water Supply & Drainage',
+        'Solid Waste Management',
+        'Public Health & Sanitation',
+        'Electrical & Street Lighting',
+        'Parks & Recreation',
+        'General Civic Works'
+      ];
+      STANDARD_DEPTS.forEach((d) => { intakeByDept[d] = 0; });
+      intakeReports.forEach((r) => {
+        const dept = CATEGORY_TO_DEPARTMENT[r.category] || 'General Civic Works';
+        intakeByDept[dept] = (intakeByDept[dept] || 0) + 1;
+      });
+
+      const activeAssignments = await Assignment.find({
+        status: { $in: ['assigned', 'accepted', 'in_progress', 'rework_required'] }
+      }).select('department status dueDate').lean();
+
+      const activeByDept = {};
+      const overdueByDept = {};
+      const now = new Date();
+      STANDARD_DEPTS.forEach((d) => { activeByDept[d] = 0; overdueByDept[d] = 0; });
+      activeAssignments.forEach((a) => {
+        const dept = a.department || 'General Civic Works';
+        activeByDept[dept] = (activeByDept[dept] || 0) + 1;
+        if (a.dueDate && new Date(a.dueDate) < now) {
+          overdueByDept[dept] = (overdueByDept[dept] || 0) + 1;
+        }
+      });
+
+      const pendingRes = await Resolution.find({ verificationStatus: 'pending_supervisor' })
+        .populate('assignmentId', 'department')
+        .lean();
+      const pendingByDept = {};
+      STANDARD_DEPTS.forEach((d) => { pendingByDept[d] = 0; });
+      pendingRes.forEach((r) => {
+        const dept = r.assignmentId?.department || 'General Civic Works';
+        pendingByDept[dept] = (pendingByDept[dept] || 0) + 1;
+      });
+
+      const deptRankings = STANDARD_DEPTS.map((dept) => {
+        const intake = intakeByDept[dept] || 0;
+        const active = activeByDept[dept] || 0;
+        const overdue = overdueByDept[dept] || 0;
+        const pending = pendingByDept[dept] || 0;
+        const total = intake + active;
+        return { dept, intake, active, overdue, pending, total };
+      }).sort((a, b) => b.total - a.total);
+
+      const top = deptRankings[0];
+      if (!top || top.total === 0) {
+        directAnswer = 'There is currently zero operational backlog across all municipal departments. All intake reports and work orders are fully resolved.';
+        verifiedFacts.push('Zero Backlog: No intake reports or active work orders pending.');
+      } else {
+        directAnswer = `The department with the largest backlog is ${top.dept} with a total backlog of ${top.total} items (${top.intake} intake reports awaiting triage, ${top.active} active work orders, of which ${top.overdue} are overdue).`;
+        verifiedFacts.push(`Largest Backlog Department: ${top.dept} (Total Backlog: ${top.total})`);
+        verifiedFacts.push(`Backlog Breakdown for ${top.dept}: Intake Reports: ${top.intake}, Active Work Orders: ${top.active}, Overdue: ${top.overdue}, Pending Verification: ${top.pending}`);
+        verifiedFacts.push(`Reason: ${top.intake >= top.active ? 'Elevated volume of newly submitted citizen reports awaiting triage and initial crew dispatch' : 'Elevated volume of active field work orders currently in progress and pending field completion'}.`);
+
+        deptRankings.slice(0, 4).forEach((r, idx) => {
+          verifiedFacts.push(
+            `Rank ${idx + 1} - ${r.dept}: Total ${r.total} (Intake: ${r.intake}, Active: ${r.active}, Overdue: ${r.overdue}, Pending Verification: ${r.pending})`
+          );
+        });
+      }
+
+      recommendations.push('Review the intake triage queue to dispatch crews for high-volume departments.');
+      actionSuggestions.push({
+        type: 'link',
+        label: 'Operations Dashboard',
+        url: '/operations/dashboard'
+      });
+      return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+    }
+
+    // D. Highest Completion Rate (Current Calendar Month)
+    if (resolvedIntent === 'highest_completion_rate') {
+      const now = new Date();
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+      const monthName = startOfMonth.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+
+      const monthAssignments = await Assignment.find({
+        createdAt: { $gte: startOfMonth, $lte: endOfMonth }
+      }).select('department status').lean();
+
+      const STANDARD_DEPTS = [
+        'Roads & Infrastructure',
+        'Water Supply & Drainage',
+        'Solid Waste Management',
+        'Public Health & Sanitation',
+        'Electrical & Street Lighting',
+        'Parks & Recreation',
+        'General Civic Works'
+      ];
+
+      const deptStats = {};
+      STANDARD_DEPTS.forEach((d) => {
+        deptStats[d] = { total: 0, completed: 0 };
+      });
+
+      monthAssignments.forEach((a) => {
+        const dept = a.department || 'General Civic Works';
+        if (!deptStats[dept]) deptStats[dept] = { total: 0, completed: 0 };
+        deptStats[dept].total += 1;
+        if (a.status === 'work_completed') {
+          deptStats[dept].completed += 1;
+        }
+      });
+
+      const results = Object.entries(deptStats).map(([dept, s]) => {
+        const rate = s.total > 0 ? Math.round((s.completed / s.total) * 1000) / 10 : null;
+        return { dept, total: s.total, completed: s.completed, rate };
+      });
+
+      const activeDepts = results.filter((r) => r.total > 0).sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0));
+
+      if (activeDepts.length === 0) {
+        directAnswer = `No work orders have been created or scheduled for the current calendar month (${monthName}) across municipal departments. Completion rate data is currently unavailable (0/0 denominator).`;
+        verifiedFacts.push(`Reporting Period: Current calendar month (${monthName})`);
+        verifiedFacts.push('Data Availability: Insufficient data — 0 work orders scheduled this month.');
+      } else {
+        const top = activeDepts[0];
+        directAnswer = `For ${monthName}, the department with the highest completion rate is ${top.dept} with a completion rate of ${top.rate}% (${top.completed} completed out of ${top.total} total work orders).`;
+        verifiedFacts.push(`Reporting Period: Current calendar month (${monthName})`);
+        verifiedFacts.push(`Top Department: ${top.dept}`);
+        verifiedFacts.push(`Highest Completion Rate: ${top.rate}%`);
+        verifiedFacts.push(`Numerator / Denominator: ${top.completed} completed / ${top.total} total work orders`);
+
+        activeDepts.forEach((d) => {
+          verifiedFacts.push(`Department ${d.dept}: ${d.rate}% (${d.completed}/${d.total} completed)`);
+        });
+      }
+
+      recommendations.push('Maintain timely supervisor verification to ensure completed repairs count toward official department closure metrics.');
+      actionSuggestions.push({
+        type: 'link',
+        label: 'Operations Dashboard',
+        url: '/operations/dashboard'
+      });
+      return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+    }
+
+    // E. Overdue Work Orders
+    if (resolvedIntent === 'overdue_work_orders') {
+      const now = new Date();
+      let query = {
+        status: { $in: ['assigned', 'accepted', 'in_progress', 'rework_required'] },
+        dueDate: { $lt: now }
+      };
+      if (scopedDept) {
+        query.department = scopedDept;
+      }
+
+      const overdueAssignments = await Assignment.find(query)
+        .populate('incidentId', 'title referenceId location.address')
+        .populate('assignedWorkerId', 'name workerId')
+        .sort({ dueDate: 1 })
+        .lean();
+
+      if (overdueAssignments.length === 0) {
+        directAnswer = `There are currently 0 overdue work orders in ${scopedDept || 'All Municipal Departments'}. All active assignments are within target completion deadlines.`;
+        verifiedFacts.push(`Department Scope: ${scopedDept || 'All Municipal Departments'}`);
+        verifiedFacts.push('Overdue Order Backlog: 0 work orders past target deadline');
+        verifiedFacts.push('Overdue Work Orders: 0 past target deadline');
+      } else {
+        directAnswer = `There are currently ${overdueAssignments.length} overdue work order(s) requiring immediate operational attention in ${scopedDept || 'All Municipal Departments'}:`;
+        verifiedFacts.push(`Department Scope: ${scopedDept || 'All Municipal Departments'}`);
+        verifiedFacts.push(`Total Overdue Work Orders: ${overdueAssignments.length}`);
+
+        overdueAssignments.forEach((a) => {
+          const workerName = a.assignedWorkerId?.name || 'Unassigned';
+          const dueStr = a.dueDate ? new Date(a.dueDate).toLocaleDateString() : 'N/A';
+          const title = a.incidentId?.title || 'Site defect';
+          verifiedFacts.push(
+            `Overdue Order ${a.assignmentReferenceId} (${a.department}): Due on ${dueStr} (Priority: ${a.priority.toUpperCase()}, Worker: ${workerName}, Defect: "${title}")`
+          );
+        });
+      }
+
+      recommendations.push('Prepare secondary crew dispatch or escalate priority for critical overdue work orders.');
+      actionSuggestions.push({
+        type: 'link',
+        label: 'Review Overdue Orders',
+        url: '/operations/dashboard'
+      });
+      return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+    }
+
+    // F. Spatial Repeat Hotspots
+    if (resolvedIntent === 'spatial_repeat_hotspots') {
+      let cityIntel = null;
+      try {
+        cityIntel = await analyticsService.getCityLevelIntelligence({ department: scopedDept }, user);
+      } catch (err) {
+        cityIntel = null;
+      }
+
+      const hotspots = cityIntel?.spatialHotspots?.hotspotClusters || [];
+      const chronicCases = cityIntel?.chronicDefects?.cases || [];
+
+      directAnswer = `Geographic Complaint Analysis for ${scopedDept || 'All Departments'}: Identified ${hotspots.length} spatial hotspot cluster(s) and ${chronicCases.length} recurring chronic defect case(s).`;
+      verifiedFacts.push(`Department Scope: ${scopedDept || 'All Municipal Departments'}`);
+      verifiedFacts.push(`Spatial Hotspot Clusters: ${hotspots.length} cluster(s) identified`);
+      verifiedFacts.push(`Chronic Defect Cases: ${chronicCases.length} recurring defect case(s)`);
+
+      if (hotspots.length > 0) {
+        hotspots.slice(0, 3).forEach((h, idx) => {
+          verifiedFacts.push(`Hotspot ${idx + 1} (${h.category || 'Infrastructure'}): ${h.count || h.incidentCount || 1} complaints near ${h.address || (h.coordinates ? `${h.coordinates[1]}, ${h.coordinates[0]}` : 'recorded location')}`);
+        });
+      }
+      if (chronicCases.length > 0) {
+        chronicCases.slice(0, 3).forEach((c, idx) => {
+          verifiedFacts.push(`Chronic Issue ${idx + 1}: ${c.title || c.referenceId || 'Defect'} with ${c.reworkCount || c.cycle || 2} rework/repeat cycles`);
+        });
+      }
+
+      recommendations.push('Schedule preventive infrastructure maintenance for identified hotspot zones.');
+      return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+    }
+
+    // G. Department Performance Comparison
+    if (resolvedIntent === 'department_comparison') {
+      let perfData = null;
+      try {
+        perfData = await analyticsService.getDepartmentPerformance({}, user);
+      } catch (err) {
+        perfData = null;
+      }
+
+      const depts = perfData?.departments || [];
+      directAnswer = `Municipal Department Performance Comparison across ${depts.length} departments:`;
+      verifiedFacts.push(`Scope: All Municipal Departments`);
+      verifiedFacts.push(`Total Departments Evaluated: ${depts.length}`);
+
+      depts.slice(0, 5).forEach((d) => {
+        verifiedFacts.push(
+          `Department ${d.department}: Active Workload: ${d.activeAssignments || 0}, Completed: ${d.completedAssignments || 0}, Overdue: ${d.overdueAssignments || 0}, Rework Rate: ${d.reworkRate ?? 0}%`
+        );
+      });
+
+      recommendations.push('Reallocate field crews to departments experiencing elevated active backlogs.');
       return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
     }
 
     // Specific Incident Status & Lifecycle Inspection
     if (resolvedIntent === 'incident_lifecycle') {
-      const incMatch = message.match(/INC-\d{4}-\d+/i);
-      const targetInc = incMatch ? incMatch[0].toUpperCase() : null;
+      const targetInc = extractIncidentReference(message);
       let query = targetInc ? { referenceId: targetInc } : {};
 
       // Scoped by department for supervisor and authority
@@ -1060,7 +1665,7 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
       return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
     }
 
-    // C. Escalation Overview
+    // Escalation Overview
     if (resolvedIntent === 'escalation_overview') {
       const overdueCount = overview.workload?.overdueActive || 0;
       const reworkCount = overview.verificationAndClosure?.reworkCount || 0;
@@ -1095,7 +1700,7 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
       return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
     }
 
-    // D. Admin Worker Management
+    // Admin Worker Management
     if (resolvedIntent === 'admin_worker_management' && user.role === 'admin') {
       const approvedCount = await User.countDocuments({ role: 'field_worker', approvalStatus: 'approved' });
       const pendingCount = await User.countDocuments({ role: 'field_worker', approvalStatus: 'pending' });
@@ -1118,7 +1723,7 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
       return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
     }
 
-    // E. Admin System Overview
+    // Admin System Overview
     if (resolvedIntent === 'admin_system_overview' && user.role === 'admin') {
       const totalIncidents = await Incident.countDocuments();
       const openIncidents = await Incident.countDocuments({ status: { $ne: 'closed' } });
@@ -1145,7 +1750,7 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
       return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
     }
 
-    // F. Rework Cases
+    // Rework Cases
     if (resolvedIntent === 'rework_cases') {
       const reworkCount = overview.verificationAndClosure?.reworkCount || 0;
       const reworkRate = overview.verificationAndClosure?.reworkRate || 0;
@@ -1163,7 +1768,7 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
       return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
     }
 
-    // G. Completion Metrics
+    // Completion Metrics
     if (resolvedIntent === 'completion_metrics') {
       const completedCount = overview.workload?.completedAssignments || 0;
       const avgHours = overview.efficiency?.avgCompletionHours;
@@ -1187,7 +1792,7 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
       return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
     }
 
-    // H. Action Proposals
+    // Action Proposals
     if (resolvedIntent === 'action_proposals') {
       const pendingCount = await ActionProposal.countDocuments({ status: 'pending_approval' });
       directAnswer =
@@ -1201,16 +1806,40 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
       return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
     }
 
-    // Default supervisor intent: department_backlog
+    // Default supervisor intent: department_backlog (Distinguishes intake backlog from active work orders)
     const activeBacklog = overview.workload?.activeAssignments || 0;
     const overdueCount = overview.workload?.overdueActive || 0;
-    directAnswer = `Active Municipal Workload Summary for ${scopedDept || 'All Departments'} (Period: ${overview.period?.range || range}):`;
+    const awaitingCount = overview.verificationAndClosure?.awaitingVerification ?? 0;
+
+    let intakeQuery = { status: { $in: ['submitted', 'under_review'] } };
+    if (scopedDept) {
+      const deptCategories = Object.entries(CATEGORY_TO_DEPARTMENT)
+        .filter(([cat, dept]) => dept.toLowerCase() === scopedDept.toLowerCase())
+        .map(([cat]) => cat);
+      if (deptCategories.length > 0) {
+        intakeQuery.category = { $in: deptCategories };
+      }
+    }
+    const intakeCount = await Report.countDocuments(intakeQuery);
+    const intakeReports = await Report.find(intakeQuery).sort({ createdAt: -1 }).limit(3).lean();
+
+    directAnswer = `Active Municipal Workload Summary for ${scopedDept || 'All Departments'} (Period: ${overview.period?.range || range}): Total operational backlog is ${intakeCount + activeBacklog} items (${intakeCount} intake reports awaiting triage, ${activeBacklog} active work orders, ${overdueCount} overdue).`;
     verifiedFacts.push(`Department Scope: ${scopedDept || 'All Municipal Departments'}`);
     verifiedFacts.push(`Department: ${scopedDept || 'All Municipal Departments'}`);
+    verifiedFacts.push(`Total Backlog: ${intakeCount + activeBacklog} items`);
+    verifiedFacts.push(`Intake Backlog: ${intakeCount} citizen report(s) awaiting triage/dispatch`);
     verifiedFacts.push(`Active Backlog: ${activeBacklog} work order(s)`);
     verifiedFacts.push(`Overdue Work Orders: ${overdueCount} order(s) currently past deadline`);
-    verifiedFacts.push(`Awaiting Supervisor Verification: ${overview.verificationAndClosure?.awaitingVerification ?? 0} resolution(s)`);
+    verifiedFacts.push(`Awaiting Supervisor Verification: ${awaitingCount} resolution(s)`);
     verifiedFacts.push(`Municipal Rework Rate: ${overview.verificationAndClosure?.reworkRate ?? 0}%`);
+
+    if (intakeReports.length > 0) {
+      intakeReports.forEach((r) => {
+        verifiedFacts.push(`Intake Queue: Report ${r.referenceId} ("${r.title}", Category: ${r.category}) — Status: ${r.status.toUpperCase()}`);
+      });
+      verifiedFacts.push('Lifecycle Status Note: Intake reports in "submitted" status are awaiting triage/dispatch and are not yet eligible for supervisor verification.');
+    }
+
     verifiedFacts.push(`Last Updated: ${overview.lastUpdated ? new Date(overview.lastUpdated).toLocaleTimeString() : 'Current'}`);
     verifiedFacts.push(`Data Quality: ${overview.dataQuality?.hasSufficientData ? 'Sufficient sample size' : 'Limited sample size (' + (overview.dataQuality?.sampleSize || 0) + ')'}`);
 
@@ -1228,7 +1857,7 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
         url: '/operations/dashboard'
       });
     }
-    if ((overview.verificationAndClosure?.awaitingVerification || 0) > 0) {
+    if (awaitingCount > 0) {
       actionSuggestions.push({
         type: 'link',
         label: 'Review Pending Verifications',

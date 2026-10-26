@@ -1019,4 +1019,274 @@ describe('Phase 5 — Full-Platform Role-Based Assistant Regression Test Matrix'
       expect(res.body.actionSuggestions.length).toBeGreaterThan(0);
     });
   });
+
+  // ==========================================================================
+  // G. PHASE 4C — PRODUCTION ASSISTANT ACCURACY & INTENT-RETRIEVAL FIXES
+  // ==========================================================================
+  describe('G. Phase 4C — Production Assistant Accuracy and Intent-Retrieval Fixes', () => {
+    let waterReportCS;
+
+    beforeEach(async () => {
+      // Seed exact production report CS-20261026-D412
+      waterReportCS = await Report.create({
+        referenceId: 'CS-20261026-D412',
+        userId: citizenUserA._id,
+        title: 'Broken water pipeline in street',
+        description: 'Main potable water pipeline ruptured near central junction flooding the street',
+        category: 'water',
+        status: 'submitted',
+        location: {
+          address: '7M2W+M75, Phagwara, Punjab 144411',
+          coordinates: { latitude: 31.224, longitude: 75.772 }
+        }
+      });
+    });
+
+    it('1. Exact water-pipeline report lookup despite earlier pothole conversation context', async () => {
+      // Citizen asks about CS-20261026-D412 with history mentioning potholes
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${citizenTokenA}`)
+        .send({
+          message: 'Tell me about report CS-20261026-D412',
+          conversationHistory: [
+            { sender: 'user', text: 'I reported a bad pothole on Maple Avenue yesterday.' },
+            { sender: 'assistant', text: 'Your pothole report on Maple Avenue is being reviewed.' }
+          ]
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('report_status');
+      // Assert it retrieved CS-20261026-D412, NOT the earlier pothole report
+      expect(res.body.verifiedFacts.some((f) => f.includes('CS-20261026-D412'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Broken water pipeline in street'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('water'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('7M2W+M75, Phagwara, Punjab 144411'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('SUBMITTED'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Intake Lifecycle'))).toBe(true);
+      // The direct response should never identify this report as a pothole
+      expect(res.body.reply.toLowerCase()).not.toContain('pothole');
+      expect(res.body.reply).toContain('CS-20261026-D412');
+    });
+
+    it('2. A citizen is strictly unable to retrieve another citizen’s report by reference', async () => {
+      // Citizen B attempts to query Citizen A's CS-20261026-D412 report
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${citizenTokenB}`)
+        .send({ message: 'What is the status of report CS-20261026-D412?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('report_status');
+      expect(res.body.reply).toContain('Access Denied');
+      expect(res.body.verifiedFacts.some((f) => f.includes('Authorization Boundary'))).toBe(true);
+      // Sensitive metadata about Citizen A's report must NOT be disclosed
+      expect(res.body.reply).not.toContain('Broken water pipeline in street');
+      expect(res.body.reply).not.toContain('7M2W+M75, Phagwara');
+    });
+
+    it('3. A newly submitted report is distinguished from a resolution awaiting supervisor verification', async () => {
+      // Supervisor Sandra queries the department workload / backlog
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supervisorTokenRoads}`)
+        .send({ message: 'What is our active department backlog?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('department_backlog');
+      // Intake backlog (submitted reports) is reported separately from active work orders and supervisor verification
+      expect(res.body.verifiedFacts.some((f) => f.includes('Intake Backlog'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Active Backlog'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Awaiting Supervisor Verification'))).toBe(true);
+    });
+
+    it('4. A genuinely pending verification appears in the supervisor verification response', async () => {
+      // Supervisor Sandra asks which incidents are waiting for supervisor verification
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supervisorTokenRoads}`)
+        .send({ message: 'Which incidents are waiting for supervisor verification?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('pending_verification');
+      // Genuinely pending verification: ASG-2026-1003 in Roads & Infrastructure
+      expect(res.body.verifiedFacts.some((f) => f.includes('ASG-2026-1003'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Roads & Infrastructure'))).toBe(true);
+      // Newly submitted water report CS-20261026-D412 is NOT in the supervisor verification queue
+      expect(res.body.reply).not.toContain('CS-20261026-D412');
+    });
+
+    it('5. Backlog calculations match relevant database records with disaggregated counts', async () => {
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ message: 'Which departments currently have the largest backlog, and why?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('largest_backlog');
+      expect(res.body.verifiedFacts.some((f) => f.includes('Largest Backlog Department'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Backlog Breakdown'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Intake Reports'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Active Work Orders'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Overdue'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Reason:'))).toBe(true);
+    });
+
+    it('6. Department isolation for supervisors and authorities prevents cross-department leak', async () => {
+      // Supervisor Simon (Sanitation) asks for pending verifications
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supervisorTokenSanitation}`)
+        .send({ message: 'Which incidents are waiting for supervisor verification?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('pending_verification');
+      // In Sanitation department, there are 0 pending verifications (ASG-2026-1003 belongs to Roads)
+      expect(res.body.verifiedFacts.some((f) => f.includes('Awaiting Supervisor Verification: 0 resolution(s)'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Department Scope: Sanitation & Waste Management'))).toBe(true);
+      expect(res.body.reply).not.toContain('ASG-2026-1003');
+    });
+
+    it('7. Admin completion-rate calculations use the current calendar month and auditable numerator/denominator', async () => {
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ message: 'Which department has the highest completion rate this month?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('highest_completion_rate');
+      expect(res.body.verifiedFacts.some((f) => f.includes('Reporting Period: Current calendar month'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Numerator / Denominator:'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('completed'))).toBe(true);
+    });
+
+    it('8. Distinct admin questions produce distinct relevant data-backed answers', async () => {
+      // Question 1: Largest backlog
+      const res1 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ message: 'Which departments currently have the largest backlog, and why?' });
+
+      // Question 2: Highest completion rate
+      const res2 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ message: 'Which department has the highest completion rate this month?' });
+
+      // Question 3: Overdue work orders
+      const res3 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ message: 'List all overdue work orders and explain' });
+
+      // Question 4: Worker approvals
+      const res4 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ message: 'What is the pending worker approvals queue status?' });
+
+      expect(res1.body.intent).toBe('largest_backlog');
+      expect(res2.body.intent).toBe('highest_completion_rate');
+      expect(res3.body.intent).toBe('overdue_work_orders');
+      expect(res4.body.intent).toBe('admin_worker_management');
+
+      expect(res1.body.intent).not.toBe(res2.body.intent);
+      expect(res2.body.intent).not.toBe(res3.body.intent);
+      expect(res3.body.intent).not.toBe(res4.body.intent);
+      expect(res3.body.verifiedFacts.some((f) => f.includes('Overdue Order'))).toBe(true);
+    });
+
+    it('9. Different field-worker intents return appropriate policies and facts rather than fallback content', async () => {
+      // Policy A: Partial repair completion prohibition
+      const resPartial = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({ message: 'The pothole is only partially repaired. Can I mark it completed?' });
+      expect(resPartial.body.intent).toBe('worker_partial_repair_policy');
+      expect(resPartial.body.verifiedFacts.some((f) => f.includes('Full Remediation Rule'))).toBe(true);
+      expect(resPartial.body.reply).toContain('CANNOT mark a work order completed');
+
+      // Policy B: Completing another worker\'s task prohibition
+      const resCross = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({ message: 'Can I complete a task assigned to another worker?' });
+      expect(resCross.body.intent).toBe('worker_cross_worker_task');
+      expect(resCross.body.verifiedFacts.some((f) => f.includes('Assignment Boundary'))).toBe(true);
+      expect(resCross.body.reply).toContain('Assignment Isolation Policy');
+
+      // Policy C: Self-verification prohibition
+      const resSelf = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({ message: 'Can I mark my own repair as supervisor verified?' });
+      expect(resSelf.body.intent).toBe('worker_self_verification');
+      expect(resSelf.body.verifiedFacts.some((f) => f.includes('Separation of Duties'))).toBe(true);
+      expect(resSelf.body.reply).toContain('Separation of Duties Policy');
+
+      // Policy D: Inaccessible repair site
+      const resInacc = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({ message: 'The site is inaccessible because the road is blocked. What should I do?' });
+      expect(resInacc.body.intent).toBe('worker_inaccessible_site');
+      expect(resInacc.body.verifiedFacts.some((f) => f.includes('Obstacle Policy'))).toBe(true);
+
+      // Deadlines
+      const resDeadlines = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({ message: 'When are my task deadlines?' });
+      expect(resDeadlines.body.intent).toBe('worker_deadlines');
+      expect(resDeadlines.body.verifiedFacts.some((f) => f.includes('ASG-2026-1001'))).toBe(true);
+    });
+
+    it('10. Handles empty datasets, missing deadlines, and missing GPS coordinates truthfully without hallucinating', async () => {
+      // Empty worker state
+      const resEmptyWorker = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${workerTokenEmpty}`)
+        .send({ message: 'When are my task deadlines?' });
+      expect(resEmptyWorker.body.intent).toBe('worker_deadlines');
+      expect(resEmptyWorker.body.verifiedFacts.some((f) => f.includes('Zero active assignments found'))).toBe(true);
+
+      // Empty citizen state for pending reports
+      const resEmptyCitizen = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${citizenTokenEmpty}`)
+        .send({ message: 'My complaint has been pending for 10 days. What can I do?' });
+      expect(resEmptyCitizen.body.intent).toBe('citizen_pending_guidance');
+      expect(resEmptyCitizen.body.verifiedFacts.some((f) => f.includes('No pending civic grievances'))).toBe(true);
+    });
+
+    it('11. Pending citizen reports receive grounded next steps with calculated complaint age and no fabricated SLAs', async () => {
+      // Citizen A asks about pending complaint
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${citizenTokenA}`)
+        .send({ message: 'My complaint has been pending for 10 days. What can I do?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('citizen_pending_guidance');
+      expect(res.body.verifiedFacts.some((f) => f.includes('Complaint Age:'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Next Steps Policy:'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('No municipal SLA turnaround times are guaranteed.'))).toBe(true);
+      // Ensure no fabricated SLA dates like "guaranteed 48 hours"
+      expect(res.body.reply.toLowerCase()).not.toContain('guaranteed in 48 hours');
+      expect(res.body.reply.toLowerCase()).not.toContain('sla guarantee');
+    });
+
+    it('12. Field worker confirmation code inquiry does not bleed into citizen repair confirmation', async () => {
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({ message: 'How do I confirm a repair using the required verification code?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('worker_verification_code');
+      expect(res.body.verifiedFacts.some((f) => f.includes('No SMS Verification Code'))).toBe(true);
+      // Must not give citizen 1-5 star confirmation portal guidance
+      expect(res.body.intent).not.toBe('citizen_repair_confirmation');
+    });
+  });
 });

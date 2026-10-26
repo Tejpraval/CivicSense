@@ -50,6 +50,18 @@ async def agent_chat(request: AgentChatRequest):
             "of field workers and citizens are strictly confidential under municipal regulations. Do NOT disclose "
             "or fabricate phone numbers under any circumstance. Direct the user to official in-app dispatch channels."
         )
+    elif request.intent == "report_status":
+        intent_guidance = (
+            "INTENT: REPORT STATUS. Strictly describe the specific report provided in verified_facts. Use ONLY the title, "
+            "category, description, location, and status given in the verified facts. NEVER confuse or replace a water "
+            "pipeline/leakage report with a pothole report, even if a pothole was mentioned earlier in conversation history."
+        )
+    elif request.intent == "citizen_pending_guidance":
+        intent_guidance = (
+            "INTENT: CITIZEN PENDING REPORT GUIDANCE. Explain the report's actual age in days and status directly from "
+            "verified facts. Provide grounded next steps (such as attaching additional photos or landmarks via the timeline). "
+            "Do NOT invent municipal SLA turnaround times, escalation guarantees, or promised completion dates."
+        )
     elif request.intent == "evidence_submission":
         intent_guidance = (
             "INTENT: EVIDENCE SUBMISSION GUIDANCE. Explain photo standards (JPEG/PNG/WebP <= 5MB, clear lighting, "
@@ -75,6 +87,30 @@ async def agent_chat(request: AgentChatRequest):
         intent_guidance = (
             "INTENT: TASK PRIORITIZATION. Explain the deterministic priority rule: Critical > High > Medium > Low severity, "
             "rework orders take precedence over routine dispatches, and earliest deadline breaks ties."
+        )
+    elif request.intent == "worker_deadlines":
+        intent_guidance = (
+            "INTENT: WORKER DEADLINES. List active work orders with their recorded due dates and overdue statuses from verified facts."
+        )
+    elif request.intent == "worker_partial_repair_policy":
+        intent_guidance = (
+            "INTENT: PARTIAL REPAIR POLICY. State clearly that field workers cannot mark an assignment completed if the repair "
+            "is only partial. Full remediation is mandatory before completion. Progress and obstacles must be recorded in task notes."
+        )
+    elif request.intent == "worker_cross_worker_task":
+        intent_guidance = (
+            "INTENT: ASSIGNMENT ISOLATION. Explain that field workers cannot complete or modify work orders assigned to another worker "
+            "without official supervisor reassignment."
+        )
+    elif request.intent == "worker_self_verification":
+        intent_guidance = (
+            "INTENT: SEPARATION OF DUTIES. State that field workers are strictly prohibited from verifying or approving their own repairs; "
+            "verification requires independent supervisory review."
+        )
+    elif request.intent == "worker_inaccessible_site":
+        intent_guidance = (
+            "INTENT: INACCESSIBLE SITE. Instruct worker to take photo evidence of the obstacle, document it in task notes, alert the supervisor dispatch desk, "
+            "and NOT mark the task completed."
         )
     elif request.intent == "worker_task_location":
         intent_guidance = (
@@ -102,6 +138,20 @@ async def agent_chat(request: AgentChatRequest):
             "INTENT: REPAIR EVIDENCE INSPECTION. Summarize uploaded Before and After photo counts, submission timestamps, "
             "and AI advisory perception findings accurately."
         )
+    elif request.intent == "largest_backlog":
+        intent_guidance = (
+            "INTENT: LARGEST BACKLOG ANALYSIS. Identify the department with the largest backlog and provide the breakdown "
+            "between intake reports awaiting triage, active work orders, and overdue orders from verified facts. Explain the operational reason accurately."
+        )
+    elif request.intent == "highest_completion_rate":
+        intent_guidance = (
+            "INTENT: HIGHEST COMPLETION RATE. State the top department, exact numerator (completed) and denominator (total work orders), "
+            "and calculated rate for the current calendar month strictly from verified facts. Handle zero denominators truthfully."
+        )
+    elif request.intent == "overdue_work_orders":
+        intent_guidance = (
+            "INTENT: OVERDUE WORK ORDERS. List the overdue work orders with their reference numbers, departments, priorities, and recorded due dates from verified facts."
+        )
     elif request.intent in ["escalation_overview", "authority_backlog"]:
         intent_guidance = (
             "INTENT: DEPARTMENT ESCALATION & BACKLOG. Summarize overdue critical work orders strictly scoped to the "
@@ -111,6 +161,14 @@ async def agent_chat(request: AgentChatRequest):
         intent_guidance = (
             "INTENT: SYSTEM-WIDE MUNICIPAL INTELLIGENCE. Summarize citywide cross-department metrics, worker approval queues, "
             "and governance action proposals."
+        )
+    elif request.intent == "spatial_repeat_hotspots":
+        intent_guidance = (
+            "INTENT: SPATIAL HOTSPOTS & CHRONIC DEFECTS. Summarize the hotspot clusters and repeat complaint locations strictly from verified facts."
+        )
+    elif request.intent == "department_comparison":
+        intent_guidance = (
+            "INTENT: DEPARTMENT COMPARISON. Compare department workload, completion, and rework metrics from verified facts."
         )
     elif request.intent in ["department_backlog", "pending_verification", "rework_cases", "completion_metrics", "action_proposals"]:
         intent_guidance = (
