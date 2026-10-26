@@ -114,12 +114,12 @@ const resolveDepartmentScope = (user, requestedDept) => {
     throw err;
   }
 
-  // If user is an authority with an assigned department, enforce their department scope
-  if (user.role === 'authority' && user.department) {
+  // If user is an authority or supervisor with an assigned department, enforce their department scope
+  if (['authority', 'supervisor'].includes(user.role) && user.department) {
     return user.department.trim();
   }
 
-  // If supervisor/admin or unassigned authority, accept query parameter if supplied
+  // If admin or unassigned supervisor/authority, accept query parameter if supplied
   if (requestedDept && typeof requestedDept === 'string' && requestedDept.trim() && requestedDept.trim() !== 'all') {
     return requestedDept.trim();
   }

@@ -55,22 +55,64 @@ async def agent_chat(request: AgentChatRequest):
             "INTENT: EVIDENCE SUBMISSION GUIDANCE. Explain photo standards (JPEG/PNG/WebP <= 5MB, clear lighting, "
             "in-focus, GPS coordinates enabled, no faces or private license plates)."
         )
-    elif request.intent == "repair_verification":
+    elif request.intent == "resolution_distinction":
         intent_guidance = (
-            "INTENT: VERIFICATION WORKFLOW EXPLANATION. Explain field worker after-photo submission, supervisor verification "
-            "with AI advisory assistance, and citizen OTP confirmation before final closure."
+            "INTENT: RESOLUTION DISTINCTION. Explicitly state that field work completion and official municipal resolution "
+            "are separate lifecycle stages. Work completed means the crew finished on-site repair; the grievance is NOT "
+            "officially resolved until supervisor verification of photo evidence is complete and citizen confirms."
         )
-    elif request.intent == "reopening_rework":
+    elif request.intent == "intake_delay_explanation":
         intent_guidance = (
-            "INTENT: REOPENING / REWORK GUIDANCE. Explain how citizens can dispute repairs within the confirmation window, "
-            "triggering mandatory supervisor rework."
+            "INTENT: INTAKE DELAY EXPLANATION. Explain municipal intake triage, spatial clustering, duplicate correlation, "
+            "and department jurisdiction review before field dispatch."
+        )
+    elif request.intent == "citizen_repair_confirmation":
+        intent_guidance = (
+            "INTENT: CITIZEN REPAIR CONFIRMATION. Explain how citizens inspect verified photos and submit 1-5 star ratings "
+            "and feedback on the Report Detail page. No SMS code is required."
+        )
+    elif request.intent == "worker_prioritization":
+        intent_guidance = (
+            "INTENT: TASK PRIORITIZATION. Explain the deterministic priority rule: Critical > High > Medium > Low severity, "
+            "rework orders take precedence over routine dispatches, and earliest deadline breaks ties."
+        )
+    elif request.intent == "worker_task_location":
+        intent_guidance = (
+            "INTENT: TASK LOCATION & NAVIGATION. Provide site address and GPS coordinates from verified facts. "
+            "If coordinates are not recorded, state so honestly without inventing landmarks."
+        )
+    elif request.intent in ["worker_completed_review", "worker_pending_verification"]:
+        intent_guidance = (
+            "INTENT: COMPLETED TASK REVIEW. Explain that completed tasks remain in 'WORK_COMPLETED' status while awaiting "
+            "supervisor photo audit and verification before official closure. They are awaiting review, not reopened."
+        )
+    elif request.intent == "worker_verification_code":
+        intent_guidance = (
+            "INTENT: VERIFICATION CODE POLICY. State truthfully that CivicSense does not use SMS passcodes or numeric codes "
+            "for field repair sign-off. Verification occurs via supervisor photo audit and citizen portal confirmation. "
+            "Never claim an SMS code was sent."
         )
     elif request.intent in ["worker_tasks", "worker_evidence", "materials_help", "rework_instructions"]:
         intent_guidance = (
             "INTENT: FIELD WORKER TASK ASSISTANCE. Answer using the provided work orders, evidence requirements, "
             "or material escalation protocols. Do not expose other workers' assignments."
         )
-    elif request.intent in ["department_backlog", "pending_verification", "rework_cases", "completion_metrics"]:
+    elif request.intent == "repair_evidence_inspection":
+        intent_guidance = (
+            "INTENT: REPAIR EVIDENCE INSPECTION. Summarize uploaded Before and After photo counts, submission timestamps, "
+            "and AI advisory perception findings accurately."
+        )
+    elif request.intent in ["escalation_overview", "authority_backlog"]:
+        intent_guidance = (
+            "INTENT: DEPARTMENT ESCALATION & BACKLOG. Summarize overdue critical work orders strictly scoped to the "
+            "authorized department."
+        )
+    elif request.intent in ["admin_system_overview", "admin_worker_management"]:
+        intent_guidance = (
+            "INTENT: SYSTEM-WIDE MUNICIPAL INTELLIGENCE. Summarize citywide cross-department metrics, worker approval queues, "
+            "and governance action proposals."
+        )
+    elif request.intent in ["department_backlog", "pending_verification", "rework_cases", "completion_metrics", "action_proposals"]:
         intent_guidance = (
             "INTENT: OPERATIONAL INTELLIGENCE. Summarize the verified workload metrics accurately. "
             "Do not state metrics not present in verified facts."
