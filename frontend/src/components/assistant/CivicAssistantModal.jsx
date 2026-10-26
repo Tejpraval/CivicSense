@@ -118,6 +118,18 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
     };
   }, [isOpen, isOfficer, role, activeTab]);
 
+  // Keyboard accessibility: Close on Escape key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   // Scroll to bottom when messages update
   useEffect(() => {
     if (messagesEndRef.current) {
@@ -304,7 +316,8 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          border: '1px solid var(--color-border)'
+          border: '1px solid var(--color-border)',
+          boxSizing: 'border-box'
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -444,8 +457,10 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: m.sender === 'user' ? 'flex-end' : 'flex-start',
-                    maxWidth: '85%',
-                    alignSelf: m.sender === 'user' ? 'flex-end' : 'flex-start'
+                    maxWidth: '88%',
+                    alignSelf: m.sender === 'user' ? 'flex-end' : 'flex-start',
+                    minWidth: 0,
+                    boxSizing: 'border-box'
                   }}
                 >
                   {/* Bubble */}
@@ -466,7 +481,11 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                         m.sender === 'user' ? 'none' : '1px solid var(--color-border)',
                       boxShadow: 'var(--shadow-sm)',
                       fontSize: 'var(--font-size-sm)',
-                      lineHeight: 1.5
+                      lineHeight: 1.5,
+                      wordBreak: 'break-word',
+                      overflowWrap: 'break-word',
+                      maxWidth: '100%',
+                      boxSizing: 'border-box'
                     }}
                   >
                     {m.sender === 'user' ? (
@@ -645,8 +664,11 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                   borderTop: '1px solid var(--color-border)',
                   display: 'flex',
                   gap: '0.5rem',
-                  overflowX: 'auto',
-                  whiteSpace: 'nowrap'
+                  flexWrap: 'wrap',
+                  maxHeight: '110px',
+                  overflowY: 'auto',
+                  scrollbarWidth: 'thin',
+                  boxSizing: 'border-box'
                 }}
               >
                 {quickPrompts.map((prompt, idx) => (
@@ -689,7 +711,9 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                 backgroundColor: '#ffffff',
                 display: 'flex',
                 gap: '0.75rem',
-                alignItems: 'center'
+                alignItems: 'center',
+                flexShrink: 0,
+                boxSizing: 'border-box'
               }}
             >
               <input
@@ -704,11 +728,13 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                 disabled={loadingChat}
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   padding: '0.65rem 1rem',
                   borderRadius: 'var(--radius-md)',
                   border: '1px solid var(--color-border)',
                   fontSize: 'var(--font-size-sm)',
-                  outline: 'none'
+                  outline: 'none',
+                  boxSizing: 'border-box'
                 }}
               />
               <Button
@@ -716,6 +742,7 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                 variant="primary"
                 disabled={!inputText.trim() || loadingChat}
                 icon={Send}
+                style={{ flexShrink: 0 }}
               >
                 Send
               </Button>

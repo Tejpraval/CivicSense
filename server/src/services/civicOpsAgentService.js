@@ -219,7 +219,7 @@ const getOfficerIncidentContext = async (incidentId, user) => {
  */
 const getDepartmentWorkloadContext = async (department, user) => {
   const scopedDept = analyticsService.resolveDepartmentScope(user, department);
-  const overview = await analyticsService.getOperationalOverview({ department: scopedDept }, user);
+  const overview = await analyticsService.getOperationalOverview({ department: scopedDept, range: 'all' }, user);
 
   return {
     department: scopedDept || 'All Departments',

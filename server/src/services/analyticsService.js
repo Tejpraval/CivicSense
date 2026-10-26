@@ -486,7 +486,13 @@ const getOperationalOverview = async (query = {}, user) => {
       totalIncidents,
       incidentsByStatus: incidentStatusMap
     },
-    departmentBacklog: aFacet.departmentBacklog || []
+    departmentBacklog: aFacet.departmentBacklog || [],
+    lastUpdated: new Date().toISOString(),
+    dataQuality: {
+      isReliable: true,
+      sampleSize: totalAssignments,
+      hasSufficientData: totalAssignments >= 3
+    }
   };
 };
 

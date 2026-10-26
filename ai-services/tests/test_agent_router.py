@@ -42,3 +42,21 @@ def test_agent_chat_authorized():
     assert data["success"] is True
     assert "reply" in data
     assert len(data["verified_facts_used"]) == 3
+
+
+def test_agent_chat_with_intent():
+    headers = {"Authorization": f"Bearer {AI_SERVICE_TOKEN}"} if AI_SERVICE_TOKEN else {}
+
+    res = client.post("/api/v1/agent/chat", headers=headers, json={
+        "message": "Can I get the phone number of the field worker?",
+        "user_role": "citizen",
+        "intent": "contact_privacy",
+        "verified_facts": [
+            "Data Privacy Policy: Personal phone numbers are confidential."
+        ]
+    })
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["success"] is True
+    assert "reply" in data

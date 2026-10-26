@@ -511,5 +511,70 @@ describe('Citizen Lifecycle Projection & Worker Directory API', () => {
       expect(res.body.data.report.citizenLifecycle.label).toBe('Under Review');
       expect(res.body.data.report.citizenLifecycle.description).toMatch(/awaiting verified repair evidence/i);
     });
+
+    it('should accurately explain the distinction between intake report status and linked incident status via lifecycleExplanation', async () => {
+      // 1. Citizen submits report (report.status === 'submitted')
+      const rep = await Report.create({
+        userId: citizenUser._id,
+        referenceId: 'CS-20261017-R1000',
+        title: 'Dangerous Sinkhole on 5th Ave',
+        description: 'Sinkhole collapsing pavement',
+        category: 'roads',
+        location: { address: '5th Ave & 2nd St', coordinates: { latitude: 12.92, longitude: 77.52 } },
+        status: 'submitted'
+      });
+
+      // 2. Incident created and resolved with verified repair resolution
+      const inc = await Incident.create({
+        referenceId: 'INC-2026-1000',
+        title: 'Dangerous Sinkhole on 5th Ave',
+        category: 'roads',
+        status: 'resolved',
+        resolvedAt: new Date(),
+        priority: 'high',
+        location: { address: '5th Ave & 2nd St', coordinates: { latitude: 12.92, longitude: 77.52 } },
+        primaryReportId: rep._id,
+        reportIds: [rep._id],
+        createdBy: authorityUser._id
+      });
+      await Report.updateOne({ _id: rep._id }, { $set: { incidentId: inc._id } });
+
+      const asg = await Assignment.create({
+        assignmentReferenceId: 'ASG-2026-1000',
+        incidentId: inc._id,
+        assignedWorkerId: workerUser._id,
+        assignedBy: supervisorUser._id,
+        department: 'Roads & Infrastructure',
+        status: 'work_completed',
+        priority: 'high',
+        instructions: 'Repair sinkhole',
+        completedAt: new Date()
+      });
+
+      await Resolution.create({
+        assignmentId: asg._id,
+        incidentId: inc._id,
+        submittedBy: workerUser._id,
+        verificationStatus: 'verified',
+        closureStatus: 'closed',
+        citizenFeedback: { status: 'confirmed' },
+        summary: 'Sinkhole repaired and paved',
+        beforeImages: [{ url: '/api/resolutions/1/before.jpg', filename: 'before.jpg' }],
+        afterImages: [{ url: '/api/resolutions/1/after.jpg', filename: 'after.jpg' }]
+      });
+
+      // 3. Citizen fetches report detail
+      const res = await request(app)
+        .get(`/api/reports/${rep._id}`)
+        .set('Authorization', `Bearer ${citizenToken}`);
+
+      expect(res.statusCode).toBe(200);
+      const lifecycle = res.body.data.report.citizenLifecycle;
+      expect(lifecycle.step).toBe(4);
+      expect(lifecycle.status).toBe('resolved');
+      expect(lifecycle.reportStatus).toBe('submitted');
+      expect(lifecycle.incidentStatus).toBe('resolved');
+      expect(lifecycle.lifecycleExplanation).toMatch(/Intake report record is submitted; operational incident has been fully resolved and verified/i);
+    });
   });
 });

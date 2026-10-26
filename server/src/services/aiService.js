@@ -223,6 +223,56 @@ const analyzeReportWithCivicFix = async (report, visualEvidence = null) => {
 };
 
 /**
+ * Executes a vision fetch request with bounded retries for transient upstream failures (502, 503, 504, network reset).
+ */
+const fetchVisionWithRetry = async (endpoint, options, maxRetries = 2, delayMs = 500) => {
+  let attempt = 0;
+  while (attempt <= maxRetries) {
+    attempt++;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs || 32000);
+    const startMs = Date.now();
+
+    try {
+      const response = await fetch(endpoint, {
+        method: options.method || 'POST',
+        headers: options.headers,
+        body: options.body,
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+      const latencyMs = Date.now() - startMs;
+
+      // Retry on transient 502, 503, 504 status codes
+      if ([502, 503, 504].includes(response.status) && attempt <= maxRetries) {
+        console.warn(`[aiService.fetchVision] Upstream HTTP ${response.status} on attempt ${attempt}/${maxRetries}. Retrying in ${delayMs * attempt}ms...`);
+        await new Promise((resolve) => setTimeout(resolve, delayMs * attempt));
+        continue;
+      }
+
+      return { response, latencyMs };
+    } catch (err) {
+      clearTimeout(timeoutId);
+      const latencyMs = Date.now() - startMs;
+      const isTransient =
+        err.name === 'AbortError' ||
+        err.cause?.code === 'ECONNRESET' ||
+        err.cause?.code === 'ECONNREFUSED' ||
+        err.code === 'UND_ERR_CONNECT_TIMEOUT';
+
+      if (isTransient && attempt <= maxRetries) {
+        console.warn(`[aiService.fetchVision] Upstream network error (${err.message}) on attempt ${attempt}/${maxRetries}. Retrying in ${delayMs * attempt}ms...`);
+        await new Promise((resolve) => setTimeout(resolve, delayMs * attempt));
+        continue;
+      }
+
+      err.latencyMs = latencyMs;
+      throw err;
+    }
+  }
+};
+
+/**
  * Sends report image(s) and metadata to the FastAPI AI microservice for Vision AI perception analysis.
  * @param {Object} report - Mongoose Report document or plain object
  * @returns {Promise<Object>} Processed Vision AI analysis matching VisionAnalysis contract
@@ -362,25 +412,21 @@ const analyzeReportVision = async (report) => {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 32000); // 32s timeout for VLM inference
-
   try {
-    const response = await fetch(endpoint, {
+    const { response, latencyMs } = await fetchVisionWithRetry(endpoint, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
-      signal: controller.signal
+      timeoutMs: 32000
     });
-
-    clearTimeout(timeoutId);
 
     const data = await response.json().catch(() => null);
 
     if (!response.ok) {
-      const errorMsg = data?.detail || data?.error || `Vision AI Service HTTP ${response.status}: ${response.statusText}`;
-      const err = new Error(errorMsg);
+      const rawErrorMsg = data?.detail || data?.error || `Vision AI Service HTTP ${response.status}: ${response.statusText}`;
+      const err = new Error(rawErrorMsg);
       err.statusCode = response.status;
+      err.latencyMs = latencyMs;
       throw err;
     }
 
@@ -390,16 +436,32 @@ const analyzeReportVision = async (report) => {
 
     return data.analysis;
   } catch (error) {
-    clearTimeout(timeoutId);
     if (error.name === 'AbortError') {
       const timeoutErr = new Error('Vision AI perception request timed out after 32 seconds');
       timeoutErr.statusCode = 504;
+      timeoutErr.failureCategory = 'upstream_timeout';
+      timeoutErr.isRetryable = true;
       throw timeoutErr;
     }
     if (error.cause && error.cause.code === 'ECONNREFUSED') {
       const connErr = new Error(`Unable to connect to Vision AI Service at ${serviceUrl}. Is the FastAPI service running?`);
       connErr.statusCode = 503;
+      connErr.failureCategory = 'upstream_unavailable';
+      connErr.isRetryable = true;
       throw connErr;
+    }
+    if (error.statusCode === 502) {
+      error.failureCategory = 'upstream_bad_gateway';
+      error.isRetryable = true;
+      error.sanitizedMessage = 'Vision AI Service temporarily unreachable (HTTP 502 Bad Gateway). Uploaded photos remain valid for manual review.';
+    } else if (error.statusCode === 503) {
+      error.failureCategory = 'upstream_unavailable';
+      error.isRetryable = true;
+      error.sanitizedMessage = 'Vision AI inference microservice is currently overloaded or starting up (HTTP 503).';
+    } else if (error.statusCode === 504) {
+      error.failureCategory = 'upstream_timeout';
+      error.isRetryable = true;
+      error.sanitizedMessage = 'Vision AI perception request timed out after 32 seconds.';
     }
     throw error;
   }
@@ -804,25 +866,21 @@ const compareResolutionEvidence = async (resolution, incident) => {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 32000); // 32s bounded timeout
-
   try {
-    const response = await fetch(endpoint, {
+    const { response, latencyMs } = await fetchVisionWithRetry(endpoint, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
-      signal: controller.signal
+      timeoutMs: 32000
     });
-
-    clearTimeout(timeoutId);
 
     const data = await response.json().catch(() => null);
 
     if (!response.ok) {
-      const errorMsg = data?.detail || data?.error || `Resolution Vision Service HTTP ${response.status}: ${response.statusText}`;
-      const err = new Error(errorMsg);
+      const rawErrorMsg = data?.detail || data?.error || `Resolution Vision Service HTTP ${response.status}: ${response.statusText}`;
+      const err = new Error(rawErrorMsg);
       err.statusCode = response.status;
+      err.latencyMs = latencyMs;
       throw err;
     }
 
@@ -832,16 +890,32 @@ const compareResolutionEvidence = async (resolution, incident) => {
 
     return data.analysis;
   } catch (error) {
-    clearTimeout(timeoutId);
     if (error.name === 'AbortError') {
       const timeoutErr = new Error('Resolution Vision perception request timed out after 32 seconds');
       timeoutErr.statusCode = 504;
+      timeoutErr.failureCategory = 'upstream_timeout';
+      timeoutErr.isRetryable = true;
       throw timeoutErr;
     }
     if (error.cause && error.cause.code === 'ECONNREFUSED') {
       const connErr = new Error(`Unable to connect to Vision AI Service at ${serviceUrl}. Is the FastAPI service running?`);
       connErr.statusCode = 503;
+      connErr.failureCategory = 'upstream_unavailable';
+      connErr.isRetryable = true;
       throw connErr;
+    }
+    if (error.statusCode === 502) {
+      error.failureCategory = 'upstream_bad_gateway';
+      error.isRetryable = true;
+      error.sanitizedMessage = 'Resolution Vision Service temporarily unreachable (HTTP 502 Bad Gateway). Uploaded evidence remains valid for manual inspection.';
+    } else if (error.statusCode === 503) {
+      error.failureCategory = 'upstream_unavailable';
+      error.isRetryable = true;
+      error.sanitizedMessage = 'Resolution Vision inference microservice is currently overloaded or starting up (HTTP 503).';
+    } else if (error.statusCode === 504) {
+      error.failureCategory = 'upstream_timeout';
+      error.isRetryable = true;
+      error.sanitizedMessage = 'Resolution Vision perception request timed out after 32 seconds.';
     }
     throw error;
   }

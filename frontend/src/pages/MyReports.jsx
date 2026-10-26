@@ -68,7 +68,8 @@ export default function MyReports() {
     }
 
     // Status match
-    if (selectedStatus && report.status?.toLowerCase() !== selectedStatus.toLowerCase()) {
+    const currentStatus = (report.citizenLifecycle?.status || report.status)?.toLowerCase();
+    if (selectedStatus && currentStatus !== selectedStatus.toLowerCase()) {
       return false;
     }
 
@@ -77,8 +78,14 @@ export default function MyReports() {
 
   // Summary Metrics
   const totalCount = reports.length;
-  const inProgressCount = reports.filter(r => ['in_progress', 'assigned', 'under_review', 'acknowledged'].includes(r.status?.toLowerCase())).length;
-  const resolvedCount = reports.filter(r => r.status?.toLowerCase() === 'resolved').length;
+  const inProgressCount = reports.filter(r => {
+    const status = (r.citizenLifecycle?.status || r.status)?.toLowerCase();
+    return ['in_progress', 'assigned', 'under_review', 'acknowledged'].includes(status);
+  }).length;
+  const resolvedCount = reports.filter(r => {
+    const status = (r.citizenLifecycle?.status || r.status)?.toLowerCase();
+    return status === 'resolved';
+  }).length;
 
   const handleResetFilters = () => {
     setSearchQuery('');

@@ -363,6 +363,40 @@ export default function ReportDetail() {
               );
             })}
           </div>
+
+          {/* Canonical Lifecycle Explanation & State Distinction */}
+          {(report.citizenLifecycle?.lifecycleExplanation || (report.incidentId && report.status !== currentStatusMeta.status)) && (
+            <div
+              style={{
+                marginTop: '1.25rem',
+                padding: '0.75rem 1rem',
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--color-surface-muted, #f8fafc)',
+                border: '1px solid var(--color-border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '0.75rem',
+                fontSize: 'var(--font-size-xs)'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-text-secondary)' }}>
+                <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>Lifecycle Status:</span>
+                <span>{report.citizenLifecycle?.lifecycleExplanation || currentStatusMeta.description}</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <span style={{ color: 'var(--color-text-muted)' }}>
+                  Intake Record: <strong style={{ textTransform: 'capitalize' }}>{report.status}</strong>
+                </span>
+                {report.citizenLifecycle?.incidentStatus && (
+                  <span style={{ color: 'var(--color-text-muted)' }}>
+                    Incident Ops: <strong style={{ textTransform: 'capitalize' }}>{report.citizenLifecycle.incidentStatus}</strong>
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

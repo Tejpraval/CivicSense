@@ -561,19 +561,22 @@ const analyzeReport = async (req, res, next) => {
             }
           });
         } catch (visionError) {
+          const sanitizedErr = visionError.sanitizedMessage || visionError.message || 'Vision AI analysis failed';
           report.aiMetadata.vision = report.aiMetadata.vision || {};
           report.aiMetadata.vision.status = 'failed';
           report.aiMetadata.vision.runId = runId;
-          report.aiMetadata.vision.errorMessage = visionError.message || 'Vision AI analysis failed';
+          report.aiMetadata.vision.failureCategory = visionError.failureCategory || 'transient_service_error';
+          report.aiMetadata.vision.isRetryable = visionError.isRetryable !== undefined ? visionError.isRetryable : true;
+          report.aiMetadata.vision.errorMessage = sanitizedErr;
           report.aiMetadata.status = 'failed';
-          report.aiMetadata.errorMessage = visionError.message || 'Vision AI analysis failed';
+          report.aiMetadata.errorMessage = sanitizedErr;
           await report.save();
 
           const statusCode = visionError.statusCode || 503;
           return res.status(statusCode).json({
             success: false,
             error: 'Vision AI Analysis Failed',
-            details: visionError.message,
+            details: sanitizedErr,
             data: {
               report
             }
@@ -630,12 +633,15 @@ const analyzeReport = async (req, res, next) => {
             await report.save();
           } catch (visionError) {
             // Graceful degradation: log warning, mark vision failed, degrade to text-only CivicFix!
+            const sanitizedErr = visionError.sanitizedMessage || visionError.message || 'Vision AI analysis failed';
             console.warn('[ReportController] Vision analysis failed in comprehensive mode, degrading to text-only:', visionError.message);
             report.aiMetadata.vision = report.aiMetadata.vision || {};
             report.aiMetadata.vision.status = 'failed';
             report.aiMetadata.vision.runId = runId;
             report.aiMetadata.vision.isStale = false;
-            report.aiMetadata.vision.errorMessage = visionError.message || 'Vision AI analysis failed';
+            report.aiMetadata.vision.failureCategory = visionError.failureCategory || 'transient_service_error';
+            report.aiMetadata.vision.isRetryable = visionError.isRetryable !== undefined ? visionError.isRetryable : true;
+            report.aiMetadata.vision.errorMessage = sanitizedErr;
             await report.save();
             visionAnalysis = null;
             visualEvidenceMode = 'degraded_text_only';
