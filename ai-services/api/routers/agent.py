@@ -58,9 +58,11 @@ async def agent_chat(request: AgentChatRequest):
         )
     elif request.intent == "citizen_pending_guidance":
         intent_guidance = (
-            "INTENT: CITIZEN PENDING REPORT GUIDANCE. Explain the report's actual age in days and status directly from "
-            "verified facts. Provide grounded next steps (such as attaching additional photos or landmarks via the timeline). "
-            "Do NOT invent municipal SLA turnaround times, escalation guarantees, or promised completion dates."
+            "INTENT: CITIZEN PENDING REPORT GUIDANCE. Ground all dates and complaint ages strictly in the persisted timestamps from verified facts. "
+            "If the citizen describes a delay (such as 10 days) that conflicts with the persisted record (such as 0 days / submitted today), "
+            "truthfully explain that municipal database records indicate the report is 0 days old (submitted today) and do NOT accept the user's claimed delay as fact. "
+            "If multiple pending reports exist and clarification is requested, ask the citizen to specify their report reference ID. "
+            "Do NOT invent municipal SLA commitments, escalation guarantees, or promised completion dates."
         )
     elif request.intent == "evidence_submission":
         intent_guidance = (
@@ -146,7 +148,8 @@ async def agent_chat(request: AgentChatRequest):
     elif request.intent == "highest_completion_rate":
         intent_guidance = (
             "INTENT: HIGHEST COMPLETION RATE. State the top department, exact numerator (completed) and denominator (total work orders), "
-            "and calculated rate for the current calendar month strictly from verified facts. Handle zero denominators truthfully."
+            "and calculated rate for the current calendar month strictly from verified facts. If verified facts include a small sample size warning, "
+            "explicitly highlight that the sample size is limited. Handle zero denominators truthfully."
         )
     elif request.intent == "overdue_work_orders":
         intent_guidance = (

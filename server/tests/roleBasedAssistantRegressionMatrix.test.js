@@ -1289,4 +1289,184 @@ describe('Phase 5 — Full-Platform Role-Based Assistant Regression Test Matrix'
       expect(res.body.intent).not.toBe('citizen_repair_confirmation');
     });
   });
+
+  // ==========================================================================
+  // H. PHASE 5 RETEST FOLLOW-UP — REGRESSION MATRIX FOR FINDINGS 1 TO 4
+  // ==========================================================================
+  describe('H. Phase 5 Retest Follow-up — Regression Matrix for Findings 1 to 4', () => {
+    let retestReport;
+
+    beforeEach(async () => {
+      // Seed exact report CS-20261026-D412 owned by citizenUserA
+      retestReport = await Report.create({
+        referenceId: 'CS-20261026-D412',
+        userId: citizenUserA._id,
+        title: 'Broken water pipeline in street',
+        description: 'Main potable water pipeline ruptured near central junction flooding the street',
+        category: 'water',
+        status: 'submitted',
+        location: {
+          address: '7M2W+M75, Phagwara, Punjab 144411',
+          coordinates: { latitude: 31.224, longitude: 75.772 }
+        }
+      });
+    });
+
+    it('1. Sequential execution for same authenticated citizen: Question 1 then Question 2 yields consistent ownership and grounded age explanation', async () => {
+      // Question 1: What is the status of report CS-20261026-D412?
+      const res1 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${citizenTokenA}`)
+        .send({
+          message: 'What is the status of report CS-20261026-D412?'
+        });
+
+      expect(res1.status).toBe(200);
+      expect(res1.body.intent).toBe('report_status');
+      expect(res1.body.reply).not.toContain('Access Denied');
+      expect(res1.body.reply).toContain('CS-20261026-D412');
+      expect(res1.body.verifiedFacts.some((f) => f.includes('CS-20261026-D412'))).toBe(true);
+      expect(res1.body.verifiedFacts.some((f) => f.includes('Broken water pipeline in street'))).toBe(true);
+      expect(res1.body.verifiedFacts.some((f) => f.includes('water'))).toBe(true);
+      expect(res1.body.verifiedFacts.some((f) => f.includes('SUBMITTED'))).toBe(true);
+
+      // Question 2 (Immediately afterward in same session with conversation history):
+      // "My complaint has been pending for 10 days. What can I do?"
+      const res2 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${citizenTokenA}`)
+        .send({
+          message: 'My complaint has been pending for 10 days. What can I do?',
+          conversationHistory: [
+            { sender: 'user', text: 'What is the status of report CS-20261026-D412?' },
+            { sender: 'assistant', reply: res1.body.reply }
+          ]
+        });
+
+      expect(res2.status).toBe(200);
+      expect(res2.body.intent).toBe('citizen_pending_guidance');
+      // Must retrieve the same report CS-20261026-D412 with consistent ownership
+      expect(res2.body.verifiedFacts.some((f) => f.includes('CS-20261026-D412'))).toBe(true);
+      expect(res2.body.verifiedFacts.some((f) => f.includes('Broken water pipeline in street'))).toBe(true);
+      expect(res2.body.verifiedFacts.some((f) => f.includes('Category: water'))).toBe(true);
+      expect(res2.body.verifiedFacts.some((f) => f.includes('SUBMITTED'))).toBe(true);
+
+      // Complaint age grounded in persisted timestamp: calculated age is 0 days
+      expect(res2.body.verifiedFacts.some((f) => f.includes('Submitted 0 day(s) ago'))).toBe(true);
+
+      // Discrepancy explanation: explains actual record is 0 days old while user claims 10 days
+      expect(res2.body.verifiedFacts.some((f) => f.includes('User Stated Delay: 10 days'))).toBe(true);
+      expect(res2.body.reply).toMatch(/0 days?|today/i);
+      expect(res2.body.reply).toMatch(/10-day delay|10 days/i);
+
+      // Does not invent guaranteed SLA turnaround times
+      expect(res2.body.verifiedFacts.some((f) => f.includes('does not provide guaranteed municipal SLA turnaround commitments'))).toBe(true);
+
+      // Question 3: Another citizen (Citizen B) attempts to access CS-20261026-D412
+      const res3 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${citizenTokenB}`)
+        .send({
+          message: 'What is the status of report CS-20261026-D412?'
+        });
+
+      expect(res3.status).toBe(200);
+      expect(res3.body.intent).toBe('report_status');
+      expect(res3.body.reply).toContain('Access Denied');
+      expect(res3.body.verifiedFacts.some((f) => f.includes('Authorization Boundary'))).toBe(true);
+      expect(res3.body.reply).not.toContain('Broken water pipeline in street');
+    });
+
+    it('2. Multiple pending complaints: when citizen has multiple reports and does not specify, asks citizen to clarify', async () => {
+      // Seed second pending report for Citizen A
+      const secondReport = await Report.create({
+        referenceId: 'CS-20261026-B999',
+        userId: citizenUserA._id,
+        title: 'Clogged drainage canal overflowing',
+        description: 'Drainage overflowing near market sector',
+        category: 'drainage',
+        status: 'submitted',
+        location: {
+          address: 'Market Road, Phagwara',
+          coordinates: { latitude: 31.226, longitude: 75.775 }
+        }
+      });
+
+      // Citizen asks without specifying reference or conversation history
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${citizenTokenA}`)
+        .send({
+          message: 'My complaint has been pending for 10 days. What can I do?'
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('citizen_pending_guidance');
+      expect(res.body.verifiedFacts.some((f) => f.includes('Multiple Reports Notice:'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Ambiguity Resolution:'))).toBe(true);
+      expect(res.body.reply).toContain('If your inquiry pertains to another report, please specify its reference ID');
+      expect(res.body.reply).toContain('CS-20261026-B999');
+
+      await Report.deleteOne({ _id: secondReport._id });
+    });
+
+    it('3. Field worker task page and assistant parity: compares database queries and status filters', async () => {
+      // Worker 1 queries the task page endpoint (GET /api/assignments/my-tasks)
+      const taskPageRes = await request(app)
+        .get('/api/assignments/my-tasks')
+        .set('Authorization', `Bearer ${workerToken1}`);
+
+      expect(taskPageRes.status).toBe(200);
+      const taskPageAssignments = taskPageRes.body.data;
+      expect(taskPageAssignments.length).toBeGreaterThan(0);
+      const knownTaskRef = taskPageAssignments[0].assignmentReferenceId;
+
+      // Worker 1 queries the assistant: "What are my assigned tasks?"
+      const assistantRes = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({ message: 'What are my active assigned tasks and deadlines?' });
+
+      expect(assistantRes.status).toBe(200);
+      expect(assistantRes.body.intent).toBe('worker_tasks');
+      // Assistant must include the assignments found on the task page
+      expect(assistantRes.body.verifiedFacts.some((f) => f.includes(knownTaskRef))).toBe(true);
+      expect(assistantRes.body.reply).not.toContain('Zero pending or in-progress assignments');
+
+      // Genuinely empty worker state: worker with no assignments receives empty state in BOTH endpoints
+      const emptyTaskPageRes = await request(app)
+        .get('/api/assignments/my-tasks')
+        .set('Authorization', `Bearer ${workerTokenEmpty}`);
+      expect(emptyTaskPageRes.status).toBe(200);
+      expect(emptyTaskPageRes.body.data.length).toBe(0);
+
+      const emptyAssistantRes = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${workerTokenEmpty}`)
+        .send({ message: 'What are my active assigned tasks and deadlines?' });
+
+      expect(emptyAssistantRes.status).toBe(200);
+      expect(emptyAssistantRes.body.intent).toBe('worker_tasks');
+      expect(emptyAssistantRes.body.verifiedFacts.some((f) => f.includes('Zero pending or in-progress assignments'))).toBe(true);
+    });
+
+    it('4. Admin completion rate: makes numerator/denominator explicit and warns when sample size is small (< 5)', async () => {
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ message: 'Which department has the highest completion rate this month?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('highest_completion_rate');
+      // Numerator and denominator explicit
+      expect(res.body.verifiedFacts.some((f) => f.includes('Numerator / Denominator:'))).toBe(true);
+      expect(res.body.reply).toMatch(/\d+ completed out of \d+ total work orders/);
+
+      // In seeded test data, total work orders in current month is small (< 5), so sample size warning must appear
+      expect(res.body.verifiedFacts.some((f) => f.includes('Sample Size Advisory:'))).toBe(true);
+      expect(res.body.reply).toContain('Limited sample size');
+      expect(res.body.recommendations.some((r) => r.includes('Exercise caution when evaluating completion percentages'))).toBe(true);
+    });
+  });
 });
+

@@ -45,6 +45,25 @@ const extractIncidentReference = (text = '') => {
   return match ? match[1].toUpperCase() : null;
 };
 
+/**
+ * Normalizes user identifier representations (ObjectId, string, user.id, user._id)
+ * to ensure robust database querying across authentication contexts and token shapes.
+ */
+const getNormalizedUserIds = (user) => {
+  if (!user) return [];
+  const rawIds = [user._id, user.id].filter(Boolean);
+  const ids = [];
+  rawIds.forEach((id) => {
+    ids.push(id);
+    if (typeof id === 'string' && mongoose.Types.ObjectId.isValid(id)) {
+      ids.push(new mongoose.Types.ObjectId(id));
+    } else if (id && typeof id.toString === 'function') {
+      ids.push(id.toString());
+    }
+  });
+  return ids;
+};
+
 const CATEGORY_TO_DEPARTMENT = {
   roads: 'Roads & Infrastructure',
   footpaths: 'Roads & Infrastructure',
@@ -390,7 +409,7 @@ const classifyIntent = (message = '', role = 'citizen') => {
 /**
  * Collects relevant grounded database facts based on user role, query context, and classified intent.
  */
-const gatherContextFacts = async (message, context = {}, user, intent = null) => {
+const gatherContextFacts = async (message, context = {}, user, intent = null, conversationHistory = []) => {
   const resolvedIntent = intent || classifyIntent(message, user.role);
   const verifiedFacts = [];
   const actionSuggestions = [];
@@ -628,27 +647,50 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
   }
 
   if (resolvedIntent === 'citizen_pending_guidance' && user.role === 'citizen') {
-    const targetRef = extractReportReference(message);
+    let targetRef = extractReportReference(message);
+    const normalizedUserIds = getNormalizedUserIds(user);
+
+    // If latest message does not contain a reference, inspect recent conversation history
+    let historyRef = null;
+    if (!targetRef && Array.isArray(conversationHistory) && conversationHistory.length > 0) {
+      for (let i = conversationHistory.length - 1; i >= 0; i--) {
+        const hText = conversationHistory[i]?.text || conversationHistory[i]?.content || '';
+        const ref = extractReportReference(hText);
+        if (ref) {
+          historyRef = ref;
+          break;
+        }
+      }
+    }
+
     let pendingReports = [];
-    if (targetRef) {
-      const rep = await Report.findOne({ referenceId: targetRef, userId: user._id }).lean();
+    const activeRef = targetRef || historyRef;
+
+    if (activeRef) {
+      const rep = await Report.findOne({
+        referenceId: new RegExp(`^${activeRef}$`, 'i'),
+        userId: { $in: normalizedUserIds }
+      }).lean();
+
       if (rep) {
         pendingReports = [rep];
       } else {
-        const existsElsewhere = await Report.exists({ referenceId: targetRef });
+        const existsElsewhere = await Report.exists({
+          referenceId: new RegExp(`^${activeRef}$`, 'i')
+        });
         if (existsElsewhere) {
-          directAnswer = `Access Denied: Report ${targetRef} belongs to another citizen. You are only authorized to view reports filed under your account.`;
-          verifiedFacts.push(`Authorization Boundary: Report ${targetRef} is not registered to your citizen account.`);
+          directAnswer = `Access Denied: Report ${activeRef} belongs to another citizen. You are only authorized to view reports filed under your account.`;
+          verifiedFacts.push(`Authorization Boundary: Report ${activeRef} is not registered to your citizen account.`);
           return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
         } else {
-          directAnswer = `Report ${targetRef} was not found in municipal records. Please verify the reference ID.`;
-          verifiedFacts.push(`Report Reference: ${targetRef} not found in database.`);
+          directAnswer = `Report ${activeRef} was not found in municipal records. Please verify the reference ID.`;
+          verifiedFacts.push(`Report Reference: ${activeRef} not found in database.`);
           return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
         }
       }
     } else {
       pendingReports = await Report.find({
-        userId: user._id,
+        userId: { $in: normalizedUserIds },
         status: { $in: ['submitted', 'under_review', 'in_progress'] }
       })
         .sort({ createdAt: -1 })
@@ -669,11 +711,33 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
 
     const rep = pendingReports[0];
     const createdDate = new Date(rep.createdAt);
-    const ageDays = Math.max(0, Math.floor((Date.now() - createdDate.getTime()) / (1000 * 60 * 60 * 24)));
+    const nowMs = Date.now();
+    const ageDays = Math.max(0, Math.floor((nowMs - createdDate.getTime()) / (1000 * 60 * 60 * 24)));
 
-    directAnswer = `Your report ${rep.referenceId} ("${rep.title}") was submitted ${ageDays} day(s) ago (${createdDate.toLocaleDateString()}) and is currently in ${rep.status.toUpperCase()} status.`;
+    // Grounded age and discrepancy handling
+    const claimedMatch = (message || '').match(/pending\s+for\s+(\d+)\s+days?/i) || (message || '').match(/(\d+)\s+days?\s+pending/i);
+    const claimedDays = claimedMatch ? parseInt(claimedMatch[1], 10) : null;
+
+    if (claimedDays !== null && claimedDays !== ageDays) {
+      directAnswer = `Your report ${rep.referenceId} ("${rep.title}") was submitted ${ageDays === 0 ? 'today (0 days ago' : `${ageDays} day(s) ago`} on ${createdDate.toLocaleDateString()}) and is currently in ${rep.status.toUpperCase()} status. Although your inquiry mentions a ${claimedDays}-day delay, municipal database records confirm this report was received ${ageDays === 0 ? 'today' : `${ageDays} day(s) ago`}. In CivicSense, reports are queued for triage and crew dispatch based on safety hazard severity; no fixed turnaround SLA commitments or resolution dates are guaranteed.`;
+    } else {
+      directAnswer = `Your report ${rep.referenceId} ("${rep.title}") was submitted ${ageDays} day(s) ago (${createdDate.toLocaleDateString()}) and is currently in ${rep.status.toUpperCase()} status.`;
+    }
+
+    // If multiple reports exist and citizen did not specify a report reference, clarify and ask to specify
+    if (pendingReports.length > 1 && !targetRef && !historyRef) {
+      const otherRefs = pendingReports.slice(1).map((r) => r.referenceId).join(', ');
+      directAnswer += ` Note: You have ${pendingReports.length} pending reports on file (${pendingReports.map(r => r.referenceId).join(', ')}). Defaulting to your most recent report ${rep.referenceId}. If your inquiry pertains to another report, please specify its reference ID.`;
+      verifiedFacts.push(`Multiple Reports Notice: Found ${pendingReports.length} pending reports on file. Defaulted to most recent (${rep.referenceId}). Other pending: ${otherRefs}.`);
+      verifiedFacts.push('Ambiguity Resolution: If inquiring about another report, citizen should specify the reference ID.');
+      recommendations.push(`If inquiring about a report other than ${rep.referenceId}, reply with the specific reference ID (e.g., ${otherRefs.split(', ')[0]}).`);
+    }
+
     verifiedFacts.push(`Target Report: ${rep.referenceId} ("${rep.title}", Category: ${rep.category})`);
-    verifiedFacts.push(`Complaint Age: Submitted ${ageDays} day(s) ago on ${createdDate.toLocaleDateString()}`);
+    verifiedFacts.push(`Complaint Age: Submitted ${ageDays} day(s) ago on ${createdDate.toLocaleDateString()} (Persisted Timestamp)`);
+    if (claimedDays !== null && claimedDays !== ageDays) {
+      verifiedFacts.push(`User Stated Delay: ${claimedDays} days (Database Record Discrepancy: Persisted submission date is ${createdDate.toLocaleDateString()}, age is ${ageDays} day(s)).`);
+    }
     verifiedFacts.push(`Current Status: ${rep.status.toUpperCase()}`);
 
     if (rep.incidentId) {
@@ -686,8 +750,9 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
     }
 
     verifiedFacts.push('Next Steps Policy: Citizens can attach additional landmark photos or notes via the Report Detail timeline. No municipal SLA turnaround times are guaranteed.');
+    verifiedFacts.push('SLA Policy: CivicSense does not provide guaranteed municipal SLA turnaround commitments or promised completion dates.');
     recommendations.push('Open your report timeline to check for live updates or upload additional location notes.');
-    if (pendingReports.length > 1) {
+    if (pendingReports.length > 1 && (targetRef || historyRef)) {
       recommendations.push(`You have ${pendingReports.length - 1} other pending report(s): ${pendingReports.slice(1).map(r => r.referenceId).join(', ')}.`);
     }
 
@@ -701,13 +766,32 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
   }
 
   if (resolvedIntent === 'report_status' && user.role === 'citizen') {
-    const targetRef = extractReportReference(message);
+    let targetRef = extractReportReference(message);
+    const normalizedUserIds = getNormalizedUserIds(user);
+
+    // If latest message does not have an explicit reference, fall back to conversation history
+    if (!targetRef && Array.isArray(conversationHistory) && conversationHistory.length > 0) {
+      for (let i = conversationHistory.length - 1; i >= 0; i--) {
+        const hText = conversationHistory[i]?.text || conversationHistory[i]?.content || '';
+        const ref = extractReportReference(hText);
+        if (ref) {
+          targetRef = ref;
+          break;
+        }
+      }
+    }
 
     let reports = [];
     if (targetRef) {
-      const specificReport = await Report.findOne({ referenceId: targetRef, userId: user._id }).lean();
+      const specificReport = await Report.findOne({
+        referenceId: new RegExp(`^${targetRef}$`, 'i'),
+        userId: { $in: normalizedUserIds }
+      }).lean();
+
       if (!specificReport) {
-        const existsElsewhere = await Report.exists({ referenceId: targetRef });
+        const existsElsewhere = await Report.exists({
+          referenceId: new RegExp(`^${targetRef}$`, 'i')
+        });
         if (existsElsewhere) {
           directAnswer = `Access Denied: Report ${targetRef} belongs to another citizen. You are only authorized to view reports filed under your account.`;
           verifiedFacts.push(`Authorization Boundary: Report ${targetRef} is not registered to your citizen account.`);
@@ -727,7 +811,7 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
       }
       reports = [specificReport];
     } else {
-      reports = await Report.find({ userId: user._id })
+      reports = await Report.find({ userId: { $in: normalizedUserIds } })
         .sort({ createdAt: -1 })
         .limit(5)
         .lean();
@@ -832,8 +916,9 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
   }
 
   if (resolvedIntent === 'worker_completed_review' && user.role === 'field_worker') {
+    const normalizedUserIds = getNormalizedUserIds(user);
     const completedTasks = await Assignment.find({
-      assignedWorkerId: user._id,
+      assignedWorkerId: { $in: normalizedUserIds },
       status: 'work_completed'
     })
       .populate('incidentId', 'title referenceId location.address')
@@ -868,8 +953,9 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
   }
 
   if (resolvedIntent === 'worker_prioritization' && user.role === 'field_worker') {
+    const normalizedUserIds = getNormalizedUserIds(user);
     const activeTasks = await Assignment.find({
-      assignedWorkerId: user._id,
+      assignedWorkerId: { $in: normalizedUserIds },
       status: { $in: ['assigned', 'accepted', 'in_progress', 'rework_required'] }
     })
       .populate('incidentId', 'title priority location.address')
@@ -929,8 +1015,9 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
   }
 
   if (resolvedIntent === 'worker_deadlines' && user.role === 'field_worker') {
+    const normalizedUserIds = getNormalizedUserIds(user);
     const tasks = await Assignment.find({
-      assignedWorkerId: user._id,
+      assignedWorkerId: { $in: normalizedUserIds },
       status: { $in: ['assigned', 'accepted', 'in_progress', 'rework_required'] }
     })
       .populate('incidentId', 'title priority location.address')
@@ -1025,15 +1112,21 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
 
   if (resolvedIntent === 'worker_task_location' && user.role === 'field_worker') {
     const targetAsg = extractAssignmentReference(message);
+    const normalizedUserIds = getNormalizedUserIds(user);
 
     let targetTask = null;
     if (targetAsg) {
-      targetTask = await Assignment.findOne({ assignmentReferenceId: targetAsg, assignedWorkerId: user._id })
+      targetTask = await Assignment.findOne({
+        assignmentReferenceId: new RegExp(`^${targetAsg}$`, 'i'),
+        assignedWorkerId: { $in: normalizedUserIds }
+      })
         .populate('incidentId')
         .lean();
 
       if (!targetTask) {
-        const existsElsewhere = await Assignment.exists({ assignmentReferenceId: targetAsg });
+        const existsElsewhere = await Assignment.exists({
+          assignmentReferenceId: new RegExp(`^${targetAsg}$`, 'i')
+        });
         if (existsElsewhere) {
           directAnswer = `Access Denied: Work order ${targetAsg} is assigned to another field crew. You can only inspect tasks assigned to your worker profile.`;
           verifiedFacts.push(`Task Isolation: Work order ${targetAsg} is not assigned to your account.`);
@@ -1046,12 +1139,23 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
       }
     } else {
       targetTask = await Assignment.findOne({
-        assignedWorkerId: user._id,
+        assignedWorkerId: { $in: normalizedUserIds },
         status: { $in: ['assigned', 'accepted', 'in_progress', 'rework_required'] }
       })
         .populate('incidentId')
         .sort({ updatedAt: -1 })
         .lean();
+
+      // If no active tasks, fall back to recent work_completed tasks to provide site location
+      if (!targetTask) {
+        targetTask = await Assignment.findOne({
+          assignedWorkerId: { $in: normalizedUserIds },
+          status: 'work_completed'
+        })
+          .populate('incidentId')
+          .sort({ completedAt: -1, updatedAt: -1 })
+          .lean();
+      }
     }
 
     if (!targetTask) {
@@ -1127,8 +1231,9 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
   }
 
   if (resolvedIntent === 'rework_instructions' && user.role === 'field_worker') {
+    const normalizedUserIds = getNormalizedUserIds(user);
     const reworkTasks = await Assignment.find({
-      assignedWorkerId: user._id,
+      assignedWorkerId: { $in: normalizedUserIds },
       status: 'rework_required'
     })
       .select('assignmentReferenceId department incidentId instructions')
@@ -1161,13 +1266,31 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
   }
 
   if (resolvedIntent === 'worker_tasks' && user.role === 'field_worker') {
-    const targetAsg = extractAssignmentReference(message);
+    let targetAsg = extractAssignmentReference(message);
+    const normalizedUserIds = getNormalizedUserIds(user);
+
+    // Fall back to conversation history if message lacks explicit assignment reference
+    if (!targetAsg && Array.isArray(conversationHistory) && conversationHistory.length > 0) {
+      for (let i = conversationHistory.length - 1; i >= 0; i--) {
+        const hText = conversationHistory[i]?.text || conversationHistory[i]?.content || '';
+        const ref = extractAssignmentReference(hText);
+        if (ref) {
+          targetAsg = ref;
+          break;
+        }
+      }
+    }
 
     let tasks = [];
     if (targetAsg) {
-      const specificTask = await Assignment.findOne({ assignmentReferenceId: targetAsg, assignedWorkerId: user._id }).lean();
+      const specificTask = await Assignment.findOne({
+        assignmentReferenceId: new RegExp(`^${targetAsg}$`, 'i'),
+        assignedWorkerId: { $in: normalizedUserIds }
+      }).lean();
       if (!specificTask) {
-        const existsElsewhere = await Assignment.exists({ assignmentReferenceId: targetAsg });
+        const existsElsewhere = await Assignment.exists({
+          assignmentReferenceId: new RegExp(`^${targetAsg}$`, 'i')
+        });
         if (existsElsewhere) {
           directAnswer = `Access Denied: Work order ${targetAsg} is assigned to another field crew. You can only inspect tasks assigned to your worker profile.`;
           verifiedFacts.push(`Task Isolation: Work order ${targetAsg} is not assigned to your account.`);
@@ -1184,7 +1307,7 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
       // Include active tasks and recent work_completed tasks so workers can see their full assignment context,
       // while clearly indicating when a task is WORK_COMPLETED (Awaiting supervisor verification).
       tasks = await Assignment.find({
-        assignedWorkerId: user._id,
+        assignedWorkerId: { $in: normalizedUserIds },
         status: { $in: ['assigned', 'accepted', 'in_progress', 'rework_required', 'work_completed'] }
       })
         .sort({ updatedAt: -1 })
@@ -1493,11 +1616,21 @@ const gatherContextFacts = async (message, context = {}, user, intent = null) =>
         verifiedFacts.push('Data Availability: Insufficient data — 0 work orders scheduled this month.');
       } else {
         const top = activeDepts[0];
-        directAnswer = `For ${monthName}, the department with the highest completion rate is ${top.dept} with a completion rate of ${top.rate}% (${top.completed} completed out of ${top.total} total work orders).`;
+        let answerText = `For ${monthName}, the department with the highest completion rate is ${top.dept} with a completion rate of ${top.rate}% (${top.completed} completed out of ${top.total} total work orders).`;
+
         verifiedFacts.push(`Reporting Period: Current calendar month (${monthName})`);
         verifiedFacts.push(`Top Department: ${top.dept}`);
         verifiedFacts.push(`Highest Completion Rate: ${top.rate}%`);
         verifiedFacts.push(`Numerator / Denominator: ${top.completed} completed / ${top.total} total work orders`);
+
+        if (top.total < 5) {
+          const smallSampleWarning = `Limited sample size of ${top.total} work order(s) for ${top.dept} in ${monthName}. Interpret completion percentages with caution.`;
+          answerText += ` Note: ${smallSampleWarning}`;
+          verifiedFacts.push(`Sample Size Advisory: ${smallSampleWarning}`);
+          recommendations.push(`Exercise caution when evaluating completion percentages based on small work order volumes (< 5 orders).`);
+        }
+
+        directAnswer = answerText;
 
         activeDepts.forEach((d) => {
           verifiedFacts.push(`Department ${d.dept}: ${d.rate}% (${d.completed}/${d.total} completed)`);
@@ -1904,7 +2037,7 @@ const handleAssistantChat = async ({ message, conversationHistory = [], context 
   }
 
   const classifiedIntent = classifyIntent(message, user.role);
-  const contextData = await gatherContextFacts(message, context, user, classifiedIntent);
+  const contextData = await gatherContextFacts(message, context, user, classifiedIntent, conversationHistory);
   const { verifiedFacts, actionSuggestions, directAnswer } = contextData;
 
   const serviceUrl = aiService.getAiServiceUrl();
