@@ -1468,5 +1468,615 @@ describe('Phase 5 — Full-Platform Role-Based Assistant Regression Test Matrix'
       expect(res.body.recommendations.some((r) => r.includes('Exercise caution when evaluating completion percentages'))).toBe(true);
     });
   });
+
+  // ==========================================================================
+  // I. PHASE 5 TARGETED PRODUCTION DEFECT FIX — ADMIN REPORT REFERENCE LOOKUP
+  // ==========================================================================
+  describe('I. Phase 5 Targeted Production Defect Fix — Admin Report Reference Lookup', () => {
+    let waterReportCS;
+
+    beforeEach(async () => {
+      // Seed exact production report CS-20261026-D412 owned by citizenUserA
+      waterReportCS = await Report.create({
+        referenceId: 'CS-20261026-D412',
+        userId: citizenUserA._id,
+        title: 'Broken water pipeline in street',
+        description: 'Main potable water pipeline ruptured near central junction flooding the street',
+        category: 'water',
+        status: 'submitted',
+        location: {
+          address: '7M2W+M75, Phagwara, Punjab 144411',
+          coordinates: { latitude: 31.224, longitude: 75.772 }
+        }
+      });
+    });
+
+    it('1. Admin exact report-reference lookup takes precedence over workload summary and returns actual details', async () => {
+      // The exact production query executed while logged in as Admin:
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          message: 'What is the exact status, category, location, and latest lifecycle stage of report CS-20261026-D412?'
+        });
+
+      expect(res.status).toBe(200);
+      // Must be classified as report_status, NEVER department_backlog or admin_system_overview
+      expect(res.body.intent).toBe('report_status');
+      // Must NOT return a general workload summary
+      expect(res.body.reply).not.toContain('Active Municipal Workload Summary');
+      expect(res.body.reply).not.toContain('Total operational backlog');
+
+      // Must directly return the exact record details
+      expect(res.body.reply).toContain('CS-20261026-D412');
+      expect(res.body.reply).toContain('Broken water pipeline in street');
+      expect(res.body.reply).toContain('water');
+      expect(res.body.reply).toMatch(/SUBMITTED/i);
+      expect(res.body.reply).toContain('7M2W+M75, Phagwara, Punjab 144411');
+      expect(res.body.reply).toMatch(/Intake Triage/i);
+
+      // Verified facts must ground all requested fields
+      expect(res.body.verifiedFacts.some((f) => f.includes('CS-20261026-D412'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Broken water pipeline in street'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Category: water'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Status: SUBMITTED'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('7M2W+M75, Phagwara, Punjab 144411'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Lifecycle Stage: Intake Triage'))).toBe(true);
+    });
+
+    it('2. General admin query invokes system summary intent without a report reference', async () => {
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          message: 'Provide a system-wide municipal summary across all departments'
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('admin_system_overview');
+      expect(res.body.reply).toMatch(/Citywide Municipal Operations Summary across all departments/i);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Scope: All Municipal Departments'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Total Registered Incidents'))).toBe(true);
+    });
+
+    it('3. Department scoping prevents supervisor in different department from accessing report', async () => {
+      // Supervisor Sandra is scoped to "Roads & Infrastructure".
+      // CS-20261026-D412 is categorized as "water" ("Water Supply & Drainage").
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supervisorTokenRoads}`)
+        .send({
+          message: 'What is the exact status, category, location, and latest lifecycle stage of report CS-20261026-D412?'
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('report_status');
+      expect(res.body.reply).toContain('Access Denied');
+      expect(res.body.reply).toMatch(/belongs to the 'Water Supply & Drainage' department/i);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Department Boundary'))).toBe(true);
+      // Must not leak private report title or address to unauthorized supervisor
+      expect(res.body.reply).not.toContain('Broken water pipeline in street');
+      expect(res.body.reply).not.toContain('7M2W+M75, Phagwara');
+    });
+
+    it('4. Field worker cannot access report unless assigned to a linked work order', async () => {
+      // Worker Carlos (workerToken1) is not assigned to CS-20261026-D412
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({
+          message: 'What is the status of report CS-20261026-D412?'
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('report_status');
+      expect(res.body.reply).toContain('Access Denied');
+      expect(res.body.reply).toMatch(/not assigned to your worker profile/i);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Task Isolation'))).toBe(true);
+      expect(res.body.reply).not.toContain('Broken water pipeline in street');
+    });
+
+    it('5. Unknown reference returns truthful not-found response for all roles', async () => {
+      const resAdmin = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          message: 'What is the status of report CS-20261026-Z999?'
+        });
+
+      expect(resAdmin.status).toBe(200);
+      expect(resAdmin.body.intent).toBe('report_status');
+      expect(resAdmin.body.reply).toMatch(/was not found in municipal records/i);
+      expect(resAdmin.body.verifiedFacts.some((f) => f.includes('CS-20261026-Z999 not found in database'))).toBe(true);
+
+      const resCitizen = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${citizenTokenA}`)
+        .send({
+          message: 'What is the status of report CS-20261026-Z999?'
+        });
+
+      expect(resCitizen.status).toBe(200);
+      expect(resCitizen.body.intent).toBe('report_status');
+      expect(resCitizen.body.reply).toMatch(/was not found in municipal records/i);
+      expect(resCitizen.body.verifiedFacts.some((f) => f.includes('CS-20261026-Z999 not found in database'))).toBe(true);
+    });
+
+    it('6. Linked lifecycle behavior accurately projects through work-completed and supervisor verification', async () => {
+      // Create linked incident, assignment, and resolution for report
+      const incident = await Incident.create({
+        referenceId: 'INC-2026-D412',
+        title: 'Broken water pipeline repair order',
+        description: 'Main pipeline repair',
+        category: 'water',
+        assignedDepartment: 'Water Supply & Drainage',
+        priority: 'high',
+        status: 'in_progress',
+        createdBy: adminUser._id,
+        primaryReportId: waterReportCS._id,
+        reportIds: [waterReportCS._id],
+        location: {
+          address: '7M2W+M75, Phagwara, Punjab 144411',
+          coordinates: { latitude: 31.224, longitude: 75.772 }
+        }
+      });
+
+      const assignment = await Assignment.create({
+        assignmentReferenceId: 'ASG-2026-D412',
+        incidentId: incident._id,
+        assignedWorkerId: workerUser1._id,
+        assignedBy: adminUser._id,
+        department: 'Water Supply & Drainage',
+        priority: 'high',
+        status: 'work_completed',
+        dueDate: new Date(Date.now() + 86400000),
+        instructions: 'Excavate and patch pipeline'
+      });
+
+      const resolution = await Resolution.create({
+        incidentId: incident._id,
+        assignmentId: assignment._id,
+        submittedBy: workerUser1._id,
+        summary: 'Pipeline patched and sealed',
+        currentCycle: 1,
+        verificationStatus: 'pending_supervisor',
+        closureStatus: 'open',
+        currentSubmission: {
+          cycle: 1,
+          summary: 'Pipeline patched and sealed',
+          beforeImages: [{ url: 'https://example.com/before.jpg' }],
+          afterImages: [{ url: 'https://example.com/after.jpg' }],
+          submittedAt: new Date()
+        }
+      });
+
+      await Report.updateOne(
+        { _id: waterReportCS._id },
+        { incidentId: incident._id, status: 'in_progress' }
+      );
+
+      // Admin checks status
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          message: 'What is the exact status, category, location, and latest lifecycle stage of report CS-20261026-D412?'
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('report_status');
+      expect(res.body.verifiedFacts.some((f) => f.includes('IN_PROGRESS'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Work Completed (Awaiting Supervisor Verification)'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Linked Incident INC-2026-D412'))).toBe(true);
+      expect(res.body.verifiedFacts.some((f) => f.includes('PENDING_SUPERVISOR'))).toBe(true);
+
+      // Worker 1 is now assigned to this incident's assignment, so worker 1 CAN inspect it
+      const resWorker = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${workerToken1}`)
+        .send({
+          message: 'What is the status of report CS-20261026-D412?'
+        });
+
+      expect(resWorker.status).toBe(200);
+      expect(resWorker.body.intent).toBe('report_status');
+      expect(resWorker.body.reply).not.toContain('Access Denied');
+      expect(resWorker.body.verifiedFacts.some((f) => f.includes('CS-20261026-D412'))).toBe(true);
+
+      // Clean up
+      await Assignment.deleteOne({ _id: assignment._id });
+      await Resolution.deleteOne({ _id: resolution._id });
+      await Incident.deleteOne({ _id: incident._id });
+    });
+
+    it('7. Unsupported or unknown role fails closed and is denied access to report details', async () => {
+      const bcrypt = require('bcryptjs');
+      // Create user with unsupported role directly via MongoDB collection
+      const auditorResult = await User.collection.insertOne({
+        name: 'Guest Auditor',
+        email: 'auditor@civicsense.gov',
+        password: await bcrypt.hash('Password123', 10),
+        role: 'auditor',
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+
+      const resLogin = await request(app).post('/api/auth/login').send({
+        email: 'auditor@civicsense.gov',
+        password: 'Password123'
+      });
+      const auditorToken = resLogin.body.data.token;
+
+      // Inquiry with explicit reference
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${auditorToken}`)
+        .send({
+          message: 'What is the status of report CS-20261026-D412?'
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('report_status');
+      expect(res.body.reply).toContain('Access Denied');
+      expect(res.body.reply).toMatch(/not authorized to inspect civic reports/i);
+      expect(res.body.verifiedFacts.some((f) => f.includes('Authorization Boundary'))).toBe(true);
+      // Must not leak private report title, address, or lifecycle details
+      expect(res.body.reply).not.toContain('Broken water pipeline in street');
+      expect(res.body.reply).not.toContain('7M2W+M75, Phagwara');
+
+      // Inquiry without reference should also fail closed
+      const resNoRef = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${auditorToken}`)
+        .send({
+          message: 'What is the status of my report?'
+        });
+
+      expect(resNoRef.status).toBe(200);
+      expect(resNoRef.body.reply).toContain('Access Denied');
+
+      await User.collection.deleteOne({ _id: auditorResult.insertedId });
+    });
+
+    it('8. Supervisor or authority with missing, empty, or forged department fails closed', async () => {
+      // 1. Supervisor with no department assigned (null/missing)
+      const supNoDept = await User.create({
+        name: 'Unassigned Supervisor',
+        email: 'sup.nodept@civicsense.gov',
+        password: 'Password123',
+        role: 'supervisor'
+      });
+      const resLog1 = await request(app).post('/api/auth/login').send({
+        email: 'sup.nodept@civicsense.gov',
+        password: 'Password123'
+      });
+      const supNoDeptToken = resLog1.body.data.token;
+
+      // Querying without context.department
+      const res1 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supNoDeptToken}`)
+        .send({
+          message: 'What is the status of report CS-20261026-D412?'
+        });
+
+      expect(res1.status).toBe(200);
+      expect(res1.body.intent).toBe('report_status');
+      expect(res1.body.reply).toContain('Access Denied');
+      expect(res1.body.reply).toMatch(/requires an assigned municipal department/i);
+      expect(res1.body.verifiedFacts.some((f) => f.includes('Department Boundary: Account has no assigned department.'))).toBe(true);
+      // Zero leakage of report title, address, or lifecycle details in reply or verified facts
+      expect(res1.body.reply).not.toContain('Broken water pipeline in street');
+      expect(res1.body.reply).not.toContain('7M2W+M75, Phagwara');
+      expect(res1.body.reply).not.toContain('Intake Triage');
+      expect(res1.body.verifiedFacts.some((f) => f.includes('Broken water pipeline'))).toBe(false);
+      expect(res1.body.verifiedFacts.some((f) => f.includes('7M2W+M75'))).toBe(false);
+      expect(res1.body.verifiedFacts.some((f) => f.includes('Intake Triage'))).toBe(false);
+      expect(res1.body.verifiedFacts.some((f) => f.includes('SUBMITTED'))).toBe(false);
+
+      // Attempting to forge department scope via context.department
+      const resForged = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supNoDeptToken}`)
+        .send({
+          message: 'What is the status of report CS-20261026-D412?',
+          context: { department: 'Water Supply & Drainage' }
+        });
+
+      expect(resForged.status).toBe(200);
+      expect(resForged.body.reply).toContain('Access Denied');
+      expect(resForged.body.reply).toMatch(/requires an assigned municipal department/i);
+      expect(resForged.body.reply).not.toContain('Broken water pipeline in street');
+      expect(resForged.body.reply).not.toContain('7M2W+M75, Phagwara');
+      expect(resForged.body.reply).not.toContain('Intake Triage');
+      expect(resForged.body.verifiedFacts.some((f) => f.includes('Broken water pipeline'))).toBe(false);
+      expect(resForged.body.verifiedFacts.some((f) => f.includes('7M2W+M75'))).toBe(false);
+      expect(resForged.body.verifiedFacts.some((f) => f.includes('Intake Triage'))).toBe(false);
+
+      // 2. Authority with empty/whitespace department
+      const authEmptyDept = await User.create({
+        name: 'Empty Dept Authority',
+        email: 'auth.empty@civicsense.gov',
+        password: 'Password123',
+        role: 'authority',
+        department: '   '
+      });
+      const resLog2 = await request(app).post('/api/auth/login').send({
+        email: 'auth.empty@civicsense.gov',
+        password: 'Password123'
+      });
+      const authEmptyDeptToken = resLog2.body.data.token;
+
+      const res2 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${authEmptyDeptToken}`)
+        .send({
+          message: 'What is the status of report CS-20261026-D412?'
+        });
+
+      expect(res2.status).toBe(200);
+      expect(res2.body.reply).toContain('Access Denied');
+      expect(res2.body.reply).toMatch(/requires an assigned municipal department/i);
+      expect(res2.body.reply).not.toContain('Broken water pipeline in street');
+      expect(res2.body.reply).not.toContain('7M2W+M75, Phagwara');
+      expect(res2.body.reply).not.toContain('Intake Triage');
+      expect(res2.body.verifiedFacts.some((f) => f.includes('Broken water pipeline'))).toBe(false);
+      expect(res2.body.verifiedFacts.some((f) => f.includes('7M2W+M75'))).toBe(false);
+      expect(res2.body.verifiedFacts.some((f) => f.includes('Intake Triage'))).toBe(false);
+
+      // 3. Authority with invalid/unrecognized department
+      const authInvalidDept = await User.create({
+        name: 'Invalid Dept Authority',
+        email: 'auth.invalid@civicsense.gov',
+        password: 'Password123',
+        role: 'authority',
+        department: 'Nonexistent Department XYZ'
+      });
+      const resLog3 = await request(app).post('/api/auth/login').send({
+        email: 'auth.invalid@civicsense.gov',
+        password: 'Password123'
+      });
+      const authInvalidDeptToken = resLog3.body.data.token;
+
+      const res3 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${authInvalidDeptToken}`)
+        .send({
+          message: 'What is the status of report CS-20261026-D412?'
+        });
+
+      expect(res3.status).toBe(200);
+      expect(res3.body.reply).toContain('Access Denied');
+      expect(res3.body.reply).toMatch(/belongs to the 'Water Supply & Drainage' department\. You are only authorized to access records within 'Nonexistent Department XYZ'/i);
+      expect(res3.body.reply).not.toContain('Broken water pipeline in street');
+      expect(res3.body.reply).not.toContain('7M2W+M75, Phagwara');
+      expect(res3.body.reply).not.toContain('Intake Triage');
+      expect(res3.body.verifiedFacts.some((f) => f.includes('Broken water pipeline'))).toBe(false);
+      expect(res3.body.verifiedFacts.some((f) => f.includes('7M2W+M75'))).toBe(false);
+      expect(res3.body.verifiedFacts.some((f) => f.includes('Intake Triage'))).toBe(false);
+      expect(res3.body.verifiedFacts.some((f) => f.includes('SUBMITTED'))).toBe(false);
+
+      await User.deleteOne({ _id: supNoDept._id });
+      await User.deleteOne({ _id: authEmptyDept._id });
+      await User.deleteOne({ _id: authInvalidDept._id });
+    });
+
+    it('9. Supervisor in matching department is authorized and receives report details', async () => {
+      // Supervisor assigned to Water Supply & Drainage
+      const supWater = await User.create({
+        name: 'Walter WaterSupervisor',
+        email: 'walter.sup@civicsense.gov',
+        password: 'Password123',
+        role: 'supervisor',
+        department: 'Water Supply & Drainage'
+      });
+      const resLog = await request(app).post('/api/auth/login').send({
+        email: 'walter.sup@civicsense.gov',
+        password: 'Password123'
+      });
+      const supWaterToken = resLog.body.data.token;
+
+      const res = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supWaterToken}`)
+        .send({
+          message: 'What is the exact status, category, location, and latest lifecycle stage of report CS-20261026-D412?'
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.intent).toBe('report_status');
+      expect(res.body.reply).not.toContain('Access Denied');
+      expect(res.body.reply).toContain('CS-20261026-D412');
+      expect(res.body.reply).toContain('Broken water pipeline in street');
+      expect(res.body.reply).toContain('water');
+      expect(res.body.reply).toContain('7M2W+M75, Phagwara, Punjab 144411');
+
+      await User.deleteOne({ _id: supWater._id });
+    });
+
+    it('10. Unassigned supervisor or authority incident lookup fails closed without metadata leakage', async () => {
+      // 1. Unassigned supervisor
+      const supNoDept = await User.create({
+        name: 'Unassigned Sup Inc',
+        email: 'sup.inc.nodept@civicsense.gov',
+        password: 'Password123',
+        role: 'supervisor'
+      });
+      const resLog1 = await request(app).post('/api/auth/login').send({
+        email: 'sup.inc.nodept@civicsense.gov',
+        password: 'Password123'
+      });
+      const supNoDeptToken = resLog1.body.data.token;
+
+      const res1 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supNoDeptToken}`)
+        .send({
+          message: 'What is the status and lifecycle of incident INC-2026-1001?'
+        });
+
+      expect(res1.status).toBe(200);
+      expect(res1.body.intent).toBe('incident_lifecycle');
+      expect(res1.body.reply).toContain('Access Denied');
+      expect(res1.body.reply).toMatch(/requires an assigned municipal department/i);
+      expect(res1.body.verifiedFacts.some((f) => f.includes('Department Boundary: Account has no assigned department.'))).toBe(true);
+      // Zero leakage of incident status, priority, or work order details
+      expect(res1.body.reply).not.toContain('IN_PROGRESS');
+      expect(res1.body.reply).not.toContain('HIGH');
+      expect(res1.body.verifiedFacts.some((f) => f.includes('Operations Status: IN_PROGRESS'))).toBe(false);
+      expect(res1.body.verifiedFacts.some((f) => f.includes('Priority: HIGH'))).toBe(false);
+
+      // Attempting to forge department via context.department
+      const resForged = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supNoDeptToken}`)
+        .send({
+          message: 'What is the status and lifecycle of incident INC-2026-1001?',
+          context: { department: 'Roads & Infrastructure' }
+        });
+
+      expect(resForged.status).toBe(200);
+      expect(resForged.body.reply).toContain('Access Denied');
+      expect(resForged.body.reply).toMatch(/requires an assigned municipal department/i);
+      expect(resForged.body.verifiedFacts.some((f) => f.includes('Operations Status: IN_PROGRESS'))).toBe(false);
+
+      // 2. Unassigned authority
+      const authNoDept = await User.create({
+        name: 'Unassigned Auth Inc',
+        email: 'auth.inc.nodept@civicsense.gov',
+        password: 'Password123',
+        role: 'authority'
+      });
+      const resLog2 = await request(app).post('/api/auth/login').send({
+        email: 'auth.inc.nodept@civicsense.gov',
+        password: 'Password123'
+      });
+      const authNoDeptToken = resLog2.body.data.token;
+
+      const res2 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${authNoDeptToken}`)
+        .send({
+          message: 'What is the status and lifecycle of incident INC-2026-1001?'
+        });
+
+      expect(res2.status).toBe(200);
+      expect(res2.body.reply).toContain('Access Denied');
+      expect(res2.body.reply).toMatch(/requires an assigned municipal department/i);
+      expect(res2.body.verifiedFacts.some((f) => f.includes('Operations Status: IN_PROGRESS'))).toBe(false);
+
+      await User.deleteOne({ _id: supNoDept._id });
+      await User.deleteOne({ _id: authNoDept._id });
+    });
+
+    it('11. Correctly provisioned supervisor incident lookup respects department boundaries', async () => {
+      // 1. Supervisor in Roads querying incident in Roads (INC-2026-1001)
+      const resRoads = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supervisorTokenRoads}`)
+        .send({
+          message: 'What is the status and lifecycle of incident INC-2026-1001?'
+        });
+
+      expect(resRoads.status).toBe(200);
+      expect(resRoads.body.intent).toBe('incident_lifecycle');
+      expect(resRoads.body.reply).not.toContain('Access Denied');
+      expect(resRoads.body.reply).toContain('INC-2026-1001');
+      expect(resRoads.body.verifiedFacts.some((f) => f.includes('INC-2026-1001'))).toBe(true);
+      expect(resRoads.body.verifiedFacts.some((f) => f.includes('Operations Status: IN_PROGRESS'))).toBe(true);
+
+      // 2. Supervisor in Roads querying incident in another department (e.g. INC-2026-D412 or nonexistent in Roads)
+      const resCrossDept = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supervisorTokenRoads}`)
+        .send({
+          message: 'What is the status and lifecycle of incident INC-2026-D412?'
+        });
+
+      expect(resCrossDept.status).toBe(200);
+      expect(resCrossDept.body.reply).toMatch(/not found or is outside your authorized department jurisdiction/i);
+      expect(resCrossDept.body.verifiedFacts.some((f) => f.includes('not accessible within department scope'))).toBe(true);
+
+      // 3. Admin querying incident in any department retains cross-department citywide access
+      const resAdmin = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          message: 'What is the status and lifecycle of incident INC-2026-1001?'
+        });
+
+      expect(resAdmin.status).toBe(200);
+      expect(resAdmin.body.intent).toBe('incident_lifecycle');
+      expect(resAdmin.body.verifiedFacts.some((f) => f.includes('INC-2026-1001'))).toBe(true);
+      expect(resAdmin.body.verifiedFacts.some((f) => f.includes('Operations Status: IN_PROGRESS'))).toBe(true);
+    });
+
+    it('12. Unassigned supervisor and authority are denied operational overview in assistant', async () => {
+      // 1. Unassigned supervisor querying operational overview
+      const supNoDept = await User.create({
+        name: 'Unassigned Sup Overview',
+        email: 'sup.overview.nodept@civicsense.gov',
+        password: 'Password123',
+        role: 'supervisor'
+      });
+      const resLog = await request(app).post('/api/auth/login').send({
+        email: 'sup.overview.nodept@civicsense.gov',
+        password: 'Password123'
+      });
+      const supNoDeptToken = resLog.body.data.token;
+
+      const res1 = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supNoDeptToken}`)
+        .send({
+          message: 'Summarize active department backlog and overdue work orders'
+        });
+
+      expect(res1.status).toBe(200);
+      expect(res1.body.reply).toContain('Access Denied');
+      expect(res1.body.reply).toMatch(/requires an assigned municipal department/i);
+      expect(res1.body.verifiedFacts.some((f) => f.includes('Department Boundary: Account has no assigned department.'))).toBe(true);
+
+      // Forged context.department is rejected
+      const resForged = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supNoDeptToken}`)
+        .send({
+          message: 'Summarize active department backlog and overdue work orders',
+          context: { department: 'Roads & Infrastructure' }
+        });
+
+      expect(resForged.status).toBe(200);
+      expect(resForged.body.reply).toContain('Access Denied');
+      expect(resForged.body.reply).toMatch(/requires an assigned municipal department/i);
+
+      // 2. Assigned supervisor receives scoped operational facts
+      const resAssigned = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${supervisorTokenRoads}`)
+        .send({
+          message: 'Summarize active department backlog and overdue work orders'
+        });
+
+      expect(resAssigned.status).toBe(200);
+      expect(resAssigned.body.reply).not.toContain('Access Denied');
+      expect(resAssigned.body.verifiedFacts.some((f) => f.includes('Department: Roads & Infrastructure'))).toBe(true);
+
+      // 3. Admin receives citywide operational overview
+      const resAdmin = await request(app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          message: 'Provide a system-wide municipal summary across all departments'
+        });
+
+      expect(resAdmin.status).toBe(200);
+      expect(resAdmin.body.intent).toBe('admin_system_overview');
+      expect(resAdmin.body.verifiedFacts.some((f) => f.includes('Scope: All Municipal Departments'))).toBe(true);
+
+      await User.deleteOne({ _id: supNoDept._id });
+    });
+  });
 });
 

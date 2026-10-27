@@ -106,8 +106,8 @@ const classifyIntent = (message = '', role = 'citizen') => {
     return 'worker_verification_code';
   }
 
-  // 3. Citizen: Explicit report reference ID lookup takes precedence over keyword parsing
-  if (reportRef && (role === 'citizen' || /report|status|tell\s+me\s+about|check/i.test(text))) {
+  // 3. Explicit report reference ID lookup takes precedence over keyword parsing and broad summaries
+  if (reportRef) {
     return 'report_status';
   }
 
@@ -765,7 +765,7 @@ const gatherContextFacts = async (message, context = {}, user, intent = null, co
     return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
   }
 
-  if (resolvedIntent === 'report_status' && user.role === 'citizen') {
+  if (resolvedIntent === 'report_status') {
     let targetRef = extractReportReference(message);
     const normalizedUserIds = getNormalizedUserIds(user);
 
@@ -783,16 +783,22 @@ const gatherContextFacts = async (message, context = {}, user, intent = null, co
 
     let reports = [];
     if (targetRef) {
-      const specificReport = await Report.findOne({
-        referenceId: new RegExp(`^${targetRef}$`, 'i'),
-        userId: { $in: normalizedUserIds }
+      // 1. Check if report exists in municipal database
+      const reportDoc = await Report.findOne({
+        referenceId: new RegExp(`^${targetRef}$`, 'i')
       }).lean();
 
-      if (!specificReport) {
-        const existsElsewhere = await Report.exists({
-          referenceId: new RegExp(`^${targetRef}$`, 'i')
-        });
-        if (existsElsewhere) {
+      if (!reportDoc) {
+        directAnswer = `Report ${targetRef} was not found in municipal records. Please verify the reference ID.`;
+        verifiedFacts.push(`Report Reference: ${targetRef} not found in database.`);
+        recommendations.push('Double check your submission email or reference number.');
+        return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+      }
+
+      // 2. Enforce Role-Based Authorization & Department Boundaries
+      if (user.role === 'citizen') {
+        const isOwner = normalizedUserIds.some((uid) => uid.toString() === reportDoc.userId?.toString());
+        if (!isOwner) {
           directAnswer = `Access Denied: Report ${targetRef} belongs to another citizen. You are only authorized to view reports filed under your account.`;
           verifiedFacts.push(`Authorization Boundary: Report ${targetRef} is not registered to your citizen account.`);
           recommendations.push('You can check reports filed by your account under My Reports.');
@@ -802,19 +808,109 @@ const gatherContextFacts = async (message, context = {}, user, intent = null, co
             url: '/reports'
           });
           return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
-        } else {
-          directAnswer = `Report ${targetRef} was not found in municipal records. Please verify the reference ID.`;
-          verifiedFacts.push(`Report Reference: ${targetRef} not found in database.`);
-          recommendations.push('Double check your submission email or reference number.');
+        }
+      } else if (user.role === 'field_worker') {
+        // Field worker can only view reports linked to an assignment assigned to their profile
+        let isAssigned = false;
+        if (reportDoc.incidentId) {
+          isAssigned = await Assignment.exists({
+            incidentId: reportDoc.incidentId,
+            assignedWorkerId: { $in: normalizedUserIds }
+          });
+        }
+        if (!isAssigned) {
+          directAnswer = `Access Denied: Report ${targetRef} is not assigned to your worker profile. Field workers can only inspect reports linked to their active or assigned work orders.`;
+          verifiedFacts.push(`Task Isolation: Report ${targetRef} is not assigned to your account.`);
+          recommendations.push('Consult your dispatch supervisor if you were reassigned to this task.');
+          actionSuggestions.push({
+            type: 'link',
+            label: 'View Field Tasks',
+            url: '/field/tasks'
+          });
           return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
         }
+      } else if (['supervisor', 'authority'].includes(user.role)) {
+        // Supervisor/Authority: Enforce department boundaries from trusted authenticated context
+        const userDept = (user.department || '').trim();
+        if (!userDept) {
+          directAnswer = `Access Denied: Your account role requires an assigned municipal department to inspect departmental reports. Please contact municipal administration.`;
+          verifiedFacts.push(`Department Boundary: Account has no assigned department.`);
+          recommendations.push('Contact city administrators to configure your authorized municipal department.');
+          return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+        }
+
+        const scopedDept = analyticsService.resolveDepartmentScope(user, null);
+        if (!scopedDept || typeof scopedDept !== 'string' || !scopedDept.trim()) {
+          directAnswer = `Access Denied: Your authorized department scope could not be established. Please contact municipal administration.`;
+          verifiedFacts.push(`Department Boundary: Authorized department scope could not be established.`);
+          recommendations.push('Contact city administrators to configure your authorized municipal department.');
+          return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+        }
+
+        let reportDept = CATEGORY_TO_DEPARTMENT[reportDoc.category] || 'General Civic Works';
+        if (reportDoc.incidentId) {
+          const linkedInc = await Incident.findById(reportDoc.incidentId).select('assignedDepartment').lean();
+          if (linkedInc?.assignedDepartment) {
+            reportDept = linkedInc.assignedDepartment;
+          }
+        }
+        if (reportDept.toLowerCase() !== scopedDept.toLowerCase()) {
+          directAnswer = `Access Denied: Report ${targetRef} belongs to the '${reportDept}' department. You are only authorized to access records within '${scopedDept}'.`;
+          verifiedFacts.push(`Department Boundary: Access restricted to ${scopedDept} records.`);
+          recommendations.push(`Switch your dashboard filter to ${scopedDept} or consult city administration for cross-department oversight.`);
+          actionSuggestions.push({
+            type: 'link',
+            label: 'Operations Dashboard',
+            url: '/operations/dashboard'
+          });
+          return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+        }
+      } else if (user.role === 'admin') {
+        // Admin: Unrestricted citywide access across all departments
+      } else {
+        // Unsupported or unknown role: fail closed
+        directAnswer = `Access Denied: Your account role is not authorized to inspect civic reports.`;
+        verifiedFacts.push(`Authorization Boundary: Role '${user.role || 'unknown'}' is not authorized to inspect report records.`);
+        recommendations.push('Please log in with an authorized citizen, field worker, supervisory, or administrative account.');
+        return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
       }
-      reports = [specificReport];
+
+      reports = [reportDoc];
     } else {
-      reports = await Report.find({ userId: { $in: normalizedUserIds } })
-        .sort({ createdAt: -1 })
-        .limit(5)
-        .lean();
+      // No explicit reference provided in message or conversation history
+      if (user.role === 'citizen') {
+        reports = await Report.find({ userId: { $in: normalizedUserIds } })
+          .sort({ createdAt: -1 })
+          .limit(5)
+          .lean();
+      } else if (user.role === 'field_worker') {
+        directAnswer = 'Please specify a report reference ID (e.g., CS-YYYYMMDD-XXXX) or ask "What are my assigned tasks?" to inspect your field assignments.';
+        verifiedFacts.push('Report Lookup: Field workers must provide a specific report reference ID or ask about assigned tasks.');
+        recommendations.push('Ask "What are my active assigned tasks and deadlines?" to see your current work orders.');
+        actionSuggestions.push({
+          type: 'link',
+          label: 'View Field Tasks',
+          url: '/field/tasks'
+        });
+        return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+      } else if (['supervisor', 'authority', 'admin'].includes(user.role)) {
+        // Supervisor / Authority / Admin
+        directAnswer = 'Please specify a civic report reference ID (e.g., CS-YYYYMMDD-XXXX) to inspect its exact details, or ask for the department backlog summary.';
+        verifiedFacts.push('Report Lookup: Please provide a valid report reference ID (e.g., CS-YYYYMMDD-XXXX).');
+        recommendations.push('You can also ask "Summarize active department backlog and overdue work orders."');
+        actionSuggestions.push({
+          type: 'link',
+          label: 'Operations Dashboard',
+          url: '/operations/dashboard'
+        });
+        return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+      } else {
+        // Unsupported or unknown role: fail closed
+        directAnswer = `Access Denied: Your account role is not authorized to inspect civic reports.`;
+        verifiedFacts.push(`Authorization Boundary: Role '${user.role || 'unknown'}' is not authorized to inspect report records.`);
+        recommendations.push('Please log in with an authorized citizen, field worker, supervisory, or administrative account.');
+        return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+      }
     }
 
     if (reports.length === 0) {
@@ -827,30 +923,85 @@ const gatherContextFacts = async (message, context = {}, user, intent = null, co
         url: '/reports/new'
       });
     } else {
-      if (targetRef && reports.length === 1) {
-        const rep = reports[0];
-        directAnswer = `Here is the current status of your submitted civic report ${rep.referenceId}: "${rep.title}" (${rep.category}) is currently in ${rep.status.toUpperCase()} status.`;
-      } else {
-        directAnswer = `Here is the current status of your submitted civic reports based on live municipal records:`;
-      }
-
       for (const rep of reports) {
+        // Determine latest lifecycle stage
+        let lifecycleStage = 'Intake Triage — Report received in intake queue awaiting duplicate correlation and crew dispatch. Not yet assigned to an active field crew or eligible for supervisor verification.';
+        let linkedIncidentDoc = null;
+        let linkedResolutionDoc = null;
+        let linkedAssignmentDoc = null;
+
+        if (rep.incidentId) {
+          linkedIncidentDoc = await Incident.findById(rep.incidentId)
+            .select('referenceId status assignedDepartment priority')
+            .lean();
+          linkedResolutionDoc = await Resolution.findOne({ incidentId: rep.incidentId })
+            .select('verificationStatus closureStatus citizenFeedback')
+            .lean();
+          linkedAssignmentDoc = await Assignment.findOne({ incidentId: rep.incidentId })
+            .select('assignmentReferenceId status priority dueDate assignedWorkerId')
+            .populate('assignedWorkerId', 'name')
+            .lean();
+        }
+
+        if (linkedResolutionDoc) {
+          if (linkedResolutionDoc.verificationStatus === 'verified') {
+            lifecycleStage = `Supervisor Verified — Repair evidence verified by supervisor; ${linkedResolutionDoc.closureStatus === 'closed' ? 'citizen closed' : 'awaiting citizen confirmation or closure'}.`;
+          } else if (linkedResolutionDoc.verificationStatus === 'rejected_by_supervisor') {
+            lifecycleStage = 'Rework Required — Supervisor rejected repair resolution; awaiting remediation rework.';
+          } else if (linkedResolutionDoc.verificationStatus === 'pending_supervisor') {
+            lifecycleStage = 'Work Completed (Awaiting Supervisor Verification) — Field crew marked work completed; photo evidence awaiting supervisor verification.';
+          }
+        } else if (linkedAssignmentDoc) {
+          if (linkedAssignmentDoc.status === 'work_completed') {
+            lifecycleStage = 'Work Completed (Awaiting Verification) — Crew completed repair; awaiting supervisor inspection.';
+          } else if (linkedAssignmentDoc.status === 'rework_required') {
+            lifecycleStage = 'Rework in Progress — Crew addressing supervisor feedback.';
+          } else {
+            const workerName = linkedAssignmentDoc.assignedWorkerId?.name || 'Unassigned';
+            lifecycleStage = `Dispatched to Field Crew — Assigned to worker ${workerName} (Status: ${linkedAssignmentDoc.status.toUpperCase()}).`;
+          }
+        } else if (rep.status === 'resolved') {
+          lifecycleStage = 'Resolved — Official resolution verified and closed.';
+        } else if (rep.status === 'rejected') {
+          lifecycleStage = 'Intake Rejected — Report was rejected during intake review.';
+        } else if (['submitted', 'under_review'].includes(rep.status)) {
+          lifecycleStage = 'Intake Triage — Report is in initial intake triage. It is not yet assigned to an active field crew or eligible for supervisor verification.';
+        }
+
+        const locStr = rep.location?.address
+          ? rep.location.address
+          : (rep.location?.coordinates?.latitude != null ? `${rep.location.coordinates.latitude}, ${rep.location.coordinates.longitude}` : 'No address provided');
+
+        if (targetRef && reports.length === 1) {
+          if (user.role === 'citizen') {
+            directAnswer = `Here is the current status of your submitted civic report ${rep.referenceId}: "${rep.title}" (Category: ${rep.category}) is currently in ${rep.status.toUpperCase()} status. Location: ${locStr}. Latest Lifecycle Stage: ${lifecycleStage}`;
+          } else {
+            directAnswer = `Report ${rep.referenceId}: "${rep.title}" (Category: ${rep.category}) is currently in ${rep.status.toUpperCase()} status. Location: ${locStr}. Latest Lifecycle Stage: ${lifecycleStage}`;
+          }
+        } else {
+          directAnswer = `Here is the current status of submitted civic reports based on live municipal records:`;
+        }
+
         verifiedFacts.push(
           `Report ${rep.referenceId}: "${rep.title}" (Status: ${rep.status.toUpperCase()}, Category: ${rep.category}, Submitted: ${new Date(rep.createdAt).toLocaleDateString()})`
         );
         verifiedFacts.push(`Report Reference: ${rep.referenceId}`);
         verifiedFacts.push(`Title: ${rep.title}`);
         verifiedFacts.push(`Category: ${rep.category}`);
+        verifiedFacts.push(`Status: ${rep.status.toUpperCase()}`);
         if (rep.description) {
           verifiedFacts.push(`Description: ${rep.description}`);
         }
         if (rep.location?.address) {
+          verifiedFacts.push(`Location: ${rep.location.address}`);
           verifiedFacts.push(`Location Address: ${rep.location.address}`);
         }
         const coords = rep.location?.coordinates;
         if (coords?.latitude != null && coords?.longitude != null) {
           verifiedFacts.push(`Coordinates: ${coords.latitude}, ${coords.longitude}`);
         }
+
+        verifiedFacts.push(`Lifecycle Stage: ${lifecycleStage}`);
 
         // Intake lifecycle status distinction
         if (['submitted', 'under_review'].includes(rep.status)) {
@@ -859,39 +1010,55 @@ const gatherContextFacts = async (message, context = {}, user, intent = null, co
           );
         }
 
-        if (rep.incidentId) {
-          const inc = await Incident.findById(rep.incidentId)
-            .select('referenceId status assignedDepartment priority')
-            .lean();
-          if (inc) {
-            verifiedFacts.push(
-              `Linked Incident ${inc.referenceId}: Operations status is ${inc.status.toUpperCase()} (Dept: ${inc.assignedDepartment || 'General'}, Priority: ${inc.priority})`
-            );
+        if (linkedIncidentDoc) {
+          verifiedFacts.push(
+            `Linked Incident ${linkedIncidentDoc.referenceId}: Operations status is ${linkedIncidentDoc.status.toUpperCase()} (Dept: ${linkedIncidentDoc.assignedDepartment || 'General'}, Priority: ${linkedIncidentDoc.priority})`
+          );
+        }
 
-            const resDoc = await Resolution.findOne({ incidentId: inc._id })
-              .select('verificationStatus closureStatus citizenFeedback')
-              .lean();
-            if (resDoc) {
-              verifiedFacts.push(
-                `Repair Verification: Supervisor status is "${resDoc.verificationStatus.toUpperCase()}", Closure is "${resDoc.closureStatus.toUpperCase()}".`
-              );
-              if (resDoc.verificationStatus === 'verified' && resDoc.closureStatus !== 'closed') {
-                actionSuggestions.push({
-                  type: 'action',
-                  label: `Confirm Repair for ${rep.referenceId}`,
-                  url: `/reports/${rep._id}`
-                });
-              }
-            }
+        if (linkedResolutionDoc) {
+          verifiedFacts.push(
+            `Repair Verification: Supervisor status is "${linkedResolutionDoc.verificationStatus.toUpperCase()}", Closure is "${linkedResolutionDoc.closureStatus.toUpperCase()}".`
+          );
+          if (linkedResolutionDoc.verificationStatus === 'verified' && linkedResolutionDoc.closureStatus !== 'closed' && user.role === 'citizen') {
+            actionSuggestions.push({
+              type: 'action',
+              label: `Confirm Repair for ${rep.referenceId}`,
+              url: `/reports/${rep._id}`
+            });
           }
         }
       }
-      recommendations.push('Click any report link to view photo evidence, check field updates, or confirm completed repairs.');
-      actionSuggestions.push({
-        type: 'link',
-        label: 'View My Reports',
-        url: '/reports'
-      });
+
+      if (user.role === 'citizen') {
+        recommendations.push('Click any report link to view photo evidence, check field updates, or confirm completed repairs.');
+        actionSuggestions.push({
+          type: 'link',
+          label: 'View My Reports',
+          url: '/reports'
+        });
+      } else if (['supervisor', 'authority'].includes(user.role)) {
+        recommendations.push('Review the report details, linked incident, or verification queue as needed.');
+        actionSuggestions.push({
+          type: 'link',
+          label: 'Supervisor Verifications',
+          url: '/supervisor/verifications'
+        });
+      } else if (user.role === 'admin') {
+        recommendations.push('Review report details, audit lifecycle logs, or inspect citywide operations.');
+        actionSuggestions.push({
+          type: 'link',
+          label: 'Operations Dashboard',
+          url: '/operations/dashboard'
+        });
+      } else if (user.role === 'field_worker') {
+        recommendations.push('Consult your dispatch supervisor if this assignment requires technical rework.');
+        actionSuggestions.push({
+          type: 'link',
+          label: 'View Field Tasks',
+          url: '/field/tasks'
+        });
+      }
     }
 
     return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
@@ -1345,7 +1512,39 @@ const gatherContextFacts = async (message, context = {}, user, intent = null, co
   // 4. SUPERVISOR / AUTHORITY / ADMIN INTENTS
   // ============================================================================
   if (['supervisor', 'authority', 'admin'].includes(user.role)) {
-    const scopedDept = analyticsService.resolveDepartmentScope(user, context.department);
+    // If supervisor or authority lacks an assigned department, fail closed
+    if (['supervisor', 'authority'].includes(user.role)) {
+      const userDept = (user.department || '').trim();
+      if (!userDept) {
+        directAnswer = `Access Denied: Your account role requires an assigned municipal department to inspect operational analytics. Please contact municipal administration.`;
+        verifiedFacts.push(`Department Boundary: Account has no assigned department.`);
+        recommendations.push('Contact city administrators to configure your authorized municipal department.');
+        actionSuggestions.push({
+          type: 'link',
+          label: 'Operations Dashboard',
+          url: '/operations/dashboard'
+        });
+        return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+      }
+    }
+
+    let scopedDept = null;
+    try {
+      const requestedDept = user.role === 'admin' ? context.department : null;
+      scopedDept = analyticsService.resolveDepartmentScope(user, requestedDept);
+    } catch (err) {
+      if (user.role !== 'admin') {
+        directAnswer = `Access Denied: Your authorized department scope could not be established. Please contact municipal administration.`;
+        verifiedFacts.push(`Department Boundary: Authorized department scope could not be established.`);
+        recommendations.push('Contact city administrators to configure your authorized municipal department.');
+        actionSuggestions.push({
+          type: 'link',
+          label: 'Operations Dashboard',
+          url: '/operations/dashboard'
+        });
+        return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+      }
+    }
     const range = context.range || 'all';
 
     // Retrieve reconciled operational analytics
@@ -1755,8 +1954,29 @@ const gatherContextFacts = async (message, context = {}, user, intent = null, co
 
       // Scoped by department for supervisor and authority
       if (['supervisor', 'authority'].includes(user.role)) {
-        const scopedDept = analyticsService.resolveDepartmentScope(user, context.department);
-        if (scopedDept) query.assignedDepartment = scopedDept;
+        const userDept = (user.department || '').trim();
+        if (!userDept) {
+          directAnswer = `Access Denied: Your account role requires an assigned municipal department to inspect incident records. Please contact municipal administration.`;
+          verifiedFacts.push(`Department Boundary: Account has no assigned department.`);
+          recommendations.push('Contact city administrators to configure your authorized municipal department.');
+          return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+        }
+
+        let scopedDept;
+        try {
+          scopedDept = analyticsService.resolveDepartmentScope(user, null);
+        } catch (err) {
+          scopedDept = null;
+        }
+
+        if (!scopedDept || typeof scopedDept !== 'string' || !scopedDept.trim()) {
+          directAnswer = `Access Denied: Your authorized department scope could not be established. Please contact municipal administration.`;
+          verifiedFacts.push(`Department Boundary: Authorized department scope could not be established.`);
+          recommendations.push('Contact city administrators to configure your authorized municipal department.');
+          return { intent: resolvedIntent, directAnswer, verifiedFacts, recommendations, actionSuggestions };
+        }
+
+        query.assignedDepartment = scopedDept;
       }
 
       const incDoc = await Incident.findOne(query).lean();

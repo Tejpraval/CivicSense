@@ -22,6 +22,7 @@ afterAll(async () => {
 describe('Phase G — Complete Operational Intelligence & Worker Performance REST API Suite', () => {
   let adminUser, adminToken;
   let supervisorUser, supervisorToken;
+  let unassignedSupervisorUser, unassignedSupervisorToken;
   let authorityRoadsUser, authorityRoadsToken;
   let authorityGlobalUser, authorityGlobalToken;
   let fieldWorkerUser1, workerToken1;
@@ -45,18 +46,32 @@ describe('Phase G — Complete Operational Intelligence & Worker Performance RES
     });
     adminToken = resAdmin.body.data.token;
 
-    // 2. Supervisor
+    // 2. Supervisor with assigned department
     supervisorUser = await User.create({
       name: 'Sarah Supervisor',
       email: 'supervisor.sarah@cityhall.gov',
       password: 'Password123',
-      role: 'supervisor'
+      role: 'supervisor',
+      department: 'Roads & Infrastructure'
     });
     const resSup = await request(app).post('/api/auth/login').send({
       email: 'supervisor.sarah@cityhall.gov',
       password: 'Password123'
     });
     supervisorToken = resSup.body.data.token;
+
+    // 2b. Unassigned Supervisor (no department assigned)
+    unassignedSupervisorUser = await User.create({
+      name: 'Unassigned Supervisor',
+      email: 'supervisor.unassigned@cityhall.gov',
+      password: 'Password123',
+      role: 'supervisor'
+    });
+    const resUnassignedSup = await request(app).post('/api/auth/login').send({
+      email: 'supervisor.unassigned@cityhall.gov',
+      password: 'Password123'
+    });
+    unassignedSupervisorToken = resUnassignedSup.body.data.token;
 
     // 3. Authority scoped to 'Roads & Infrastructure'
     authorityRoadsUser = await User.create({
@@ -260,6 +275,72 @@ describe('Phase G — Complete Operational Intelligence & Worker Performance RES
       expect(resOverride.body.data.scope.department).toBe('Roads & Infrastructure');
       expect(resOverride.body.data.workload.totalAssignments).toBe(1);
     });
+
+    it('should reject unassigned supervisor requests with 403 Forbidden across all analytics endpoints', async () => {
+      const resOverview = await request(app)
+        .get('/api/analytics/overview')
+        .set('Authorization', `Bearer ${unassignedSupervisorToken}`);
+      expect(resOverview.status).toBe(403);
+      expect(resOverview.body.success).toBe(false);
+      expect(resOverview.body.error).toMatch(/assigned municipal department/i);
+
+      const resDepts = await request(app)
+        .get('/api/analytics/departments')
+        .set('Authorization', `Bearer ${unassignedSupervisorToken}`);
+      expect(resDepts.status).toBe(403);
+
+      const resWorkers = await request(app)
+        .get('/api/analytics/workers')
+        .set('Authorization', `Bearer ${unassignedSupervisorToken}`);
+      expect(resWorkers.status).toBe(403);
+
+      const resTrends = await request(app)
+        .get('/api/analytics/trends')
+        .set('Authorization', `Bearer ${unassignedSupervisorToken}`);
+      expect(resTrends.status).toBe(403);
+    });
+
+    it('should reject unassigned authority requests with 403 Forbidden', async () => {
+      const res = await request(app)
+        .get('/api/analytics/overview')
+        .set('Authorization', `Bearer ${authorityGlobalToken}`);
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error).toMatch(/assigned municipal department/i);
+    });
+
+    it('should reject unassigned supervisor attempting to forge department via query parameter', async () => {
+      const res = await request(app)
+        .get('/api/analytics/overview?department=Roads%20%26%20Infrastructure')
+        .set('Authorization', `Bearer ${unassignedSupervisorToken}`);
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error).toMatch(/assigned municipal department/i);
+    });
+
+    it('should enforce department scoping for supervisor with assigned department and ignore query parameter overrides', async () => {
+      const resOverride = await request(app)
+        .get('/api/analytics/overview?department=Water%20Supply%20%26%20Drainage')
+        .set('Authorization', `Bearer ${supervisorToken}`);
+      expect(resOverride.status).toBe(200);
+      expect(resOverride.body.data.scope.department).toBe('Roads & Infrastructure');
+    });
+
+    it('should permit admin to query citywide or filter by requested department', async () => {
+      // Citywide query (no department parameter)
+      const resGlobal = await request(app)
+        .get('/api/analytics/overview')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(resGlobal.status).toBe(200);
+      expect(resGlobal.body.data.scope.department).toBe('All Departments');
+
+      // Department-filtered query
+      const resFiltered = await request(app)
+        .get('/api/analytics/overview?department=Water%20Supply%20%26%20Drainage')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(resFiltered.status).toBe(200);
+      expect(resFiltered.body.data.scope.department).toBe('Water Supply & Drainage');
+    });
   });
 
   describe('2. Operational Overview Calculations & Robust Aggregations', () => {
@@ -426,7 +507,7 @@ describe('Phase G — Complete Operational Intelligence & Worker Performance RES
 
       const res = await request(app)
         .get('/api/analytics/departments')
-        .set('Authorization', `Bearer ${supervisorToken}`);
+        .set('Authorization', `Bearer ${adminToken}`);
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
@@ -438,10 +519,17 @@ describe('Phase G — Complete Operational Intelligence & Worker Performance RES
       expect(roadsDept.activeAssignments).toBe(1);
       expect(roadsDept.activeWorkersCount).toBe(1); // worker1
 
-      // Standard departments with zero assignments are present
+      // Standard departments with zero assignments are present for admin citywide view
       const parksDept = res.body.data.departments.find((d) => d.department === 'Parks & Recreation');
       expect(parksDept).toBeDefined();
       expect(parksDept.totalAssignments).toBe(0);
+
+      // Supervisor is strictly scoped to Roads & Infrastructure
+      const resSupervisor = await request(app)
+        .get('/api/analytics/departments')
+        .set('Authorization', `Bearer ${supervisorToken}`);
+      expect(resSupervisor.status).toBe(200);
+      expect(resSupervisor.body.data.departments.every((d) => d.department === 'Roads & Infrastructure')).toBe(true);
     });
 
     it('should gracefully categorize legacy assignments with missing or unassigned department', async () => {

@@ -98,8 +98,8 @@ const parseDateFilter = (query = {}) => {
 
 /**
  * Resolves department boundary based on authenticated user role.
- * Supervisors and Admins have global visibility.
- * Authorities are scoped to their assigned department if set.
+ * Admins have cross-department citywide authority.
+ * Supervisors and Authorities are strictly scoped to their assigned municipal department.
  */
 const resolveDepartmentScope = (user, requestedDept) => {
   if (!user) {
@@ -114,17 +114,31 @@ const resolveDepartmentScope = (user, requestedDept) => {
     throw err;
   }
 
-  // If user is an authority or supervisor with an assigned department, enforce their department scope
-  if (['authority', 'supervisor'].includes(user.role) && user.department) {
-    return user.department.trim();
+  // If user is an authority or supervisor, require an assigned municipal department
+  if (['authority', 'supervisor'].includes(user.role)) {
+    const userDept = (user.department || '').trim();
+    if (!userDept) {
+      const err = new Error('Access denied. Department-scoped operational roles require an assigned municipal department.');
+      err.statusCode = 403;
+      throw err;
+    }
+    // Correctly provisioned supervisor/authority is strictly scoped to their assigned department.
+    // Client-provided query parameters or context MUST NOT grant or override scope.
+    return userDept;
   }
 
-  // If admin or unassigned supervisor/authority, accept query parameter if supplied
-  if (requestedDept && typeof requestedDept === 'string' && requestedDept.trim() && requestedDept.trim() !== 'all') {
-    return requestedDept.trim();
+  // Admin: Explicitly authorized for cross-department citywide oversight
+  if (user.role === 'admin') {
+    if (requestedDept && typeof requestedDept === 'string' && requestedDept.trim() && requestedDept.trim() !== 'all') {
+      return requestedDept.trim();
+    }
+    return null;
   }
 
-  return null;
+  // Any other role fails closed
+  const err = new Error('Access denied. Your account role is not authorized to access operational intelligence.');
+  err.statusCode = 403;
+  throw err;
 };
 
 /**

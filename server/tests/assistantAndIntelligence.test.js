@@ -44,7 +44,8 @@ describe('Phase E & F — CivicOps Assistant & City-Level Intelligence Test Suit
       name: 'Supervisor Sara',
       email: 'sara@civicsense.gov',
       password: 'Password123',
-      role: 'supervisor'
+      role: 'supervisor',
+      department: 'Roads & Infrastructure'
     });
     const resSup = await request(app).post('/api/auth/login').send({
       email: 'sara@civicsense.gov',
