@@ -67,11 +67,13 @@ describe('Incident Backend Architecture API - /api/incidents', () => {
     adminToken = resAdm.body.data.token;
   });
 
+  let testReportCounter = 1;
+
   // Helper to create a report directly
   const createTestReport = async (customFields = {}) => {
     const defaultData = {
       userId: citizenUser.id || citizenUser._id,
-      referenceId: `REP-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+      referenceId: `REP-2026-${String(testReportCounter++).padStart(4, '0')}`,
       title: 'Massive Pothole on Main St',
       description: 'Dangerous pothole near the intersection of 5th Ave and Main St causing traffic slowdown.',
       category: 'roads',
