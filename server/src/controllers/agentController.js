@@ -1,5 +1,6 @@
 const civicOpsAgentService = require('../services/civicOpsAgentService');
 const actionProposalService = require('../services/actionProposalService');
+const agentTriageService = require('../services/agentTriageService');
 
 /**
  * Phase C: Read-Only Intelligence Query
@@ -159,6 +160,70 @@ const executeAction = async (req, res, next) => {
   }
 };
 
+/**
+ * Autonomous Triage Manual Run Trigger
+ * POST /api/agent/triage/run
+ */
+const triggerTriageRun = async (req, res, next) => {
+  try {
+    const { batchSize, maxAgeDays, dryRun } = req.body || {};
+    const result = await agentTriageService.runTriageCycle({
+      batchSize: batchSize ? parseInt(batchSize, 10) : 20,
+      maxAgeDays: maxAgeDays ? parseInt(maxAgeDays, 10) : 30,
+      dryRun: Boolean(dryRun),
+      user: req.user
+    });
+
+    res.status(200).json({
+      success: true,
+      message: result.status === 'locked'
+        ? 'Autonomous triage cycle is already in progress on another worker instance'
+        : 'Autonomous triage cycle completed successfully',
+      data: result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Autonomous Triage Operational Status
+ * GET /api/agent/triage/status
+ */
+const getTriageStatus = async (req, res, next) => {
+  try {
+    const status = await agentTriageService.getTriageStatus();
+    res.status(200).json({
+      success: true,
+      data: status
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Autonomous Triage Manual Review Queue
+ * GET /api/agent/triage/manual-review
+ */
+const getManualReviewQueue = async (req, res, next) => {
+  try {
+    const { limit, page, department } = req.query || {};
+    const queue = await agentTriageService.getManualReviewQueue({
+      limit,
+      page,
+      department,
+      user: req.user
+    });
+    res.status(200).json({
+      success: true,
+      data: queue
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   queryAgent,
   getReportContext,
@@ -168,5 +233,8 @@ module.exports = {
   listProposals,
   getProposal,
   reviewProposal,
-  executeAction
+  executeAction,
+  triggerTriageRun,
+  getTriageStatus,
+  getManualReviewQueue
 };

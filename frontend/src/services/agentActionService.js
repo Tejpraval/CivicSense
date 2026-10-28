@@ -154,5 +154,102 @@ export const agentActionService = {
       method: 'POST',
       body: JSON.stringify(payload)
     });
+  },
+
+  /**
+   * Triggers a bounded autonomous triage cycle.
+   */
+  async triggerTriageRun(payload = {}) {
+    if (isMockMode()) {
+      await delay(400);
+      return {
+        success: true,
+        data: {
+          status: 'completed',
+          scanned: 3,
+          proposedNewIncidents: 1,
+          proposedLinks: 1,
+          ambiguous: 1,
+          skipped: 0,
+          failed: 0,
+          proposals: []
+        }
+      };
+    }
+    return await request('/agent/triage/run', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  },
+
+  /**
+   * Retrieves autonomous triage operational status and metrics.
+   */
+  async getTriageStatus() {
+    if (isMockMode()) {
+      await delay(200);
+      return {
+        success: true,
+        data: {
+          untriagedReportsCount: 2,
+          pendingAgentProposalsCount: 1,
+          executedAgentProposalsCount: 3,
+          policyVersion: '1.0.0',
+          thresholds: {
+            duplicateMinScore: 0.75,
+            duplicateMaxDistanceMeters: 100,
+            ambiguousMinScore: 0.50,
+            novelMaxScore: 0.50
+          }
+        }
+      };
+    }
+    return await request('/agent/triage/status', { method: 'GET' });
+  },
+
+  /**
+   * Retrieves reports flagged for manual supervisory review with pagination and department scoping.
+   */
+  async getManualReviewQueue(params = {}) {
+    if (isMockMode()) {
+      await delay(200);
+      return {
+        success: true,
+        data: {
+          total: 1,
+          page: 1,
+          limit: 10,
+          pages: 1,
+          department: 'Roads & Infrastructure',
+          reports: [
+            {
+              _id: 'mock_rep_001',
+              referenceId: 'REP-2026-0099',
+              title: 'Ambiguous pothole candidate near ward boundary',
+              category: 'roads',
+              description: 'Pothole observed near old municipal ward border with conflicting candidate matches.',
+              location: { address: 'Old Bus Stand Junction' },
+              createdAt: new Date().toISOString(),
+              aiMetadata: {
+                triage: {
+                  status: 'manual_review_required',
+                  decision: 'AMBIGUOUS',
+                  reason: 'Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.',
+                  score: 0.62,
+                  distanceMeters: 45,
+                  evaluatedAt: new Date().toISOString()
+                }
+              }
+            }
+          ]
+        }
+      };
+    }
+    const query = new URLSearchParams();
+    if (params.page) query.set('page', params.page);
+    if (params.limit) query.set('limit', params.limit);
+    if (params.department) query.set('department', params.department);
+    const qs = query.toString();
+    return await request(`/agent/triage/manual-review${qs ? `?${qs}` : ''}`, { method: 'GET' });
   }
 };

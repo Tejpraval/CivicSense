@@ -5,7 +5,10 @@ const Incident = require('../models/Incident');
 const Resolution = require('../models/Resolution');
 const Report = require('../models/Report');
 const User = require('../models/User');
+const ActionProposal = require('../models/ActionProposal');
 const notificationService = require('./notificationService');
+const actionProposalService = require('./actionProposalService');
+const agentTriageService = require('./agentTriageService');
 
 let followUpSchedulerInterval = null;
 
@@ -534,6 +537,88 @@ const processPendingEvents = async ({ batchSize = 50, staleLeaseMs = 15 * 60 * 1
 };
 
 /**
+ * Rule 5: Overdue work order remediation proposals (Stage E)
+ * Evaluates active work orders at least 24 hours past due and generates deduplicated ActionProposals.
+ */
+const evaluateOverdueRemediationProposals = async ({ overdueHours = 24 } = {}) => {
+  const now = new Date();
+  const overdueThreshold = new Date(now.getTime() - overdueHours * 60 * 60 * 1000);
+
+  const overdueAssignments = await Assignment.find({
+    status: { $in: ['assigned', 'accepted', 'in_progress', 'rework_required'] },
+    dueDate: { $ne: null, $lte: overdueThreshold }
+  })
+    .populate('incidentId', 'referenceId title status priority assignedDepartment')
+    .populate('assignedWorkerId', 'name email role department workerId')
+    .populate('assignedBy', 'name email role');
+
+  let evaluatedCount = 0;
+  let proposalsCreated = 0;
+
+  for (const assignment of overdueAssignments) {
+    if (!assignment.incidentId || ['resolved', 'rejected'].includes(assignment.incidentId.status)) {
+      continue;
+    }
+
+    evaluatedCount++;
+    const hoursOverdue = Math.max(overdueHours, Math.round((now.getTime() - new Date(assignment.dueDate).getTime()) / (60 * 60 * 1000)));
+    const idempotencyKey = `proposal:remediation:overdue:assignment:${assignment._id}`;
+
+    // Fast-path deduplication
+    const existing = await ActionProposal.findOne({
+      idempotencyKey,
+      status: { $in: ['pending_approval', 'approved', 'executing', 'executed'] }
+    });
+
+    if (existing) {
+      continue;
+    }
+
+    const currentPriority = assignment.incidentId.priority || 'medium';
+    const escalatedPriority = currentPriority === 'critical' ? 'critical' : (currentPriority === 'high' ? 'critical' : 'high');
+
+    try {
+      await actionProposalService.proposeAction({
+        actionType: 'escalate_issue',
+        targetEntity: {
+          entityType: 'incident',
+          entityId: assignment.incidentId._id
+        },
+        parameters: {
+          priority: escalatedPriority,
+          previousPriority: currentPriority,
+          assignmentId: assignment._id,
+          assignmentReferenceId: assignment.assignmentReferenceId,
+          assignedWorkerId: assignment.assignedWorkerId?._id,
+          assignedWorkerName: assignment.assignedWorkerId?.name,
+          department: assignment.department,
+          dueDate: assignment.dueDate,
+          hoursOverdue
+        },
+        reason: `Overdue Work Order Remediation: Assignment ${assignment.assignmentReferenceId} (${assignment.department}) is ${hoursOverdue} hours overdue past deadline (${formatDate(assignment.dueDate)}). Proposing escalation from ${currentPriority.toUpperCase()} to ${escalatedPriority.toUpperCase()} priority for supervisor intervention.`,
+        origin: 'follow_up_remediation',
+        user: null,
+        metadata: {
+          assignmentId: assignment._id,
+          assignmentReferenceId: assignment.assignmentReferenceId,
+          hoursOverdue,
+          workerName: assignment.assignedWorkerId?.name,
+          dueDate: assignment.dueDate
+        },
+        idempotencyKey
+      });
+      proposalsCreated++;
+    } catch (err) {
+      if (err.code !== 11000 && !err.message?.includes('duplicate key')) {
+        console.error(`[FollowUpEngine] Remediation proposal error for assignment ${assignment._id}:`, err.message);
+      }
+    }
+  }
+
+  return { evaluatedCount, proposalsCreated };
+};
+
+/**
  * Complete reconciliation pass:
  * Evaluates all deterministic rules and processes pending queue.
  */
@@ -544,13 +629,31 @@ const reconcileAllRules = async () => {
   const reworkRes = await evaluatePendingRework();
   const processRes = await processPendingEvents({ batchSize: 100 });
 
+  let remediationRes = null;
+  try {
+    remediationRes = await evaluateOverdueRemediationProposals();
+  } catch (err) {
+    console.error('[FollowUpEngine] Error evaluating overdue remediation proposals:', err.message);
+    remediationRes = { error: err.message };
+  }
+
+  let triageRes = null;
+  try {
+    triageRes = await agentTriageService.runTriageCycle({ batchSize: 20 });
+  } catch (err) {
+    console.error('[FollowUpEngine] Error during scheduled agent triage cycle:', err.message);
+    triageRes = { error: err.message, status: 'failed' };
+  }
+
   return {
     reconciledAt: new Date().toISOString(),
     overdue: overdueRes,
     evidence: evidenceRes,
     verification: verificationRes,
     rework: reworkRes,
-    processing: processRes
+    processing: processRes,
+    remediation: remediationRes,
+    triage: triageRes
   };
 };
 
@@ -594,6 +697,7 @@ module.exports = {
   evaluateMissingEvidence,
   evaluatePendingVerification,
   evaluatePendingRework,
+  evaluateOverdueRemediationProposals,
   processPendingEvents,
   reconcileAllRules,
   startFollowUpScheduler,

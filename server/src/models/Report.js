@@ -128,6 +128,22 @@ const reportSchema = new mongoose.Schema(
         default: 'not_analyzed',
         index: true
       },
+      triage: {
+        status: {
+          type: String,
+          enum: ['pending', 'proposed', 'manual_review_required', 'skipped', 'failed', null],
+          default: null,
+          index: true
+        },
+        decision: { type: String, default: null },
+        reason: { type: String, default: null },
+        score: { type: Number, default: null },
+        distanceMeters: { type: Number, default: null },
+        actionType: { type: String, default: null },
+        proposalId: { type: mongoose.Schema.Types.ObjectId, ref: 'ActionProposal', default: null },
+        evaluatedAt: { type: Date, default: null },
+        lastError: { type: String, default: null }
+      },
       classification: {
         category: { type: String, default: null },
         confidence: { type: Number, default: null },

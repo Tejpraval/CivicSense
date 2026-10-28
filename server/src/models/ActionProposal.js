@@ -5,7 +5,9 @@ const actionTypes = [
   'send_notification',
   'escalate_issue',
   'request_rework',
-  'update_priority'
+  'update_priority',
+  'create_incident',
+  'link_report'
 ];
 
 const targetEntityTypes = ['incident', 'assignment', 'report', 'resolution'];
@@ -69,12 +71,22 @@ const actionProposalSchema = new mongoose.Schema(
     proposedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: [true, 'Proposing user is required'],
+      default: null,
       index: true
     },
     proposedByRole: {
       type: String,
-      required: [true, 'Proposing user role is required']
+      default: 'agent'
+    },
+    origin: {
+      type: String,
+      enum: ['manual', 'autonomous_agent', 'follow_up_remediation'],
+      default: 'manual',
+      index: true
+    },
+    metadata: {
+      type: mongoose.Schema.Types.Mixed,
+      default: () => ({})
     },
     approvedBy: {
       type: mongoose.Schema.Types.ObjectId,
@@ -113,6 +125,7 @@ const actionProposalSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Idempotency key is required'],
       unique: true,
+      sparse: true,
       trim: true
     }
   },

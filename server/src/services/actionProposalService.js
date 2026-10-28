@@ -3,9 +3,11 @@ const ActionProposal = require('../models/ActionProposal');
 const Incident = require('../models/Incident');
 const Assignment = require('../models/Assignment');
 const Resolution = require('../models/Resolution');
+const Report = require('../models/Report');
 const User = require('../models/User');
 const IncidentAudit = require('../models/IncidentAudit');
 const assignmentService = require('./assignmentService');
+const incidentService = require('./incidentService');
 const resolutionService = require('./resolutionService');
 const notificationService = require('./notificationService');
 
@@ -23,14 +25,23 @@ const notificationService = require('./notificationService');
 /**
  * 1. Propose Action Blueprint
  */
-const proposeAction = async ({ actionType, targetEntity, parameters = {}, reason, user }) => {
-  if (!user) {
+const proposeAction = async ({
+  actionType,
+  targetEntity,
+  parameters = {},
+  reason,
+  user,
+  origin = 'manual',
+  metadata = {},
+  idempotencyKey: customKey = null
+}) => {
+  if (!user && origin === 'manual') {
     const err = new Error('Authentication required');
     err.statusCode = 401;
     throw err;
   }
 
-  if (!['supervisor', 'authority', 'admin'].includes(user.role)) {
+  if (user && !['supervisor', 'authority', 'admin'].includes(user.role)) {
     const err = new Error('Access denied. Only supervisors, authorities, and administrators can propose operational actions.');
     err.statusCode = 403;
     throw err;
@@ -66,6 +77,9 @@ const proposeAction = async ({ actionType, targetEntity, parameters = {}, reason
     case 'resolution':
       targetDoc = await Resolution.findById(targetEntity.entityId);
       break;
+    case 'report':
+      targetDoc = await Report.findById(targetEntity.entityId);
+      break;
     default:
       break;
   }
@@ -77,10 +91,34 @@ const proposeAction = async ({ actionType, targetEntity, parameters = {}, reason
   }
 
   // Authority department boundary check
-  if (user.role === 'authority' && user.department) {
-    const docDept = targetDoc.assignedDepartment || targetDoc.department;
-    if (docDept && docDept.trim().toLowerCase() !== user.department.trim().toLowerCase()) {
+  if (user && user.role === 'authority' && user.department) {
+    let docDept = targetDoc.assignedDepartment || targetDoc.department;
+    if (!docDept && targetDoc.category) {
+      const CATEGORY_MAP = {
+        roads: 'Roads & Infrastructure',
+        footpaths: 'Roads & Infrastructure',
+        streetlights: 'Electrical & Lighting',
+        water: 'Water Supply & Sewage',
+        drainage: 'Water Supply & Sewage',
+        garbage: 'Solid Waste Management',
+        traffic: 'Traffic & Mobility',
+        public_facilities: 'Public Works',
+        encroachment: 'Town Planning & Enforcement',
+        stray_animals: 'Public Health & Animal Welfare',
+        other: 'General Administration'
+      };
+      docDept = CATEGORY_MAP[targetDoc.category] || null;
+    }
+    const paramDept = parameters.assignedDepartment || parameters.department;
+    const userDeptClean = user.department.trim().toLowerCase();
+
+    if (docDept && docDept.trim().toLowerCase() !== userDeptClean) {
       const err = new Error(`Access denied. You cannot propose actions outside your department (${user.department}).`);
+      err.statusCode = 403;
+      throw err;
+    }
+    if (paramDept && paramDept.trim().toLowerCase() !== userDeptClean) {
+      const err = new Error(`Access denied. You cannot propose actions targeted to another department (${paramDept}).`);
       err.statusCode = 403;
       throw err;
     }
@@ -135,11 +173,97 @@ const proposeAction = async ({ actionType, targetEntity, parameters = {}, reason
       break;
     }
 
+    case 'create_incident': {
+      const reportId = targetEntity.entityType === 'report' ? targetEntity.entityId : (parameters.reportId || parameters.primaryReportId);
+      if (!reportId || !mongoose.Types.ObjectId.isValid(reportId)) {
+        const err = new Error('Valid reportId is required for create_incident action');
+        err.statusCode = 400;
+        throw err;
+      }
+
+      const reportDoc = (targetEntity.entityType === 'report' && targetDoc) ? targetDoc : await Report.findById(reportId);
+      if (!reportDoc) {
+        const err = new Error(`Source report with ID ${reportId} was not found`);
+        err.statusCode = 404;
+        throw err;
+      }
+
+      if (reportDoc.incidentId) {
+        const err = new Error(`Report ${reportDoc.referenceId || reportId} is already linked to incident ${reportDoc.incidentId}`);
+        err.statusCode = 409;
+        throw err;
+      }
+
+      if (['resolved', 'rejected'].includes(reportDoc.status)) {
+        const err = new Error(`Cannot create incident from a report in '${reportDoc.status}' status`);
+        err.statusCode = 400;
+        throw err;
+      }
+
+      const category = parameters.category || reportDoc.category;
+      if (category && !Report.reportCategories.includes(category)) {
+        const err = new Error(`Invalid category '${category}'. Allowed: ${Report.reportCategories.join(', ')}`);
+        err.statusCode = 400;
+        throw err;
+      }
+
+      if (parameters.priority && !Incident.incidentPriorities.includes(parameters.priority)) {
+        const err = new Error(`Invalid priority '${parameters.priority}'. Allowed: ${Incident.incidentPriorities.join(', ')}`);
+        err.statusCode = 400;
+        throw err;
+      }
+      break;
+    }
+
+    case 'link_report': {
+      const reportId = targetEntity.entityType === 'report' ? targetEntity.entityId : parameters.reportId;
+      const incidentId = targetEntity.entityType === 'incident' ? targetEntity.entityId : (parameters.targetIncidentId || parameters.incidentId);
+
+      if (!reportId || !mongoose.Types.ObjectId.isValid(reportId)) {
+        const err = new Error('Valid reportId is required for link_report action');
+        err.statusCode = 400;
+        throw err;
+      }
+
+      if (!incidentId || !mongoose.Types.ObjectId.isValid(incidentId)) {
+        const err = new Error('Valid targetIncidentId is required for link_report action');
+        err.statusCode = 400;
+        throw err;
+      }
+
+      const reportDoc = (targetEntity.entityType === 'report' && targetDoc) ? targetDoc : await Report.findById(reportId);
+      if (!reportDoc) {
+        const err = new Error(`Source report with ID ${reportId} was not found`);
+        err.statusCode = 404;
+        throw err;
+      }
+
+      if (reportDoc.incidentId) {
+        const err = new Error(`Report ${reportDoc.referenceId || reportId} is already linked to incident ${reportDoc.incidentId}`);
+        err.statusCode = 409;
+        throw err;
+      }
+
+      const incidentDoc = (targetEntity.entityType === 'incident' && targetDoc) ? targetDoc : await Incident.findById(incidentId);
+      if (!incidentDoc) {
+        const err = new Error(`Target incident with ID ${incidentId} was not found`);
+        err.statusCode = 404;
+        throw err;
+      }
+
+      if (['resolved', 'rejected'].includes(incidentDoc.status)) {
+        const err = new Error(`Target incident is already in a terminal state (${incidentDoc.status}) and cannot accept new links`);
+        err.statusCode = 400;
+        throw err;
+      }
+      break;
+    }
+
     default:
       break;
   }
 
-  const idempotencyKey = `proposal:${actionType}:${targetEntity.entityType}:${targetEntity.entityId}:${Date.now()}`;
+  const idempotencyKey = customKey || `proposal:${actionType}:${targetEntity.entityType}:${targetEntity.entityId}:${Date.now()}`;
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours expiry
 
   const proposal = new ActionProposal({
@@ -147,8 +271,13 @@ const proposeAction = async ({ actionType, targetEntity, parameters = {}, reason
     targetEntity,
     parameters,
     reason: reason.trim(),
-    proposedBy: user._id,
-    proposedByRole: user.role,
+    proposedBy: origin === 'manual' ? (user ? (user._id || user.id) : null) : null,
+    proposedByRole: origin === 'manual' ? (user?.role || 'supervisor') : (origin === 'autonomous_agent' ? 'agent' : 'system'),
+    origin,
+    metadata: {
+      ...metadata,
+      ...(user ? { triggeredBy: user._id || user.id } : {})
+    },
     expiresAt,
     idempotencyKey
   });
@@ -208,9 +337,16 @@ const reviewActionProposal = async ({ proposalId, decision, reason = null, notes
   const userIdStr = (user._id || user.id || '').toString();
   const proposerIdStr = (existing.proposedBy?._id || existing.proposedBy || '').toString();
 
-  // Enforce separation of duties: supervisors cannot approve their own action proposals.
+  // Enforce separation of duties: supervisors cannot approve their own manually proposed action proposals.
   // System administrators are explicitly permitted emergency/supervisory approval.
-  if (decision === 'approved' && userIdStr === proposerIdStr && user.role !== 'admin') {
+  // Autonomous agent & follow-up remediation proposals originate from system automation;
+  // any authorized supervisor or administrator may review and approve them.
+  if (
+    decision === 'approved' &&
+    existing.origin === 'manual' &&
+    userIdStr === proposerIdStr &&
+    user.role !== 'admin'
+  ) {
     const err = new Error('Access denied. Supervisors cannot approve their own action proposals. Another supervisor or administrator must approve.');
     err.statusCode = 403;
     throw err;
@@ -436,6 +572,89 @@ const executeApprovedAction = async ({ proposalId, user }) => {
           assignmentId: rejectResult.assignment?._id,
           status: 'rework_required',
           reworkReason
+        };
+        break;
+      }
+
+      case 'create_incident': {
+        const reportId = proposal.targetEntity.entityType === 'report'
+          ? proposal.targetEntity.entityId
+          : (proposal.parameters.reportId || proposal.parameters.primaryReportId);
+
+        const report = await Report.findById(reportId);
+        if (!report) {
+          throw new Error(`Source report ${reportId} was not found for incident creation.`);
+        }
+
+        if (report.incidentId) {
+          throw new Error(`Report ${report.referenceId || reportId} is already linked to incident ${report.incidentId}. Duplicate incident prevented.`);
+        }
+
+        if (['resolved', 'rejected'].includes(report.status)) {
+          throw new Error(`Cannot create incident from report in terminal status '${report.status}'.`);
+        }
+
+        const incidentData = {
+          primaryReportId: report._id,
+          title: proposal.parameters.title || report.title,
+          category: proposal.parameters.category || report.category,
+          priority: proposal.parameters.priority || 'medium',
+          assignedDepartment: proposal.parameters.assignedDepartment || proposal.parameters.department || null,
+          address: proposal.parameters.location?.address || proposal.parameters.address || report.location?.address,
+          coordinates: proposal.parameters.location?.coordinates || proposal.parameters.coordinates || report.location?.coordinates
+        };
+
+        const createdIncident = await incidentService.createIncident(incidentData, user);
+
+        executionResult = {
+          incidentId: createdIncident._id,
+          referenceId: createdIncident.referenceId,
+          primaryReportId: report._id,
+          assignedDepartment: createdIncident.assignedDepartment,
+          priority: createdIncident.priority,
+          status: createdIncident.status
+        };
+        break;
+      }
+
+      case 'link_report': {
+        const reportId = proposal.targetEntity.entityType === 'report'
+          ? proposal.targetEntity.entityId
+          : proposal.parameters.reportId;
+        const incidentId = proposal.targetEntity.entityType === 'incident'
+          ? proposal.targetEntity.entityId
+          : (proposal.parameters.targetIncidentId || proposal.parameters.incidentId);
+
+        const report = await Report.findById(reportId);
+        if (!report) {
+          throw new Error(`Source report ${reportId} was not found for linking.`);
+        }
+
+        if (report.incidentId && report.incidentId.toString() !== incidentId.toString()) {
+          throw new Error(`Report ${report.referenceId || reportId} is already linked to another incident (${report.incidentId}). Incompatible link prevented.`);
+        }
+
+        const incident = await Incident.findById(incidentId);
+        if (!incident) {
+          throw new Error(`Target incident ${incidentId} was not found for linking.`);
+        }
+
+        if (['resolved', 'rejected'].includes(incident.status)) {
+          throw new Error(`Cannot link report to incident ${incident.referenceId || incidentId} which is already in terminal state '${incident.status}'.`);
+        }
+
+        const linkedIncident = await incidentService.linkReportToIncident(
+          incident._id.toString(),
+          report._id.toString(),
+          user,
+          proposal.reason || 'Report linked via approved action proposal'
+        );
+
+        executionResult = {
+          incidentId: linkedIncident._id,
+          referenceId: linkedIncident.referenceId,
+          reportId: report._id,
+          reportCount: linkedIncident.reportIds?.length || 1
         };
         break;
       }
