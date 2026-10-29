@@ -370,10 +370,10 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
     >
       <div
         style={{
-          width: '100%',
-          maxWidth: '820px',
-          height: '85vh',
-          maxHeight: '740px',
+          width: '95vw',
+          maxWidth: '1160px',
+          height: '90vh',
+          maxHeight: '880px',
           backgroundColor: '#ffffff',
           borderRadius: 'var(--radius-lg)',
           boxShadow: 'var(--shadow-lg)',
@@ -1371,25 +1371,36 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                     {p.actionType === 'create_incident' && p.parameters && (
                       <div
                         style={{
-                          padding: '0.5rem 0.75rem',
+                          padding: '0.75rem',
                           backgroundColor: '#f8fafc',
                           border: '1px solid #e2e8f0',
                           borderRadius: 'var(--radius-sm)',
                           fontSize: '0.75rem',
                           marginBottom: '0.5rem',
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                          display: 'flex',
+                          flexDirection: 'column',
                           gap: '0.5rem'
                         }}
                       >
-                        <div>
-                          <strong>Title:</strong>{' '}
-                          {p.parameters.reportReferenceId ? `[${p.parameters.reportReferenceId}] ` : ''}
-                          {p.parameters.title}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.5rem' }}>
+                          <div>
+                            <strong>Title:</strong>{' '}
+                            {p.parameters.reportReferenceId && (
+                              <span className="badge badge-secondary" style={{ fontSize: '0.68rem', marginRight: '0.35rem' }}>
+                                {p.parameters.reportReferenceId}
+                              </span>
+                            )}
+                            <span style={{ fontWeight: 600 }}>{p.parameters.title}</span>
+                          </div>
+                          <div><strong>Category:</strong> <code>{p.parameters.category}</code></div>
+                          <div><strong>Priority:</strong> <span style={{ textTransform: 'uppercase', fontWeight: 700 }}>{p.parameters.priority}</span></div>
+                          <div><strong>Department:</strong> {p.parameters.assignedDepartment}</div>
                         </div>
-                        <div><strong>Category:</strong> <code>{p.parameters.category}</code></div>
-                        <div><strong>Priority:</strong> <span style={{ textTransform: 'uppercase', fontWeight: 700 }}>{p.parameters.priority}</span></div>
-                        <div><strong>Department:</strong> {p.parameters.assignedDepartment}</div>
+                        {p.parameters.reportDescription && (
+                          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', backgroundColor: '#ffffff', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid #e2e8f0', lineHeight: 1.4 }}>
+                            <strong>Citizen Description:</strong> “{p.parameters.reportDescription}”
+                          </div>
+                        )}
                         {p.parameters.location?.address && <div><strong>Location:</strong> {p.parameters.location.address}</div>}
                       </div>
                     )}
@@ -1397,7 +1408,7 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                     {p.actionType === 'link_report' && p.parameters && (
                       <div
                         style={{
-                          padding: '0.75rem',
+                          padding: '0.85rem',
                           backgroundColor: '#f8fafc',
                           border: '1px solid #e2e8f0',
                           borderRadius: 'var(--radius-sm)',
@@ -1405,19 +1416,31 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                           marginBottom: '0.5rem',
                           display: 'flex',
                           flexDirection: 'column',
-                          gap: '0.6rem'
+                          gap: '0.75rem'
                         }}
                       >
                         {/* Comparison between Source Report and Target Incident */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}>
-                          <div style={{ backgroundColor: '#ffffff', padding: '0.5rem 0.75rem', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-                            <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', color: 'var(--color-text-muted)', fontWeight: 700, marginBottom: '0.25rem' }}>
-                              Incoming Duplicate Report
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '0.85rem' }}>
+                          {/* Incoming Duplicate Report */}
+                          <div style={{ backgroundColor: '#ffffff', padding: '0.75rem', borderRadius: '6px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                              <span style={{ fontSize: '0.68rem', textTransform: 'uppercase', color: 'var(--color-text-muted)', fontWeight: 700 }}>
+                                Incoming Duplicate Report
+                              </span>
+                              {p.parameters.reportReferenceId && (
+                                <span className="badge badge-secondary" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
+                                  {p.parameters.reportReferenceId}
+                                </span>
+                              )}
                             </div>
-                            <div style={{ fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '0.25rem' }}>
-                              {p.parameters.reportReferenceId ? `[${p.parameters.reportReferenceId}] ` : ''}
+                            <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--color-text-primary)' }}>
                               {p.parameters.reportTitle || `Report #${p.parameters.reportId || p.targetEntity?.entityId}`}
                             </div>
+                            {p.parameters.reportDescription && (
+                              <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', lineHeight: 1.4, backgroundColor: '#f8fafc', padding: '0.45rem 0.6rem', borderRadius: '4px', border: '1px solid #f1f5f9' }}>
+                                “{p.parameters.reportDescription}”
+                              </div>
+                            )}
                             {p.parameters.reportAddress && (
                               <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
                                 📍 {p.parameters.reportAddress}
@@ -1425,14 +1448,26 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                             )}
                           </div>
 
-                          <div style={{ backgroundColor: '#ffffff', padding: '0.5rem 0.75rem', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-                            <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', color: 'var(--color-text-muted)', fontWeight: 700, marginBottom: '0.25rem' }}>
-                              Matching Active Incident
+                          {/* Matching Active Incident */}
+                          <div style={{ backgroundColor: '#ffffff', padding: '0.75rem', borderRadius: '6px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                              <span style={{ fontSize: '0.68rem', textTransform: 'uppercase', color: 'var(--color-text-muted)', fontWeight: 700 }}>
+                                Matching Active Incident
+                              </span>
+                              {p.parameters.targetIncidentReferenceId && (
+                                <span className="badge badge-primary" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
+                                  {p.parameters.targetIncidentReferenceId}
+                                </span>
+                              )}
                             </div>
-                            <div style={{ fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '0.25rem' }}>
-                              {p.parameters.targetIncidentReferenceId ? `[${p.parameters.targetIncidentReferenceId}] ` : ''}
+                            <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--color-text-primary)' }}>
                               {p.parameters.targetIncidentTitle || `Incident #${p.parameters.targetIncidentId}`}
                             </div>
+                            {p.parameters.targetIncidentDescription && (
+                              <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', lineHeight: 1.4, backgroundColor: '#f8fafc', padding: '0.45rem 0.6rem', borderRadius: '4px', border: '1px solid #f1f5f9' }}>
+                                “{p.parameters.targetIncidentDescription}”
+                              </div>
+                            )}
                             {p.parameters.targetIncidentCategory && (
                               <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
                                 📁 Category: {p.parameters.targetIncidentCategory}

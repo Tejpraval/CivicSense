@@ -199,6 +199,7 @@ describe('CivicOps Autonomous Triage & Remediation Agent End-to-End Test Suite',
       expect(proposals[0].parameters.targetIncidentTitle).toBe(inc.title);
       expect(proposals[0].parameters.reportReferenceId).toBe(rep2.referenceId);
       expect(proposals[0].parameters.reportTitle).toBe(rep2.title);
+      expect(proposals[0].parameters.reportDescription).toBe(rep2.description);
       expect(proposals[0].parameters.similarityScore).toBe(0.88);
       expect(proposals[0].parameters.distanceMeters).toBe(25.0);
     });
@@ -1225,6 +1226,7 @@ describe('CivicOps Autonomous Triage & Remediation Agent End-to-End Test Suite',
       expect(linkProposals[0].parameters.targetIncidentTitle).toBe(inc.title);
       expect(linkProposals[0].parameters.reportReferenceId).toBe(rep2.referenceId);
       expect(linkProposals[0].parameters.reportTitle).toBe(rep2.title);
+      expect(linkProposals[0].parameters.reportDescription).toBe(rep2.description);
 
       // Verify NO create_incident proposal was created
       const createProposals = await ActionProposal.find({ actionType: 'create_incident' });

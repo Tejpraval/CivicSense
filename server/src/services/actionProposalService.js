@@ -683,6 +683,82 @@ const executeApprovedAction = async ({ proposalId, user }) => {
 };
 
 /**
+ * Helper: dynamically enrich proposal records with human-readable report & incident details
+ * to ensure backward compatibility for previously generated proposals in the database.
+ */
+const enrichProposalsWithEntityDetails = async (proposals = []) => {
+  if (!Array.isArray(proposals) || proposals.length === 0) return proposals;
+
+  const reportIdsToFetch = new Set();
+  const incidentIdsToFetch = new Set();
+
+  for (const p of proposals) {
+    if (!p) continue;
+    if (p.targetEntity?.entityType === 'report' && p.targetEntity?.entityId && mongoose.Types.ObjectId.isValid(p.targetEntity.entityId)) {
+      reportIdsToFetch.add(p.targetEntity.entityId.toString());
+    }
+    if (p.parameters?.reportId && mongoose.Types.ObjectId.isValid(p.parameters.reportId)) {
+      reportIdsToFetch.add(p.parameters.reportId.toString());
+    }
+    if (p.parameters?.primaryReportId && mongoose.Types.ObjectId.isValid(p.parameters.primaryReportId)) {
+      reportIdsToFetch.add(p.parameters.primaryReportId.toString());
+    }
+
+    if (p.targetEntity?.entityType === 'incident' && p.targetEntity?.entityId && mongoose.Types.ObjectId.isValid(p.targetEntity.entityId)) {
+      incidentIdsToFetch.add(p.targetEntity.entityId.toString());
+    }
+    if (p.parameters?.targetIncidentId && mongoose.Types.ObjectId.isValid(p.parameters.targetIncidentId)) {
+      incidentIdsToFetch.add(p.parameters.targetIncidentId.toString());
+    }
+    if (p.parameters?.incidentId && mongoose.Types.ObjectId.isValid(p.parameters.incidentId)) {
+      incidentIdsToFetch.add(p.parameters.incidentId.toString());
+    }
+  }
+
+  const [reports, incidents] = await Promise.all([
+    reportIdsToFetch.size > 0
+      ? Report.find({ _id: { $in: Array.from(reportIdsToFetch) } })
+          .select('referenceId title description category location')
+          .lean()
+      : [],
+    incidentIdsToFetch.size > 0
+      ? Incident.find({ _id: { $in: Array.from(incidentIdsToFetch) } })
+          .select('referenceId title description category status assignedDepartment')
+          .lean()
+      : []
+  ]);
+
+  const reportMap = new Map(reports.map((r) => [r._id.toString(), r]));
+  const incidentMap = new Map(incidents.map((i) => [i._id.toString(), i]));
+
+  for (const p of proposals) {
+    if (!p) continue;
+    p.parameters = p.parameters || {};
+
+    const repId = (p.parameters.reportId || p.parameters.primaryReportId || (p.targetEntity?.entityType === 'report' ? p.targetEntity?.entityId : null))?.toString();
+    if (repId && reportMap.has(repId)) {
+      const rep = reportMap.get(repId);
+      if (!p.parameters.reportReferenceId && rep.referenceId) p.parameters.reportReferenceId = rep.referenceId;
+      if (!p.parameters.reportTitle && rep.title) p.parameters.reportTitle = rep.title;
+      if (!p.parameters.reportDescription && rep.description) p.parameters.reportDescription = rep.description;
+      if (!p.parameters.reportAddress && rep.location?.address) p.parameters.reportAddress = rep.location.address;
+      if (!p.parameters.category && rep.category) p.parameters.category = rep.category;
+    }
+
+    const incId = (p.parameters.targetIncidentId || p.parameters.incidentId || (p.targetEntity?.entityType === 'incident' ? p.targetEntity?.entityId : null))?.toString();
+    if (incId && incidentMap.has(incId)) {
+      const inc = incidentMap.get(incId);
+      if (!p.parameters.targetIncidentReferenceId && inc.referenceId) p.parameters.targetIncidentReferenceId = inc.referenceId;
+      if (!p.parameters.targetIncidentTitle && inc.title) p.parameters.targetIncidentTitle = inc.title;
+      if (!p.parameters.targetIncidentDescription && inc.description) p.parameters.targetIncidentDescription = inc.description;
+      if (!p.parameters.targetIncidentCategory && inc.category) p.parameters.targetIncidentCategory = inc.category;
+    }
+  }
+
+  return proposals;
+};
+
+/**
  * 4. List Action Proposals with filters & pagination
  */
 const listProposals = async (query = {}, user) => {
@@ -711,12 +787,14 @@ const listProposals = async (query = {}, user) => {
     .limit(parsedLimit)
     .lean();
 
+  const enrichedProposals = await enrichProposalsWithEntityDetails(proposals);
+
   return {
     total,
     page: parsedPage,
     limit: parsedLimit,
     pages: Math.ceil(total / parsedLimit) || 1,
-    proposals
+    proposals: enrichedProposals
   };
 };
 
@@ -742,7 +820,8 @@ const getProposalById = async (proposalId, user) => {
     throw err;
   }
 
-  return proposal;
+  const [enriched] = await enrichProposalsWithEntityDetails([proposal]);
+  return enriched;
 };
 
 module.exports = {
