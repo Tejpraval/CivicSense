@@ -1299,10 +1299,13 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                               backgroundColor: 'var(--color-surface-muted)',
                               color: 'var(--color-text-primary)',
                               fontSize: '0.7rem',
-                              fontWeight: 700
+                              fontWeight: 700,
+                              letterSpacing: '0.02em',
+                              userSelect: 'none'
                             }}
+                            title="Action Type"
                           >
-                            {p.actionType.toUpperCase().replace('_', ' ')}
+                            ACTION: {p.actionType.toUpperCase().replace('_', ' ')}
                           </span>
                           {p.origin === 'autonomous_agent' && (
                             <span
@@ -1333,7 +1336,12 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                             </span>
                           )}
                           <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
-                            Target: {p.targetEntity?.entityType} ({p.targetEntity?.entityId})
+                            Target:{' '}
+                            {p.targetEntity?.entityType === 'report' && p.parameters?.reportReferenceId
+                              ? `Report ${p.parameters.reportReferenceId}`
+                              : p.targetEntity?.entityType === 'incident' && (p.parameters?.targetIncidentReferenceId || p.parameters?.referenceId)
+                              ? `Incident ${p.parameters?.targetIncidentReferenceId || p.parameters?.referenceId}`
+                              : `${p.targetEntity?.entityType || 'entity'} (${p.targetEntity?.entityId || '—'})`}
                           </span>
                         </div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '0.25rem' }}>
@@ -1374,7 +1382,11 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                           gap: '0.5rem'
                         }}
                       >
-                        <div><strong>Title:</strong> {p.parameters.title}</div>
+                        <div>
+                          <strong>Title:</strong>{' '}
+                          {p.parameters.reportReferenceId ? `[${p.parameters.reportReferenceId}] ` : ''}
+                          {p.parameters.title}
+                        </div>
                         <div><strong>Category:</strong> <code>{p.parameters.category}</code></div>
                         <div><strong>Priority:</strong> <span style={{ textTransform: 'uppercase', fontWeight: 700 }}>{p.parameters.priority}</span></div>
                         <div><strong>Department:</strong> {p.parameters.assignedDepartment}</div>
@@ -1385,20 +1397,70 @@ export default function CivicAssistantModal({ isOpen, onClose }) {
                     {p.actionType === 'link_report' && p.parameters && (
                       <div
                         style={{
-                          padding: '0.5rem 0.75rem',
+                          padding: '0.75rem',
                           backgroundColor: '#f8fafc',
                           border: '1px solid #e2e8f0',
                           borderRadius: 'var(--radius-sm)',
-                          fontSize: '0.75rem',
+                          fontSize: '0.78rem',
                           marginBottom: '0.5rem',
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                          gap: '0.5rem'
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '0.6rem'
                         }}
                       >
-                        <div><strong>Target Incident:</strong> {p.parameters.targetIncidentReferenceId || p.parameters.targetIncidentId}</div>
-                        <div><strong>Similarity Score:</strong> {typeof p.parameters.similarityScore === 'number' ? `${(p.parameters.similarityScore * 100).toFixed(0)}%` : 'N/A'}</div>
-                        <div><strong>Distance:</strong> {p.parameters.distanceMeters != null ? `${Math.round(p.parameters.distanceMeters)}m` : 'N/A'}</div>
+                        {/* Comparison between Source Report and Target Incident */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}>
+                          <div style={{ backgroundColor: '#ffffff', padding: '0.5rem 0.75rem', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', color: 'var(--color-text-muted)', fontWeight: 700, marginBottom: '0.25rem' }}>
+                              Incoming Duplicate Report
+                            </div>
+                            <div style={{ fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '0.25rem' }}>
+                              {p.parameters.reportReferenceId ? `[${p.parameters.reportReferenceId}] ` : ''}
+                              {p.parameters.reportTitle || `Report #${p.parameters.reportId || p.targetEntity?.entityId}`}
+                            </div>
+                            {p.parameters.reportAddress && (
+                              <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
+                                📍 {p.parameters.reportAddress}
+                              </div>
+                            )}
+                          </div>
+
+                          <div style={{ backgroundColor: '#ffffff', padding: '0.5rem 0.75rem', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', color: 'var(--color-text-muted)', fontWeight: 700, marginBottom: '0.25rem' }}>
+                              Matching Active Incident
+                            </div>
+                            <div style={{ fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '0.25rem' }}>
+                              {p.parameters.targetIncidentReferenceId ? `[${p.parameters.targetIncidentReferenceId}] ` : ''}
+                              {p.parameters.targetIncidentTitle || `Incident #${p.parameters.targetIncidentId}`}
+                            </div>
+                            {p.parameters.targetIncidentCategory && (
+                              <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
+                                📁 Category: {p.parameters.targetIncidentCategory}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Match Metrics & Operator Hint */}
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', fontSize: '0.75rem', borderTop: '1px dashed #cbd5e1', paddingTop: '0.5rem' }}>
+                          <div>
+                            <strong>Similarity Match:</strong>{' '}
+                            <span style={{ fontWeight: 700, color: '#15803d' }}>
+                              {typeof p.parameters.similarityScore === 'number' ? `${(p.parameters.similarityScore * 100).toFixed(0)}%` : 'N/A'}
+                            </span>
+                          </div>
+                          <div>
+                            <strong>Distance:</strong>{' '}
+                            <span style={{ fontWeight: 700 }}>
+                              {p.parameters.distanceMeters != null ? `${Math.round(p.parameters.distanceMeters)}m` : 'N/A'}
+                            </span>
+                          </div>
+                          {isPending && (
+                            <div style={{ marginLeft: 'auto', fontSize: '0.72rem', color: '#475569', fontStyle: 'italic' }}>
+                              Review duplicate match above · Click <strong>Approve Blueprint</strong> below to link
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
 

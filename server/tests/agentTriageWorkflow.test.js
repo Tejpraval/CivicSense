@@ -195,6 +195,10 @@ describe('CivicOps Autonomous Triage & Remediation Agent End-to-End Test Suite',
       expect(proposals[0].origin).toBe('autonomous_agent');
       expect(proposals[0].targetEntity.entityId.toString()).toBe(rep2._id.toString());
       expect(proposals[0].parameters.targetIncidentId.toString()).toBe(inc._id.toString());
+      expect(proposals[0].parameters.targetIncidentReferenceId).toBe(inc.referenceId);
+      expect(proposals[0].parameters.targetIncidentTitle).toBe(inc.title);
+      expect(proposals[0].parameters.reportReferenceId).toBe(rep2.referenceId);
+      expect(proposals[0].parameters.reportTitle).toBe(rep2.title);
       expect(proposals[0].parameters.similarityScore).toBe(0.88);
       expect(proposals[0].parameters.distanceMeters).toBe(25.0);
     });
@@ -1217,6 +1221,10 @@ describe('CivicOps Autonomous Triage & Remediation Agent End-to-End Test Suite',
       expect(linkProposals).toHaveLength(1);
       expect(linkProposals[0].targetEntity.entityId.toString()).toBe(rep2._id.toString());
       expect(linkProposals[0].parameters.targetIncidentId.toString()).toBe(inc._id.toString());
+      expect(linkProposals[0].parameters.targetIncidentReferenceId).toBe(inc.referenceId);
+      expect(linkProposals[0].parameters.targetIncidentTitle).toBe(inc.title);
+      expect(linkProposals[0].parameters.reportReferenceId).toBe(rep2.referenceId);
+      expect(linkProposals[0].parameters.reportTitle).toBe(rep2.title);
 
       // Verify NO create_incident proposal was created
       const createProposals = await ActionProposal.find({ actionType: 'create_incident' });

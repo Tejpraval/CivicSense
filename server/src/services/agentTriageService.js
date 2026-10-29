@@ -384,8 +384,14 @@ const triageSingleReport = async (report, options = {}) => {
         targetEntity: { entityType: 'report', entityId: report._id },
         parameters: {
           reportId: report._id,
+          reportReferenceId: report.referenceId || null,
+          reportTitle: report.title || null,
+          reportAddress: report.location?.address || null,
+          reportCategory: report.category || null,
           targetIncidentId: targetIncident._id,
-          targetIncidentReferenceId: targetIncident.referenceId,
+          targetIncidentReferenceId: targetIncident.referenceId || null,
+          targetIncidentTitle: targetIncident.title || null,
+          targetIncidentCategory: targetIncident.category || null,
           similarityScore: topCandidateScore,
           distanceMeters: topDistanceMeters,
           evidence: {
@@ -431,6 +437,7 @@ const triageSingleReport = async (report, options = {}) => {
 
     return {
       reportId: report._id,
+      reportReferenceId: report.referenceId || null,
       decision: 'LIKELY_DUPLICATE',
       actionType: 'link_report',
       status: 'proposed',
@@ -546,6 +553,7 @@ const triageSingleReport = async (report, options = {}) => {
         targetEntity: { entityType: 'report', entityId: report._id },
         parameters: {
           reportId: report._id,
+          reportReferenceId: report.referenceId || null,
           title: report.title,
           category,
           priority: recommendedPriority,
@@ -597,6 +605,7 @@ const triageSingleReport = async (report, options = {}) => {
 
     return {
       reportId: report._id,
+      reportReferenceId: report.referenceId || null,
       decision: 'POTENTIALLY_NEW_INCIDENT',
       actionType: 'create_incident',
       status: 'proposed',
