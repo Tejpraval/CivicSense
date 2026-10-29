@@ -1162,5 +1162,170 @@ describe('CivicOps Autonomous Triage & Remediation Agent End-to-End Test Suite',
       expect(resValid.body.data.page).toBe(1);
       expect(resValid.body.data.limit).toBe(10);
     });
+
+    test('39. A second report at the same location with active incident and qualifying similarity produces link_report and NO second incident', async () => {
+      // 1. Existing incident INC-2026-0002 from earlier report
+      const rep1 = await createTestReport({
+        title: 'Broken water pipeline in street',
+        category: 'water',
+        location: {
+          address: '7M2W+M75, Phagwara, Punjab 144411',
+          coordinates: { latitude: 31.2240, longitude: 75.7708 },
+          geo: { type: 'Point', coordinates: [75.7708, 31.2240] }
+        }
+      });
+      const inc = await createTestIncident(rep1, {
+        title: 'Broken water pipeline in street',
+        category: 'water',
+        assignedDepartment: 'Water Supply & Sewage'
+      });
+
+      // 2. Incoming report at exact same location and category
+      const rep2 = await createTestReport({
+        title: 'Broken water pipeline in street side',
+        category: 'water',
+        location: {
+          address: '7M2W+M75, Phagwara, Punjab 144411',
+          coordinates: { latitude: 31.2240, longitude: 75.7708 },
+          geo: { type: 'Point', coordinates: [75.7708, 31.2240] }
+        }
+      });
+
+      // 3. Candidate search returns qualifying duplicate score (0.88 >= 0.75, 5m <= 100m)
+      jest.spyOn(incidentService, 'getCandidatesForReport').mockResolvedValue({
+        success: true,
+        model: 'all-MiniLM-L6-v2',
+        ranked_candidates: [
+          {
+            candidate_id: rep1._id.toString(),
+            composite_score: 0.88,
+            distance_meters: 5.0,
+            report: rep1,
+            incident: inc,
+            reasons: ['High semantic similarity', 'Exact geographic proximity']
+          }
+        ]
+      });
+
+      const triageResult = await agentTriageService.runTriageCycle({ batchSize: 10 });
+      expect(triageResult.scanned).toBe(1);
+      expect(triageResult.proposedLinks).toBe(1);
+      expect(triageResult.proposedNewIncidents).toBe(0);
+
+      // Verify link_report proposal exists and targets inc
+      const linkProposals = await ActionProposal.find({ actionType: 'link_report' });
+      expect(linkProposals).toHaveLength(1);
+      expect(linkProposals[0].targetEntity.entityId.toString()).toBe(rep2._id.toString());
+      expect(linkProposals[0].parameters.targetIncidentId.toString()).toBe(inc._id.toString());
+
+      // Verify NO create_incident proposal was created
+      const createProposals = await ActionProposal.find({ actionType: 'create_incident' });
+      expect(createProposals).toHaveLength(0);
+    });
+
+    test('40. Deterministic Haversine distance is calculated when distance_meters is null in ranking', async () => {
+      const rep1 = await createTestReport({
+        title: 'Broken water pipeline in street',
+        category: 'water',
+        location: {
+          address: '7M2W+M75, Phagwara, Punjab 144411',
+          coordinates: { latitude: 31.2240, longitude: 75.7708 },
+          geo: { type: 'Point', coordinates: [75.7708, 31.2240] }
+        }
+      });
+      const inc = await createTestIncident(rep1, { category: 'water' });
+
+      const rep2 = await createTestReport({
+        title: 'Water pipe leak on road',
+        category: 'water',
+        location: {
+          address: '7M2W+M75, Phagwara, Punjab 144411',
+          coordinates: { latitude: 31.2240, longitude: 75.7708 },
+          geo: { type: 'Point', coordinates: [75.7708, 31.2240] }
+        }
+      });
+
+      // distance_meters is null in ranked candidate
+      jest.spyOn(incidentService, 'getCandidatesForReport').mockResolvedValue({
+        success: true,
+        model: 'all-MiniLM-L6-v2',
+        ranked_candidates: [
+          {
+            candidate_id: rep1._id.toString(),
+            composite_score: 0.85,
+            distance_meters: null,
+            report: rep1,
+            incident: inc
+          }
+        ]
+      });
+
+      const triageResult = await agentTriageService.runTriageCycle({ batchSize: 10 });
+      expect(triageResult.proposedLinks).toBe(1);
+      expect(triageResult.proposedNewIncidents).toBe(0);
+
+      const linkProp = await ActionProposal.findOne({ actionType: 'link_report' });
+      expect(linkProp).toBeTruthy();
+      expect(linkProp.parameters.distanceMeters).toBeCloseTo(0.0, 1);
+    });
+
+    test('41. AI similarity service offline/fallback mode with nearby active incident routes to manual review, preventing duplicate incident', async () => {
+      const rep1 = await createTestReport({
+        title: 'Broken water pipeline in street',
+        category: 'water',
+        location: {
+          address: '7M2W+M75, Phagwara, Punjab 144411',
+          coordinates: { latitude: 31.2240, longitude: 75.7708 },
+          geo: { type: 'Point', coordinates: [75.7708, 31.2240] }
+        }
+      });
+      const inc = await createTestIncident(rep1, { category: 'water', referenceId: 'INC-2026-0002' });
+
+      const rep2 = await createTestReport({
+        title: 'Broken water pipeline in street side',
+        category: 'water',
+        location: {
+          address: '7M2W+M75, Phagwara, Punjab 144411',
+          coordinates: { latitude: 31.2240, longitude: 75.7708 },
+          geo: { type: 'Point', coordinates: [75.7708, 31.2240] }
+        }
+      });
+
+      // Emulate aiService.buildOfflineFallbackRanking output (composite_score: 0.3, model: 'fallback-offline')
+      jest.spyOn(incidentService, 'getCandidatesForReport').mockResolvedValue({
+        success: true,
+        model: 'fallback-offline',
+        total_candidates: 1,
+        ranked_candidates: [
+          {
+            candidate_id: rep1._id.toString(),
+            composite_score: 0.3,
+            tier: 'LOW_CONFIDENCE',
+            distance_meters: null,
+            report: rep1,
+            incident: inc,
+            reasons: ['AI Similarity microservice offline - fallback basic candidate listing']
+          }
+        ]
+      });
+
+      const triageResult = await agentTriageService.runTriageCycle({ batchSize: 10 });
+      expect(triageResult.scanned).toBe(1);
+      // Must NOT propose a new incident (preventing duplicate incident)
+      expect(triageResult.proposedNewIncidents).toBe(0);
+      expect(triageResult.proposedLinks).toBe(0);
+      expect(triageResult.ambiguous).toBe(1);
+
+      // Report state must be persisted as manual_review_required
+      const updatedRep2 = await Report.findById(rep2._id);
+      expect(updatedRep2.aiMetadata.triage.status).toBe('manual_review_required');
+      expect(updatedRep2.aiMetadata.triage.decision).toBe('AMBIGUOUS');
+      expect(updatedRep2.aiMetadata.triage.reason).toContain(inc.referenceId);
+      expect(updatedRep2.aiMetadata.triage.reason).toContain('offline/degraded');
+
+      // Verify no create_incident proposal was created
+      const createProposals = await ActionProposal.find({ actionType: 'create_incident' });
+      expect(createProposals).toHaveLength(0);
+    });
   });
 });

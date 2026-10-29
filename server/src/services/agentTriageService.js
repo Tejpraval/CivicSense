@@ -156,6 +156,22 @@ const isValidCoordinatePair = (lat, lng) => {
 };
 
 /**
+ * Calculates great-circle distance between two GPS coordinates in meters using the Haversine formula.
+ */
+const calculateHaversineDistanceMeters = (lat1, lon1, lat2, lon2) => {
+  const R = 6371000.0;
+  const phi1 = (lat1 * Math.PI) / 180;
+  const phi2 = (lat2 * Math.PI) / 180;
+  const deltaPhi = ((lat2 - lat1) * Math.PI) / 180;
+  const deltaLambda = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(deltaPhi / 2) ** 2 +
+    Math.cos(phi1) * Math.cos(phi2) * Math.sin(deltaLambda / 2) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+};
+
+/**
  * Extracts normalized coordinates from a report document.
  */
 const extractCoordinates = (report) => {
@@ -332,7 +348,21 @@ const triageSingleReport = async (report, options = {}) => {
   // 5. Apply Triage Decision Matrix
   const topCandidate = candidatesWithIncidents[0] || null;
   const topCandidateScore = topCandidate ? (topCandidate.composite_score ?? 0) : 0;
-  const topDistanceMeters = topCandidate ? topCandidate.distance_meters : null;
+  let topDistanceMeters = topCandidate ? topCandidate.distance_meters : null;
+
+  // If distance_meters was not provided by candidate search but coordinates are present on both reports, derive deterministically
+  if (topDistanceMeters == null && topCandidate?.report && coords.isValid) {
+    const candCoords = extractCoordinates(topCandidate.report);
+    if (candCoords.isValid) {
+      topDistanceMeters = calculateHaversineDistanceMeters(
+        coords.latitude,
+        coords.longitude,
+        candCoords.latitude,
+        candCoords.longitude
+      );
+    }
+  }
+
   const hasDistanceEvidence = typeof topDistanceMeters === 'number' && !isNaN(topDistanceMeters);
 
   // Check 5A: Likely Duplicate
@@ -418,9 +448,19 @@ const triageSingleReport = async (report, options = {}) => {
   const isDistanceTooFar = topCandidate && topCandidateScore >= policy.duplicateMinScore && (!hasDistanceEvidence || topDistanceMeters > policy.duplicateMaxDistanceMeters);
   const isCategoryMismatch = topCandidate && topCandidateScore >= policy.duplicateMinScore && (topCandidate.report?.category !== category && topCandidate.incident?.category !== category);
 
-  if (anyAmbiguousCandidate || isDistanceTooFar || isCategoryMismatch) {
+  // Active candidate incident exists in spatial search radius, but similarity scoring was degraded/fallback/low-confidence
+  const isFallbackWithActiveIncident = Boolean(
+    topCandidate &&
+    (candidateResult.model === 'fallback-offline' ||
+     topCandidate.tier === 'LOW_CONFIDENCE' ||
+     topCandidate.reasons?.some((r) => typeof r === 'string' && (r.includes('fallback') || r.includes('offline') || r.includes('unreachable') || r.includes('unconfigured'))))
+  );
+
+  if (anyAmbiguousCandidate || isDistanceTooFar || isCategoryMismatch || isFallbackWithActiveIncident) {
     let ambiguityReason = 'Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.';
-    if (isDistanceTooFar) {
+    if (isFallbackWithActiveIncident) {
+      ambiguityReason = `Active incident (${topCandidate.incident?.referenceId || 'nearby'}) detected within candidate radius, but AI similarity service was offline/degraded; flagged for manual review to prevent duplicate incident creation.`;
+    } else if (isDistanceTooFar) {
       ambiguityReason = `High semantic similarity (${topCandidateScore.toFixed(2)}) but distance (${hasDistanceEvidence ? Math.round(topDistanceMeters) + 'm' : 'unknown'}) exceeds safe auto-link threshold of ${policy.duplicateMaxDistanceMeters}m.`;
     } else if (isCategoryMismatch) {
       ambiguityReason = `High similarity (${topCandidateScore.toFixed(2)}) but category mismatch (report: '${category}' vs candidate: '${topCandidate.report?.category || topCandidate.incident?.category}'); requires operator review.`;
