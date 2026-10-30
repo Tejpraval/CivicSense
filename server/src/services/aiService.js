@@ -42,6 +42,23 @@ const getAiServiceUrl = () => {
 };
 
 /**
+ * Resolves the request timeout for similarity microservice calls in milliseconds.
+ * Configured via AI_SIMILARITY_TIMEOUT_MS with a resilient default of 45,000ms (45s).
+ * Accommodates Render Free Tier cold starts (30-50s) while safely falling back on invalid values.
+ * @returns {number} Timeout in milliseconds
+ */
+const getSimilarityTimeoutMs = () => {
+  const envVal = process.env.AI_SIMILARITY_TIMEOUT_MS;
+  if (envVal !== undefined && envVal !== null && String(envVal).trim() !== '') {
+    const parsed = parseInt(String(envVal).trim(), 10);
+    if (Number.isInteger(parsed) && parsed > 0) {
+      return parsed;
+    }
+  }
+  return 45000;
+};
+
+/**
  * Sends a report to the FastAPI AI microservice for classification.
  * @param {Object} report - Mongoose Report document or plain object
  * @returns {Promise<Object>} Processed AI classification analysis
@@ -683,7 +700,10 @@ const rankIncidentCandidates = async (targetReport, candidateReports, options = 
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s timeout
+  const timeoutMs = typeof options.timeoutMs === 'number' && options.timeoutMs > 0
+    ? options.timeoutMs
+    : getSimilarityTimeoutMs();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(endpoint, {
@@ -692,8 +712,6 @@ const rankIncidentCandidates = async (targetReport, candidateReports, options = 
       body: JSON.stringify(payload),
       signal: controller.signal
     });
-
-    clearTimeout(timeoutId);
 
     const data = await response.json().catch(() => null);
 
@@ -710,7 +728,6 @@ const rankIncidentCandidates = async (targetReport, candidateReports, options = 
 
     return data;
   } catch (error) {
-    clearTimeout(timeoutId);
     // If similarity service is unavailable, provide graceful degraded fallback ranking
     if (isSimilarityServiceUnavailable(error)) {
       console.warn(`[aiService.rankIncidentCandidates] Similarity service unreachable (${error.message || error.name}), falling back to basic spatial ranking`);
@@ -721,6 +738,8 @@ const rankIncidentCandidates = async (targetReport, candidateReports, options = 
       );
     }
     throw error;
+  } finally {
+    clearTimeout(timeoutId);
   }
 };
 
@@ -930,5 +949,6 @@ module.exports = {
   formatReportForSimilarity,
   buildOfflineFallbackRanking,
   isSimilarityServiceUnavailable,
-  getAiServiceUrl
+  getAiServiceUrl,
+  getSimilarityTimeoutMs
 };

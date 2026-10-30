@@ -18,6 +18,14 @@ const validateEnv = (env = process.env) => {
     errors.push('PORT must be a valid port number between 1 and 65535.');
   }
 
+  // Check AI_SIMILARITY_TIMEOUT_MS
+  if (env.AI_SIMILARITY_TIMEOUT_MS && String(env.AI_SIMILARITY_TIMEOUT_MS).trim()) {
+    const timeout = parseInt(String(env.AI_SIMILARITY_TIMEOUT_MS).trim(), 10);
+    if (isNaN(timeout) || timeout <= 0) {
+      warnings.push('AI_SIMILARITY_TIMEOUT_MS must be a positive integer in milliseconds; falling back to 45000ms default.');
+    }
+  }
+
   if (isProduction) {
     // 1. MONGODB_URI check
     if (!env.MONGODB_URI || !env.MONGODB_URI.trim()) {
