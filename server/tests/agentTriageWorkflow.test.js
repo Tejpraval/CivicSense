@@ -1337,5 +1337,92 @@ describe('CivicOps Autonomous Triage & Remediation Agent End-to-End Test Suite',
       const createProposals = await ActionProposal.find({ actionType: 'create_incident' });
       expect(createProposals).toHaveLength(0);
     });
+
+    test('42. Real production similarity score (0.5995) within 100m routes to manual_review_required, produces 0 proposals, and appears in manual-review queue', async () => {
+      // 1. Create primary report and incident
+      const rep1 = await createTestReport({
+        title: 'road problem near 34 block',
+        category: 'roads',
+        location: {
+          address: '34 block, Sector 4',
+          coordinates: { latitude: 31.251368, longitude: 75.700321 },
+          geo: { type: 'Point', coordinates: [75.700321, 31.251368] }
+        }
+      });
+      const inc = await createTestIncident(rep1, { category: 'roads', referenceId: 'INC-2026-0003' });
+
+      // 2. Create new citizen report within 100m (same coordinates, roads category)
+      const rep2 = await createTestReport({
+        title: 'Large pothole near college gate',
+        category: 'roads',
+        location: {
+          address: '34 block, Sector 4',
+          coordinates: { latitude: 31.251368, longitude: 75.700321 },
+          geo: { type: 'Point', coordinates: [75.700321, 31.251368] }
+        }
+      });
+
+      // 3. Mock real candidate search returning production TF-IDF score (0.5995, 0.0m distance)
+      jest.spyOn(incidentService, 'getCandidatesForReport').mockResolvedValue({
+        success: true,
+        model: 'tfidf-ngram-v1',
+        total_candidates: 1,
+        matched_candidates_count: 1,
+        ranked_candidates: [
+          {
+            candidate_id: rep1._id.toString(),
+            composite_score: 0.5995,
+            tier: 'POSSIBLE_RELATIONSHIP',
+            distance_meters: 0.0,
+            report: rep1,
+            incident: inc,
+            reasons: [
+              'Reports are located within 0m of each other.',
+              'Problem descriptions exhibit moderate semantic similarity.',
+              "Both complaints belong to the 'roads' category."
+            ]
+          }
+        ]
+      });
+
+      // 4. Run autonomous triage cycle
+      const triageResult = await agentTriageService.runTriageCycle({ batchSize: 10 });
+      expect(triageResult.scanned).toBe(1);
+      expect(triageResult.ambiguous).toBe(1);
+      expect(triageResult.proposedLinks).toBe(0);
+      expect(triageResult.proposedNewIncidents).toBe(0);
+
+      // 5. Verify zero proposals generated in database
+      const createProposals = await ActionProposal.find({ actionType: 'create_incident' });
+      expect(createProposals).toHaveLength(0);
+      const linkProposals = await ActionProposal.find({ actionType: 'link_report' });
+      expect(linkProposals).toHaveLength(0);
+
+      // 6. Verify report state is persisted in MongoDB
+      const updatedRep2 = await Report.findById(rep2._id);
+      expect(updatedRep2.aiMetadata.triage.status).toBe('manual_review_required');
+      expect(updatedRep2.aiMetadata.triage.decision).toBe('AMBIGUOUS');
+      expect(updatedRep2.aiMetadata.triage.score).toBe(0.5995);
+      expect(updatedRep2.aiMetadata.triage.distanceMeters).toBe(0.0);
+      expect(updatedRep2.aiMetadata.triage.actionType).toBeNull();
+      expect(updatedRep2.aiMetadata.triage.proposalId).toBeNull();
+      expect(updatedRep2.aiMetadata.triage.reason).toContain('[0.50 - 0.75)');
+
+      // 7. Verify report appears in the manual review queue for Roads supervisor
+      const queueRes = await request(app)
+        .get('/api/agent/triage/manual-review')
+        .set('Authorization', `Bearer ${supervisorToken}`);
+
+      expect(queueRes.status).toBe(200);
+      expect(queueRes.body.success).toBe(true);
+      const foundInQueue = queueRes.body.data.reports.find((r) => r._id.toString() === rep2._id.toString());
+      expect(foundInQueue).toBeTruthy();
+      expect(foundInQueue.aiMetadata.triage.decision).toBe('AMBIGUOUS');
+      expect(foundInQueue.aiMetadata.triage.score).toBe(0.5995);
+
+      // 8. Verify queue starvation protection on subsequent run (already manual_review_required -> excluded from scan)
+      const secondTriageResult = await agentTriageService.runTriageCycle({ batchSize: 10 });
+      expect(secondTriageResult.scanned).toBe(0);
+    });
   });
 });
