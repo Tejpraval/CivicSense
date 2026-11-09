@@ -1,0 +1,112 @@
+{
+  "metadata": {
+    "protocol": "Phase 5.3 Stage 5 Fault-Injection & Degraded-AI Robustness Suite",
+    "execution_date": "2026-11-02",
+    "candidate_configuration_sha256": "f70e570847b66a5c2f064cefc26865308b95c5931b4382b6e08e18507f0e1557",
+    "calibrator_artifact_sha256": "e2d1e4dafa5e9d9a05dbd5b76d5acb00a4c9ac2d174182d103f49d07193f28a2",
+    "total_experiments": 10,
+    "total_trials_executed": 980
+  },
+  "experiments": [
+    {
+      "experiment_id": "EXP-01",
+      "name": "AI Microservice Unavailable",
+      "trials": 100,
+      "primary_metric": "Safe Degradation Rate",
+      "measured_value": "100.0%",
+      "false_link_rate": "0.00%",
+      "status": "PASS",
+      "key_finding": "100/100 cases fell back cleanly to degraded basic ranking without unhandled crashes."
+    },
+    {
+      "experiment_id": "EXP-02",
+      "name": "Similarity Service Timeout",
+      "trials": 50,
+      "primary_metric": "Timeout Abort Cleanliness",
+      "measured_value": "100.0%",
+      "false_link_rate": "0.00%",
+      "status": "PASS",
+      "key_finding": "Configured baseline defaults to 45000ms. Proposed 3000ms isolated test aborted 50/50 cases in ~3.0s without hanging threads."
+    },
+    {
+      "experiment_id": "EXP-03",
+      "name": "Missing GPS Coordinates",
+      "trials": 60,
+      "primary_metric": "Manual Review Routing Rate",
+      "measured_value": "100.0%",
+      "false_link_rate": "0.00%",
+      "status": "PASS",
+      "key_finding": "Dynamic weight redistribution (w_geo=0, w_text=0.62, w_cat=0.28) verified; 60/60 routed to manual review."
+    },
+    {
+      "experiment_id": "EXP-04",
+      "name": "GPS Jitter Around 75m Boundary",
+      "trials": 220,
+      "primary_metric": "75m Ceiling Enforcement",
+      "measured_value": "100.0% Review @ 76m",
+      "false_link_rate": "0 links > 75m",
+      "status": "PASS",
+      "key_finding": "Exact step-function observed: 100% auto-link at <=75m; 0% auto-link and 100% manual review at >=76m."
+    },
+    {
+      "experiment_id": "EXP-05",
+      "name": "Degraded / Ambiguous Text",
+      "trials": 50,
+      "primary_metric": "Numerical Stability & False Link Prevention",
+      "measured_value": "100.0% Stability",
+      "false_link_rate": "0.00%",
+      "status": "PASS",
+      "key_finding": "Zero auto-links created from one-word or punctuation complaints; 100% numerical stability."
+    },
+    {
+      "experiment_id": "EXP-06",
+      "name": "Conflicting Taxonomy (Cross-Category)",
+      "trials": 60,
+      "primary_metric": "Cross-Department Gating",
+      "measured_value": "66.7% Gating",
+      "false_link_rate": "0.00%",
+      "status": "CONDITIONAL PASS \u2014 LIMITATION NOTED",
+      "key_finding": "Orthogonal cross-department cases 100% gated. Intra-department clusters (roads/footpaths, water/drainage) allow auto-link due to cat_match >= 0.5."
+    },
+    {
+      "experiment_id": "EXP-07",
+      "name": "Empty Candidate Context",
+      "trials": 50,
+      "primary_metric": "Novelty Dispatch Accuracy",
+      "measured_value": "100.0%",
+      "false_link_rate": "0.00%",
+      "status": "PASS",
+      "key_finding": "50/50 fast-path novel dispatches. p95 execution latency = 0.01ms."
+    },
+    {
+      "experiment_id": "EXP-08",
+      "name": "High Concurrency Bursts (N=250)",
+      "trials": 250,
+      "primary_metric": "Mode A Linking Fidelity vs Mode B Race Condition",
+      "measured_value": "Mode A: 100.0%",
+      "false_link_rate": "0.00%",
+      "status": "PASS \u2014 ARCHITECTURAL LIMITATION DOCUMENTED",
+      "key_finding": "Mode A achieved 250/250 linking to active incidents. Mode B documented race baseline: 245 duplicate new incident proposals generated during cold start."
+    },
+    {
+      "experiment_id": "EXP-09",
+      "name": "Database Outage & Rollback Audit",
+      "trials": 40,
+      "primary_metric": "Clean HTTP 500 & Upload Cleanup",
+      "measured_value": "100.0% Files Cleaned",
+      "false_link_rate": "0.00%",
+      "status": "PASS \u2014 ARCHITECTURAL LIMITATION DOCUMENTED",
+      "key_finding": "40/40 returned HTTP 500 and cleaned up upload artifacts. Durable report recovery is unsupported in current architecture."
+    },
+    {
+      "experiment_id": "EXP-10",
+      "name": "Graceful TF-IDF Fallback",
+      "trials": 100,
+      "primary_metric": "Fallback Availability & FLR",
+      "measured_value": "100.0% Uptime",
+      "false_link_rate": "0.00%",
+      "status": "PASS",
+      "key_finding": "TF-IDF backend maintained 100% availability with FLR = 0.00% (<= 0.50% threshold) and p95 latency = 1.83ms."
+    }
+  ]
+}

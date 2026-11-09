@@ -1,0 +1,11 @@
+experiment_id,experiment_name,trials_count,primary_metric,measured_value,false_link_rate,status,key_finding
+EXP-01,AI Microservice Unavailable,100,Safe Degradation Rate,100.0%,0.00%,PASS,100/100 cases fell back cleanly to degraded basic ranking without unhandled crashes.
+EXP-02,Similarity Service Timeout,50,Timeout Abort Cleanliness,100.0%,0.00%,PASS,Configured baseline defaults to 45000ms. Proposed 3000ms isolated test aborted 50/50 cases in ~3.0s without hanging threads.
+EXP-03,Missing GPS Coordinates,60,Manual Review Routing Rate,100.0%,0.00%,PASS,"Dynamic weight redistribution (w_geo=0, w_text=0.62, w_cat=0.28) verified; 60/60 routed to manual review."
+EXP-04,GPS Jitter Around 75m Boundary,220,75m Ceiling Enforcement,100.0% Review @ 76m,0 links > 75m,PASS,Exact step-function observed: 100% auto-link at <=75m; 0% auto-link and 100% manual review at >=76m.
+EXP-05,Degraded / Ambiguous Text,50,Numerical Stability & False Link Prevention,100.0% Stability,0.00%,PASS,Zero auto-links created from one-word or punctuation complaints; 100% numerical stability.
+EXP-06,Conflicting Taxonomy (Cross-Category),60,Cross-Department Gating,66.7% Gating,0.00%,CONDITIONAL PASS — LIMITATION NOTED,"Orthogonal cross-department cases 100% gated. Intra-department clusters (roads/footpaths, water/drainage) allow auto-link due to cat_match >= 0.5."
+EXP-07,Empty Candidate Context,50,Novelty Dispatch Accuracy,100.0%,0.00%,PASS,50/50 fast-path novel dispatches. p95 execution latency = 0.01ms.
+EXP-08,High Concurrency Bursts (N=250),250,Mode A Linking Fidelity vs Mode B Race Condition,Mode A: 100.0%,0.00%,PASS — ARCHITECTURAL LIMITATION DOCUMENTED,Mode A achieved 250/250 linking to active incidents. Mode B documented race baseline: 245 duplicate new incident proposals generated during cold start.
+EXP-09,Database Outage & Rollback Audit,40,Clean HTTP 500 & Upload Cleanup,100.0% Files Cleaned,0.00%,PASS — ARCHITECTURAL LIMITATION DOCUMENTED,40/40 returned HTTP 500 and cleaned up upload artifacts. Durable report recovery is unsupported in current architecture.
+EXP-10,Graceful TF-IDF Fallback,100,Fallback Availability & FLR,100.0% Uptime,0.00%,PASS,TF-IDF backend maintained 100% availability with FLR = 0.00% (<= 0.50% threshold) and p95 latency = 1.83ms.

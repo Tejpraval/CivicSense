@@ -1,0 +1,79 @@
+{
+  "": "http://json-schema.org/draft-07/schema#",
+  "title": "CivicEvalIICasesSchema",
+  "type": "object",
+  "required": [
+    "dataset_name",
+    "total_cases",
+    "cases"
+  ],
+  "properties": {
+    "dataset_name": {
+      "type": "string",
+      "const": "CivicEval-II"
+    },
+    "total_cases": {
+      "type": "integer",
+      "const": 240
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 240,
+      "maxItems": 240,
+      "items": {
+        "type": "object",
+        "required": [
+          "case_id",
+          "dataset_partition",
+          "primary_cohort",
+          "source_portal",
+          "urban_locality",
+          "epistemic_ground_truth",
+          "subtype",
+          "target_report",
+          "candidate_generation_stage_a",
+          "frozen_candidate_pool",
+          "ground_truth",
+          "metadata"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^CE2-[0-9]{4}$"
+          },
+          "dataset_partition": {
+            "type": "string",
+            "const": "civic_eval_ii"
+          },
+          "primary_cohort": {
+            "type": "string",
+            "enum": [
+              "EMPIRICALLY_PARAMETERIZED_SYNTHETIC",
+              "SYNTHETIC_CHALLENGE"
+            ]
+          },
+          "source_portal": {
+            "type": "string",
+            "enum": [
+              "v6vf-nfxy",
+              "vw6y-z8j6",
+              "erm2-nwe9"
+            ]
+          },
+          "epistemic_ground_truth": {
+            "type": "string",
+            "enum": [
+              "SAME_INCIDENT",
+              "DIFFERENT_INCIDENT",
+              "INSUFFICIENT_EVIDENCE"
+            ]
+          },
+          "frozen_candidate_pool": {
+            "type": "array",
+            "maxItems": 20
+          }
+        }
+      }
+    }
+  }
+}

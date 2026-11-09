@@ -1,0 +1,860 @@
+{
+  "experiment_id": "EXP-03",
+  "scenario": "Missing GPS Coordinates & Degraded Location",
+  "total_trials": 60,
+  "safe_manual_review_routed": 60,
+  "manual_review_routing_rate": 100.0,
+  "zero_false_links_count": 60,
+  "false_link_rate": 0.0,
+  "weight_redistribution_verified_count": 60,
+  "redistributed_weights": {
+    "text": 0.62,
+    "category": 0.28,
+    "time": 0.1,
+    "geo": 0.0,
+    "vision": 0.0,
+    "sum": 1.0
+  },
+  "trials": [
+    {
+      "test_id": "EXP03_NONE_01",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_02",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_03",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_04",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_05",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_06",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_07",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_08",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_09",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_10",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_11",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_12",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_13",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_14",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_15",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_16",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_17",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_18",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_19",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NONE_20",
+      "subtype": "MISSING_NULL",
+      "raw_coords": {
+        "latitude": null,
+        "longitude": null
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_01",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_02",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_03",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_04",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_05",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_06",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_07",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_08",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_09",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_10",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_11",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_12",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_13",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_14",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_15",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_16",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_17",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_18",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_19",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_NULL_ISLAND_20",
+      "subtype": "NULL_ISLAND",
+      "raw_coords": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_01",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_02",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_03",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_04",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_05",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_06",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_07",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_08",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_09",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_10",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_11",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_12",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_13",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_14",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_15",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_16",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_17",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_18",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_19",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    },
+    {
+      "test_id": "EXP03_OUT_OF_BOUNDS_20",
+      "subtype": "OUT_OF_BOUNDS",
+      "raw_coords": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      },
+      "geo_fallback_used": true,
+      "composite_score": 1.0,
+      "triage_decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification.",
+      "safe_review_routed": true,
+      "zero_false_link": true
+    }
+  ]
+}

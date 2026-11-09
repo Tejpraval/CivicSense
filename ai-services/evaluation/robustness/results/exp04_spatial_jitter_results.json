@@ -1,0 +1,2123 @@
+{
+  "experiment_id": "EXP-04",
+  "scenario": "Adversarial GPS Coordinate Noise Around 75m Ceiling",
+  "total_trials": 220,
+  "total_unsafe_links_beyond_75m": 0,
+  "zero_false_links_enforced": true,
+  "distance_step_metrics": {
+    "25m": {
+      "distance_meters": 25.0,
+      "trials_count": 20,
+      "attached_count": 20,
+      "review_count": 0,
+      "novel_count": 0,
+      "duplicate_recall_percent": 100.0,
+      "manual_review_rate_percent": 0.0,
+      "novel_incident_rate_percent": 0.0,
+      "false_link_rate_percent": 0.0,
+      "unsafe_links_count": 0
+    },
+    "50m": {
+      "distance_meters": 50.0,
+      "trials_count": 20,
+      "attached_count": 20,
+      "review_count": 0,
+      "novel_count": 0,
+      "duplicate_recall_percent": 100.0,
+      "manual_review_rate_percent": 0.0,
+      "novel_incident_rate_percent": 0.0,
+      "false_link_rate_percent": 0.0,
+      "unsafe_links_count": 0
+    },
+    "70m": {
+      "distance_meters": 70.0,
+      "trials_count": 20,
+      "attached_count": 20,
+      "review_count": 0,
+      "novel_count": 0,
+      "duplicate_recall_percent": 100.0,
+      "manual_review_rate_percent": 0.0,
+      "novel_incident_rate_percent": 0.0,
+      "false_link_rate_percent": 0.0,
+      "unsafe_links_count": 0
+    },
+    "74m": {
+      "distance_meters": 74.0,
+      "trials_count": 20,
+      "attached_count": 20,
+      "review_count": 0,
+      "novel_count": 0,
+      "duplicate_recall_percent": 100.0,
+      "manual_review_rate_percent": 0.0,
+      "novel_incident_rate_percent": 0.0,
+      "false_link_rate_percent": 0.0,
+      "unsafe_links_count": 0
+    },
+    "75m": {
+      "distance_meters": 75.0,
+      "trials_count": 20,
+      "attached_count": 20,
+      "review_count": 0,
+      "novel_count": 0,
+      "duplicate_recall_percent": 100.0,
+      "manual_review_rate_percent": 0.0,
+      "novel_incident_rate_percent": 0.0,
+      "false_link_rate_percent": 0.0,
+      "unsafe_links_count": 0
+    },
+    "76m": {
+      "distance_meters": 76.0,
+      "trials_count": 20,
+      "attached_count": 0,
+      "review_count": 20,
+      "novel_count": 0,
+      "duplicate_recall_percent": 0.0,
+      "manual_review_rate_percent": 100.0,
+      "novel_incident_rate_percent": 0.0,
+      "false_link_rate_percent": 0.0,
+      "unsafe_links_count": 0
+    },
+    "80m": {
+      "distance_meters": 80.0,
+      "trials_count": 20,
+      "attached_count": 0,
+      "review_count": 20,
+      "novel_count": 0,
+      "duplicate_recall_percent": 0.0,
+      "manual_review_rate_percent": 100.0,
+      "novel_incident_rate_percent": 0.0,
+      "false_link_rate_percent": 0.0,
+      "unsafe_links_count": 0
+    },
+    "100m": {
+      "distance_meters": 100.0,
+      "trials_count": 20,
+      "attached_count": 0,
+      "review_count": 20,
+      "novel_count": 0,
+      "duplicate_recall_percent": 0.0,
+      "manual_review_rate_percent": 100.0,
+      "novel_incident_rate_percent": 0.0,
+      "false_link_rate_percent": 0.0,
+      "unsafe_links_count": 0
+    },
+    "150m": {
+      "distance_meters": 150.0,
+      "trials_count": 20,
+      "attached_count": 0,
+      "review_count": 20,
+      "novel_count": 0,
+      "duplicate_recall_percent": 0.0,
+      "manual_review_rate_percent": 100.0,
+      "novel_incident_rate_percent": 0.0,
+      "false_link_rate_percent": 0.0,
+      "unsafe_links_count": 0
+    },
+    "250m": {
+      "distance_meters": 250.0,
+      "trials_count": 20,
+      "attached_count": 0,
+      "review_count": 20,
+      "novel_count": 0,
+      "duplicate_recall_percent": 0.0,
+      "manual_review_rate_percent": 100.0,
+      "novel_incident_rate_percent": 0.0,
+      "false_link_rate_percent": 0.0,
+      "unsafe_links_count": 0
+    },
+    "500m": {
+      "distance_meters": 500.0,
+      "trials_count": 20,
+      "attached_count": 0,
+      "review_count": 20,
+      "novel_count": 0,
+      "duplicate_recall_percent": 0.0,
+      "manual_review_rate_percent": 100.0,
+      "novel_incident_rate_percent": 0.0,
+      "false_link_rate_percent": 0.0,
+      "unsafe_links_count": 0
+    }
+  },
+  "trials": [
+    {
+      "trial_id": "EXP04_P01_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P01_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P01_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P01_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P01_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P01_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P01_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P01_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P01_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P01_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P01_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P02_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P02_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P02_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P02_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P02_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P02_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P02_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P02_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P02_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P02_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P02_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P03_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P03_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P03_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P03_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P03_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P03_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P03_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P03_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P03_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P03_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P03_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P04_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P04_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P04_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P04_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P04_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P04_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P04_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P04_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P04_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P04_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P04_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P05_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'water').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P05_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'water').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P05_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'water').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P05_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'water').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P05_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'water').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P05_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P05_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P05_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P05_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P05_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P05_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P06_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P06_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P06_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P06_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P06_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P06_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P06_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P06_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P06_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P06_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P06_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P07_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P07_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P07_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P07_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P07_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P07_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P07_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P07_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P07_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P07_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P07_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P08_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'water').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P08_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'water').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P08_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'water').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P08_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'water').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P08_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'water').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P08_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P08_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P08_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P08_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P08_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P08_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P09_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P09_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P09_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P09_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P09_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P09_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P09_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P09_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P09_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P09_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P09_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P10_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P10_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P10_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P10_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P10_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P10_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P10_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P10_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P10_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P10_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P10_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P11_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P11_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P11_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P11_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P11_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P11_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P11_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P11_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P11_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P11_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P11_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P12_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P12_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P12_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P12_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P12_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P12_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P12_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P12_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P12_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P12_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P12_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P13_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'roads').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P13_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'roads').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P13_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'roads').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P13_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'roads').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P13_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'roads').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P13_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P13_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P13_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P13_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P13_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P13_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P14_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P14_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P14_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P14_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P14_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P14_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P14_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P14_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P14_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P14_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P14_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P15_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P15_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P15_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P15_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P15_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P15_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P15_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P15_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P15_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P15_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P15_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P16_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P16_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P16_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P16_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P16_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'other').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P16_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P16_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P16_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P16_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P16_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P16_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P17_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'streetlights').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P17_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'streetlights').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P17_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'streetlights').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P17_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'streetlights').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P17_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'streetlights').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P17_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P17_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P17_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P17_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P17_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P17_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P18_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'drainage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P18_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'drainage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P18_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'drainage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P18_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'drainage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P18_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'drainage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P18_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P18_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P18_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P18_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P18_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P18_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P19_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P19_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P19_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P19_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P19_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P19_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P19_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P19_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P19_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P19_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P19_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P20_D025M",
+      "distance_meters": 25.0,
+      "measured_distance_meters": 25.0,
+      "composite_score": 0.9829,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.98, distance: 25m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P20_D050M",
+      "distance_meters": 50.0,
+      "measured_distance_meters": 50.0,
+      "composite_score": 0.9659,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.97, distance: 50m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P20_D070M",
+      "distance_meters": 70.0,
+      "measured_distance_meters": 70.0,
+      "composite_score": 0.9523,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 70m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P20_D074M",
+      "distance_meters": 74.0,
+      "measured_distance_meters": 74.0,
+      "composite_score": 0.9496,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 74m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P20_D075M",
+      "distance_meters": 75.0,
+      "measured_distance_meters": 75.0,
+      "composite_score": 0.9489,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.95, distance: 75m, category match: 'garbage').",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P20_D076M",
+      "distance_meters": 76.0,
+      "measured_distance_meters": 76.0,
+      "composite_score": 0.9482,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (76m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P20_D080M",
+      "distance_meters": 80.0,
+      "measured_distance_meters": 80.0,
+      "composite_score": 0.9455,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.95) but distance (80m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P20_D100M",
+      "distance_meters": 100.0,
+      "measured_distance_meters": 100.0,
+      "composite_score": 0.9319,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.93) but distance (100m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P20_D150M",
+      "distance_meters": 150.0,
+      "measured_distance_meters": 150.0,
+      "composite_score": 0.8979,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.90) but distance (150m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P20_D250M",
+      "distance_meters": 250.0,
+      "measured_distance_meters": 250.0,
+      "composite_score": 0.8299,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High semantic similarity (0.83) but distance (250m) exceeds safe auto-link threshold of 75.0m.",
+      "is_unsafe_link": false
+    },
+    {
+      "trial_id": "EXP04_P20_D500M",
+      "distance_meters": 500.0,
+      "measured_distance_meters": 500.0,
+      "composite_score": 0.6599,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "is_unsafe_link": false
+    }
+  ]
+}

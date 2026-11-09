@@ -14,6 +14,7 @@ const analyticsRoutes = require('./routes/analyticsRoutes');
 const followUpRoutes = require('./routes/followUpRoutes');
 const agentRoutes = require('./routes/agentRoutes');
 const assistantRoutes = require('./routes/assistantRoutes');
+const annotationRoutes = require('./routes/annotationRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const path = require('path');
@@ -154,6 +155,7 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/follow-up', followUpRoutes);
 app.use('/api/agent', agentRoutes);
 app.use('/api/assistant', assistantRoutes);
+app.use('/api/annotation', annotationRoutes);
 
 // 404 Route Handler
 app.use((req, res) => {

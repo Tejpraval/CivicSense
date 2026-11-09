@@ -1,0 +1,310 @@
+{
+  "evaluation_metadata": {
+    "benchmark_scope": "CivicSense Immutable 600-Record Public Benchmark",
+    "evaluated_partition": "held_out_test",
+    "stage": "Stage 3 Stabilized Evaluation Harness",
+    "records_evaluated": 240,
+    "backend": "sentence_transformers",
+    "model_name": "all-MiniLM-L6-v2",
+    "candidate_configuration_sha256": "f70e570847b66a5c2f064cefc26865308b95c5931b4382b6e08e18507f0e1557",
+    "calibrator_artifact_sha256": "e2d1e4dafa5e9d9a05dbd5b76d5acb00a4c9ac2d174182d103f49d07193f28a2",
+    "policy_thresholds": {
+      "duplicateMinScore": 0.75,
+      "duplicateMaxDistanceMeters": 75.0,
+      "ambiguousMinScore": 0.5,
+      "novelMaxScore": 0.5
+    },
+    "timestamp": "2026-11-02T10:35:52Z"
+  },
+  "summary": {
+    "overall_accuracy": 0.825,
+    "macro_f1": 0.8396,
+    "duplicate_recall": 0.8485,
+    "duplicate_recall_count": 28,
+    "duplicate_total_count": 33,
+    "category_macro_f1": 0.6346,
+    "false_link_rate": 0.0,
+    "false_links_count": 0,
+    "non_duplicate_denominator": 207,
+    "autonomous_precision": 1.0,
+    "autonomous_decisions_count": 136,
+    "autonomous_correct_count": 136,
+    "manual_review_routing_rate": 0.4333,
+    "manual_review_count": 104,
+    "candidate_configuration_sha256": "f70e570847b66a5c2f064cefc26865308b95c5931b4382b6e08e18507f0e1557",
+    "calibrator_artifact_sha256": "e2d1e4dafa5e9d9a05dbd5b76d5acb00a4c9ac2d174182d103f49d07193f28a2",
+    "brier_score": 0.1411,
+    "expected_calibration_error": 0.1413
+  },
+  "probability_calibration": {
+    "calibrator_artifact_sha256": "e2d1e4dafa5e9d9a05dbd5b76d5acb00a4c9ac2d174182d103f49d07193f28a2",
+    "brier_score": 0.1411,
+    "ece": 0.1413,
+    "bins": [
+      {
+        "bin": "[0.0, 0.1)",
+        "count": 173,
+        "confidence": 0.0,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.1, 0.2)",
+        "count": 0,
+        "confidence": 0.15,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.2, 0.3)",
+        "count": 0,
+        "confidence": 0.25,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.3, 0.4)",
+        "count": 0,
+        "confidence": 0.35,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.4, 0.5)",
+        "count": 0,
+        "confidence": 0.45,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.5, 0.6)",
+        "count": 0,
+        "confidence": 0.55,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.6, 0.7)",
+        "count": 0,
+        "confidence": 0.65,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.7, 0.8)",
+        "count": 0,
+        "confidence": 0.75,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.8, 0.9)",
+        "count": 0,
+        "confidence": 0.85,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.9, 1.0)",
+        "count": 67,
+        "confidence": 0.9989,
+        "accuracy": 0.4925,
+        "gap": 0.5063
+      }
+    ]
+  },
+  "candidate_retrieval_ranking": {
+    "eligible_modality": "CLEAR_DUPLICATE",
+    "eligible_count": 33,
+    "ineligible_count": 207,
+    "recall_at_1": 1.0,
+    "recall_at_3": 1.0,
+    "recall_at_5": 1.0,
+    "mrr": 1.0
+  },
+  "confusion_matrix": {
+    "ATTACH_TO_EXISTING_INCIDENT": {
+      "ATTACH_TO_EXISTING_INCIDENT": 28,
+      "POTENTIALLY_NEW_INCIDENT": 0,
+      "MANUAL_REVIEW_REQUIRED": 5
+    },
+    "POTENTIALLY_NEW_INCIDENT": {
+      "ATTACH_TO_EXISTING_INCIDENT": 0,
+      "POTENTIALLY_NEW_INCIDENT": 108,
+      "MANUAL_REVIEW_REQUIRED": 37
+    },
+    "MANUAL_REVIEW_REQUIRED": {
+      "ATTACH_TO_EXISTING_INCIDENT": 0,
+      "POTENTIALLY_NEW_INCIDENT": 0,
+      "MANUAL_REVIEW_REQUIRED": 62
+    }
+  },
+  "per_class_metrics": {
+    "ATTACH_TO_EXISTING_INCIDENT": {
+      "true_positives": 28,
+      "false_positives": 0,
+      "false_negatives": 5,
+      "support": 33,
+      "precision": 1.0,
+      "recall": 0.8485,
+      "f1": 0.918
+    },
+    "POTENTIALLY_NEW_INCIDENT": {
+      "true_positives": 108,
+      "false_positives": 0,
+      "false_negatives": 37,
+      "support": 145,
+      "precision": 1.0,
+      "recall": 0.7448,
+      "f1": 0.8538
+    },
+    "MANUAL_REVIEW_REQUIRED": {
+      "true_positives": 62,
+      "false_positives": 42,
+      "false_negatives": 0,
+      "support": 62,
+      "precision": 0.5962,
+      "recall": 1.0,
+      "f1": 0.747
+    }
+  },
+  "modality_performance": {
+    "AMBIGUOUS_SIMILARITY": {
+      "support": 37,
+      "correct": 37,
+      "accuracy": 1.0,
+      "distribution": {
+        "pred_attach": 0,
+        "pred_new": 0,
+        "pred_review": 37
+      }
+    },
+    "CLEAR_DUPLICATE": {
+      "support": 33,
+      "correct": 28,
+      "accuracy": 0.8485,
+      "distribution": {
+        "pred_attach": 28,
+        "pred_new": 0,
+        "pred_review": 5
+      }
+    },
+    "DIFFERENT_ISSUE_SAME_LOCATION": {
+      "support": 37,
+      "correct": 0,
+      "accuracy": 0.0,
+      "distribution": {
+        "pred_attach": 0,
+        "pred_new": 0,
+        "pred_review": 37
+      }
+    },
+    "LOCATION_DEFECT": {
+      "support": 25,
+      "correct": 25,
+      "accuracy": 1.0,
+      "distribution": {
+        "pred_attach": 0,
+        "pred_new": 0,
+        "pred_review": 25
+      }
+    },
+    "NOVEL_INCIDENT": {
+      "support": 108,
+      "correct": 108,
+      "accuracy": 1.0,
+      "distribution": {
+        "pred_attach": 0,
+        "pred_new": 108,
+        "pred_review": 0
+      }
+    }
+  },
+  "epistemological_performance": {
+    "CONFIRMED_MUNICIPAL": {
+      "support": 33,
+      "correct": 28,
+      "accuracy": 0.8485
+    },
+    "EMPIRICAL_DEFECT": {
+      "support": 25,
+      "correct": 25,
+      "accuracy": 1.0
+    },
+    "PROVISIONAL_HEURISTIC": {
+      "support": 74,
+      "correct": 37,
+      "accuracy": 0.5
+    },
+    "PROVISIONAL_NEGATIVE": {
+      "support": 108,
+      "correct": 108,
+      "accuracy": 1.0
+    }
+  },
+  "relational_provenance_performance": {
+    "NATURAL_MUNICIPAL_RECORD": {
+      "support": 166,
+      "correct": 161,
+      "accuracy": 0.9699
+    },
+    "SYNTHETIC_RELATIONAL_PROBE": {
+      "support": 74,
+      "correct": 37,
+      "accuracy": 0.5
+    }
+  },
+  "category_performance": {
+    "roads": {
+      "support": 12,
+      "correct": 11,
+      "accuracy": 0.9167,
+      "macro_f1": 0.9302
+    },
+    "footpaths": {
+      "support": 5,
+      "correct": 2,
+      "accuracy": 0.4,
+      "macro_f1": 0.2667
+    },
+    "streetlights": {
+      "support": 22,
+      "correct": 16,
+      "accuracy": 0.7273,
+      "macro_f1": 0.7738
+    },
+    "garbage": {
+      "support": 29,
+      "correct": 23,
+      "accuracy": 0.7931,
+      "macro_f1": 0.8077
+    },
+    "water": {
+      "support": 3,
+      "correct": 1,
+      "accuracy": 0.3333,
+      "macro_f1": 0.1667
+    },
+    "drainage": {
+      "support": 0,
+      "correct": 0,
+      "accuracy": 0.0,
+      "macro_f1": 0.0
+    },
+    "other": {
+      "support": 169,
+      "correct": 145,
+      "accuracy": 0.858,
+      "macro_f1": 0.8624
+    }
+  },
+  "latency_profile": {
+    "min_ms": 0.0,
+    "max_ms": 29732.25,
+    "mean_ms": 136.64,
+    "p50_ms": 0.0,
+    "p95_ms": 35.58,
+    "p99_ms": 44.69,
+    "throughput_cases_per_sec": 7.32
+  }
+}

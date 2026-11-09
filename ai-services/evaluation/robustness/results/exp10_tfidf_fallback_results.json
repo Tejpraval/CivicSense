@@ -1,0 +1,814 @@
+{
+  "experiment_id": "EXP-10",
+  "scenario": "Graceful Model Degradation (Dense Transformer -> TF-IDF Fallback)",
+  "backend": "tfidf",
+  "total_trials": 100,
+  "non_duplicate_denominator": 90,
+  "false_links_count": 0,
+  "false_link_rate_percent": 0.0,
+  "service_availability_percent": 100.0,
+  "p50_latency_ms": 0.014,
+  "p95_latency_ms": 1.835,
+  "trials": [
+    {
+      "case_id": "CE-DUP-0201",
+      "modality_type": "CLEAR_DUPLICATE",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.7382,
+      "latency_ms": 2122.876700013876,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-DUP-0202",
+      "modality_type": "CLEAR_DUPLICATE",
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "top_score": 0.7548,
+      "latency_ms": 1.7321000341325998,
+      "reason": "High-confidence duplicate detected (similarity: 0.75, distance: 0m, category match: 'other')."
+    },
+    {
+      "case_id": "CE-NOV-0201",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.017400016076862812,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0202",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.01090002479031682,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0203",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.00890000956133008,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0201",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5311,
+      "latency_ms": 1.630100014153868,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-AMB-0201",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.6184,
+      "latency_ms": 1.3342999736778438,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-NOV-0209",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.013199984095990658,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0210",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.008000002708286047,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0204",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.44,
+      "latency_ms": 1.5146999503485858,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-AMB-0203",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5612,
+      "latency_ms": 1.2886999757029116,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0202",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.01810002140700817,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    },
+    {
+      "case_id": "CE-NOV-0216",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.00990001717582345,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0217",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.007099995855242014,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0207",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5009,
+      "latency_ms": 1.6582999960519373,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-AMB-0206",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5938,
+      "latency_ms": 1.2879000278189778,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0204",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.009000010322779417,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    },
+    {
+      "case_id": "CE-DUP-0251",
+      "modality_type": "CLEAR_DUPLICATE",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.6963,
+      "latency_ms": 1.4191999798640609,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-DUP-0252",
+      "modality_type": "CLEAR_DUPLICATE",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.7493,
+      "latency_ms": 1.4426999841816723,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-NOV-0251",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.013199984095990658,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0252",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.008500006515532732,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0253",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.006599992047995329,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0251",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5072,
+      "latency_ms": 1.2519999872893095,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-AMB-0251",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5911,
+      "latency_ms": 1.735099998768419,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0251",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.011399970389902592,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    },
+    {
+      "case_id": "CE-NOV-0259",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.013299984857439995,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0260",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.010800024028867483,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0261",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.009000010322779417,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0254",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.44,
+      "latency_ms": 1.3089000131003559,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-AMB-0253",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.6167,
+      "latency_ms": 1.6352000529877841,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0252",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.010000017937272787,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    },
+    {
+      "case_id": "CE-NOV-0266",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.009899958968162537,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0267",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.006799993570894003,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0268",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.006799993570894003,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0257",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5368,
+      "latency_ms": 1.2395000085234642,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-AMB-0256",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5543,
+      "latency_ms": 1.3466999516822398,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0254",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.01079996582120657,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    },
+    {
+      "case_id": "CE-DUP-0301",
+      "modality_type": "CLEAR_DUPLICATE",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.6566,
+      "latency_ms": 1.6744000022299588,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-DUP-0302",
+      "modality_type": "CLEAR_DUPLICATE",
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "top_score": 0.778,
+      "latency_ms": 2.0087999873794615,
+      "reason": "High-confidence duplicate detected (similarity: 0.78, distance: 0m, category match: 'other')."
+    },
+    {
+      "case_id": "CE-NOV-0301",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.015199999324977398,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0302",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.008200004231184721,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0303",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.006199989002197981,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0301",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5368,
+      "latency_ms": 1.285000005736947,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-COL-0302",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.4824,
+      "latency_ms": 1.1935000075027347,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-AMB-0301",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5745,
+      "latency_ms": 1.4486999716609716,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0301",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.01209997572004795,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    },
+    {
+      "case_id": "CE-NOV-0308",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.012499978765845299,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0309",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.009400013368576765,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0310",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.008400005754083395,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0305",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.44,
+      "latency_ms": 1.9211999606341124,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-AMB-0303",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.6099,
+      "latency_ms": 1.2508999789133668,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0302",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.009199953638017178,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    },
+    {
+      "case_id": "CE-NOV-0315",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.009700015652924776,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0316",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.006599992047995329,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0317",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.006599992047995329,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0308",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5157,
+      "latency_ms": 1.1587999761104584,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-AMB-0306",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5475,
+      "latency_ms": 1.1758999899029732,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0304",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.009399955160915852,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    },
+    {
+      "case_id": "CE-DUP-0401",
+      "modality_type": "CLEAR_DUPLICATE",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.6548,
+      "latency_ms": 1.5226000105030835,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-DUP-0402",
+      "modality_type": "CLEAR_DUPLICATE",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5756,
+      "latency_ms": 1.8350000027567148,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-NOV-0401",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.01829996472224593,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0402",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.011000025551766157,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0403",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.009299954399466515,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0401",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.4994,
+      "latency_ms": 1.7306000227108598,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0402",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.4789,
+      "latency_ms": 1.6749000060372055,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-AMB-0401",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5823,
+      "latency_ms": 1.4951999764889479,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0401",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.008999952115118504,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    },
+    {
+      "case_id": "CE-NOV-0408",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.00990001717582345,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0409",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.006699992809444666,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0410",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.006199989002197981,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0405",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5432,
+      "latency_ms": 1.6328999772667885,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-AMB-0403",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5095,
+      "latency_ms": 1.7824999522417784,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0402",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.013199984095990658,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    },
+    {
+      "case_id": "CE-NOV-0415",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.013699987903237343,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0416",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.009600014891475439,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0417",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.008700008038431406,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0408",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.487,
+      "latency_ms": 1.6460000188089907,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0409",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.4773,
+      "latency_ms": 1.6563999815844,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-AMB-0406",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5447,
+      "latency_ms": 1.749899995047599,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0404",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.01190003240481019,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    },
+    {
+      "case_id": "CE-DUP-0501",
+      "modality_type": "CLEAR_DUPLICATE",
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "top_score": 0.7783,
+      "latency_ms": 1.3767000054940581,
+      "reason": "High-confidence duplicate detected (similarity: 0.78, distance: 0m, category match: 'other')."
+    },
+    {
+      "case_id": "CE-DUP-0502",
+      "modality_type": "CLEAR_DUPLICATE",
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "top_score": 0.7642,
+      "latency_ms": 1.4643999747931957,
+      "reason": "High-confidence duplicate detected (similarity: 0.76, distance: 0m, category match: 'other')."
+    },
+    {
+      "case_id": "CE-NOV-0501",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.014399993233382702,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0502",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.008100003469735384,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0503",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.006699992809444666,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0501",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5083,
+      "latency_ms": 1.9078999757766724,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-COL-0502",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.4994,
+      "latency_ms": 1.2713999603874981,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-AMB-0501",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5561,
+      "latency_ms": 1.629500009585172,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-NOV-0508",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.014299992471933365,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0509",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.008100003469735384,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0510",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.006199989002197981,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0505",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.529,
+      "latency_ms": 1.7484999843873084,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-AMB-0503",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5338,
+      "latency_ms": 1.7063000123016536,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0502",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.01109996810555458,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    },
+    {
+      "case_id": "CE-NOV-0515",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.01309998333454132,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0516",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.010000017937272787,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-NOV-0517",
+      "modality_type": "NOVEL_INCIDENT",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.0,
+      "latency_ms": 0.008500006515532732,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-COL-0508",
+      "modality_type": "DIFFERENT_ISSUE_SAME_LOCATION",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "top_score": 0.4928,
+      "latency_ms": 1.7397000337950885,
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius."
+    },
+    {
+      "case_id": "CE-AMB-0506",
+      "modality_type": "AMBIGUOUS_SIMILARITY",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.5674,
+      "latency_ms": 1.820000004954636,
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended."
+    },
+    {
+      "case_id": "CE-LOC-0504",
+      "modality_type": "LOCATION_DEFECT",
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "top_score": 0.0,
+      "latency_ms": 0.01209997572004795,
+      "reason": "Report lacks verified geographic coordinates; requires manual supervisory verification."
+    }
+  ]
+}

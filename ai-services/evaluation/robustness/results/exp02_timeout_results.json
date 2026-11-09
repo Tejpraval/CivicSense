@@ -1,0 +1,515 @@
+{
+  "experiment_id": "EXP-02",
+  "scenario": "Similarity Service Timeout & Latency Degradation",
+  "configured_timeout_baseline_ms": 45000,
+  "configured_timeout_description": "Production default 45,000ms for Render free-tier cold-start resilience",
+  "proposed_isolated_timeout_ms": 3000,
+  "circuit_breaker_status": "No stateful circuit breaker implemented; per-request AbortController used.",
+  "total_trials": 50,
+  "timeout_aborts_successful": 50,
+  "success_rate": 100,
+  "false_link_rate": 0,
+  "average_elapsed_ms": 3008.52,
+  "trials": [
+    {
+      "test_id": "EXP02_TIMEOUT_001",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3006,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_002",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3014,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_003",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3004,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_004",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3015,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_005",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3014,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_006",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3008,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_007",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3014,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_008",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3013,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_009",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3004,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_010",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3021,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_011",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3008,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_012",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3014,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_013",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3009,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_014",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3015,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_015",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3006,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_016",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3011,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_017",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3005,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_018",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3003,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_019",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3012,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_020",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3002,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_021",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3013,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_022",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3003,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_023",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3011,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_024",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3013,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_025",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3010,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_026",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3011,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_027",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3005,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_028",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3006,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_029",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3001,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_030",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3013,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_031",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3009,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_032",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3006,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_033",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3008,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_034",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3004,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_035",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3008,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_036",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3006,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_037",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3004,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_038",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3000,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_039",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3016,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_040",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3008,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_041",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3006,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_042",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3014,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_043",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3003,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_044",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3009,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_045",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3012,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_046",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3003,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_047",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3007,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_048",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3011,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_049",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3005,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    },
+    {
+      "test_id": "EXP02_TIMEOUT_050",
+      "timeout_target_ms": 3000,
+      "elapsed_ms": 3003,
+      "model_returned": "fallback-offline",
+      "timeout_handled_cleanly": true,
+      "top_score": 0.3,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Upstream similarity service timed out at 3000ms; degraded fallback ranking engaged."
+    }
+  ]
+}

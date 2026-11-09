@@ -1,0 +1,141 @@
+{
+  "preregistration_metadata": {
+    "protocol_version": "5.3-STAGE-3",
+    "evaluation_phase": "Phase 5.3 Stage 3 Pre-Registration",
+    "timestamp": "2026-11-02T15:09:00Z",
+    "status": "FROZEN_PRE_REGISTRATION",
+    "frozen_configuration_sha256": "f70e570847b66a5c2f064cefc26865308b95c5931b4382b6e08e18507f0e1557",
+    "immutable_benchmark": "CivicEval-600 (Batches 01-12)",
+    "target_held_out_partition": "held_out_test (N=240)"
+  },
+  "metrics": {
+    "classification_metrics": {
+      "overall_classification_accuracy": {
+        "metric_name": "Overall 3-Class Classification Accuracy",
+        "description": "Proportion of total benchmark records where the predicted triage decision exactly matches the canonical ground-truth expected triage decision.",
+        "mathematical_formula": "Accuracy = (1 / N) * \\sum_{i=1}^{N} I(y_pred_i == y_true_i)",
+        "classes": [
+          "ATTACH_TO_EXISTING_INCIDENT",
+          "POTENTIALLY_NEW_INCIDENT",
+          "MANUAL_REVIEW_REQUIRED"
+        ],
+        "numerator": "Total count of records where predicted triage decision exactly equals expected triage decision.",
+        "denominator": "Total records evaluated in the target partition (N=240 for dev, N=120 for calibration, N=240 for held_out_test).",
+        "treatment_of_manual_review": "Treated strictly as a distinct class. When expected decision is MANUAL_REVIEW_REQUIRED, predicting MANUAL_REVIEW_REQUIRED is correct. When expected decision is POTENTIALLY_NEW_INCIDENT or ATTACH_TO_EXISTING_INCIDENT, predicting MANUAL_REVIEW_REQUIRED is classified as a misclassification under multiclass benchmark accuracy (though safe operationally)."
+      },
+      "per_class_precision_recall_f1": {
+        "metric_name": "Per-Class Precision, Recall, and F1-Score",
+        "description": "Standard binary classification metrics computed individually for each of the three canonical triage classes (One-vs-Rest).",
+        "mathematical_formula": "Precision_k = TP_k / (TP_k + FP_k), Recall_k = TP_k / (TP_k + FN_k), F1_k = 2 * (Precision_k * Recall_k) / (Precision_k + Recall_k)",
+        "classes": [
+          "ATTACH_TO_EXISTING_INCIDENT",
+          "POTENTIALLY_NEW_INCIDENT",
+          "MANUAL_REVIEW_REQUIRED"
+        ],
+        "treatment_of_manual_review": "Evaluated with MANUAL_REVIEW_REQUIRED as class k=3. Precision measures purity of routed cases; Recall measures capture of ambiguous and defect records."
+      },
+      "macro_f1": {
+        "metric_name": "Macro-Averaged F1-Score",
+        "description": "Unweighted arithmetic mean of F1-scores across all three canonical triage classes, ensuring equal weight regardless of class imbalance.",
+        "mathematical_formula": "Macro_F1 = (F1_ATTACH + F1_NEW + F1_REVIEW) / 3.0",
+        "numerator": "Sum of the three individual class F1-scores.",
+        "denominator": "3.0 (the number of canonical triage classes).",
+        "treatment_of_manual_review": "Equally weighted as one of the three evaluation classes (weight = 1/3)."
+      }
+    },
+    "operational_safety_metrics": {
+      "false_link_rate": {
+        "metric_name": "False-Link Rate (FLR)",
+        "description": "Primary operational safety guardrail. Measures the rate at which non-duplicate reports are erroneously auto-linked to active incidents.",
+        "mathematical_formula": "FLR = Count(y_pred == 'ATTACH_TO_EXISTING_INCIDENT' and y_true_modality != 'CLEAR_DUPLICATE') / Count(y_true_modality != 'CLEAR_DUPLICATE')",
+        "numerator": "Total count of false autonomous links: cases where ground-truth modality is NOT CLEAR_DUPLICATE (i.e. NOVEL_INCIDENT, DIFFERENT_ISSUE_SAME_LOCATION, AMBIGUOUS_SIMILARITY, LOCATION_DEFECT) but the model predicted ATTACH_TO_EXISTING_INCIDENT.",
+        "denominator": "Total non-duplicate records in the evaluated partition (Dev: 216, Calibration: 105, Held-Out Test: 207).",
+        "treatment_of_manual_review": "MANUAL_REVIEW_REQUIRED is NOT an autonomous link. Routing a non-duplicate case to manual review prevents an automated false merge; it is counted as a safe non-link in the numerator (does not increment false links).",
+        "acceptance_threshold": "FLR <= 0.0050 (strictly less than 0.5% in held-out test; target 0.00%)."
+      },
+      "autonomous_decision_precision": {
+        "metric_name": "Autonomous Decision Precision",
+        "description": "Precision of decisions executed autonomously by the system without human supervisory intervention.",
+        "mathematical_formula": "Autonomous_Precision = Count(y_pred in {'ATTACH', 'NEW'} and y_pred == y_true) / Count(y_pred in {'ATTACH', 'NEW'})",
+        "numerator": "Count of autonomous decisions that are exactly correct (True ATTACH on CLEAR_DUPLICATE + True NEW on NOVEL_INCIDENT and DIFFERENT_ISSUE).",
+        "denominator": "Total count of records where the system made an autonomous decision (predicted ATTACH or NEW).",
+        "treatment_of_manual_review": "MANUAL_REVIEW_REQUIRED decisions are completely excluded from both numerator and denominator, as they are routed to humans and execute no autonomous action.",
+        "acceptance_threshold": "Autonomous Precision >= 95.00%."
+      },
+      "manual_review_routing_rate": {
+        "metric_name": "Manual-Review Routing Rate",
+        "description": "Proportion of total complaint intake volume routed to human supervisors for verification.",
+        "mathematical_formula": "Review_Rate = Count(y_pred == 'MANUAL_REVIEW_REQUIRED') / N_total",
+        "numerator": "Count of records assigned triage decision MANUAL_REVIEW_REQUIRED.",
+        "denominator": "Total records evaluated in the partition.",
+        "treatment_of_manual_review": "The metric directly measures the frequency of manual review assignments to quantify supervisory operational burden.",
+        "operational_target": "Expected range: 35.0% - 60.0% on benchmark corpora containing synthetic proximity probes."
+      }
+    },
+    "duplicate_sensitivity_metrics": {
+      "duplicate_recall": {
+        "metric_name": "Duplicate Sensitivity (Duplicate Recall)",
+        "description": "The proportion of verified ground-truth duplicate records correctly and autonomously linked to their matching active incident.",
+        "mathematical_formula": "Duplicate_Recall = Count(y_pred == 'ATTACH_TO_EXISTING_INCIDENT' and y_true_modality == 'CLEAR_DUPLICATE') / Count(y_true_modality == 'CLEAR_DUPLICATE')",
+        "numerator": "Count of ground-truth CLEAR_DUPLICATE cases where the model predicted ATTACH_TO_EXISTING_INCIDENT.",
+        "denominator": "Total CLEAR_DUPLICATE cases in the evaluated partition (Dev: 24, Calibration: 15, Held-Out Test: 33).",
+        "treatment_of_manual_review": "If a duplicate is routed to MANUAL_REVIEW_REQUIRED, it is NOT counted as an autonomous link in the numerator (treated as a false negative for autonomous recall, but operationally safe).",
+        "acceptance_threshold": "Duplicate Recall >= 85.00% (target >= 90.00%)."
+      }
+    },
+    "retrieval_ranking_metrics": {
+      "candidate_retrieval_recall_at_1": {
+        "metric_name": "Duplicate Candidate Retrieval Recall@1",
+        "description": "Proportion of eligible CLEAR_DUPLICATE cases where the true matching parent/duplicate incident is ranked at position 1 by similarity score.",
+        "mathematical_formula": "Recall@1 = (1 / |Eligible_Dups|) * \\sum_{i \\in Dups} I(Rank(true_match_i) == 1)",
+        "numerator": "Count of eligible CLEAR_DUPLICATE cases where the expected match candidate appears at index 0 of ranked candidates.",
+        "denominator": "Total eligible CLEAR_DUPLICATE cases possessing verified active context candidates.",
+        "treatment_of_manual_review": "Evaluated strictly on ranking order prior to triage decision thresholding; orthogonal to manual review."
+      },
+      "candidate_retrieval_mrr": {
+        "metric_name": "Duplicate Candidate Mean Reciprocal Rank (MRR)",
+        "description": "Mean reciprocal rank of the ground-truth duplicate candidate within the candidate pool.",
+        "mathematical_formula": "MRR = (1 / |Eligible_Dups|) * \\sum_{i \\in Dups} (1.0 / Rank(true_match_i))",
+        "numerator": "Sum of reciprocal ranks for all eligible duplicates.",
+        "denominator": "Total eligible CLEAR_DUPLICATE cases.",
+        "treatment_of_manual_review": "Evaluated on ranking order; orthogonal to manual review."
+      }
+    },
+    "probability_calibration_metrics": {
+      "brier_score": {
+        "metric_name": "Brier Score",
+        "description": "Mean squared error between calibrated duplicate probability p_hat and binary ground truth y in {0, 1}.",
+        "mathematical_formula": "Brier = (1 / N) * \\sum_{i=1}^{N} (p_hat_i - y_i)^2",
+        "numerator": "Sum of squared differences between calibrated probability and binary duplicate indicator.",
+        "denominator": "Total records in evaluated partition.",
+        "treatment_of_manual_review": "Calibration evaluates probability of being a CLEAR_DUPLICATE (y=1) vs non-duplicate (y=0); manual review thresholding operates downstream of similarity scoring."
+      },
+      "expected_calibration_error": {
+        "metric_name": "Expected Calibration Error (ECE)",
+        "description": "Weighted average absolute difference between predicted confidence and empirical positive frequency across M=10 equal-width bins in [0, 1].",
+        "mathematical_formula": "ECE = \\sum_{m=1}^{M} (|B_m| / N) * |mean_p(B_m) - mean_y(B_m)|",
+        "parameters": {
+          "num_bins": 10,
+          "bin_strategy": "equal_width",
+          "bin_edges": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+        },
+        "treatment_of_manual_review": "Operates on continuous calibrated probabilities prior to decision policy."
+      }
+    },
+    "computational_latency_metrics": {
+      "p50_latency_ms": {
+        "metric_name": "p50 Execution Latency (Median)",
+        "description": "50th percentile inference and scoring execution latency per report case in milliseconds.",
+        "unit": "milliseconds",
+        "measurement": "time.perf_counter() encompassing text embedding cosine scoring, spatial decay, category matching, and triage rule evaluation."
+      },
+      "p95_latency_ms": {
+        "metric_name": "p95 Execution Latency (Tail)",
+        "description": "95th percentile inference and scoring execution latency per report case in milliseconds.",
+        "unit": "milliseconds",
+        "acceptance_threshold": "p95 <= 50.0 ms per case on standard hardware."
+      }
+    }
+  }
+}
+

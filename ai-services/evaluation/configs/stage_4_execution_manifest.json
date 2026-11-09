@@ -1,0 +1,47 @@
+{
+  "manifest_metadata": {
+    "execution_id": "STAGE_4_HELDOUT_EVALUATION_SINGLE_PASS",
+    "timestamp_utc": "2026-11-02T10:35:19Z",
+    "protocol_phase": "Phase 5.3 Stage 4: Single-Pass Independent Held-Out Evaluation",
+    "status": "COMPLETED_IMMUTABLE_EXECUTION",
+    "verdict": "CONDITIONAL PASS (0.00% FLR Target Met, Autonomous Precision 100.00%, Duplicate Recall 84.85% vs 85.00% Nominal Threshold)"
+  },
+  "cryptographic_verification": {
+    "frozen_config_sha256": "f70e570847b66a5c2f064cefc26865308b95c5931b4382b6e08e18507f0e1557",
+    "frozen_calibrator_sha256": "e2d1e4dafa5e9d9a05dbd5b76d5acb00a4c9ac2d174182d103f49d07193f28a2",
+    "embedding_model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "embedding_safetensors_sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+    "metric_preregistration_sha256": "4060a83dbdcfa2d4ff16c4340c3ba025ba8eb1a260ad1ce4ff987b895d070c88",
+    "evaluation_runner_sha256": "2de72d4e588248292086642fab8c741344fe7161563b3e008db8d84e9b6f4719",
+    "dataset_partition": "held_out_test",
+    "population_size": 240,
+    "batch_coverage": "civic_eval_public_batch_01_50.json through civic_eval_public_batch_12_50.json"
+  },
+  "execution_summary_metrics": {
+    "overall_accuracy": 0.8250,
+    "macro_f1": 0.8396,
+    "false_link_rate": 0.0000,
+    "false_links_count": 0,
+    "non_duplicate_denominator": 207,
+    "autonomous_decision_precision": 1.0000,
+    "autonomous_decisions_count": 136,
+    "duplicate_recall": 0.8485,
+    "duplicate_recall_count": 28,
+    "duplicate_total_count": 33,
+    "retrieval_recall_at_1": 1.0000,
+    "retrieval_mrr": 1.0000,
+    "manual_review_routing_rate": 0.4333,
+    "manual_review_count": 104,
+    "brier_score": 0.1411,
+    "expected_calibration_error": 0.1413,
+    "latency_p50_ms": 0.0,
+    "latency_p95_ms": 35.58
+  },
+  "artifact_paths": {
+    "predictions_json": "ai-services/evaluation/reports/held_out_test_predictions.json",
+    "metrics_json": "ai-services/evaluation/reports/held_out_test_metrics.json",
+    "metrics_csv": "ai-services/evaluation/reports/held_out_test_metrics.csv",
+    "audit_report_markdown": "docs/research/PHASE_5_3_STAGE_4_HELDOUT_EVALUATION_REPORT.md"
+  }
+}
+

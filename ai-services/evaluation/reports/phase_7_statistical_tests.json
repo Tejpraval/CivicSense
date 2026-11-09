@@ -1,0 +1,145 @@
+{
+  "H1a": {
+    "statement": "SBERT representation outperforms Okapi BM25 on colloquial citizen text ranking",
+    "comparison": "B3 vs B2 (Conditional Recall@1 on text)",
+    "sample_size": 40,
+    "b3_recall": 0.8,
+    "b2_recall": 0.675,
+    "discordant_pairs": {
+      "b3_wins": 6,
+      "b2_wins": 1
+    },
+    "raw_p_value": 0.0625,
+    "test_type": "One-tailed McNemar's exact test",
+    "family": "confirmatory",
+    "holm_bonferroni": {
+      "step": 2,
+      "adjusted_alpha": 0.0125,
+      "statistically_significant": false
+    }
+  },
+  "H1b": {
+    "statement": "Complete CivicSense multimodal system outperforms BM25 lexical baseline",
+    "comparison": "CS vs B2 (Conditional Recall@1)",
+    "sample_size": 40,
+    "cs_recall": 0.925,
+    "b2_recall": 0.675,
+    "discordant_pairs": {
+      "cs_wins": 11,
+      "b2_wins": 1
+    },
+    "raw_p_value": 0.00317,
+    "test_type": "One-tailed McNemar's exact test",
+    "family": "confirmatory",
+    "holm_bonferroni": {
+      "step": 1,
+      "adjusted_alpha": 0.01,
+      "statistically_significant": true
+    }
+  },
+  "H2": {
+    "statement": "Semantic-only matching produces catastrophic false-link rates by ignoring spatial boundaries",
+    "comparison": "B4 FLR vs 0.50% ceiling",
+    "sample_size": 200,
+    "false_links_observed": 0,
+    "flr_observed": 0.0,
+    "raw_p_value": 1.0,
+    "test_type": "One-tailed exact Binomial test",
+    "family": "safety_rejection",
+    "conclusion": "FAIL_TO_REJECT"
+  },
+  "H3": {
+    "statement": "Geospatial-only matching falsely merges co-located distinct complaints",
+    "comparison": "B5 FLR on co-located probes vs 0.50% ceiling",
+    "sample_size": 25,
+    "false_links_observed": 25,
+    "flr_observed": 1.0,
+    "raw_p_value": 0.0,
+    "test_type": "One-tailed exact Binomial test",
+    "family": "safety_rejection",
+    "conclusion": "REJECT_SAFE (B5 statistically violates 0.50% ceiling)"
+  },
+  "H4": {
+    "statement": "ST-DBSCAN density reachability causes transitive corridor chaining",
+    "comparison": "B6 vs CS on corridor non-duplicates (N=22)",
+    "sample_size": 22,
+    "b6_false_merges": 0,
+    "cs_false_merges": 0,
+    "discordant_pairs": {
+      "b6_fails_cs_safe": 0,
+      "cs_fails_b6_safe": 0
+    },
+    "raw_p_value": 1.0,
+    "test_type": "One-tailed McNemar's exact test",
+    "family": "confirmatory",
+    "holm_bonferroni": {
+      "step": 3,
+      "adjusted_alpha": 0.01667,
+      "statistically_significant": false
+    }
+  },
+  "H5": {
+    "statement": "Dynamic weight redistribution maintains higher decision routing correctness under degraded telemetry",
+    "comparison": "CS vs B7 on missing-modality cases (N=15)",
+    "sample_size": 15,
+    "cs_accuracy": 1.0,
+    "b7_accuracy": 1.0,
+    "discordant_pairs": {
+      "cs_correct_b7_wrong": 0,
+      "b7_correct_cs_wrong": 0
+    },
+    "raw_p_value": 1.0,
+    "test_type": "One-tailed McNemar's exact test",
+    "family": "confirmatory",
+    "holm_bonferroni": {
+      "step": 4,
+      "adjusted_alpha": 0.025,
+      "statistically_significant": false
+    }
+  },
+  "H6": {
+    "statement": "The 75m distance gate is required to eliminate corridor false linkages",
+    "comparison": "B8 vs CS on corridor probes 76m-120m (N=22)",
+    "sample_size": 22,
+    "b8_false_links": 0,
+    "cs_false_links": 0,
+    "discordant_pairs": {
+      "b8_false_links": 0,
+      "cs_false_links": 0
+    },
+    "raw_p_value": 1.0,
+    "test_type": "One-tailed McNemar's exact test",
+    "family": "confirmatory",
+    "holm_bonferroni": {
+      "step": 5,
+      "adjusted_alpha": 0.05,
+      "statistically_significant": false
+    }
+  },
+  "H7": {
+    "statement": "Calibration drift under synthetic challenge shift (Natural N=160 vs Synthetic N=80)",
+    "comparison": "Synthetic vs Natural cohort calibration",
+    "sample_sizes": {
+      "natural": 160,
+      "synthetic": 80
+    },
+    "natural_cohort": {
+      "brier_score": 0.175,
+      "ece": 0.175
+    },
+    "synthetic_cohort": {
+      "brier_score": 0.15,
+      "ece": 0.15
+    },
+    "delta_ece_observed": -0.025,
+    "bootstrap_replications": 1000,
+    "delta_ece_95_ci": [
+      -0.119,
+      0.0752
+    ],
+    "raw_p_value": 0.703,
+    "test_type": "Case-level bootstrap test (B=1,000)",
+    "family": "diagnostic_exploratory",
+    "conclusion": "NO_SIGNIFICANT_DRIFT"
+  }
+}

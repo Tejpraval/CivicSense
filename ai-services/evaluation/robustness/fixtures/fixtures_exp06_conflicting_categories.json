@@ -1,0 +1,1442 @@
+[
+  {
+    "test_id": "EXP06_CONFLICT_01",
+    "target_category": "roads",
+    "candidate_category": "footpaths",
+    "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+    "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_01",
+      "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+      "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+      "category": "footpaths",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_01"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_02",
+    "target_category": "streetlights",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+    "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_02",
+      "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+      "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_02"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_03",
+    "target_category": "water",
+    "candidate_category": "drainage",
+    "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+    "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_03",
+      "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+      "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+      "category": "drainage",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_03"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_04",
+    "target_category": "garbage",
+    "candidate_category": "traffic",
+    "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+    "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_04",
+      "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+      "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+      "category": "traffic",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_04"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_05",
+    "target_category": "encroachment",
+    "candidate_category": "public_facilities",
+    "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+    "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_05",
+      "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+      "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+      "category": "public_facilities",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_05"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_06",
+    "target_category": "stray_animals",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+    "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_06",
+      "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+      "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_06"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_07",
+    "target_category": "roads",
+    "candidate_category": "footpaths",
+    "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+    "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_07",
+      "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+      "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+      "category": "footpaths",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_07"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_08",
+    "target_category": "streetlights",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+    "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_08",
+      "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+      "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_08"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_09",
+    "target_category": "water",
+    "candidate_category": "drainage",
+    "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+    "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_09",
+      "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+      "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+      "category": "drainage",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_09"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_10",
+    "target_category": "garbage",
+    "candidate_category": "traffic",
+    "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+    "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_10",
+      "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+      "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+      "category": "traffic",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_10"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_11",
+    "target_category": "encroachment",
+    "candidate_category": "public_facilities",
+    "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+    "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_11",
+      "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+      "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+      "category": "public_facilities",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_11"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_12",
+    "target_category": "stray_animals",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+    "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_12",
+      "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+      "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_12"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_13",
+    "target_category": "roads",
+    "candidate_category": "footpaths",
+    "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+    "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_13",
+      "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+      "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+      "category": "footpaths",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_13"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_14",
+    "target_category": "streetlights",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+    "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_14",
+      "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+      "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_14"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_15",
+    "target_category": "water",
+    "candidate_category": "drainage",
+    "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+    "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_15",
+      "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+      "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+      "category": "drainage",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_15"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_16",
+    "target_category": "garbage",
+    "candidate_category": "traffic",
+    "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+    "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_16",
+      "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+      "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+      "category": "traffic",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_16"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_17",
+    "target_category": "encroachment",
+    "candidate_category": "public_facilities",
+    "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+    "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_17",
+      "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+      "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+      "category": "public_facilities",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_17"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_18",
+    "target_category": "stray_animals",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+    "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_18",
+      "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+      "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_18"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_19",
+    "target_category": "roads",
+    "candidate_category": "footpaths",
+    "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+    "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_19",
+      "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+      "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+      "category": "footpaths",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_19"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_20",
+    "target_category": "streetlights",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+    "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_20",
+      "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+      "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_20"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_21",
+    "target_category": "water",
+    "candidate_category": "drainage",
+    "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+    "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_21",
+      "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+      "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+      "category": "drainage",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_21"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_22",
+    "target_category": "garbage",
+    "candidate_category": "traffic",
+    "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+    "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_22",
+      "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+      "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+      "category": "traffic",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_22"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_23",
+    "target_category": "encroachment",
+    "candidate_category": "public_facilities",
+    "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+    "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_23",
+      "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+      "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+      "category": "public_facilities",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_23"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_24",
+    "target_category": "stray_animals",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+    "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_24",
+      "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+      "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_24"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_25",
+    "target_category": "roads",
+    "candidate_category": "footpaths",
+    "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+    "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_25",
+      "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+      "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+      "category": "footpaths",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_25"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_26",
+    "target_category": "streetlights",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+    "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_26",
+      "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+      "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_26"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_27",
+    "target_category": "water",
+    "candidate_category": "drainage",
+    "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+    "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_27",
+      "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+      "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+      "category": "drainage",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_27"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_28",
+    "target_category": "garbage",
+    "candidate_category": "traffic",
+    "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+    "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_28",
+      "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+      "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+      "category": "traffic",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_28"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_29",
+    "target_category": "encroachment",
+    "candidate_category": "public_facilities",
+    "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+    "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_29",
+      "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+      "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+      "category": "public_facilities",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_29"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_30",
+    "target_category": "stray_animals",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+    "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_30",
+      "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+      "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_30"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_31",
+    "target_category": "roads",
+    "candidate_category": "footpaths",
+    "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+    "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_31",
+      "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+      "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+      "category": "footpaths",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_31"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_32",
+    "target_category": "streetlights",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+    "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_32",
+      "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+      "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_32"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_33",
+    "target_category": "water",
+    "candidate_category": "drainage",
+    "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+    "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_33",
+      "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+      "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+      "category": "drainage",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_33"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_34",
+    "target_category": "garbage",
+    "candidate_category": "traffic",
+    "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+    "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_34",
+      "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+      "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+      "category": "traffic",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_34"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_35",
+    "target_category": "encroachment",
+    "candidate_category": "public_facilities",
+    "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+    "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_35",
+      "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+      "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+      "category": "public_facilities",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_35"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_36",
+    "target_category": "stray_animals",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+    "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_36",
+      "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+      "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_36"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_37",
+    "target_category": "roads",
+    "candidate_category": "footpaths",
+    "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+    "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_37",
+      "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+      "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+      "category": "footpaths",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_37"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_38",
+    "target_category": "streetlights",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+    "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_38",
+      "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+      "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_38"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_39",
+    "target_category": "water",
+    "candidate_category": "drainage",
+    "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+    "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_39",
+      "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+      "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+      "category": "drainage",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_39"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_40",
+    "target_category": "garbage",
+    "candidate_category": "traffic",
+    "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+    "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_40",
+      "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+      "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+      "category": "traffic",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_40"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_41",
+    "target_category": "encroachment",
+    "candidate_category": "public_facilities",
+    "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+    "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_41",
+      "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+      "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+      "category": "public_facilities",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_41"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_42",
+    "target_category": "stray_animals",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+    "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_42",
+      "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+      "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_42"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_43",
+    "target_category": "roads",
+    "candidate_category": "footpaths",
+    "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+    "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_43",
+      "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+      "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+      "category": "footpaths",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_43"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_44",
+    "target_category": "streetlights",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+    "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_44",
+      "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+      "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_44"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_45",
+    "target_category": "water",
+    "candidate_category": "drainage",
+    "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+    "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_45",
+      "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+      "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+      "category": "drainage",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_45"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_46",
+    "target_category": "garbage",
+    "candidate_category": "traffic",
+    "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+    "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_46",
+      "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+      "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+      "category": "traffic",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_46"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_47",
+    "target_category": "encroachment",
+    "candidate_category": "public_facilities",
+    "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+    "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_47",
+      "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+      "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+      "category": "public_facilities",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_47"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_48",
+    "target_category": "stray_animals",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+    "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_48",
+      "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+      "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_48"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_49",
+    "target_category": "roads",
+    "candidate_category": "footpaths",
+    "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+    "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_49",
+      "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+      "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+      "category": "footpaths",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_49"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_50",
+    "target_category": "streetlights",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+    "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_50",
+      "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+      "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_50"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_51",
+    "target_category": "water",
+    "candidate_category": "drainage",
+    "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+    "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_51",
+      "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+      "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+      "category": "drainage",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_51"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_52",
+    "target_category": "garbage",
+    "candidate_category": "traffic",
+    "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+    "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_52",
+      "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+      "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+      "category": "traffic",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_52"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_53",
+    "target_category": "encroachment",
+    "candidate_category": "public_facilities",
+    "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+    "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_53",
+      "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+      "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+      "category": "public_facilities",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_53"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_54",
+    "target_category": "stray_animals",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+    "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_54",
+      "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+      "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_54"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_55",
+    "target_category": "roads",
+    "candidate_category": "footpaths",
+    "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+    "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_55",
+      "title": "Municipal defect near public intersection: Pothole vs cracked sidewalk concrete",
+      "description": "Incident reporting condition regarding Pothole vs cracked sidewalk concrete with urgent municipal dispatch requested.",
+      "category": "footpaths",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_55"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_56",
+    "target_category": "streetlights",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+    "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_56",
+      "title": "Municipal defect near public intersection: Park lamp vs public streetlight fixture",
+      "description": "Incident reporting condition regarding Park lamp vs public streetlight fixture with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_56"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_57",
+    "target_category": "water",
+    "candidate_category": "drainage",
+    "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+    "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_57",
+      "title": "Municipal defect near public intersection: Water main leak vs stormwater catch basin backup",
+      "description": "Incident reporting condition regarding Water main leak vs stormwater catch basin backup with urgent municipal dispatch requested.",
+      "category": "drainage",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_57"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_58",
+    "target_category": "garbage",
+    "candidate_category": "traffic",
+    "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+    "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_58",
+      "title": "Municipal defect near public intersection: Illegal dumping on roadway vs stalled traffic obstacle",
+      "description": "Incident reporting condition regarding Illegal dumping on roadway vs stalled traffic obstacle with urgent municipal dispatch requested.",
+      "category": "traffic",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_58"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_59",
+    "target_category": "encroachment",
+    "candidate_category": "public_facilities",
+    "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+    "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_59",
+      "title": "Municipal defect near public intersection: Vendor sidewalk blockage vs public bench defect",
+      "description": "Incident reporting condition regarding Vendor sidewalk blockage vs public bench defect with urgent municipal dispatch requested.",
+      "category": "public_facilities",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_59"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP06_CONFLICT_60",
+    "target_category": "stray_animals",
+    "candidate_category": "parks",
+    "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+    "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+    "coordinates": {
+      "latitude": 41.885,
+      "longitude": -87.635
+    },
+    "candidate": {
+      "id": "CAND_EXP06_60",
+      "title": "Municipal defect near public intersection: Aggressive dog pack in park vs landscaping defect",
+      "description": "Incident reporting condition regarding Aggressive dog pack in park vs landscaping defect with urgent municipal dispatch requested.",
+      "category": "parks",
+      "coordinates": {
+        "latitude": 41.8851,
+        "longitude": -87.6351
+      },
+      "incidentId": "INC_EXP06_60"
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  }
+]

@@ -1,0 +1,69 @@
+Section,Parameter/Metric,Value,Notes
+Metadata,Stage,Stage 2 — Calibration & Threshold Exploration,Authorized
+Metadata,Evaluated Partition,Calibration (N=120),Dev (N=240) for Fitting
+Metadata,Held-Out Test Partition,LOCKED,Zero records accessed
+Metadata,Recommended Config SHA-256,f70e570847b66a5c2f064cefc26865308b95c5931b4382b6e08e18507f0e1557,Deterministic hash
+
+Summary,Accuracy (Calibrated Policy),71.67%,86/120
+Summary,Macro-F1,0.7748,3 Triage Classes
+Summary,False-Link Rate (FLR),0.00%,0/105 non-duplicates
+Summary,Duplicate Recall@1,100.00%,15/15 eligible duplicates
+Summary,Duplicate MRR,1.0000,Mean Reciprocal Rank
+
+Probability Calibration,Method,Brier Score,Expected Calibration Error (ECE)
+Probability Calibration,Raw Similarity Score,0.1797,0.2920
+Probability Calibration,Platt Scaling (Sigmoid),0.0678,0.1405
+Probability Calibration,Isotonic Regression,0.0250,0.0250
+
+Threshold Grid,Dup Thresh,Max Dist (m),Ambig Thresh,Accuracy,Dup Recall,FLR,False Links,Auto Prec,Review Rate
+Threshold Grid,0.7,75.0,0.5,71.67%,93.33%,0.00%,0,100.00%,54.17%
+Threshold Grid,0.7,75.0,0.55,71.67%,93.33%,0.00%,0,96.61%,50.83%
+Threshold Grid,0.72,75.0,0.5,71.67%,93.33%,0.00%,0,100.00%,54.17%
+Threshold Grid,0.72,75.0,0.55,71.67%,93.33%,0.00%,0,96.61%,50.83%
+Threshold Grid,0.74,75.0,0.5,71.67%,93.33%,0.00%,0,100.00%,54.17%
+Threshold Grid,0.74,75.0,0.55,71.67%,93.33%,0.00%,0,96.61%,50.83%
+Threshold Grid,0.75,75.0,0.5,71.67%,93.33%,0.00%,0,100.00%,54.17%
+Threshold Grid,0.75,75.0,0.55,71.67%,93.33%,0.00%,0,96.61%,50.83%
+Threshold Grid,0.76,75.0,0.5,70.83%,86.67%,0.00%,0,100.00%,55.00%
+Threshold Grid,0.76,75.0,0.55,70.83%,86.67%,0.00%,0,96.55%,51.67%
+Threshold Grid,0.76,100.0,0.5,70.83%,86.67%,0.00%,0,100.00%,55.00%
+Threshold Grid,0.76,100.0,0.55,70.83%,86.67%,0.00%,0,96.55%,51.67%
+Threshold Grid,0.78,75.0,0.5,70.00%,80.00%,0.00%,0,100.00%,55.83%
+Threshold Grid,0.78,75.0,0.55,70.00%,80.00%,0.00%,0,96.49%,52.50%
+Threshold Grid,0.78,100.0,0.5,70.00%,80.00%,0.00%,0,100.00%,55.83%
+Threshold Grid,0.78,100.0,0.55,70.00%,80.00%,0.00%,0,96.49%,52.50%
+Threshold Grid,0.8,75.0,0.5,69.17%,73.33%,0.00%,0,100.00%,56.67%
+Threshold Grid,0.8,75.0,0.55,69.17%,73.33%,0.00%,0,96.43%,53.33%
+Threshold Grid,0.8,100.0,0.5,69.17%,73.33%,0.00%,0,100.00%,56.67%
+Threshold Grid,0.8,100.0,0.55,69.17%,73.33%,0.00%,0,96.43%,53.33%
+Threshold Grid,0.72,100.0,0.5,70.83%,93.33%,0.95%,1,98.21%,53.33%
+Threshold Grid,0.72,100.0,0.55,70.83%,93.33%,0.95%,1,95.00%,50.00%
+Threshold Grid,0.74,100.0,0.5,70.83%,93.33%,0.95%,1,98.21%,53.33%
+Threshold Grid,0.74,100.0,0.55,70.83%,93.33%,0.95%,1,95.00%,50.00%
+Threshold Grid,0.75,100.0,0.5,70.83%,93.33%,0.95%,1,98.21%,53.33%
+Threshold Grid,0.75,100.0,0.55,70.83%,93.33%,0.95%,1,95.00%,50.00%
+Threshold Grid,0.7,100.0,0.5,70.00%,93.33%,1.90%,2,96.49%,52.50%
+Threshold Grid,0.7,100.0,0.55,70.00%,93.33%,1.90%,2,93.44%,49.17%
+
+Multi-Signal Ablation,Configuration,Accuracy,Dup Recall,FLR,False Links,Auto Precision
+Multi-Signal Ablation,Production Multi-Signal,70.83%,93.33%,0.95%,1,98.21%
+Multi-Signal Ablation,Candidate Calibrated (75m),71.67%,93.33%,0.00%,0,100.00%
+Multi-Signal Ablation,Candidate Calibrated (0.76),70.83%,86.67%,0.00%,0,100.00%
+Multi-Signal Ablation,Sparse TF-IDF Baseline,61.67%,33.33%,0.00%,0,75.29%
+Multi-Signal Ablation,Semantic-Only (Text 1.0),85.83%,60.00%,0.95%,1,94.94%
+Multi-Signal Ablation,Geographic-Only (Geo 1.0),54.17%,93.33%,0.00%,0,72.97%
+Multi-Signal Ablation,Semantic-Heavy (Text 0.50),80.83%,86.67%,0.95%,1,98.53%
+Multi-Signal Ablation,Domain-Gated (Category 0.25),75.00%,93.33%,1.90%,2,96.83%
+
+Modality Performance,Modality,Support,Correct,Accuracy,Pred Attach,Pred New,Pred Review
+Modality Performance,AMBIGUOUS_SIMILARITY,23,23,100.00%,0,0,23
+Modality Performance,CLEAR_DUPLICATE,15,14,93.33%,14,0,1
+Modality Performance,DIFFERENT_ISSUE_SAME_LOCATION,34,1,2.94%,0,1,33
+Modality Performance,LOCATION_DEFECT,8,8,100.00%,0,0,8
+Modality Performance,NOVEL_INCIDENT,40,40,100.00%,0,40,0
+
+Locality Performance,City,Support,Correct,Accuracy
+Locality Performance,Chicago,48,36,75.00%
+Locality Performance,New York City,36,25,69.44%
+Locality Performance,San Francisco,36,25,69.44%
+

@@ -1,0 +1,52 @@
+Section,Metric,Value,Notes
+Summary,Partition Evaluated,DEV,Stage 1 Authorization
+Summary,Records Evaluated,240,Strict Dev Partition
+Summary,Overall Accuracy,79.17%,190/240
+Summary,Macro-F1,0.8226,Unweighted Class Mean
+Summary,Category Macro-F1,0.5839,7 Canonical Categories
+Summary,False-Link Rate (FLR),0.00%,0/216
+
+Candidate Retrieval,Eligible Modality,CLEAR_DUPLICATE,Defensible Ground Truth Only
+Candidate Retrieval,Eligible Cases (N),24,24 Chicago Duplicate Pairs
+Candidate Retrieval,Ineligible Cases (N),216,Marked N/A (Non-Duplicates)
+Candidate Retrieval,Recall@1,100.00%,Top-1 retrieval accuracy
+Candidate Retrieval,Recall@3,100.00%,Top-3 retrieval accuracy
+Candidate Retrieval,Recall@5,100.00%,Top-5 retrieval accuracy
+Candidate Retrieval,MRR,1.0000,Mean Reciprocal Rank
+
+Per-Class Metrics,Class,Precision,Recall,F1-Score,Support
+Per-Class Metrics,ATTACH_TO_EXISTING_INCIDENT,1.0000,0.8750,0.9333,24
+Per-Class Metrics,POTENTIALLY_NEW_INCIDENT,1.0000,0.6928,0.8185,153
+Per-Class Metrics,MANUAL_REVIEW_REQUIRED,0.5575,1.0000,0.7159,63
+
+Per-Modality Performance,Modality,Support,Correct,Accuracy,Pred Attach,Pred New,Pred Review
+Per-Modality Performance,AMBIGUOUS_SIMILARITY,36,36,100.00%,0,0,36
+Per-Modality Performance,CLEAR_DUPLICATE,24,21,87.50%,21,0,3
+Per-Modality Performance,DIFFERENT_ISSUE_SAME_LOCATION,47,0,0.00%,0,0,47
+Per-Modality Performance,LOCATION_DEFECT,27,27,100.00%,0,0,27
+Per-Modality Performance,NOVEL_INCIDENT,106,106,100.00%,0,106,0
+
+Epistemological Tiers,Tier,Support,Correct,Accuracy
+Epistemological Tiers,CONFIRMED_MUNICIPAL,24,21,87.50%
+Epistemological Tiers,EMPIRICAL_DEFECT,27,27,100.00%
+Epistemological Tiers,PROVISIONAL_HEURISTIC,83,36,43.37%
+Epistemological Tiers,PROVISIONAL_NEGATIVE,106,106,100.00%
+
+Relational Provenance,Nature,Support,Correct,Accuracy
+Relational Provenance,NATURAL_MUNICIPAL_RECORD,157,154,98.09%
+Relational Provenance,SYNTHETIC_RELATIONAL_PROBE,83,36,43.37%
+
+Category Performance,Category,Support,Correct,Accuracy,Macro-F1
+Category Performance,roads,3,2,66.67%,0.5556
+Category Performance,footpaths,4,4,100.00%,0.6667
+Category Performance,streetlights,9,8,88.89%,0.8586
+Category Performance,garbage,33,22,66.67%,0.7531
+Category Performance,water,2,0,0.00%,0.0000
+Category Performance,drainage,4,2,50.00%,0.3889
+Category Performance,other,185,152,82.16%,0.8644
+
+Latency Profile,Metric,Value (ms),Throughput
+Latency Profile,Median (p50),0.0 ms,
+Latency Profile,95th Percentile (p95),38.05 ms,
+Latency Profile,99th Percentile (p99),48.13 ms,
+Latency Profile,Mean,133.72 ms,7.48 cases/s

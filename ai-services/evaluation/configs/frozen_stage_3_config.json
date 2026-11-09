@@ -1,0 +1,21 @@
+{
+  "model_architecture": "Dense SentenceTransformer with Multi-Signal Gating",
+  "model_name": "all-MiniLM-L6-v2",
+  "backend": "sentence_transformers",
+  "weights": {
+    "text": 0.35,
+    "geo": 0.30,
+    "category": 0.15,
+    "time": 0.10,
+    "vision": 0.10
+  },
+  "thresholds": {
+    "duplicateMinScore": 0.75,
+    "duplicateMaxDistanceMeters": 75.0,
+    "ambiguousMinScore": 0.50,
+    "novelMaxScore": 0.50
+  },
+  "spatial_candidate_query_radius_meters": 500.0,
+  "temporal_decay_half_life_days": 7.0
+}
+

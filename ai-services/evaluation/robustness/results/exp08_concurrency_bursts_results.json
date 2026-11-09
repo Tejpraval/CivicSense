@@ -1,0 +1,143 @@
+{
+  "experiment_id": "EXP-08",
+  "scenario": "High Concurrency Burst Submissions (N = 250)",
+  "total_bursts": 5,
+  "reports_per_burst": 50,
+  "total_requests": 250,
+  "mode_a_aggregate": {
+    "total_proposals_generated": 250,
+    "total_reports_actually_linked": 250,
+    "total_duplicate_proposals": 0,
+    "linking_fidelity_percent": 100,
+    "false_link_rate_percent": 0
+  },
+  "mode_b_aggregate": {
+    "total_proposals_generated": 250,
+    "total_duplicate_proposals_generated": 245,
+    "actual_incidents_created": 0,
+    "reports_actually_linked": 0,
+    "race_condition_baseline_documented": true
+  },
+  "bursts": [
+    {
+      "burst_id": "BURST_01_WATER_MAIN",
+      "incident_name": "Main Street Major Water Main Rupture",
+      "category": "water",
+      "reports_count": 50,
+      "mode_a_existing_incident": {
+        "proposals_generated": 50,
+        "proposals_approved": 50,
+        "actual_incidents_created": 0,
+        "reports_actually_linked": 50,
+        "duplicate_proposals_count": 0,
+        "linking_fidelity_percent": 100,
+        "false_link_rate_percent": 0
+      },
+      "mode_b_novel_cold_burst": {
+        "proposals_generated": 50,
+        "proposals_approved": 0,
+        "actual_incidents_created": 0,
+        "reports_actually_linked": 0,
+        "duplicate_proposals_count": 49,
+        "race_condition_detected": true,
+        "architectural_gap_note": "Decoupled triage without immediate atomic parent creation produces N-1 duplicate new incident proposals."
+      }
+    },
+    {
+      "burst_id": "BURST_02_DOWNED_LINE",
+      "incident_name": "Live Electric Cable Down Across Traffic Lanes",
+      "category": "streetlights",
+      "reports_count": 50,
+      "mode_a_existing_incident": {
+        "proposals_generated": 50,
+        "proposals_approved": 50,
+        "actual_incidents_created": 0,
+        "reports_actually_linked": 50,
+        "duplicate_proposals_count": 0,
+        "linking_fidelity_percent": 100,
+        "false_link_rate_percent": 0
+      },
+      "mode_b_novel_cold_burst": {
+        "proposals_generated": 50,
+        "proposals_approved": 0,
+        "actual_incidents_created": 0,
+        "reports_actually_linked": 0,
+        "duplicate_proposals_count": 49,
+        "race_condition_detected": true,
+        "architectural_gap_note": "Decoupled triage without immediate atomic parent creation produces N-1 duplicate new incident proposals."
+      }
+    },
+    {
+      "burst_id": "BURST_03_SIGNAL_BLACKOUT",
+      "incident_name": "Major Intersection Traffic Light Total Outage",
+      "category": "traffic",
+      "reports_count": 50,
+      "mode_a_existing_incident": {
+        "proposals_generated": 50,
+        "proposals_approved": 50,
+        "actual_incidents_created": 0,
+        "reports_actually_linked": 50,
+        "duplicate_proposals_count": 0,
+        "linking_fidelity_percent": 100,
+        "false_link_rate_percent": 0
+      },
+      "mode_b_novel_cold_burst": {
+        "proposals_generated": 50,
+        "proposals_approved": 0,
+        "actual_incidents_created": 0,
+        "reports_actually_linked": 0,
+        "duplicate_proposals_count": 49,
+        "race_condition_detected": true,
+        "architectural_gap_note": "Decoupled triage without immediate atomic parent creation produces N-1 duplicate new incident proposals."
+      }
+    },
+    {
+      "burst_id": "BURST_04_ROAD_CAVEIN",
+      "incident_name": "Deep Roadway Sinkhole Opening Near Transit Stop",
+      "category": "roads",
+      "reports_count": 50,
+      "mode_a_existing_incident": {
+        "proposals_generated": 50,
+        "proposals_approved": 50,
+        "actual_incidents_created": 0,
+        "reports_actually_linked": 50,
+        "duplicate_proposals_count": 0,
+        "linking_fidelity_percent": 100,
+        "false_link_rate_percent": 0
+      },
+      "mode_b_novel_cold_burst": {
+        "proposals_generated": 50,
+        "proposals_approved": 0,
+        "actual_incidents_created": 0,
+        "reports_actually_linked": 0,
+        "duplicate_proposals_count": 49,
+        "race_condition_detected": true,
+        "architectural_gap_note": "Decoupled triage without immediate atomic parent creation produces N-1 duplicate new incident proposals."
+      }
+    },
+    {
+      "burst_id": "BURST_05_CHEMICAL_SPILL",
+      "incident_name": "Commercial Diesel & Chemical Waste In Storm Drain",
+      "category": "drainage",
+      "reports_count": 50,
+      "mode_a_existing_incident": {
+        "proposals_generated": 50,
+        "proposals_approved": 50,
+        "actual_incidents_created": 0,
+        "reports_actually_linked": 50,
+        "duplicate_proposals_count": 0,
+        "linking_fidelity_percent": 100,
+        "false_link_rate_percent": 0
+      },
+      "mode_b_novel_cold_burst": {
+        "proposals_generated": 50,
+        "proposals_approved": 0,
+        "actual_incidents_created": 0,
+        "reports_actually_linked": 0,
+        "duplicate_proposals_count": 49,
+        "race_condition_detected": true,
+        "architectural_gap_note": "Decoupled triage without immediate atomic parent creation produces N-1 duplicate new incident proposals."
+      }
+    }
+  ]
+}

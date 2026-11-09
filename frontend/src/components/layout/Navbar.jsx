@@ -312,6 +312,9 @@ export default function Navbar() {
             </>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <Link to={ROUTES.ANNOTATION_LOGIN} className="btn btn-outline" style={{ textDecoration: 'none' }} title="CivicEval-III Research Annotation Study">
+                Annotation Study
+              </Link>
               <Link to={ROUTES.LOGIN} className="btn btn-secondary" style={{ textDecoration: 'none' }}>
                 Log In
               </Link>
@@ -489,6 +492,9 @@ export default function Navbar() {
             </>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
+              <Link to={ROUTES.ANNOTATION_LOGIN} className="btn btn-outline" style={{ textDecoration: 'none', width: '100%' }}>
+                Annotation Study
+              </Link>
               <Link to={ROUTES.LOGIN} className="btn btn-secondary" style={{ textDecoration: 'none', width: '100%' }}>
                 Log In
               </Link>

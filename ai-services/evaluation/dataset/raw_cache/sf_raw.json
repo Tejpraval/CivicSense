@@ -1,0 +1,916 @@
+{
+  "d9": [
+    {
+      "service_request_id": "13437452",
+      "requested_datetime": "2021-02-01T07:48:00.000",
+      "closed_date": "2021-02-02T09:25:00.000",
+      "updated_datetime": "2021-02-02T09:25:00.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved",
+      "agency_responsible": "DPW Ops Queue",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "General Cleaning",
+      "service_details": "Other Loose Garbage",
+      "address": "208 LEXINGTON ST, SAN FRANCISCO, CA, 94110",
+      "street": "LEXINGTON ST",
+      "supervisor_district": "9.00000",
+      "neighborhoods_sffind_boundaries": "Mission",
+      "analysis_neighborhood": "Mission",
+      "police_district": "MISSION",
+      "lat": "37.759907915394",
+      "long": "-122.420728147926",
+      "point": {
+        "latitude": "37.75990792",
+        "longitude": "-122.42072815",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.420728148,
+          37.759907915
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/13437452/photos"
+      },
+      "bos_2012": "9.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "13424370",
+      "requested_datetime": "2021-01-28T12:11:00.000",
+      "closed_date": "2021-01-29T00:00:00.000",
+      "updated_datetime": "2021-01-29T00:00:00.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved - Send Crew to do Manual sweeping. 10/98",
+      "agency_responsible": "DPW Ops Queue",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "General Cleaning",
+      "service_details": "Other Loose Garbage",
+      "address": "2706 20TH ST, SAN FRANCISCO, CA, 94110",
+      "street": "20TH ST",
+      "supervisor_district": "9.00000",
+      "neighborhoods_sffind_boundaries": "Mission",
+      "analysis_neighborhood": "Mission",
+      "police_district": "MISSION",
+      "lat": "37.7593953",
+      "long": "-122.4081804",
+      "point": {
+        "latitude": "37.7593953",
+        "longitude": "-122.4081804",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.4081804,
+          37.7593953
+        ]
+      },
+      "source": "Web",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/13424370/photos"
+      },
+      "bos_2012": "10.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "9656922",
+      "requested_datetime": "2018-10-11T09:27:00.000",
+      "closed_date": "2018-10-11T22:10:13.000",
+      "updated_datetime": "2018-10-11T22:10:13.000",
+      "status_description": "Closed",
+      "status_notes": "Case is a Duplicate - Request is a duplicate and has been previously reported as 9656907",
+      "agency_responsible": "DPW Ops Queue",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "Human or Animal Waste",
+      "service_details": "Human or Animal Waste",
+      "address": "901 VALENCIA ST, SAN FRANCISCO, CA, 94110",
+      "street": "VALENCIA ST",
+      "supervisor_district": "9.00000",
+      "neighborhoods_sffind_boundaries": "Mission",
+      "analysis_neighborhood": "Mission",
+      "police_district": "MISSION",
+      "lat": "37.758389",
+      "long": "-122.421082",
+      "point": {
+        "latitude": "37.758389",
+        "longitude": "-122.421082",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.421082,
+          37.758389
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/9656922/photos"
+      },
+      "bos_2012": "9.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "15211578",
+      "requested_datetime": "2022-04-13T09:23:00.000",
+      "closed_date": "2022-04-14T09:33:37.000",
+      "updated_datetime": "2022-04-14T09:33:37.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved - Pickup completed.",
+      "agency_responsible": "Recology_Abandoned",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "Bulky Items",
+      "service_details": "Mattress",
+      "address": "592 SOUTH VAN NESS AVE, SAN FRANCISCO, CA, 94110",
+      "street": "SOUTH VAN NESS AVE",
+      "supervisor_district": "9.00000",
+      "neighborhoods_sffind_boundaries": "Mission",
+      "analysis_neighborhood": "Mission",
+      "police_district": "MISSION",
+      "lat": "37.76368726",
+      "long": "-122.41747689",
+      "point": {
+        "latitude": "37.76368726",
+        "longitude": "-122.41747689",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.41747689,
+          37.76368726
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/15211578/photos"
+      },
+      "bos_2012": "9.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "13379936",
+      "requested_datetime": "2021-01-17T16:09:00.000",
+      "closed_date": "2021-02-04T00:00:00.000",
+      "updated_datetime": "2021-02-04T00:00:00.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved - 1/21/21 graffiti located in front of building posted 15 day blight.kj",
+      "agency_responsible": "DPW Ops Queue",
+      "service_name": "Graffiti",
+      "service_subtype": "Graffiti on Building_residential",
+      "service_details": "Building_residential - Not_Offensive",
+      "address": "1718 MISSION ST, SAN FRANCISCO, CA, 94103",
+      "street": "MISSION ST",
+      "supervisor_district": "9.00000",
+      "neighborhoods_sffind_boundaries": "Mission",
+      "analysis_neighborhood": "Mission",
+      "police_district": "MISSION",
+      "lat": "37.769622783718",
+      "long": "-122.420180299232",
+      "point": {
+        "latitude": "37.76962278",
+        "longitude": "-122.4201803",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.420180299,
+          37.769622784
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/13379936/photos"
+      },
+      "bos_2012": "9.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "9697593",
+      "requested_datetime": "2018-10-20T10:13:09.000",
+      "closed_date": "2018-10-29T12:16:39.000",
+      "updated_datetime": "2018-10-29T12:16:39.000",
+      "status_description": "Closed",
+      "status_notes": "Agencies responded to request and no encampment in area. Area verified clean.",
+      "agency_responsible": "HSOC Queue",
+      "service_name": "Encampments",
+      "service_subtype": "Encampment Reports",
+      "service_details": "Encampment Cleanup",
+      "address": "3178 16TH ST, SAN FRANCISCO, CA, 94103",
+      "street": "16TH ST",
+      "supervisor_district": "9.00000",
+      "neighborhoods_sffind_boundaries": "Mission Dolores",
+      "analysis_neighborhood": "Mission",
+      "police_district": "MISSION",
+      "lat": "37.764917",
+      "long": "-122.423512",
+      "point": {
+        "latitude": "37.764917",
+        "longitude": "-122.423512",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.423512,
+          37.764917
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/9697593/photos"
+      },
+      "bos_2012": "8.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "9641494",
+      "requested_datetime": "2018-10-08T09:00:00.000",
+      "closed_date": "2018-10-16T07:39:00.000",
+      "updated_datetime": "2018-10-16T07:39:00.000",
+      "status_description": "Closed",
+      "status_notes": "DPT Abandoned Vehicles- Towed-72 hours - 10/15/2018 @1215 HRS #168",
+      "agency_responsible": "DPT Abandoned Vehicles Work Queue",
+      "service_name": "Abandoned Vehicle",
+      "service_subtype": "Abandoned Vehicles",
+      "service_details": "DPT Abandoned Vehicles Low",
+      "address": "208 ELLSWORTH ST, SAN FRANCISCO, CA, 94110",
+      "street": "ELLSWORTH ST",
+      "supervisor_district": "9.00000",
+      "neighborhoods_sffind_boundaries": "Bernal Heights",
+      "analysis_neighborhood": "Bernal Heights",
+      "police_district": "INGLESIDE",
+      "lat": "37.7401286",
+      "long": "-122.4147162",
+      "point": {
+        "latitude": "37.7401286",
+        "longitude": "-122.4147162",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.4147162,
+          37.7401286
+        ]
+      },
+      "source": "Web",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/9641494/photos"
+      },
+      "bos_2012": "9.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "9645845",
+      "requested_datetime": "2018-10-09T08:01:18.000",
+      "closed_date": "2018-10-09T11:26:00.000",
+      "updated_datetime": "2018-10-09T11:26:00.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved",
+      "agency_responsible": "DPW Ops Queue",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "General Cleaning",
+      "service_details": "Other Loose Garbage",
+      "address": "Intersection of SYCAMORE ST and LEXINGTON ST",
+      "street": "SYCAMORE ST",
+      "supervisor_district": "9.00000",
+      "neighborhoods_sffind_boundaries": "Mission",
+      "analysis_neighborhood": "Mission",
+      "police_district": "MISSION",
+      "lat": "37.762597",
+      "long": "-122.420897",
+      "point": {
+        "latitude": "37.762597",
+        "longitude": "-122.420897",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.420897,
+          37.762597
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/9645845/photos"
+      },
+      "bos_2012": "9.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    }
+  ],
+  "d1": [
+    {
+      "service_request_id": "13461310",
+      "requested_datetime": "2021-02-06T15:55:00.000",
+      "closed_date": "2021-02-06T19:38:53.000",
+      "updated_datetime": "2021-02-06T19:38:53.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved - Completed",
+      "agency_responsible": "DPW Ops Queue",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "General Cleaning",
+      "service_details": "Other Loose Garbage",
+      "address": "2698 BALBOA ST, SAN FRANCISCO, CA, 94121",
+      "street": "BALBOA ST",
+      "supervisor_district": "1.00000",
+      "neighborhoods_sffind_boundaries": "Outer Richmond",
+      "analysis_neighborhood": "Outer Richmond",
+      "police_district": "RICHMOND",
+      "lat": "37.776259501075",
+      "long": "-122.487518467453",
+      "point": {
+        "latitude": "37.7762595",
+        "longitude": "-122.48751847",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.487518467,
+          37.776259501
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/13461310/photos"
+      },
+      "bos_2012": "1.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "13465447",
+      "requested_datetime": "2021-02-08T07:52:00.000",
+      "closed_date": "2021-02-08T08:35:00.000",
+      "updated_datetime": "2021-02-08T08:35:00.000",
+      "status_description": "Closed",
+      "status_notes": "Case Transferred",
+      "agency_responsible": "311 Supervisor Queue",
+      "service_name": "Graffiti",
+      "service_subtype": "Graffiti on Other_enter_additional_details_below",
+      "service_details": "Other_enter_additional_details_below - Offensive",
+      "address": "615 POINT LOBOS AVE, SAN FRANCISCO, CA, 94121",
+      "street": "POINT LOBOS AVE",
+      "supervisor_district": "1.00000",
+      "neighborhoods_sffind_boundaries": "Sutro Heights",
+      "analysis_neighborhood": "Outer Richmond",
+      "police_district": "RICHMOND",
+      "lat": "37.7797499",
+      "long": "-122.509839",
+      "point": {
+        "latitude": "37.7797499",
+        "longitude": "-122.509839",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.509839,
+          37.7797499
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/13465447/photos"
+      },
+      "bos_2012": "1.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "15213679",
+      "requested_datetime": "2022-04-13T15:43:00.000",
+      "closed_date": "2022-04-15T00:00:00.000",
+      "updated_datetime": "2022-04-15T00:00:00.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved - abated tag",
+      "agency_responsible": "DPW Ops Queue",
+      "service_name": "Graffiti",
+      "service_subtype": "Graffiti on Fire_Police_Callbox",
+      "service_details": "Fire_Police_Callbox - Offensive",
+      "address": "Intersection of 11TH AVE and ANZA ST",
+      "street": "11TH AVE",
+      "supervisor_district": "1.00000",
+      "neighborhoods_sffind_boundaries": "Inner Richmond",
+      "analysis_neighborhood": "Inner Richmond",
+      "police_district": "RICHMOND",
+      "lat": "37.778888333333",
+      "long": "-122.469483333333",
+      "point": {
+        "latitude": "37.77888833",
+        "longitude": "-122.46948333",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.469483333,
+          37.778888333
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/15213679/photos"
+      },
+      "bos_2012": "1.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "13463329",
+      "requested_datetime": "2021-02-07T11:57:00.000",
+      "closed_date": "2021-02-08T09:23:58.000",
+      "updated_datetime": "2021-02-08T09:23:58.000",
+      "status_description": "Closed",
+      "status_notes": "Outreach provided per accordance to CDC Covid-19 g - Admonished subjs regarding excessive debris and trash around tent. Subj have appointment with the HOT Team. Will f/u later for results of contact.",
+      "agency_responsible": "HSOC Queue",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "Human or Animal Waste",
+      "service_details": "Human or Animal Waste",
+      "address": "321 7TH AVE, SAN FRANCISCO, CA, 94118",
+      "street": "7TH AVE",
+      "supervisor_district": "1.00000",
+      "neighborhoods_sffind_boundaries": "Inner Richmond",
+      "analysis_neighborhood": "Inner Richmond",
+      "police_district": "RICHMOND",
+      "lat": "37.78249174656",
+      "long": "-122.465851593012",
+      "point": {
+        "latitude": "37.78249175",
+        "longitude": "-122.46585159",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.465851593,
+          37.782491747
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/13463329/photos"
+      },
+      "bos_2012": "1.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "13408644",
+      "requested_datetime": "2021-01-24T20:34:00.000",
+      "closed_date": "2021-01-25T12:48:43.000",
+      "updated_datetime": "2021-01-25T12:48:43.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved - Pickup completed.",
+      "agency_responsible": "Recology_Abandoned",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "Bulky Items",
+      "service_details": "Furniture",
+      "address": "2404 CLEMENT ST, SAN FRANCISCO, CA, 94121",
+      "street": "CLEMENT ST",
+      "supervisor_district": "1.00000",
+      "neighborhoods_sffind_boundaries": "Outer Richmond",
+      "analysis_neighborhood": "Outer Richmond",
+      "police_district": "RICHMOND",
+      "lat": "37.78205833",
+      "long": "-122.48498667",
+      "point": {
+        "latitude": "37.78205833",
+        "longitude": "-122.48498667",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.48498667,
+          37.78205833
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/13408644/photos"
+      },
+      "bos_2012": "1.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "15212191",
+      "requested_datetime": "2022-04-13T11:05:00.000",
+      "closed_date": "2022-04-15T11:45:00.000",
+      "updated_datetime": "2022-04-15T11:45:00.000",
+      "status_description": "Closed",
+      "status_notes": "Accepted - Information was given to the officer for enforcement",
+      "agency_responsible": "SFMTA - Parking Enforcement - G",
+      "service_name": "General Request - PUBLIC WORKS",
+      "service_subtype": "request_for_service",
+      "service_details": "bsm - request_for_service",
+      "address": "502 8TH AVE, SAN FRANCISCO, CA, 94118",
+      "street": "8TH AVE",
+      "supervisor_district": "1.00000",
+      "neighborhoods_sffind_boundaries": "Inner Richmond",
+      "analysis_neighborhood": "Inner Richmond",
+      "police_district": "RICHMOND",
+      "lat": "37.77889402",
+      "long": "-122.46617306",
+      "point": {
+        "latitude": "37.77889402",
+        "longitude": "-122.46617306",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.46617306,
+          37.77889402
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/15212191/photos"
+      },
+      "bos_2012": "1.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    }
+  ],
+  "d3": [
+    {
+      "service_request_id": "15214001",
+      "requested_datetime": "2022-04-13T17:13:00.000",
+      "closed_date": "2022-04-18T14:16:29.000",
+      "updated_datetime": "2022-04-18T14:16:29.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved",
+      "agency_responsible": "DPW Ops Queue",
+      "service_name": "Graffiti",
+      "service_subtype": "Graffiti on Sidewalk_in_front_of_property",
+      "service_details": "Sidewalk_in_front_of_property - Not_Offensive",
+      "address": "1626 CALIFORNIA ST, SAN FRANCISCO, CA, 94109",
+      "street": "CALIFORNIA ST",
+      "supervisor_district": "3.00000",
+      "neighborhoods_sffind_boundaries": "Polk Gulch",
+      "analysis_neighborhood": "Nob Hill",
+      "police_district": "NORTHERN",
+      "lat": "37.790595288424",
+      "long": "-122.42105587397",
+      "point": {
+        "latitude": "37.79059529",
+        "longitude": "-122.42105587",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.421055874,
+          37.790595288
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/15214001/photos"
+      },
+      "bos_2012": "3.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "13446162",
+      "requested_datetime": "2021-02-02T20:05:11.000",
+      "closed_date": "2021-02-03T00:00:00.000",
+      "updated_datetime": "2021-02-03T00:00:00.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved - Duplicate Complaint. - Duplicate Complaint.",
+      "agency_responsible": "DPW BSM Queue",
+      "service_name": "Graffiti",
+      "service_subtype": "Graffiti on News_rack",
+      "service_details": "News_rack - Offensive",
+      "address": "Intersection of LEAVENWORTH ST and PACIFIC AVE",
+      "street": "LEAVENWORTH ST",
+      "supervisor_district": "3.00000",
+      "neighborhoods_sffind_boundaries": "Nob Hill",
+      "analysis_neighborhood": "Nob Hill",
+      "police_district": "CENTRAL",
+      "lat": "37.79565284",
+      "long": "-122.41662461",
+      "point": {
+        "latitude": "37.79565284",
+        "longitude": "-122.41662461",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.41662461,
+          37.79565284
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/13446162/photos"
+      },
+      "bos_2012": "3.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "13449267",
+      "requested_datetime": "2021-02-03T14:41:00.000",
+      "closed_date": "2021-02-04T07:08:32.000",
+      "updated_datetime": "2021-02-04T07:08:32.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved - Pickup completed.",
+      "agency_responsible": "Recology_Abandoned",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "Bulky Items",
+      "service_details": "Boxed or Bagged Items",
+      "address": "Intersection of BROADWAY and ROMOLO ST",
+      "street": "BROADWAY",
+      "supervisor_district": "3.00000",
+      "neighborhoods_sffind_boundaries": "North Beach",
+      "analysis_neighborhood": "North Beach",
+      "police_district": "CENTRAL",
+      "lat": "37.7979282",
+      "long": "-122.4062608",
+      "point": {
+        "latitude": "37.7979282",
+        "longitude": "-122.4062608",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.4062608,
+          37.7979282
+        ]
+      },
+      "source": "Web",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/13449267/photos"
+      },
+      "bos_2012": "3.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "9688282",
+      "requested_datetime": "2018-10-18T09:13:00.000",
+      "closed_date": "2018-10-24T10:50:01.000",
+      "updated_datetime": "2018-10-24T10:50:01.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved - meter shop has closed this request",
+      "agency_responsible": "DPT Meter_Bike Queue",
+      "service_name": "Sign Repair",
+      "service_subtype": "Sign - Other",
+      "service_details": "Other - Other; support - OK",
+      "address": "823 WASHINGTON ST, SAN FRANCISCO, CA, 94108",
+      "street": "WASHINGTON ST",
+      "supervisor_district": "3.00000",
+      "neighborhoods_sffind_boundaries": "Chinatown",
+      "analysis_neighborhood": "Chinatown",
+      "police_district": "CENTRAL",
+      "lat": "37.795015946066",
+      "long": "-122.407148201133",
+      "point": {
+        "latitude": "37.79501595",
+        "longitude": "-122.4071482",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.407148201,
+          37.795015946
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/9688282/photos"
+      },
+      "bos_2012": "3.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "9692185",
+      "requested_datetime": "2018-10-19T03:31:59.000",
+      "closed_date": "2018-10-20T13:02:00.000",
+      "updated_datetime": "2018-10-20T13:02:00.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved - Done.",
+      "agency_responsible": "HSOC Queue",
+      "service_name": "Encampments",
+      "service_subtype": "Encampment Reports",
+      "service_details": "Encampment Cleanup",
+      "address": "226 THE EMBARCADERO, SAN FRANCISCO, CA, 94111",
+      "street": "THE EMBARCADERO",
+      "supervisor_district": "3.00000",
+      "neighborhoods_sffind_boundaries": "Financial District",
+      "analysis_neighborhood": "Financial District/South Beach",
+      "police_district": "SOUTHERN",
+      "lat": "37.792154",
+      "long": "-122.390296",
+      "point": {
+        "latitude": "37.792154",
+        "longitude": "-122.390296",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.390296,
+          37.792154
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/9692185/photos"
+      },
+      "bos_2012": "6.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "9651808",
+      "requested_datetime": "2018-10-10T09:29:30.000",
+      "closed_date": "2018-10-10T17:46:36.000",
+      "updated_datetime": "2018-10-10T17:46:36.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved - PRIVATE PROPERTY",
+      "agency_responsible": "Recology_Abandoned",
+      "service_name": "Encampments",
+      "service_subtype": "Encampment items",
+      "service_details": "Cart Pickup",
+      "address": "421 POWELL ST, SAN FRANCISCO, CA, 94108",
+      "street": "POWELL ST",
+      "supervisor_district": "3.00000",
+      "neighborhoods_sffind_boundaries": "Downtown / Union Square",
+      "analysis_neighborhood": "Nob Hill",
+      "police_district": "CENTRAL",
+      "lat": "37.788512217847",
+      "long": "-122.408454772199",
+      "point": {
+        "latitude": "37.78851222",
+        "longitude": "-122.40845477",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.408454772,
+          37.788512218
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/9651808/photos"
+      },
+      "bos_2012": "3.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "13419200",
+      "requested_datetime": "2021-01-27T09:08:00.000",
+      "closed_date": "2021-01-27T09:50:00.000",
+      "updated_datetime": "2021-01-27T09:50:00.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved",
+      "agency_responsible": "SF311 AI Routing Queue",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "Human or Animal Waste",
+      "service_details": "Human or Animal Waste",
+      "address": "1320 BROADWAY, SAN FRANCISCO, CA, 94109",
+      "street": "BROADWAY",
+      "supervisor_district": "3.00000",
+      "neighborhoods_sffind_boundaries": "Russian Hill",
+      "analysis_neighborhood": "Russian Hill",
+      "police_district": "CENTRAL",
+      "lat": "37.796295166016",
+      "long": "-122.418789483686",
+      "point": {
+        "latitude": "37.79629517",
+        "longitude": "-122.41878948",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.418789484,
+          37.796295166
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/13419200/photos"
+      },
+      "bos_2012": "3.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    },
+    {
+      "service_request_id": "13468142",
+      "requested_datetime": "2021-02-08T14:38:00.000",
+      "closed_date": "2021-02-09T04:34:19.000",
+      "updated_datetime": "2021-02-09T04:34:19.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved - Pickup completed.",
+      "agency_responsible": "Recology_Abandoned",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "Bulky Items",
+      "service_details": "Furniture",
+      "address": "39 DASHIELL HAMMETT ST, SAN FRANCISCO, CA, 94108",
+      "street": "DASHIELL HAMMETT ST",
+      "supervisor_district": "3.00000",
+      "neighborhoods_sffind_boundaries": "Nob Hill",
+      "analysis_neighborhood": "Nob Hill",
+      "police_district": "CENTRAL",
+      "lat": "37.790925882078",
+      "long": "-122.407950706909",
+      "point": {
+        "latitude": "37.79092588",
+        "longitude": "-122.40795071",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "point_geom": {
+        "type": "Point",
+        "coordinates": [
+          -122.407950707,
+          37.790925882
+        ]
+      },
+      "source": "Mobile/Open311",
+      "media_url": {
+        "url": "http://mobile311.sfgov.org/reports/13468142/photos"
+      },
+      "bos_2012": "3.00000",
+      "data_as_of": "2024-02-20T10:35:55.000",
+      "data_loaded_at": "2024-09-11T17:09:50.000"
+    }
+  ],
+  "null_coords": [
+    {
+      "service_request_id": "101001172694",
+      "requested_datetime": "2024-12-15T14:01:42.000",
+      "closed_date": "2025-05-14T04:36:07.000",
+      "updated_datetime": "2025-05-14T04:36:17.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved",
+      "agency_responsible": "Recology - Abandoned",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "garbage_and_debris",
+      "service_details": "refrigerator_appliance",
+      "address": "INTERSECTION MALOSI ST, SUNRISE WAY, SAN FRANCISCO, CA",
+      "source": "Integrated Agency",
+      "data_as_of": "2025-05-24T01:00:00.000",
+      "data_loaded_at": "2025-05-24T02:53:16.000"
+    },
+    {
+      "service_request_id": "101003240582",
+      "requested_datetime": "2026-01-02T11:01:32.000",
+      "closed_date": "2026-01-02T11:14:02.000",
+      "updated_datetime": "2026-01-02T11:14:13.000",
+      "status_description": "Closed",
+      "status_notes": "Case Resolved",
+      "agency_responsible": "Recology - Abandoned",
+      "service_name": "Street and Sidewalk Cleaning",
+      "service_subtype": "garbage_and_debris",
+      "service_details": "refrigerator_appliance",
+      "address": "INTERSECTION POTRERO AVE, 19TH ST, SAN FRANCISCO, CA 94110",
+      "street": "POTRERO AVE",
+      "source": "Integrated Agency",
+      "data_as_of": "2026-01-12T01:00:00.000",
+      "data_loaded_at": "2026-01-12T03:02:53.000"
+    },
+    {
+      "service_request_id": "101003388341",
+      "requested_datetime": "2026-01-27T06:47:21.000",
+      "closed_date": "2026-02-04T12:20:56.000",
+      "updated_datetime": "2026-10-05T17:38:03.000",
+      "status_description": "Closed",
+      "status_notes": "case_resolved - Praise recorded- Thank you!",
+      "agency_responsible": "MTA - Muni Feedback Received",
+      "service_name": "Muni Employee Feedback",
+      "service_subtype": "praise_employee",
+      "service_details": "praise_employee",
+      "address": "Not associated with a specific address",
+      "data_as_of": "2026-10-15T01:00:00.000",
+      "data_loaded_at": "2026-10-15T03:22:31.000"
+    }
+  ]
+}

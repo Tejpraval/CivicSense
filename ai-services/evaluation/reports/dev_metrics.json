@@ -1,0 +1,219 @@
+{
+  "evaluation_metadata": {
+    "benchmark_scope": "CivicSense Immutable 600-Record Public Benchmark",
+    "evaluated_partition": "dev",
+    "stage": "Stage 1 \u2014 Development Partition Only",
+    "records_evaluated": 240,
+    "backend": "sentence_transformers",
+    "model_name": "all-MiniLM-L6-v2",
+    "policy_thresholds": {
+      "duplicateMinScore": 0.75,
+      "duplicateMaxDistanceMeters": 100.0,
+      "ambiguousMinScore": 0.5,
+      "novelMaxScore": 0.5
+    },
+    "timestamp": "2026-11-02T05:51:39Z"
+  },
+  "summary": {
+    "overall_accuracy": 0.7917,
+    "macro_f1": 0.8226,
+    "category_macro_f1": 0.5839,
+    "false_link_rate": 0.0,
+    "false_links_count": 0,
+    "non_duplicate_denominator": 216
+  },
+  "candidate_retrieval_ranking": {
+    "eligible_modality": "CLEAR_DUPLICATE",
+    "eligible_count": 24,
+    "ineligible_count": 216,
+    "recall_at_1": 1.0,
+    "recall_at_3": 1.0,
+    "recall_at_5": 1.0,
+    "mrr": 1.0
+  },
+  "confusion_matrix": {
+    "ATTACH_TO_EXISTING_INCIDENT": {
+      "ATTACH_TO_EXISTING_INCIDENT": 21,
+      "POTENTIALLY_NEW_INCIDENT": 0,
+      "MANUAL_REVIEW_REQUIRED": 3
+    },
+    "POTENTIALLY_NEW_INCIDENT": {
+      "ATTACH_TO_EXISTING_INCIDENT": 0,
+      "POTENTIALLY_NEW_INCIDENT": 106,
+      "MANUAL_REVIEW_REQUIRED": 47
+    },
+    "MANUAL_REVIEW_REQUIRED": {
+      "ATTACH_TO_EXISTING_INCIDENT": 0,
+      "POTENTIALLY_NEW_INCIDENT": 0,
+      "MANUAL_REVIEW_REQUIRED": 63
+    }
+  },
+  "per_class_metrics": {
+    "ATTACH_TO_EXISTING_INCIDENT": {
+      "true_positives": 21,
+      "false_positives": 0,
+      "false_negatives": 3,
+      "support": 24,
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333
+    },
+    "POTENTIALLY_NEW_INCIDENT": {
+      "true_positives": 106,
+      "false_positives": 0,
+      "false_negatives": 47,
+      "support": 153,
+      "precision": 1.0,
+      "recall": 0.6928,
+      "f1": 0.8185
+    },
+    "MANUAL_REVIEW_REQUIRED": {
+      "true_positives": 63,
+      "false_positives": 50,
+      "false_negatives": 0,
+      "support": 63,
+      "precision": 0.5575,
+      "recall": 1.0,
+      "f1": 0.7159
+    }
+  },
+  "modality_performance": {
+    "AMBIGUOUS_SIMILARITY": {
+      "support": 36,
+      "correct": 36,
+      "accuracy": 1.0,
+      "distribution": {
+        "pred_attach": 0,
+        "pred_new": 0,
+        "pred_review": 36
+      }
+    },
+    "CLEAR_DUPLICATE": {
+      "support": 24,
+      "correct": 21,
+      "accuracy": 0.875,
+      "distribution": {
+        "pred_attach": 21,
+        "pred_new": 0,
+        "pred_review": 3
+      }
+    },
+    "DIFFERENT_ISSUE_SAME_LOCATION": {
+      "support": 47,
+      "correct": 0,
+      "accuracy": 0.0,
+      "distribution": {
+        "pred_attach": 0,
+        "pred_new": 0,
+        "pred_review": 47
+      }
+    },
+    "LOCATION_DEFECT": {
+      "support": 27,
+      "correct": 27,
+      "accuracy": 1.0,
+      "distribution": {
+        "pred_attach": 0,
+        "pred_new": 0,
+        "pred_review": 27
+      }
+    },
+    "NOVEL_INCIDENT": {
+      "support": 106,
+      "correct": 106,
+      "accuracy": 1.0,
+      "distribution": {
+        "pred_attach": 0,
+        "pred_new": 106,
+        "pred_review": 0
+      }
+    }
+  },
+  "epistemological_performance": {
+    "CONFIRMED_MUNICIPAL": {
+      "support": 24,
+      "correct": 21,
+      "accuracy": 0.875
+    },
+    "EMPIRICAL_DEFECT": {
+      "support": 27,
+      "correct": 27,
+      "accuracy": 1.0
+    },
+    "PROVISIONAL_HEURISTIC": {
+      "support": 83,
+      "correct": 36,
+      "accuracy": 0.4337
+    },
+    "PROVISIONAL_NEGATIVE": {
+      "support": 106,
+      "correct": 106,
+      "accuracy": 1.0
+    }
+  },
+  "relational_provenance_performance": {
+    "NATURAL_MUNICIPAL_RECORD": {
+      "support": 157,
+      "correct": 154,
+      "accuracy": 0.9809
+    },
+    "SYNTHETIC_RELATIONAL_PROBE": {
+      "support": 83,
+      "correct": 36,
+      "accuracy": 0.4337
+    }
+  },
+  "category_performance": {
+    "roads": {
+      "support": 3,
+      "correct": 2,
+      "accuracy": 0.6667,
+      "macro_f1": 0.5556
+    },
+    "footpaths": {
+      "support": 4,
+      "correct": 4,
+      "accuracy": 1.0,
+      "macro_f1": 0.6667
+    },
+    "streetlights": {
+      "support": 9,
+      "correct": 8,
+      "accuracy": 0.8889,
+      "macro_f1": 0.8586
+    },
+    "garbage": {
+      "support": 33,
+      "correct": 22,
+      "accuracy": 0.6667,
+      "macro_f1": 0.7531
+    },
+    "water": {
+      "support": 2,
+      "correct": 0,
+      "accuracy": 0.0,
+      "macro_f1": 0.0
+    },
+    "drainage": {
+      "support": 4,
+      "correct": 2,
+      "accuracy": 0.5,
+      "macro_f1": 0.3889
+    },
+    "other": {
+      "support": 185,
+      "correct": 152,
+      "accuracy": 0.8216,
+      "macro_f1": 0.8644
+    }
+  },
+  "latency_profile": {
+    "min_ms": 0.0,
+    "max_ms": 28876.06,
+    "mean_ms": 133.72,
+    "p50_ms": 0.0,
+    "p95_ms": 38.05,
+    "p99_ms": 48.13,
+    "throughput_cases_per_sec": 7.48
+  }
+}

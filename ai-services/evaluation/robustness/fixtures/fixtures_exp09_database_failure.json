@@ -1,0 +1,762 @@
+[
+  {
+    "test_id": "EXP09_DB_FAIL_01",
+    "title": "Citizen complaint submission during DB outage #1",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_01.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_02",
+    "title": "Citizen complaint submission during DB outage #2",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_02.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_03",
+    "title": "Citizen complaint submission during DB outage #3",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_03.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_04",
+    "title": "Citizen complaint submission during DB outage #4",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_04.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_05",
+    "title": "Citizen complaint submission during DB outage #5",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_05.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_06",
+    "title": "Citizen complaint submission during DB outage #6",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_06.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_07",
+    "title": "Citizen complaint submission during DB outage #7",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_07.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_08",
+    "title": "Citizen complaint submission during DB outage #8",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_08.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_09",
+    "title": "Citizen complaint submission during DB outage #9",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_09.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_10",
+    "title": "Citizen complaint submission during DB outage #10",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_10.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_11",
+    "title": "Citizen complaint submission during DB outage #11",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_11.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_12",
+    "title": "Citizen complaint submission during DB outage #12",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_12.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_13",
+    "title": "Citizen complaint submission during DB outage #13",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_13.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_14",
+    "title": "Citizen complaint submission during DB outage #14",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_14.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_15",
+    "title": "Citizen complaint submission during DB outage #15",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_15.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_16",
+    "title": "Citizen complaint submission during DB outage #16",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_16.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_17",
+    "title": "Citizen complaint submission during DB outage #17",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_17.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_18",
+    "title": "Citizen complaint submission during DB outage #18",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_18.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_19",
+    "title": "Citizen complaint submission during DB outage #19",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_19.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_20",
+    "title": "Citizen complaint submission during DB outage #20",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_20.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_21",
+    "title": "Citizen complaint submission during DB outage #21",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_21.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_22",
+    "title": "Citizen complaint submission during DB outage #22",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_22.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_23",
+    "title": "Citizen complaint submission during DB outage #23",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_23.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_24",
+    "title": "Citizen complaint submission during DB outage #24",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_24.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_25",
+    "title": "Citizen complaint submission during DB outage #25",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_25.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_26",
+    "title": "Citizen complaint submission during DB outage #26",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_26.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_27",
+    "title": "Citizen complaint submission during DB outage #27",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_27.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_28",
+    "title": "Citizen complaint submission during DB outage #28",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_28.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_29",
+    "title": "Citizen complaint submission during DB outage #29",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_29.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_30",
+    "title": "Citizen complaint submission during DB outage #30",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_30.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_31",
+    "title": "Citizen complaint submission during DB outage #31",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_31.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_32",
+    "title": "Citizen complaint submission during DB outage #32",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_32.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_33",
+    "title": "Citizen complaint submission during DB outage #33",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_33.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_34",
+    "title": "Citizen complaint submission during DB outage #34",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_34.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_35",
+    "title": "Citizen complaint submission during DB outage #35",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_35.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_36",
+    "title": "Citizen complaint submission during DB outage #36",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_36.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_37",
+    "title": "Citizen complaint submission during DB outage #37",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_37.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_38",
+    "title": "Citizen complaint submission during DB outage #38",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_38.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_39",
+    "title": "Citizen complaint submission during DB outage #39",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_39.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  },
+  {
+    "test_id": "EXP09_DB_FAIL_40",
+    "title": "Citizen complaint submission during DB outage #40",
+    "description": "Standard civic complaint submitted by citizen with attached evidence file.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.882,
+      "longitude": -87.632
+    },
+    "attached_files": [
+      {
+        "filename": "evidence_temp_exp09_40.jpg",
+        "size_bytes": 51200
+      }
+    ],
+    "expected_http_status": 500,
+    "expected_file_cleaned": true,
+    "expected_db_persisted": false
+  }
+]

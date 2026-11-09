@@ -1,0 +1,835 @@
+{
+  "evaluation_metadata": {
+    "stage": "Stage 2 \u2014 Calibration and Threshold Exploration",
+    "evaluated_partitions": [
+      "calibration"
+    ],
+    "records_evaluated": 120,
+    "held_out_partition_locked": true,
+    "timestamp": "2026-11-02T06:31:34Z"
+  },
+  "candidate_recommended_configuration": {
+    "model_architecture": "Dense SentenceTransformer with Multi-Signal Gating",
+    "model_name": "all-MiniLM-L6-v2",
+    "backend": "sentence_transformers",
+    "weights": {
+      "text": 0.35,
+      "geo": 0.3,
+      "category": 0.15,
+      "time": 0.1,
+      "vision": 0.1
+    },
+    "thresholds": {
+      "duplicateMinScore": 0.75,
+      "duplicateMaxDistanceMeters": 75.0,
+      "ambiguousMinScore": 0.5,
+      "novelMaxScore": 0.5
+    },
+    "spatial_candidate_query_radius_meters": 500.0,
+    "temporal_decay_half_life_days": 7.0
+  },
+  "candidate_configuration_sha256": "f70e570847b66a5c2f064cefc26865308b95c5931b4382b6e08e18507f0e1557",
+  "summary": {
+    "overall_accuracy_calibrated": 0.7167,
+    "macro_f1": 0.7748,
+    "false_link_rate": 0.0,
+    "false_links_count": 0,
+    "non_duplicate_denominator": 105,
+    "duplicate_retrieval_recall_at_1": 1.0,
+    "duplicate_retrieval_mrr": 1.0
+  },
+  "confusion_matrix": {
+    "ATTACH_TO_EXISTING_INCIDENT": {
+      "ATTACH_TO_EXISTING_INCIDENT": 14,
+      "POTENTIALLY_NEW_INCIDENT": 0,
+      "MANUAL_REVIEW_REQUIRED": 1
+    },
+    "POTENTIALLY_NEW_INCIDENT": {
+      "ATTACH_TO_EXISTING_INCIDENT": 0,
+      "POTENTIALLY_NEW_INCIDENT": 41,
+      "MANUAL_REVIEW_REQUIRED": 33
+    },
+    "MANUAL_REVIEW_REQUIRED": {
+      "ATTACH_TO_EXISTING_INCIDENT": 0,
+      "POTENTIALLY_NEW_INCIDENT": 0,
+      "MANUAL_REVIEW_REQUIRED": 31
+    }
+  },
+  "per_class_metrics": {
+    "ATTACH_TO_EXISTING_INCIDENT": {
+      "true_positives": 14,
+      "false_positives": 0,
+      "false_negatives": 1,
+      "support": 15,
+      "precision": 1.0,
+      "recall": 0.9333,
+      "f1": 0.9655
+    },
+    "POTENTIALLY_NEW_INCIDENT": {
+      "true_positives": 41,
+      "false_positives": 0,
+      "false_negatives": 33,
+      "support": 74,
+      "precision": 1.0,
+      "recall": 0.5541,
+      "f1": 0.713
+    },
+    "MANUAL_REVIEW_REQUIRED": {
+      "true_positives": 31,
+      "false_positives": 34,
+      "false_negatives": 0,
+      "support": 31,
+      "precision": 0.4769,
+      "recall": 1.0,
+      "f1": 0.6458
+    }
+  },
+  "probability_calibration": {
+    "raw_similarity_scores": {
+      "brier_score": 0.1797,
+      "ece": 0.292,
+      "bins": [
+        {
+          "bin": "[0.0, 0.1)",
+          "count": 48,
+          "confidence": 0.0,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.1, 0.2)",
+          "count": 0,
+          "confidence": 0.15,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.2, 0.3)",
+          "count": 0,
+          "confidence": 0.25,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.3, 0.4)",
+          "count": 0,
+          "confidence": 0.35,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.4, 0.5)",
+          "count": 1,
+          "confidence": 0.4997,
+          "accuracy": 0.0,
+          "gap": 0.4997
+        },
+        {
+          "bin": "[0.5, 0.6)",
+          "count": 28,
+          "confidence": 0.5763,
+          "accuracy": 0.0,
+          "gap": 0.5763
+        },
+        {
+          "bin": "[0.6, 0.7)",
+          "count": 27,
+          "confidence": 0.6333,
+          "accuracy": 0.037,
+          "gap": 0.5963
+        },
+        {
+          "bin": "[0.7, 0.8)",
+          "count": 5,
+          "confidence": 0.7589,
+          "accuracy": 0.6,
+          "gap": 0.1589
+        },
+        {
+          "bin": "[0.8, 0.9)",
+          "count": 9,
+          "confidence": 0.8499,
+          "accuracy": 1.0,
+          "gap": 0.1501
+        },
+        {
+          "bin": "[0.9, 1.0)",
+          "count": 2,
+          "confidence": 0.9223,
+          "accuracy": 1.0,
+          "gap": 0.0777
+        }
+      ]
+    },
+    "platt_scaling": {
+      "brier_score": 0.0678,
+      "ece": 0.1405,
+      "slope_A": 4.4342,
+      "intercept_B": -4.3863,
+      "bins": [
+        {
+          "bin": "[0.0, 0.1)",
+          "count": 48,
+          "confidence": 0.0123,
+          "accuracy": 0.0,
+          "gap": 0.0123
+        },
+        {
+          "bin": "[0.1, 0.2)",
+          "count": 56,
+          "confidence": 0.1538,
+          "accuracy": 0.0179,
+          "gap": 0.136
+        },
+        {
+          "bin": "[0.2, 0.3)",
+          "count": 4,
+          "confidence": 0.2565,
+          "accuracy": 0.5,
+          "gap": 0.2435
+        },
+        {
+          "bin": "[0.3, 0.4)",
+          "count": 10,
+          "confidence": 0.346,
+          "accuracy": 1.0,
+          "gap": 0.654
+        },
+        {
+          "bin": "[0.4, 0.5)",
+          "count": 2,
+          "confidence": 0.4265,
+          "accuracy": 1.0,
+          "gap": 0.5735
+        },
+        {
+          "bin": "[0.5, 0.6)",
+          "count": 0,
+          "confidence": 0.55,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.6, 0.7)",
+          "count": 0,
+          "confidence": 0.65,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.7, 0.8)",
+          "count": 0,
+          "confidence": 0.75,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.8, 0.9)",
+          "count": 0,
+          "confidence": 0.85,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.9, 1.0)",
+          "count": 0,
+          "confidence": 0.95,
+          "accuracy": 0.0,
+          "gap": 0.0
+        }
+      ]
+    },
+    "isotonic_regression": {
+      "brier_score": 0.025,
+      "ece": 0.025,
+      "bins": [
+        {
+          "bin": "[0.0, 0.1)",
+          "count": 104,
+          "confidence": 0.0,
+          "accuracy": 0.0096,
+          "gap": 0.0096
+        },
+        {
+          "bin": "[0.1, 0.2)",
+          "count": 0,
+          "confidence": 0.15,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.2, 0.3)",
+          "count": 0,
+          "confidence": 0.25,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.3, 0.4)",
+          "count": 0,
+          "confidence": 0.35,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.4, 0.5)",
+          "count": 0,
+          "confidence": 0.45,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.5, 0.6)",
+          "count": 0,
+          "confidence": 0.55,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.6, 0.7)",
+          "count": 0,
+          "confidence": 0.65,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.7, 0.8)",
+          "count": 0,
+          "confidence": 0.75,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.8, 0.9)",
+          "count": 0,
+          "confidence": 0.85,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "bin": "[0.9, 1.0)",
+          "count": 16,
+          "confidence": 1.0,
+          "accuracy": 0.875,
+          "gap": 0.125
+        }
+      ]
+    }
+  },
+  "threshold_exploration_grid": [
+    {
+      "dup_score_thresh": 0.7,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.7167,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 1.0,
+      "review_routing_rate": 0.5417
+    },
+    {
+      "dup_score_thresh": 0.7,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.7167,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 0.9661,
+      "review_routing_rate": 0.5083
+    },
+    {
+      "dup_score_thresh": 0.72,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.7167,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 1.0,
+      "review_routing_rate": 0.5417
+    },
+    {
+      "dup_score_thresh": 0.72,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.7167,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 0.9661,
+      "review_routing_rate": 0.5083
+    },
+    {
+      "dup_score_thresh": 0.74,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.7167,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 1.0,
+      "review_routing_rate": 0.5417
+    },
+    {
+      "dup_score_thresh": 0.74,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.7167,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 0.9661,
+      "review_routing_rate": 0.5083
+    },
+    {
+      "dup_score_thresh": 0.75,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.7167,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 1.0,
+      "review_routing_rate": 0.5417
+    },
+    {
+      "dup_score_thresh": 0.75,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.7167,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 0.9661,
+      "review_routing_rate": 0.5083
+    },
+    {
+      "dup_score_thresh": 0.76,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.7083,
+      "duplicate_recall": 0.8667,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 1.0,
+      "review_routing_rate": 0.55
+    },
+    {
+      "dup_score_thresh": 0.76,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.7083,
+      "duplicate_recall": 0.8667,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 0.9655,
+      "review_routing_rate": 0.5167
+    },
+    {
+      "dup_score_thresh": 0.76,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.7083,
+      "duplicate_recall": 0.8667,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 1.0,
+      "review_routing_rate": 0.55
+    },
+    {
+      "dup_score_thresh": 0.76,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.7083,
+      "duplicate_recall": 0.8667,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 0.9655,
+      "review_routing_rate": 0.5167
+    },
+    {
+      "dup_score_thresh": 0.78,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.7,
+      "duplicate_recall": 0.8,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 1.0,
+      "review_routing_rate": 0.5583
+    },
+    {
+      "dup_score_thresh": 0.78,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.7,
+      "duplicate_recall": 0.8,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 0.9649,
+      "review_routing_rate": 0.525
+    },
+    {
+      "dup_score_thresh": 0.78,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.7,
+      "duplicate_recall": 0.8,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 1.0,
+      "review_routing_rate": 0.5583
+    },
+    {
+      "dup_score_thresh": 0.78,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.7,
+      "duplicate_recall": 0.8,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 0.9649,
+      "review_routing_rate": 0.525
+    },
+    {
+      "dup_score_thresh": 0.8,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.6917,
+      "duplicate_recall": 0.7333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 1.0,
+      "review_routing_rate": 0.5667
+    },
+    {
+      "dup_score_thresh": 0.8,
+      "max_dist_m": 75.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.6917,
+      "duplicate_recall": 0.7333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 0.9643,
+      "review_routing_rate": 0.5333
+    },
+    {
+      "dup_score_thresh": 0.8,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.6917,
+      "duplicate_recall": 0.7333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 1.0,
+      "review_routing_rate": 0.5667
+    },
+    {
+      "dup_score_thresh": 0.8,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.6917,
+      "duplicate_recall": 0.7333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 0.9643,
+      "review_routing_rate": 0.5333
+    },
+    {
+      "dup_score_thresh": 0.72,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.7083,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0095,
+      "false_links_count": 1,
+      "autonomous_precision": 0.9821,
+      "review_routing_rate": 0.5333
+    },
+    {
+      "dup_score_thresh": 0.72,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.7083,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0095,
+      "false_links_count": 1,
+      "autonomous_precision": 0.95,
+      "review_routing_rate": 0.5
+    },
+    {
+      "dup_score_thresh": 0.74,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.7083,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0095,
+      "false_links_count": 1,
+      "autonomous_precision": 0.9821,
+      "review_routing_rate": 0.5333
+    },
+    {
+      "dup_score_thresh": 0.74,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.7083,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0095,
+      "false_links_count": 1,
+      "autonomous_precision": 0.95,
+      "review_routing_rate": 0.5
+    },
+    {
+      "dup_score_thresh": 0.75,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.7083,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0095,
+      "false_links_count": 1,
+      "autonomous_precision": 0.9821,
+      "review_routing_rate": 0.5333
+    },
+    {
+      "dup_score_thresh": 0.75,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.7083,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0095,
+      "false_links_count": 1,
+      "autonomous_precision": 0.95,
+      "review_routing_rate": 0.5
+    },
+    {
+      "dup_score_thresh": 0.7,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.5,
+      "accuracy": 0.7,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.019,
+      "false_links_count": 2,
+      "autonomous_precision": 0.9649,
+      "review_routing_rate": 0.525
+    },
+    {
+      "dup_score_thresh": 0.7,
+      "max_dist_m": 100.0,
+      "ambig_thresh": 0.55,
+      "accuracy": 0.7,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.019,
+      "false_links_count": 2,
+      "autonomous_precision": 0.9344,
+      "review_routing_rate": 0.4917
+    }
+  ],
+  "multi_signal_ablations": [
+    {
+      "config_name": "Production Multi-Signal",
+      "accuracy": 0.7083,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0095,
+      "false_links_count": 1,
+      "autonomous_precision": 0.9821
+    },
+    {
+      "config_name": "Candidate Calibrated (75m)",
+      "accuracy": 0.7167,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 1.0
+    },
+    {
+      "config_name": "Candidate Calibrated (0.76)",
+      "accuracy": 0.7083,
+      "duplicate_recall": 0.8667,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 1.0
+    },
+    {
+      "config_name": "Sparse TF-IDF Baseline",
+      "accuracy": 0.6167,
+      "duplicate_recall": 0.3333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 0.7529
+    },
+    {
+      "config_name": "Semantic-Only (Text 1.0)",
+      "accuracy": 0.8583,
+      "duplicate_recall": 0.6,
+      "false_link_rate": 0.0095,
+      "false_links_count": 1,
+      "autonomous_precision": 0.9494
+    },
+    {
+      "config_name": "Geographic-Only (Geo 1.0)",
+      "accuracy": 0.5417,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.0,
+      "false_links_count": 0,
+      "autonomous_precision": 0.7297
+    },
+    {
+      "config_name": "Semantic-Heavy (Text 0.50)",
+      "accuracy": 0.8083,
+      "duplicate_recall": 0.8667,
+      "false_link_rate": 0.0095,
+      "false_links_count": 1,
+      "autonomous_precision": 0.9853
+    },
+    {
+      "config_name": "Domain-Gated (Category 0.25)",
+      "accuracy": 0.75,
+      "duplicate_recall": 0.9333,
+      "false_link_rate": 0.019,
+      "false_links_count": 2,
+      "autonomous_precision": 0.9683
+    }
+  ],
+  "modality_performance": {
+    "AMBIGUOUS_SIMILARITY": {
+      "support": 23,
+      "correct": 23,
+      "accuracy": 1.0,
+      "distribution": {
+        "pred_attach": 0,
+        "pred_new": 0,
+        "pred_review": 23
+      }
+    },
+    "CLEAR_DUPLICATE": {
+      "support": 15,
+      "correct": 14,
+      "accuracy": 0.9333,
+      "distribution": {
+        "pred_attach": 14,
+        "pred_new": 0,
+        "pred_review": 1
+      }
+    },
+    "DIFFERENT_ISSUE_SAME_LOCATION": {
+      "support": 34,
+      "correct": 1,
+      "accuracy": 0.0294,
+      "distribution": {
+        "pred_attach": 0,
+        "pred_new": 1,
+        "pred_review": 33
+      }
+    },
+    "LOCATION_DEFECT": {
+      "support": 8,
+      "correct": 8,
+      "accuracy": 1.0,
+      "distribution": {
+        "pred_attach": 0,
+        "pred_new": 0,
+        "pred_review": 8
+      }
+    },
+    "NOVEL_INCIDENT": {
+      "support": 40,
+      "correct": 40,
+      "accuracy": 1.0,
+      "distribution": {
+        "pred_attach": 0,
+        "pred_new": 40,
+        "pred_review": 0
+      }
+    }
+  },
+  "epistemological_performance": {
+    "CONFIRMED_MUNICIPAL": {
+      "support": 15,
+      "correct": 14,
+      "accuracy": 0.9333
+    },
+    "EMPIRICAL_DEFECT": {
+      "support": 8,
+      "correct": 8,
+      "accuracy": 1.0
+    },
+    "PROVISIONAL_HEURISTIC": {
+      "support": 57,
+      "correct": 24,
+      "accuracy": 0.4211
+    },
+    "PROVISIONAL_NEGATIVE": {
+      "support": 40,
+      "correct": 40,
+      "accuracy": 1.0
+    }
+  },
+  "relational_provenance_performance": {
+    "NATURAL_MUNICIPAL_RECORD": {
+      "support": 63,
+      "correct": 62,
+      "accuracy": 0.9841
+    },
+    "SYNTHETIC_RELATIONAL_PROBE": {
+      "support": 57,
+      "correct": 24,
+      "accuracy": 0.4211
+    }
+  },
+  "locality_performance": {
+    "Chicago": {
+      "support": 48,
+      "correct": 36,
+      "accuracy": 0.75
+    },
+    "New York City": {
+      "support": 36,
+      "correct": 25,
+      "accuracy": 0.6944
+    },
+    "San Francisco": {
+      "support": 36,
+      "correct": 25,
+      "accuracy": 0.6944
+    }
+  },
+  "category_performance": {
+    "drainage": {
+      "support": 2,
+      "correct": 2,
+      "accuracy": 1.0
+    },
+    "footpaths": {
+      "support": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "garbage": {
+      "support": 30,
+      "correct": 17,
+      "accuracy": 0.5667
+    },
+    "other": {
+      "support": 75,
+      "correct": 58,
+      "accuracy": 0.7733
+    },
+    "roads": {
+      "support": 3,
+      "correct": 2,
+      "accuracy": 0.6667
+    },
+    "streetlights": {
+      "support": 5,
+      "correct": 3,
+      "accuracy": 0.6
+    },
+    "water": {
+      "support": 2,
+      "correct": 1,
+      "accuracy": 0.5
+    }
+  }
+}

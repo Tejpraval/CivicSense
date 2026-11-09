@@ -1,0 +1,124 @@
+{
+  "manifest_metadata": {
+    "artifact_name": "frozen_isotonic_calibrator.joblib",
+    "artifact_relative_path": "ai-services/evaluation/configs/frozen_isotonic_calibrator.joblib",
+    "sha256": "e2d1e4dafa5e9d9a05dbd5b76d5acb00a4c9ac2d174182d103f49d07193f28a2",
+    "created_at": "2026-11-02T10:21:37Z",
+    "status": "FROZEN_STAGE_3_3_CALIBRATOR"
+  },
+  "training_provenance": {
+    "fitted_partition": "dev",
+    "total_samples": 240,
+    "duplicate_samples": 24,
+    "non_duplicate_samples": 216,
+    "target_mapping": "CLEAR_DUPLICATE = 1; all other modalities = 0",
+    "model_architecture": "sklearn.isotonic.IsotonicRegression",
+    "hyperparameters": {
+      "out_of_bounds": "clip",
+      "y_min": 0.0,
+      "y_max": 1.0,
+      "increasing": true
+    }
+  },
+  "historical_equivalence_verification": {
+    "target_partition": "calibration (N=120)",
+    "brier_score": 0.025,
+    "expected_calibration_error": 0.025,
+    "ece_bin_strategy": "10 equal-width bins on [0.0, 1.0]",
+    "bins": [
+      {
+        "bin": "[0.0, 0.1)",
+        "count": 104,
+        "confidence": 0.0,
+        "accuracy": 0.0096,
+        "gap": 0.0096
+      },
+      {
+        "bin": "[0.1, 0.2)",
+        "count": 0,
+        "confidence": 0.15,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.2, 0.3)",
+        "count": 0,
+        "confidence": 0.25,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.3, 0.4)",
+        "count": 0,
+        "confidence": 0.35,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.4, 0.5)",
+        "count": 0,
+        "confidence": 0.45,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.5, 0.6)",
+        "count": 0,
+        "confidence": 0.55,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.6, 0.7)",
+        "count": 0,
+        "confidence": 0.65,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.7, 0.8)",
+        "count": 0,
+        "confidence": 0.75,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.8, 0.9)",
+        "count": 0,
+        "confidence": 0.85,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "bin": "[0.9, 1.0)",
+        "count": 16,
+        "confidence": 1.0,
+        "accuracy": 0.875,
+        "gap": 0.125
+      }
+    ],
+    "known_error_cases": {
+      "CE-DUP-0253": {
+        "score": 0.6541,
+        "calibrated_prob": 0.0,
+        "expected_prob": 0.0,
+        "true_y": 1,
+        "verified": true
+      },
+      "CE-AMB-0202": {
+        "score": 0.7576,
+        "calibrated_prob": 1.0,
+        "expected_prob": 1.0,
+        "true_y": 0,
+        "verified": true
+      },
+      "CE-AMB-0204": {
+        "score": 0.7187,
+        "calibrated_prob": 1.0,
+        "expected_prob": 1.0,
+        "true_y": 0,
+        "verified": true
+      }
+    }
+  }
+}

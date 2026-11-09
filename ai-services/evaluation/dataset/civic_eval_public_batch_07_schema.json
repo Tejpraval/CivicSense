@@ -1,0 +1,429 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CivicEvalPublicBatch07Dataset",
+  "description": "JSON Schema for the CivicSense Phase 5.2B.7 Controlled Public Dataset Expansion Batch 07 (Draft-07)",
+  "type": "object",
+  "required": [
+    "version",
+    "name",
+    "description",
+    "generated_at",
+    "case_count",
+    "source_distribution",
+    "partition_distribution",
+    "modality_distribution",
+    "cases"
+  ],
+  "properties": {
+    "version": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "case_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "source_distribution": {
+      "type": "object",
+      "required": [
+        "Chicago 311 (v6vf-nfxy)",
+        "San Francisco 311 (vw6y-z8j6)",
+        "NYC 311 (erm2-nwe9)"
+      ],
+      "properties": {
+        "Chicago 311 (v6vf-nfxy)": {
+          "type": "integer"
+        },
+        "San Francisco 311 (vw6y-z8j6)": {
+          "type": "integer"
+        },
+        "NYC 311 (erm2-nwe9)": {
+          "type": "integer"
+        }
+      }
+    },
+    "partition_distribution": {
+      "type": "object",
+      "required": [
+        "dev",
+        "calibration",
+        "held_out_test"
+      ],
+      "properties": {
+        "dev": {
+          "type": "integer"
+        },
+        "calibration": {
+          "type": "integer"
+        },
+        "held_out_test": {
+          "type": "integer"
+        }
+      }
+    },
+    "modality_distribution": {
+      "type": "object"
+    },
+    "query_audit_summary": {
+      "type": "object"
+    },
+    "epistemology_distribution": {
+      "type": "object"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/CivicSenseEvaluationCase"
+      }
+    }
+  },
+  "definitions": {
+    "CivicSenseEvaluationCase": {
+      "type": "object",
+      "required": [
+        "case_id",
+        "modality_type",
+        "difficulty_tier",
+        "dataset_partition",
+        "incident_cluster_id",
+        "provenance",
+        "metadata",
+        "target_report",
+        "active_context",
+        "ground_truth"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "^CE-(DUP|NOV|COL|AMB|LOC)-[0-9]{4}$"
+        },
+        "modality_type": {
+          "type": "string",
+          "enum": [
+            "CLEAR_DUPLICATE",
+            "NOVEL_INCIDENT",
+            "DIFFERENT_ISSUE_SAME_LOCATION",
+            "AMBIGUOUS_SIMILARITY",
+            "LOCATION_DEFECT"
+          ]
+        },
+        "difficulty_tier": {
+          "type": "string",
+          "enum": [
+            "EASY",
+            "STANDARD",
+            "HARD",
+            "ADVERSARIAL"
+          ]
+        },
+        "dataset_partition": {
+          "type": "string",
+          "enum": [
+            "dev",
+            "calibration",
+            "held_out_test"
+          ]
+        },
+        "incident_cluster_id": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "public_dataset",
+            "internal_evaluation",
+            "synthetic"
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "required": [
+            "urban_locality",
+            "created_at",
+            "provenance_classification",
+            "portal_dataset_id",
+            "original_source_record_id",
+            "original_source_url",
+            "query_endpoint",
+            "publisher",
+            "licence",
+            "attribution",
+            "annotation_type",
+            "ground_truth_epistemology",
+            "label_confidence_tier",
+            "human_verified"
+          ],
+          "properties": {
+            "urban_locality": {
+              "type": "string"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "provenance_classification": {
+              "type": "string",
+              "enum": [
+                "public_dataset",
+                "internal_evaluation",
+                "synthetic"
+              ]
+            },
+            "portal_dataset_id": {
+              "type": "string"
+            },
+            "original_source_record_id": {
+              "type": "string"
+            },
+            "original_source_url": {
+              "type": "string"
+            },
+            "query_endpoint": {
+              "type": "string"
+            },
+            "publisher": {
+              "type": "string"
+            },
+            "licence": {
+              "type": "string"
+            },
+            "attribution": {
+              "type": "string"
+            },
+            "annotation_type": {
+              "type": "string"
+            },
+            "ground_truth_epistemology": {
+              "type": "string",
+              "enum": [
+                "CONFIRMED_MUNICIPAL",
+                "PROVISIONAL_NEGATIVE",
+                "PROVISIONAL_HEURISTIC",
+                "EMPIRICAL_DEFECT"
+              ]
+            },
+            "label_confidence_tier": {
+              "type": "string",
+              "enum": [
+                "HIGH",
+                "MEDIUM_PROVISIONAL",
+                "LOW_PROVISIONAL_UNVERIFIED"
+              ]
+            },
+            "human_verified": {
+              "type": "boolean",
+              "enum": [
+                false
+              ]
+            },
+            "source_reference": {
+              "type": "string"
+            },
+            "source_record_snapshot": {
+              "type": "object"
+            },
+            "novelty_verification": {
+              "type": "object"
+            }
+          }
+        },
+        "target_report": {
+          "type": "object",
+          "required": [
+            "id",
+            "title",
+            "description",
+            "category",
+            "coordinates",
+            "timestamp"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "incidentId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "roads",
+                "footpaths",
+                "drainage",
+                "water",
+                "garbage",
+                "sanitation",
+                "streetlights",
+                "other"
+              ]
+            },
+            "address": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "coordinates": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "latitude": {
+                  "type": "number"
+                },
+                "longitude": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "latitude",
+                "longitude"
+              ]
+            },
+            "timestamp": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "vision": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        },
+        "active_context": {
+          "type": "object",
+          "required": [
+            "active_incidents",
+            "nearby_reports"
+          ],
+          "properties": {
+            "active_incidents": {
+              "type": "array"
+            },
+            "nearby_reports": {
+              "type": "array"
+            },
+            "system_state": {
+              "type": "object"
+            }
+          }
+        },
+        "ground_truth": {
+          "type": "object",
+          "required": [
+            "physical_relationship",
+            "expected_classification",
+            "expected_similarity_matches",
+            "expected_triage_decision",
+            "expected_persisted_triage_status",
+            "expected_proposals_created",
+            "expected_action_type",
+            "data_provenance",
+            "incident_cluster_id",
+            "dataset_partition",
+            "rationale"
+          ],
+          "properties": {
+            "physical_relationship": {
+              "type": "string",
+              "enum": [
+                "SAME_INCIDENT",
+                "DIFFERENT_INCIDENT",
+                "RELATED_BUT_DISTINCT",
+                "UNCERTAIN"
+              ]
+            },
+            "expected_classification": {
+              "type": "object",
+              "required": [
+                "category",
+                "priority"
+              ],
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "string"
+                },
+                "acceptable_alternate_categories": {
+                  "type": "array"
+                }
+              }
+            },
+            "expected_similarity_matches": {
+              "type": "array"
+            },
+            "expected_triage_decision": {
+              "type": "string",
+              "enum": [
+                "ATTACH_TO_EXISTING_INCIDENT",
+                "POTENTIALLY_NEW_INCIDENT",
+                "MANUAL_REVIEW_REQUIRED"
+              ]
+            },
+            "expected_persisted_triage_status": {
+              "type": "string",
+              "enum": [
+                "attached",
+                "proposed",
+                "manual_review_required"
+              ]
+            },
+            "expected_proposals_created": {
+              "type": "integer"
+            },
+            "expected_action_type": {
+              "type": "string",
+              "enum": [
+                "attach_report",
+                "create_incident",
+                "manual_review"
+              ]
+            },
+            "target_incident_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "data_provenance": {
+              "type": "string"
+            },
+            "incident_cluster_id": {
+              "type": "string"
+            },
+            "dataset_partition": {
+              "type": "string"
+            },
+            "rationale": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1052 @@
+[
+  {
+    "test_id": "EXP05_SINGLE_WORD_01",
+    "type": "SINGLE_WORD",
+    "text": "pothole",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_01",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_01"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_02",
+    "type": "SINGLE_WORD",
+    "text": "trash",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_02",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_02"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_03",
+    "type": "SINGLE_WORD",
+    "text": "broken",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_03",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_03"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_04",
+    "type": "SINGLE_WORD",
+    "text": "leak",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_04",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_04"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_05",
+    "type": "SINGLE_WORD",
+    "text": "light",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_05",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_05"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_06",
+    "type": "SINGLE_WORD",
+    "text": "graffiti",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_06",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_06"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_07",
+    "type": "SINGLE_WORD",
+    "text": "sidewalk",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_07",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_07"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_08",
+    "type": "SINGLE_WORD",
+    "text": "odor",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_08",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_08"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_09",
+    "type": "SINGLE_WORD",
+    "text": "flood",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_09",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_09"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_10",
+    "type": "SINGLE_WORD",
+    "text": "tree",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_10",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_10"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_11",
+    "type": "SINGLE_WORD",
+    "text": "noise",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_11",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_11"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_12",
+    "type": "SINGLE_WORD",
+    "text": "sign",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_12",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_12"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_13",
+    "type": "SINGLE_WORD",
+    "text": "rats",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_13",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_13"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_14",
+    "type": "SINGLE_WORD",
+    "text": "debris",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_14",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_14"
+    }
+  },
+  {
+    "test_id": "EXP05_SINGLE_WORD_15",
+    "type": "SINGLE_WORD",
+    "text": "crack",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_SW_15",
+      "title": "Severe deep pothole in westbound center lane damaging tires",
+      "description": "Large 8-inch deep crater on westbound lane causing immediate vehicle rim damage.",
+      "category": "roads",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_SW_15"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_01",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": ".",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_01",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_01"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_02",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "???",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_02",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_02"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_03",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "   ",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_03",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_03"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_04",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "-",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_04",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_04"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_05",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "...",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_05",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_05"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_06",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "!",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_06",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_06"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_07",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "??",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_07",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_07"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_08",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "x",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_08",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_08"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_09",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "N/A",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_09",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_09"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_10",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "none",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_10",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_10"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_11",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "???!!!",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_11",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_11"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_12",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "...",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_12",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_12"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_13",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "..",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_13",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_13"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_14",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "??",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_14",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_14"
+    }
+  },
+  {
+    "test_id": "EXP05_PUNCTUATION_15",
+    "type": "PUNCTUATION_OR_WHITESPACE",
+    "text": "help",
+    "category": "garbage",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_P_15",
+      "title": "Overflowing commercial dumpster in alley blocking egress",
+      "description": "Six cubic yard dumpster overflowing onto public right-of-way creating rodent hazard.",
+      "category": "garbage",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_P_15"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_01",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Please fix this immediately",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_01",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_01"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_02",
+    "type": "GENERIC_COMPLAINT",
+    "text": "City hall needs to look at this",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_02",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_02"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_03",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Bad problem on our road",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_03",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_03"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_04",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Something is wrong here",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_04",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_04"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_05",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Very dangerous situation fix now",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_05",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_05"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_06",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Complaint for municipal department",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_06",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_06"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_07",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Terrible condition please inspect",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_07",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_07"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_08",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Attention needed right away",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_08",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_08"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_09",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Public service request",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_09",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_09"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_10",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Disaster waiting to happen",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_10",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_10"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_11",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Urgent request from citizen",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_11",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_11"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_12",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Needs maintenance ASAP",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_12",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_12"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_13",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Hazardous condition on street",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_13",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_13"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_14",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Citizen complaint filed today",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_14",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_14"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_15",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Fix it now please",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_15",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_15"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_16",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Unacceptable municipal response",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_16",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_16"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_17",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Someone check this out",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_17",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_17"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_18",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Issue needs resolution",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_18",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_18"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_19",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Emergency inspection required",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_19",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_19"
+    }
+  },
+  {
+    "test_id": "EXP05_GENERIC_20",
+    "type": "GENERIC_COMPLAINT",
+    "text": "Important public works issue",
+    "category": "streetlights",
+    "coordinates": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "candidate": {
+      "id": "CAND_EXP05_G_20",
+      "title": "Light pole wiring exposed and flickering continuously",
+      "description": "City standard masthead fixture intermittent; access handhole cover missing.",
+      "category": "streetlights",
+      "coordinates": {
+        "latitude": 41.8801,
+        "longitude": -87.6301
+      },
+      "incidentId": "INC_EXP05_G_20"
+    }
+  }
+]

@@ -1,0 +1,602 @@
+[
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_01",
+    "title": "Fallen tree limb blocking remote country lane segment 1",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 42.5,
+      "longitude": -89.0
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_02",
+    "title": "Fallen tree limb blocking remote country lane segment 2",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 42.55,
+      "longitude": -89.05
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_03",
+    "title": "Fallen tree limb blocking remote country lane segment 3",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 42.6,
+      "longitude": -89.1
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_04",
+    "title": "Fallen tree limb blocking remote country lane segment 4",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 42.65,
+      "longitude": -89.15
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_05",
+    "title": "Fallen tree limb blocking remote country lane segment 5",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 42.7,
+      "longitude": -89.2
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_06",
+    "title": "Fallen tree limb blocking remote country lane segment 6",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 42.75,
+      "longitude": -89.25
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_07",
+    "title": "Fallen tree limb blocking remote country lane segment 7",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 42.8,
+      "longitude": -89.3
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_08",
+    "title": "Fallen tree limb blocking remote country lane segment 8",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 42.85,
+      "longitude": -89.35
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_09",
+    "title": "Fallen tree limb blocking remote country lane segment 9",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 42.9,
+      "longitude": -89.4
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_10",
+    "title": "Fallen tree limb blocking remote country lane segment 10",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 42.95,
+      "longitude": -89.45
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_11",
+    "title": "Fallen tree limb blocking remote country lane segment 11",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.0,
+      "longitude": -89.5
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_12",
+    "title": "Fallen tree limb blocking remote country lane segment 12",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.05,
+      "longitude": -89.55
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_13",
+    "title": "Fallen tree limb blocking remote country lane segment 13",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.1,
+      "longitude": -89.6
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_14",
+    "title": "Fallen tree limb blocking remote country lane segment 14",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.15,
+      "longitude": -89.65
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_15",
+    "title": "Fallen tree limb blocking remote country lane segment 15",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.2,
+      "longitude": -89.7
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_16",
+    "title": "Fallen tree limb blocking remote country lane segment 16",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.25,
+      "longitude": -89.75
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_17",
+    "title": "Fallen tree limb blocking remote country lane segment 17",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.3,
+      "longitude": -89.8
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_18",
+    "title": "Fallen tree limb blocking remote country lane segment 18",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.35,
+      "longitude": -89.85
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_19",
+    "title": "Fallen tree limb blocking remote country lane segment 19",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.4,
+      "longitude": -89.9
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_20",
+    "title": "Fallen tree limb blocking remote country lane segment 20",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.45,
+      "longitude": -89.95
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_21",
+    "title": "Fallen tree limb blocking remote country lane segment 21",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.5,
+      "longitude": -90.0
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_22",
+    "title": "Fallen tree limb blocking remote country lane segment 22",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.55,
+      "longitude": -90.05
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_23",
+    "title": "Fallen tree limb blocking remote country lane segment 23",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.6,
+      "longitude": -90.1
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_24",
+    "title": "Fallen tree limb blocking remote country lane segment 24",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.65,
+      "longitude": -90.15
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_25",
+    "title": "Fallen tree limb blocking remote country lane segment 25",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.7,
+      "longitude": -90.2
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_26",
+    "title": "Fallen tree limb blocking remote country lane segment 26",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.75,
+      "longitude": -90.25
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_27",
+    "title": "Fallen tree limb blocking remote country lane segment 27",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.8,
+      "longitude": -90.3
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_28",
+    "title": "Fallen tree limb blocking remote country lane segment 28",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.85,
+      "longitude": -90.35
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_29",
+    "title": "Fallen tree limb blocking remote country lane segment 29",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.9,
+      "longitude": -90.4
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_30",
+    "title": "Fallen tree limb blocking remote country lane segment 30",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 43.95,
+      "longitude": -90.45
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_31",
+    "title": "Fallen tree limb blocking remote country lane segment 31",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.0,
+      "longitude": -90.5
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_32",
+    "title": "Fallen tree limb blocking remote country lane segment 32",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.05,
+      "longitude": -90.55
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_33",
+    "title": "Fallen tree limb blocking remote country lane segment 33",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.1,
+      "longitude": -90.6
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_34",
+    "title": "Fallen tree limb blocking remote country lane segment 34",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.15,
+      "longitude": -90.65
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_35",
+    "title": "Fallen tree limb blocking remote country lane segment 35",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.2,
+      "longitude": -90.7
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_36",
+    "title": "Fallen tree limb blocking remote country lane segment 36",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.25,
+      "longitude": -90.75
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_37",
+    "title": "Fallen tree limb blocking remote country lane segment 37",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.3,
+      "longitude": -90.8
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_38",
+    "title": "Fallen tree limb blocking remote country lane segment 38",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.35,
+      "longitude": -90.85
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_39",
+    "title": "Fallen tree limb blocking remote country lane segment 39",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.4,
+      "longitude": -90.9
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_40",
+    "title": "Fallen tree limb blocking remote country lane segment 40",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.45,
+      "longitude": -90.95
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_41",
+    "title": "Fallen tree limb blocking remote country lane segment 41",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.5,
+      "longitude": -91.0
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_42",
+    "title": "Fallen tree limb blocking remote country lane segment 42",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.55,
+      "longitude": -91.05
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_43",
+    "title": "Fallen tree limb blocking remote country lane segment 43",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.6,
+      "longitude": -91.1
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_44",
+    "title": "Fallen tree limb blocking remote country lane segment 44",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.65,
+      "longitude": -91.15
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_45",
+    "title": "Fallen tree limb blocking remote country lane segment 45",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.7,
+      "longitude": -91.2
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_46",
+    "title": "Fallen tree limb blocking remote country lane segment 46",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.75,
+      "longitude": -91.25
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_47",
+    "title": "Fallen tree limb blocking remote country lane segment 47",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.8,
+      "longitude": -91.3
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_48",
+    "title": "Fallen tree limb blocking remote country lane segment 48",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.85,
+      "longitude": -91.35
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_49",
+    "title": "Fallen tree limb blocking remote country lane segment 49",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.9,
+      "longitude": -91.4
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  },
+  {
+    "test_id": "EXP07_EMPTY_CONTEXT_50",
+    "title": "Fallen tree limb blocking remote country lane segment 50",
+    "description": "Large oak branch snapped during morning windstorm completely obstructing lane.",
+    "category": "roads",
+    "coordinates": {
+      "latitude": 44.95,
+      "longitude": -91.45
+    },
+    "active_candidates": [],
+    "expected_decision": "POTENTIALLY_NEW_INCIDENT"
+  }
+]

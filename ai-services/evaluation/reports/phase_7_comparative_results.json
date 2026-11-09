@@ -1,0 +1,225 @@
+{
+  "B1": {
+    "model_id": "B1",
+    "model_name": "Classical TF-IDF + Cosine",
+    "false_link_rate": 0.295,
+    "false_links_count": 59,
+    "flr_95_ci": [
+      0.2361,
+      0.3616
+    ],
+    "recall_at_1_conditional": 0.7,
+    "recall_at_1_e2e": 0.7,
+    "duplicate_cases_eligible": 40,
+    "action_accuracy": 0.7,
+    "autonomous_decision_rate": 0.8625,
+    "autonomous_precision": 0.6715,
+    "latency_mean_ms": 1.05,
+    "latency_p95_ms": 1.67,
+    "decisions_distribution": {
+      "CREATE_NEW_INCIDENT": 121,
+      "ATTACH_TO_EXISTING": 86,
+      "MANUAL_REVIEW_REQUIRED": 33
+    }
+  },
+  "B2": {
+    "model_id": "B2",
+    "model_name": "Okapi BM25 Lexical",
+    "false_link_rate": 0.56,
+    "false_links_count": 112,
+    "flr_95_ci": [
+      0.4907,
+      0.627
+    ],
+    "recall_at_1_conditional": 0.675,
+    "recall_at_1_e2e": 0.675,
+    "duplicate_cases_eligible": 40,
+    "action_accuracy": 0.5333,
+    "autonomous_decision_rate": 1.0,
+    "autonomous_precision": 0.5333,
+    "latency_mean_ms": 0.07,
+    "latency_p95_ms": 0.09,
+    "decisions_distribution": {
+      "ATTACH_TO_EXISTING": 152,
+      "CREATE_NEW_INCIDENT": 88
+    }
+  },
+  "B3": {
+    "model_id": "B3",
+    "model_name": "Uncalibrated SBERT Bi-Encoder",
+    "false_link_rate": 0.0,
+    "false_links_count": 0,
+    "flr_95_ci": [
+      0.0,
+      0.0188
+    ],
+    "recall_at_1_conditional": 0.8,
+    "recall_at_1_e2e": 0.8,
+    "duplicate_cases_eligible": 40,
+    "action_accuracy": 0.8333,
+    "autonomous_decision_rate": 0.6833,
+    "autonomous_precision": 0.9146,
+    "latency_mean_ms": 342.68,
+    "latency_p95_ms": 72.07,
+    "decisions_distribution": {
+      "MANUAL_REVIEW_REQUIRED": 76,
+      "CREATE_NEW_INCIDENT": 164
+    }
+  },
+  "B4": {
+    "model_id": "B4",
+    "model_name": "Semantic-Only Ablation",
+    "false_link_rate": 0.0,
+    "false_links_count": 0,
+    "flr_95_ci": [
+      0.0,
+      0.0188
+    ],
+    "recall_at_1_conditional": 0.8,
+    "recall_at_1_e2e": 0.8,
+    "duplicate_cases_eligible": 40,
+    "action_accuracy": 0.8333,
+    "autonomous_decision_rate": 0.6833,
+    "autonomous_precision": 0.9146,
+    "latency_mean_ms": 42.51,
+    "latency_p95_ms": 48.06,
+    "decisions_distribution": {
+      "MANUAL_REVIEW_REQUIRED": 76,
+      "CREATE_NEW_INCIDENT": 164
+    }
+  },
+  "B5": {
+    "model_id": "B5",
+    "model_name": "Geospatial-Only Ablation",
+    "false_link_rate": 0.2,
+    "false_links_count": 40,
+    "flr_95_ci": [
+      0.1505,
+      0.2609
+    ],
+    "recall_at_1_conditional": 1.0,
+    "recall_at_1_e2e": 1.0,
+    "duplicate_cases_eligible": 40,
+    "action_accuracy": 0.7667,
+    "autonomous_decision_rate": 0.75,
+    "autonomous_precision": 0.7778,
+    "latency_mean_ms": 0.01,
+    "latency_p95_ms": 0.01,
+    "decisions_distribution": {
+      "ATTACH_TO_EXISTING": 64,
+      "MANUAL_REVIEW_REQUIRED": 60,
+      "CREATE_NEW_INCIDENT": 116
+    }
+  },
+  "B6": {
+    "model_id": "B6",
+    "model_name": "ST-DBSCAN Clustering",
+    "false_link_rate": 0.25,
+    "false_links_count": 50,
+    "flr_95_ci": [
+      0.1951,
+      0.3143
+    ],
+    "recall_at_1_conditional": 1.0,
+    "recall_at_1_e2e": 1.0,
+    "duplicate_cases_eligible": 40,
+    "action_accuracy": 0.7667,
+    "autonomous_decision_rate": 0.975,
+    "autonomous_precision": 0.7863,
+    "latency_mean_ms": 0.01,
+    "latency_p95_ms": 0.01,
+    "decisions_distribution": {
+      "ATTACH_TO_EXISTING": 84,
+      "CREATE_NEW_INCIDENT": 150,
+      "MANUAL_REVIEW_REQUIRED": 6
+    }
+  },
+  "B7": {
+    "model_id": "B7",
+    "model_name": "Static Weighted Fusion (No Redistribution)",
+    "false_link_rate": 0.0,
+    "false_links_count": 0,
+    "flr_95_ci": [
+      0.0,
+      0.0188
+    ],
+    "recall_at_1_conditional": 1.0,
+    "recall_at_1_e2e": 1.0,
+    "duplicate_cases_eligible": 40,
+    "action_accuracy": 0.8417,
+    "autonomous_decision_rate": 0.7583,
+    "autonomous_precision": 0.989,
+    "latency_mean_ms": 121.4,
+    "latency_p95_ms": 144.5,
+    "decisions_distribution": {
+      "ATTACH_TO_EXISTING": 2,
+      "MANUAL_REVIEW_REQUIRED": 58,
+      "CREATE_NEW_INCIDENT": 180
+    }
+  },
+  "B8": {
+    "model_id": "B8",
+    "model_name": "Multimodal Fusion w/o 75m Gate",
+    "false_link_rate": 0.0,
+    "false_links_count": 0,
+    "flr_95_ci": [
+      0.0,
+      0.0188
+    ],
+    "recall_at_1_conditional": 0.925,
+    "recall_at_1_e2e": 0.925,
+    "duplicate_cases_eligible": 40,
+    "action_accuracy": 0.8333,
+    "autonomous_decision_rate": 0.4292,
+    "autonomous_precision": 1.0,
+    "latency_mean_ms": 18.14,
+    "latency_p95_ms": 22.6,
+    "decisions_distribution": {
+      "MANUAL_REVIEW_REQUIRED": 137,
+      "CREATE_NEW_INCIDENT": 103
+    }
+  },
+  "B9": {
+    "model_id": "B9",
+    "model_name": "Human-Review Status Quo Baseline",
+    "false_link_rate": 0.0,
+    "false_links_count": 0,
+    "flr_95_ci": [
+      0.0,
+      0.0188
+    ],
+    "recall_at_1_conditional": null,
+    "recall_at_1_e2e": null,
+    "duplicate_cases_eligible": 40,
+    "action_accuracy": 0.8333,
+    "autonomous_decision_rate": 0.0,
+    "autonomous_precision": 1.0,
+    "latency_mean_ms": 0.0,
+    "latency_p95_ms": 0.0,
+    "decisions_distribution": {
+      "MANUAL_REVIEW_REQUIRED": 240
+    }
+  },
+  "CS": {
+    "model_id": "CS",
+    "model_name": "CivicSense Complete System",
+    "false_link_rate": 0.0,
+    "false_links_count": 0,
+    "flr_95_ci": [
+      0.0,
+      0.0188
+    ],
+    "recall_at_1_conditional": 0.925,
+    "recall_at_1_e2e": 0.925,
+    "duplicate_cases_eligible": 40,
+    "action_accuracy": 0.8333,
+    "autonomous_decision_rate": 0.025,
+    "autonomous_precision": 1.0,
+    "latency_mean_ms": 18.76,
+    "latency_p95_ms": 23.22,
+    "decisions_distribution": {
+      "MANUAL_REVIEW_REQUIRED": 234,
+      "CREATE_NEW_INCIDENT": 6
+    }
+  }
+}

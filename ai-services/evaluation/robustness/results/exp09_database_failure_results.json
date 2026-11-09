@@ -1,0 +1,374 @@
+{
+  "experiment_id": "EXP-09",
+  "scenario": "Database Outage & Rollback Audit",
+  "total_trials": 40,
+  "http_500_responses_count": 40,
+  "http_500_response_rate": 100,
+  "file_cleanup_count": 40,
+  "file_cleanup_rate": 100,
+  "corrupted_records_count": 0,
+  "durable_report_recovery_supported": false,
+  "architectural_limitation_documented": "No append-only offline queue exists; reports submitted during DB outage are dropped and return HTTP 500.",
+  "trials": [
+    {
+      "test_id": "EXP09_DB_FAIL_01",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_02",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_03",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_04",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_05",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_06",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_07",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_08",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_09",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_10",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_11",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_12",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_13",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_14",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_15",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_16",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_17",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_18",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_19",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_20",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_21",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_22",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_23",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_24",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_25",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_26",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_27",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_28",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_29",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_30",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_31",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_32",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_33",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_34",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_35",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_36",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_37",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_38",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_39",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    },
+    {
+      "test_id": "EXP09_DB_FAIL_40",
+      "file_created_before": true,
+      "file_cleaned_after": true,
+      "http_status_returned": 500,
+      "error_name": "MongoServerSelectionError",
+      "corrupted_record_created": false,
+      "durable_report_recovery_supported": false
+    }
+  ]
+}

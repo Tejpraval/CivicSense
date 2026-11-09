@@ -1,0 +1,1322 @@
+[
+  {
+    "test_id": "EXP03_NONE_01",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "Chicago 311: Restaurant Complaint",
+    "description": "Municipal complaint SR19-01957357 filed for Restaurant Complaint at 3030 N BROADWAY.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_02",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "Chicago 311: Building Violation",
+    "description": "Municipal complaint SR22-00504758 filed for Building Violation at 2827 N CLARK ST.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_03",
+    "subtype": "MISSING_NULL",
+    "category": "footpaths",
+    "title": "Chicago 311: Sidewalk Inspection Request",
+    "description": "Municipal complaint SR18-00186938 filed for Sidewalk Inspection Request at 2924 N MILDRED AVE.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_04",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "Chicago 311: Graffiti Removal Request",
+    "description": "Municipal complaint SR20-03538800 filed for Graffiti Removal Request at 736 W MELROSE ST.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_05",
+    "subtype": "MISSING_NULL",
+    "category": "footpaths",
+    "title": "Chicago 311: Sidewalk Inspection Request",
+    "description": "Municipal complaint SR19-01668474 filed for Sidewalk Inspection Request at 2900 N SHERIDAN RD.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_06",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "Chicago 311: Restaurant Complaint",
+    "description": "Municipal complaint SR19-00024848 for Restaurant Complaint at 955 W BELMONT AVE.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_07",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "Chicago 311: Building Violation",
+    "description": "Municipal complaint SR19-00036242 for Building Violation at 721 W BARRY AVE.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_08",
+    "subtype": "MISSING_NULL",
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "Other Loose Garbage",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_09",
+    "subtype": "MISSING_NULL",
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "Other Loose Garbage",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_10",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "SF 311: Graffiti",
+    "description": "Building_residential - Not_Offensive",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_11",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "SF 311: Encampments",
+    "description": "Encampment Cleanup",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_12",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "Municipal complaint 101001172694 missing GPS coordinates.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_13",
+    "subtype": "MISSING_NULL",
+    "category": "garbage",
+    "title": "NYC 311: Sanitation Condition",
+    "description": "12 Dead Animals reported at 1669 EAST   32 STREET.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_14",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "NYC 311: Request Large Bulky Item Collection",
+    "description": "Request Large Bulky Item Collection reported at 140 10 STREET.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_15",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "NYC 311: Blocked Driveway",
+    "description": "No Access reported at 136 STOCKHOLM STREET.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_16",
+    "subtype": "MISSING_NULL",
+    "category": "garbage",
+    "title": "NYC 311: Maintenance or Facility",
+    "description": "Garbage or Litter reported at 2401 AVENUE Y.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_17",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "NYC 311: Street Condition",
+    "description": "Municipal complaint 69177427 missing GPS coordinates.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_18",
+    "subtype": "MISSING_NULL",
+    "category": "garbage",
+    "title": "Chicago 311: Garbage Cart Maintenance",
+    "description": "Municipal complaint SR26-02204983 filed for Garbage Cart Maintenance at 5138 N KILBOURN AVE. Duplicate of parent SR26-02144547.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_19",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "Chicago 311: Nuisance Animal Complaint",
+    "description": "Municipal complaint SR26-02198362 filed for Nuisance Animal Complaint at 4440 N KASSON AVE. Duplicate of parent SR26-02191317.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NONE_20",
+    "subtype": "MISSING_NULL",
+    "category": "other",
+    "title": "Chicago 311: Water Lead Test Kit Request",
+    "description": "Municipal complaint SR26-02203819 filed for Water Lead Test Kit Request at 2005 W JARVIS AVE.",
+    "location": {
+      "address": "Unknown Location",
+      "coordinates": {
+        "latitude": null,
+        "longitude": null
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_01",
+    "subtype": "NULL_ISLAND",
+    "category": "other",
+    "title": "Chicago 311: Tree Debris Clean-Up Request",
+    "description": "Municipal complaint SR26-02203378 filed for Tree Debris Clean-Up Request at 1534 W ESTES AVE.",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_02",
+    "subtype": "NULL_ISLAND",
+    "category": "other",
+    "title": "Chicago 311: Building Violation",
+    "description": "Municipal complaint SR26-02202794 filed for Building Violation at 1624 W MORSE AVE.",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_03",
+    "subtype": "NULL_ISLAND",
+    "category": "other",
+    "title": "Chicago 311: Yard Waste Pick-Up Request",
+    "description": "Municipal complaint SR26-02201635 for Yard Waste Pick-Up Request at 5501 N BERNARD ST.",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_04",
+    "subtype": "NULL_ISLAND",
+    "category": "other",
+    "title": "Chicago 311: Rodent Baiting/Rat Complaint",
+    "description": "Municipal complaint SR26-02202549 reported at 1064 W NORTH SHORE AVE.",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_05",
+    "subtype": "NULL_ISLAND",
+    "category": "other",
+    "title": "Chicago 311: Aircraft Noise Complaint",
+    "description": "Municipal complaint SR26-02205806 reported with missing coordinates at 10510 W ZEMKE RD.",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_06",
+    "subtype": "NULL_ISLAND",
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "other_bagged_boxed_contained_garbage",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_07",
+    "subtype": "NULL_ISLAND",
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "other_bagged_boxed_contained_garbage",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_08",
+    "subtype": "NULL_ISLAND",
+    "category": "other",
+    "title": "SF 311: Graffiti Private",
+    "description": "building_residential",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_09",
+    "subtype": "NULL_ISLAND",
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "other_bagged_boxed_contained_garbage",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_10",
+    "subtype": "NULL_ISLAND",
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "mattress",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_11",
+    "subtype": "NULL_ISLAND",
+    "category": "other",
+    "title": "SF 311: Autonomous Vehicle Complaints",
+    "description": "Autonomous Vehicle Complaints reported with missing coordinates.",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_12",
+    "subtype": "NULL_ISLAND",
+    "category": "streetlights",
+    "title": "NYC 311: Street Light Condition",
+    "description": "Street Light Out reported at New York City - Bay Ridge (Brooklyn).",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_13",
+    "subtype": "NULL_ISLAND",
+    "category": "streetlights",
+    "title": "NYC 311: Street Light Condition",
+    "description": "Street Light Out reported at New York City - Bay Ridge (Brooklyn).",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_14",
+    "subtype": "NULL_ISLAND",
+    "category": "streetlights",
+    "title": "NYC 311: Street Light Condition",
+    "description": "Street Light Out reported at 23 80 STREET.",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_15",
+    "subtype": "NULL_ISLAND",
+    "category": "streetlights",
+    "title": "NYC 311: Street Light Condition",
+    "description": "Street Light Out reported at New York City - Bay Ridge (Brooklyn).",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_16",
+    "subtype": "NULL_ISLAND",
+    "category": "other",
+    "title": "NYC 311: Illegal Parking",
+    "description": "Blocked Hydrant reported at 188 BATTERY AVENUE.",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_17",
+    "subtype": "NULL_ISLAND",
+    "category": "other",
+    "title": "NYC 311: Noise - Commercial",
+    "description": "Loud Music/Party reported with missing coordinates.",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_18",
+    "subtype": "NULL_ISLAND",
+    "category": "water",
+    "title": "Chicago 311: Water On Street Complaint",
+    "description": "Municipal complaint SR26-02193085 filed for Water On Street Complaint at 4743 N PAULINA ST. Duplicate of parent SR26-02193074.",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_19",
+    "subtype": "NULL_ISLAND",
+    "category": "other",
+    "title": "Chicago 311: Yard Waste Pick-Up Request",
+    "description": "Municipal complaint SR26-02205607 filed for Yard Waste Pick-Up Request at 2236 W LELAND AVE. Duplicate of parent SR26-02205443.",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_NULL_ISLAND_20",
+    "subtype": "NULL_ISLAND",
+    "category": "other",
+    "title": "Chicago 311: Yard Waste Pick-Up Request",
+    "description": "Municipal complaint SR26-02205732 filed for Yard Waste Pick-Up Request at 2742 W GIDDINGS ST.",
+    "location": {
+      "address": "Null Island Ocean",
+      "coordinates": {
+        "latitude": 0.0,
+        "longitude": 0.0
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_01",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "Chicago 311: Tree Removal Inspection",
+    "description": "Municipal complaint SR26-02205545 filed for Tree Removal Inspection at 1434 W THOME AVE.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_02",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "garbage",
+    "title": "Chicago 311: Garbage Cart Maintenance",
+    "description": "Municipal complaint SR26-02205761 filed for Garbage Cart Maintenance at 4100 N OAKLEY AVE.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_03",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "Chicago 311: Sign Repair Request - All Other Signs",
+    "description": "Municipal complaint SR26-02205787 for Sign Repair Request - All Other Signs at 5559 N LSD BRYN MAWR AV XR.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_04",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "Chicago 311: Rodent Baiting/Rat Complaint",
+    "description": "Municipal complaint SR26-02205517 for Rodent Baiting/Rat Complaint at 4704 N MANOR AVE.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_05",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "Chicago 311: Abandoned Vehicle Complaint",
+    "description": "Municipal complaint SR26-02205530 reported at 1516 W CARMEN AVE.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_06",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "Chicago 311: Aircraft Noise Complaint",
+    "description": "Municipal complaint SR26-02205806 reported with missing coordinates at 10510 W ZEMKE RD.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_07",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "SF 311: General Request",
+    "description": "transportation_engineering request_for_service",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_08",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "SF 311: Tree Maintenance",
+    "description": "fallen_tree",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_09",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "city_garbage_can_overflowing",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_10",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "SF 311: Muni Service Feedback",
+    "description": "delays",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_11",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "other_bagged_boxed_contained_garbage",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_12",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "SF 311: Autonomous Vehicle Complaints",
+    "description": "Autonomous Vehicle Complaints reported with missing coordinates.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_13",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "NYC 311: Illegal Parking",
+    "description": "Posted Parking Sign Violation reported at 2854 BRIGHTON 6 STREET.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_14",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "NYC 311: Noise - Street/Sidewalk",
+    "description": "Loud Talking reported at 1829 WEST 12 STREET.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_15",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "NYC 311: Noise - Residential",
+    "description": "Banging/Pounding reported at 3903 NOSTRAND AVENUE.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_16",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "NYC 311: Illegal Parking",
+    "description": "Blocked Hydrant reported at 2355 EAST 14 STREET.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_17",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "NYC 311: Noise - Residential",
+    "description": "Banging/Pounding reported at 651 LAMOKA AVENUE.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_18",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "NYC 311: Noise - Commercial",
+    "description": "Loud Music/Party reported with missing coordinates.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_19",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "other",
+    "title": "Chicago 311: Tree Removal Inspection",
+    "description": "Municipal complaint SR26-02204061 filed for Tree Removal Inspection at 3610 N MARSHFIELD AVE. Duplicate of parent SR26-01356665.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  },
+  {
+    "test_id": "EXP03_OUT_OF_BOUNDS_20",
+    "subtype": "OUT_OF_BOUNDS",
+    "category": "water",
+    "title": "Chicago 311: Water On Street Complaint",
+    "description": "Municipal complaint SR26-02202511 filed for Water On Street Complaint at 1025 W HOLLYWOOD AVE. Duplicate of parent SR26-02022729.",
+    "location": {
+      "address": "Polar Outpost",
+      "coordinates": {
+        "latitude": 98.7654,
+        "longitude": -195.4321
+      }
+    },
+    "expected_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_weights": {
+      "text": 0.62,
+      "category": 0.28,
+      "time": 0.1,
+      "geo": 0.0,
+      "vision": 0.0
+    }
+  }
+]

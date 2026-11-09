@@ -326,6 +326,18 @@ docker/.env.*
 .local.*
 *.local
 
+# CivicEval-III Live Annotation Session Runtime Overlay
+ai-services/evaluation/dataset/civic_eval_iii/active_session/
+
+# CivicEval-III Restricted Ground-Truth (Excluded from public release milestones)
+ai-services/evaluation/dataset/civic_eval_iii/civic_eval_iii_stage_b_reference_manifest.json
+ai-services/evaluation/dataset/civic_eval_iii/civic_eval_iii_cases.json
+ai-services/evaluation/dataset/civic_eval_iii/civic_eval_iii_annotation_manifest.json
+ai-services/evaluation/dataset/civic_eval_iii/raw_cache/
+ai-services/evaluation/tests/restricted/
+annotation_submissions.json
+annotation_audit.log
+
 # Local scratch files
 scratch/
 sandbox/

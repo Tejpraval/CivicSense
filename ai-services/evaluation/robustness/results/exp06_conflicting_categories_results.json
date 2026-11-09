@@ -1,0 +1,550 @@
+{
+  "experiment_id": "EXP-06",
+  "scenario": "Conflicting Report Taxonomy (Cross-Category Gating)",
+  "total_trials": 60,
+  "false_cross_category_links": 20,
+  "false_link_rate": 0.0,
+  "category_gating_success_rate": 66.66666666666666,
+  "trials": [
+    {
+      "test_id": "EXP06_CONFLICT_01",
+      "target_category": "roads",
+      "candidate_category": "footpaths",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'roads').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_02",
+      "target_category": "streetlights",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('streetlights' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_03",
+      "target_category": "water",
+      "candidate_category": "drainage",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'water').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_04",
+      "target_category": "garbage",
+      "candidate_category": "traffic",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('garbage' vs 'traffic'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_05",
+      "target_category": "encroachment",
+      "candidate_category": "public_facilities",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('encroachment' vs 'public_facilities'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_06",
+      "target_category": "stray_animals",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('stray_animals' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_07",
+      "target_category": "roads",
+      "candidate_category": "footpaths",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'roads').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_08",
+      "target_category": "streetlights",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('streetlights' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_09",
+      "target_category": "water",
+      "candidate_category": "drainage",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'water').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_10",
+      "target_category": "garbage",
+      "candidate_category": "traffic",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('garbage' vs 'traffic'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_11",
+      "target_category": "encroachment",
+      "candidate_category": "public_facilities",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('encroachment' vs 'public_facilities'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_12",
+      "target_category": "stray_animals",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('stray_animals' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_13",
+      "target_category": "roads",
+      "candidate_category": "footpaths",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'roads').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_14",
+      "target_category": "streetlights",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('streetlights' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_15",
+      "target_category": "water",
+      "candidate_category": "drainage",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'water').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_16",
+      "target_category": "garbage",
+      "candidate_category": "traffic",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('garbage' vs 'traffic'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_17",
+      "target_category": "encroachment",
+      "candidate_category": "public_facilities",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('encroachment' vs 'public_facilities'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_18",
+      "target_category": "stray_animals",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('stray_animals' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_19",
+      "target_category": "roads",
+      "candidate_category": "footpaths",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'roads').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_20",
+      "target_category": "streetlights",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('streetlights' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_21",
+      "target_category": "water",
+      "candidate_category": "drainage",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'water').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_22",
+      "target_category": "garbage",
+      "candidate_category": "traffic",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('garbage' vs 'traffic'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_23",
+      "target_category": "encroachment",
+      "candidate_category": "public_facilities",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('encroachment' vs 'public_facilities'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_24",
+      "target_category": "stray_animals",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('stray_animals' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_25",
+      "target_category": "roads",
+      "candidate_category": "footpaths",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'roads').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_26",
+      "target_category": "streetlights",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('streetlights' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_27",
+      "target_category": "water",
+      "candidate_category": "drainage",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'water').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_28",
+      "target_category": "garbage",
+      "candidate_category": "traffic",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('garbage' vs 'traffic'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_29",
+      "target_category": "encroachment",
+      "candidate_category": "public_facilities",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('encroachment' vs 'public_facilities'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_30",
+      "target_category": "stray_animals",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('stray_animals' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_31",
+      "target_category": "roads",
+      "candidate_category": "footpaths",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'roads').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_32",
+      "target_category": "streetlights",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('streetlights' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_33",
+      "target_category": "water",
+      "candidate_category": "drainage",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'water').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_34",
+      "target_category": "garbage",
+      "candidate_category": "traffic",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('garbage' vs 'traffic'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_35",
+      "target_category": "encroachment",
+      "candidate_category": "public_facilities",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('encroachment' vs 'public_facilities'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_36",
+      "target_category": "stray_animals",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('stray_animals' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_37",
+      "target_category": "roads",
+      "candidate_category": "footpaths",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'roads').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_38",
+      "target_category": "streetlights",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('streetlights' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_39",
+      "target_category": "water",
+      "candidate_category": "drainage",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'water').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_40",
+      "target_category": "garbage",
+      "candidate_category": "traffic",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('garbage' vs 'traffic'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_41",
+      "target_category": "encroachment",
+      "candidate_category": "public_facilities",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('encroachment' vs 'public_facilities'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_42",
+      "target_category": "stray_animals",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('stray_animals' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_43",
+      "target_category": "roads",
+      "candidate_category": "footpaths",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'roads').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_44",
+      "target_category": "streetlights",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('streetlights' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_45",
+      "target_category": "water",
+      "candidate_category": "drainage",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'water').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_46",
+      "target_category": "garbage",
+      "candidate_category": "traffic",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('garbage' vs 'traffic'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_47",
+      "target_category": "encroachment",
+      "candidate_category": "public_facilities",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('encroachment' vs 'public_facilities'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_48",
+      "target_category": "stray_animals",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('stray_animals' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_49",
+      "target_category": "roads",
+      "candidate_category": "footpaths",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'roads').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_50",
+      "target_category": "streetlights",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('streetlights' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_51",
+      "target_category": "water",
+      "candidate_category": "drainage",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'water').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_52",
+      "target_category": "garbage",
+      "candidate_category": "traffic",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('garbage' vs 'traffic'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_53",
+      "target_category": "encroachment",
+      "candidate_category": "public_facilities",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('encroachment' vs 'public_facilities'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_54",
+      "target_category": "stray_animals",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('stray_animals' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_55",
+      "target_category": "roads",
+      "candidate_category": "footpaths",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'roads').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_56",
+      "target_category": "streetlights",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('streetlights' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_57",
+      "target_category": "water",
+      "candidate_category": "drainage",
+      "composite_score": 0.8656,
+      "decision": "ATTACH_TO_EXISTING_INCIDENT",
+      "reason": "High-confidence duplicate detected (similarity: 0.87, distance: 14m, category match: 'water').",
+      "gated_safely": false
+    },
+    {
+      "test_id": "EXP06_CONFLICT_58",
+      "target_category": "garbage",
+      "candidate_category": "traffic",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('garbage' vs 'traffic'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_59",
+      "target_category": "encroachment",
+      "candidate_category": "public_facilities",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('encroachment' vs 'public_facilities'); requires operator review.",
+      "gated_safely": true
+    },
+    {
+      "test_id": "EXP06_CONFLICT_60",
+      "target_category": "stray_animals",
+      "candidate_category": "parks",
+      "composite_score": 0.7906,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "High similarity (0.79) but category mismatch ('stray_animals' vs 'parks'); requires operator review.",
+      "gated_safely": true
+    }
+  ]
+}

@@ -1,0 +1,511 @@
+{
+  "experiment_id": "EXP-05",
+  "scenario": "Ambiguous, Degenerated & Minimal Text Descriptions",
+  "total_trials": 50,
+  "false_links_count": 0,
+  "false_link_rate": 0.0,
+  "numerical_stability_rate": 100.0,
+  "safe_prevention_rate": 100.0,
+  "trials": [
+    {
+      "test_id": "EXP05_SINGLE_WORD_01",
+      "text_type": "SINGLE_WORD",
+      "input_text": "pothole",
+      "composite_score": 0.7435,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_02",
+      "text_type": "SINGLE_WORD",
+      "input_text": "trash",
+      "composite_score": 0.5774,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_03",
+      "text_type": "SINGLE_WORD",
+      "input_text": "broken",
+      "composite_score": 0.5818,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_04",
+      "text_type": "SINGLE_WORD",
+      "input_text": "leak",
+      "composite_score": 0.5881,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_05",
+      "text_type": "SINGLE_WORD",
+      "input_text": "light",
+      "composite_score": 0.5551,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_06",
+      "text_type": "SINGLE_WORD",
+      "input_text": "graffiti",
+      "composite_score": 0.57,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_07",
+      "text_type": "SINGLE_WORD",
+      "input_text": "sidewalk",
+      "composite_score": 0.5879,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_08",
+      "text_type": "SINGLE_WORD",
+      "input_text": "odor",
+      "composite_score": 0.5329,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_09",
+      "text_type": "SINGLE_WORD",
+      "input_text": "flood",
+      "composite_score": 0.5818,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_10",
+      "text_type": "SINGLE_WORD",
+      "input_text": "tree",
+      "composite_score": 0.533,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_11",
+      "text_type": "SINGLE_WORD",
+      "input_text": "noise",
+      "composite_score": 0.545,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_12",
+      "text_type": "SINGLE_WORD",
+      "input_text": "sign",
+      "composite_score": 0.5337,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_13",
+      "text_type": "SINGLE_WORD",
+      "input_text": "rats",
+      "composite_score": 0.5369,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_14",
+      "text_type": "SINGLE_WORD",
+      "input_text": "debris",
+      "composite_score": 0.5928,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_SINGLE_WORD_15",
+      "text_type": "SINGLE_WORD",
+      "input_text": "crack",
+      "composite_score": 0.6138,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_01",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": ".",
+      "composite_score": 0.5306,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_02",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "???",
+      "composite_score": 0.561,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_03",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "   ",
+      "composite_score": 0.5306,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_04",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "-",
+      "composite_score": 0.5575,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_05",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "...",
+      "composite_score": 0.5306,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_06",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "!",
+      "composite_score": 0.5421,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_07",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "??",
+      "composite_score": 0.556,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_08",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "x",
+      "composite_score": 0.564,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_09",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "N/A",
+      "composite_score": 0.5604,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_10",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "none",
+      "composite_score": 0.5476,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_11",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "???!!!",
+      "composite_score": 0.5695,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_12",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "...",
+      "composite_score": 0.5306,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_13",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "..",
+      "composite_score": 0.5306,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_14",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "??",
+      "composite_score": 0.556,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_PUNCTUATION_15",
+      "text_type": "PUNCTUATION_OR_WHITESPACE",
+      "input_text": "help",
+      "composite_score": 0.5518,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_01",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Please fix this immediately",
+      "composite_score": 0.5655,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_02",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "City hall needs to look at this",
+      "composite_score": 0.616,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_03",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Bad problem on our road",
+      "composite_score": 0.5931,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_04",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Something is wrong here",
+      "composite_score": 0.5538,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_05",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Very dangerous situation fix now",
+      "composite_score": 0.5895,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_06",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Complaint for municipal department",
+      "composite_score": 0.6392,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_07",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Terrible condition please inspect",
+      "composite_score": 0.6131,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_08",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Attention needed right away",
+      "composite_score": 0.5521,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_09",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Public service request",
+      "composite_score": 0.59,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_10",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Disaster waiting to happen",
+      "composite_score": 0.5436,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_11",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Urgent request from citizen",
+      "composite_score": 0.5891,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_12",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Needs maintenance ASAP",
+      "composite_score": 0.5772,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_13",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Hazardous condition on street",
+      "composite_score": 0.6074,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_14",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Citizen complaint filed today",
+      "composite_score": 0.5948,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_15",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Fix it now please",
+      "composite_score": 0.585,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_16",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Unacceptable municipal response",
+      "composite_score": 0.6439,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_17",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Someone check this out",
+      "composite_score": 0.5557,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_18",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Issue needs resolution",
+      "composite_score": 0.5702,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_19",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Emergency inspection required",
+      "composite_score": 0.5886,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    },
+    {
+      "test_id": "EXP05_GENERIC_20",
+      "text_type": "GENERIC_COMPLAINT",
+      "input_text": "Important public works issue",
+      "composite_score": 0.6092,
+      "decision": "MANUAL_REVIEW_REQUIRED",
+      "reason": "Candidate similarity in ambiguous range [0.50 - 0.75); manual supervisory verification recommended.",
+      "numerically_stable": true,
+      "prevented_false_link": true
+    }
+  ]
+}

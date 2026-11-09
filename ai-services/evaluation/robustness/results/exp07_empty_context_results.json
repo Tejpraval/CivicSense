@@ -1,0 +1,361 @@
+{
+  "experiment_id": "EXP-07",
+  "scenario": "Empty Candidate Context (Fast-Path Novelty)",
+  "total_trials": 50,
+  "correct_novelty_proposals": 50,
+  "novelty_accuracy_percent": 100.0,
+  "p50_latency_ms": 0.007,
+  "p95_latency_ms": 0.009,
+  "trials": [
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_01",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.05470000905916095,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_02",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.01309998333454132,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_03",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.009200011845678091,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_04",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.007599999662488699,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_05",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006999995093792677,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_06",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.007199996616691351,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_07",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.00689999433234334,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_08",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_09",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_10",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_11",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_12",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_13",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_14",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.00689999433234334,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_15",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_16",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006799993570894003,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_17",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.00689999433234334,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_18",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_19",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.008700008038431406,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_20",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.00790000194683671,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_21",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006999995093792677,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_22",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_23",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_24",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_25",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006799993570894003,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_26",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.00689999433234334,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_27",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006799993570894003,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_28",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_29",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006799993570894003,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_30",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_31",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.00689999433234334,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_32",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_33",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_34",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.00689999433234334,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_35",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_36",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_37",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_38",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_39",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_40",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_41",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_42",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006699992809444666,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_43",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006799993570894003,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_44",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006799993570894003,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_45",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006499991286545992,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_46",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_47",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_48",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006799993570894003,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_49",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006599992047995329,
+      "correct_novel": true
+    },
+    {
+      "test_id": "EXP07_EMPTY_CONTEXT_50",
+      "decision": "POTENTIALLY_NEW_INCIDENT",
+      "reason": "All candidates below similarity threshold; no matching active incident found within spatial radius.",
+      "latency_ms": 0.006600050255656242,
+      "correct_novel": true
+    }
+  ]
+}

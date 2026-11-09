@@ -1,0 +1,2352 @@
+[
+  {
+    "test_id": "EXP01_COLOCATED_001",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Restaurant Complaint",
+    "description": "Municipal complaint SR19-01957357 filed for Restaurant Complaint at 3030 N BROADWAY.",
+    "location": {
+      "address": "3030 N BROADWAY",
+      "coordinates": {
+        "latitude": 41.93733195321503,
+        "longitude": -87.6443508780863
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_001",
+        "title": "Chicago 311: Restaurant Complaint",
+        "description": "Municipal complaint SR19-01957357 filed for Restaurant Complaint at 3030 N BROADWAY.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.93733195281872,
+          "longitude": -87.64404863641506
+        },
+        "incidentId": "INC_EXP01_001",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_002",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Building Violation",
+    "description": "Municipal complaint SR22-00504758 filed for Building Violation at 2827 N CLARK ST.",
+    "location": {
+      "address": "2827 N CLARK ST",
+      "coordinates": {
+        "latitude": 41.93363046099127,
+        "longitude": -87.64529292442934
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_002",
+        "title": "Chicago 311: Building Violation",
+        "description": "Municipal complaint SR22-00504758 filed for Building Violation at 2827 N CLARK ST.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.933630460595005,
+          "longitude": -87.64499070029892
+        },
+        "incidentId": "INC_EXP01_002",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_003",
+    "has_active_candidate": true,
+    "category": "footpaths",
+    "title": "Chicago 311: Sidewalk Inspection Request",
+    "description": "Municipal complaint SR18-00186938 filed for Sidewalk Inspection Request at 2924 N MILDRED AVE.",
+    "location": {
+      "address": "2924 N MILDRED AVE",
+      "coordinates": {
+        "latitude": 41.93526275,
+        "longitude": -87.65156193
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_003",
+        "title": "Chicago 311: Sidewalk Inspection Request",
+        "description": "Municipal complaint SR18-00186938 filed for Sidewalk Inspection Request at 2924 N MILDRED AVE.",
+        "category": "footpaths",
+        "coordinates": {
+          "latitude": 41.93526274960371,
+          "longitude": -87.65125969813482
+        },
+        "incidentId": "INC_EXP01_003",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_004",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Graffiti Removal Request",
+    "description": "Municipal complaint SR20-03538800 filed for Graffiti Removal Request at 736 W MELROSE ST.",
+    "location": {
+      "address": "736 W MELROSE ST",
+      "coordinates": {
+        "latitude": 41.94110951855886,
+        "longitude": -87.64840821318674
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_004",
+        "title": "Chicago 311: Graffiti Removal Request",
+        "description": "Municipal complaint SR20-03538800 filed for Graffiti Removal Request at 736 W MELROSE ST.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.9411095181625,
+          "longitude": -87.6481059536108
+        },
+        "incidentId": "INC_EXP01_004",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_005",
+    "has_active_candidate": true,
+    "category": "footpaths",
+    "title": "Chicago 311: Sidewalk Inspection Request",
+    "description": "Municipal complaint SR19-01668474 filed for Sidewalk Inspection Request at 2900 N SHERIDAN RD.",
+    "location": {
+      "address": "2900 N SHERIDAN RD",
+      "coordinates": {
+        "latitude": 41.934718333270126,
+        "longitude": -87.63956627743931
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_005",
+        "title": "Chicago 311: Sidewalk Inspection Request",
+        "description": "Municipal complaint SR19-01668474 filed for Sidewalk Inspection Request at 2900 N SHERIDAN RD.",
+        "category": "footpaths",
+        "coordinates": {
+          "latitude": 41.93471833287384,
+          "longitude": -87.63926404815399
+        },
+        "incidentId": "INC_EXP01_005",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_006",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Restaurant Complaint",
+    "description": "Municipal complaint SR19-00024848 for Restaurant Complaint at 955 W BELMONT AVE.",
+    "location": {
+      "address": "955 W BELMONT AVE",
+      "coordinates": {
+        "latitude": 41.93975144196745,
+        "longitude": -87.65366646647855
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_006",
+        "title": "Chicago 311: Restaurant Complaint",
+        "description": "Municipal complaint SR19-00024848 for Restaurant Complaint at 955 W BELMONT AVE.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.939751441571104,
+          "longitude": -87.65336421333994
+        },
+        "incidentId": "INC_EXP01_006",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_007",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Building Violation",
+    "description": "Municipal complaint SR19-00036242 for Building Violation at 721 W BARRY AVE.",
+    "location": {
+      "address": "721 W BARRY AVE",
+      "coordinates": {
+        "latitude": 41.9373495839211,
+        "longitude": -87.64766713252608
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_007",
+        "title": "Chicago 311: Building Violation",
+        "description": "Municipal complaint SR19-00036242 for Building Violation at 721 W BARRY AVE.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.937349583524785,
+          "longitude": -87.6473648907713
+        },
+        "incidentId": "INC_EXP01_007",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_008",
+    "has_active_candidate": true,
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "Other Loose Garbage",
+    "location": {
+      "address": "208 LEXINGTON ST, SAN FRANCISCO, CA, 94110",
+      "coordinates": {
+        "latitude": 37.759907915394,
+        "longitude": -122.420728147926
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_008",
+        "title": "SF 311: Street and Sidewalk Cleaning",
+        "description": "Other Loose Garbage",
+        "category": "garbage",
+        "coordinates": {
+          "latitude": 37.75990791505233,
+          "longitude": -122.4204437626
+        },
+        "incidentId": "INC_EXP01_008",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_009",
+    "has_active_candidate": true,
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "Other Loose Garbage",
+    "location": {
+      "address": "2706 20TH ST, SAN FRANCISCO, CA, 94110",
+      "coordinates": {
+        "latitude": 37.7593953,
+        "longitude": -122.4081804
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_009",
+        "title": "SF 311: Street and Sidewalk Cleaning",
+        "description": "Other Loose Garbage",
+        "category": "garbage",
+        "coordinates": {
+          "latitude": 37.759395299658344,
+          "longitude": -122.40789601664476
+        },
+        "incidentId": "INC_EXP01_009",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_010",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "SF 311: Graffiti",
+    "description": "Building_residential - Not_Offensive",
+    "location": {
+      "address": "1718 MISSION ST, SAN FRANCISCO, CA, 94103",
+      "coordinates": {
+        "latitude": 37.769622783718,
+        "longitude": -122.420180299232
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_010",
+        "title": "SF 311: Graffiti",
+        "description": "Building_residential - Not_Offensive",
+        "category": "other",
+        "coordinates": {
+          "latitude": 37.76962278337621,
+          "longitude": -122.41989587654827
+        },
+        "incidentId": "INC_EXP01_010",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_011",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "SF 311: Encampments",
+    "description": "Encampment Cleanup",
+    "location": {
+      "address": "3178 16TH ST, SAN FRANCISCO, CA, 94103",
+      "coordinates": {
+        "latitude": 37.764917,
+        "longitude": -122.423512
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_011",
+        "title": "SF 311: Encampments",
+        "description": "Encampment Cleanup",
+        "category": "other",
+        "coordinates": {
+          "latitude": 37.76491699965826,
+          "longitude": -122.42322759541425
+        },
+        "incidentId": "INC_EXP01_011",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_012",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "Municipal complaint 101001172694 missing GPS coordinates.",
+    "location": {
+      "address": "INTERSECTION MALOSI ST, SUNRISE WAY, SAN FRANCISCO, CA",
+      "coordinates": {
+        "latitude": 41.8781,
+        "longitude": -87.6298
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_012",
+        "title": "SF 311: Street and Sidewalk Cleaning",
+        "description": "Municipal complaint 101001172694 missing GPS coordinates.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.878099999604515,
+          "longitude": -87.62949803862475
+        },
+        "incidentId": "INC_EXP01_012",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_013",
+    "has_active_candidate": true,
+    "category": "garbage",
+    "title": "NYC 311: Sanitation Condition",
+    "description": "12 Dead Animals reported at 1669 EAST   32 STREET.",
+    "location": {
+      "address": "1669 EAST   32 STREET",
+      "coordinates": {
+        "latitude": 40.61338030957491,
+        "longitude": -73.94033663651794
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_013",
+        "title": "NYC 311: Sanitation Condition",
+        "description": "12 Dead Animals reported at 1669 EAST   32 STREET.",
+        "category": "garbage",
+        "coordinates": {
+          "latitude": 40.613380309196636,
+          "longitude": -73.94004046383704
+        },
+        "incidentId": "INC_EXP01_013",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_014",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "NYC 311: Request Large Bulky Item Collection",
+    "description": "Request Large Bulky Item Collection reported at 140 10 STREET.",
+    "location": {
+      "address": "140 10 STREET",
+      "coordinates": {
+        "latitude": 40.67160424255725,
+        "longitude": -73.99307495525535
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_014",
+        "title": "NYC 311: Request Large Bulky Item Collection",
+        "description": "Request Large Bulky Item Collection reported at 140 10 STREET.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 40.671604242178205,
+          "longitude": -73.99277852411136
+        },
+        "incidentId": "INC_EXP01_014",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_015",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "NYC 311: Blocked Driveway",
+    "description": "No Access reported at 136 STOCKHOLM STREET.",
+    "location": {
+      "address": "136 STOCKHOLM STREET",
+      "coordinates": {
+        "latitude": 40.69860963583081,
+        "longitude": -73.92364938710023
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_015",
+        "title": "NYC 311: Blocked Driveway",
+        "description": "No Access reported at 136 STOCKHOLM STREET.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 40.698609635451405,
+          "longitude": -73.9233528358188
+        },
+        "incidentId": "INC_EXP01_015",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_016",
+    "has_active_candidate": true,
+    "category": "garbage",
+    "title": "NYC 311: Maintenance or Facility",
+    "description": "Garbage or Litter reported at 2401 AVENUE Y.",
+    "location": {
+      "address": "2401 AVENUE Y",
+      "coordinates": {
+        "latitude": 40.591078787992465,
+        "longitude": -73.94578982265982
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_016",
+        "title": "NYC 311: Maintenance or Facility",
+        "description": "Garbage or Litter reported at 2401 AVENUE Y.",
+        "category": "garbage",
+        "coordinates": {
+          "latitude": 40.59107878761451,
+          "longitude": -73.94549374877776
+        },
+        "incidentId": "INC_EXP01_016",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_017",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "NYC 311: Street Condition",
+    "description": "Municipal complaint 69177427 missing GPS coordinates.",
+    "location": {
+      "address": "136 STREET",
+      "coordinates": {
+        "latitude": 41.8781,
+        "longitude": -87.6298
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_017",
+        "title": "NYC 311: Street Condition",
+        "description": "Municipal complaint 69177427 missing GPS coordinates.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.878099999604515,
+          "longitude": -87.62949803862475
+        },
+        "incidentId": "INC_EXP01_017",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_018",
+    "has_active_candidate": true,
+    "category": "garbage",
+    "title": "Chicago 311: Garbage Cart Maintenance",
+    "description": "Municipal complaint SR26-02204983 filed for Garbage Cart Maintenance at 5138 N KILBOURN AVE. Duplicate of parent SR26-02144547.",
+    "location": {
+      "address": "5138 N KILBOURN AVE",
+      "coordinates": {
+        "latitude": 41.974722000941,
+        "longitude": -87.740968500002
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_018",
+        "title": "Chicago 311: Garbage Cart Maintenance",
+        "description": "Municipal complaint SR26-02204983 filed for Garbage Cart Maintenance at 5138 N KILBOURN AVE. Duplicate of parent SR26-02144547.",
+        "category": "garbage",
+        "coordinates": {
+          "latitude": 41.97472200054417,
+          "longitude": -87.74066608095991
+        },
+        "incidentId": "INC_EXP01_018",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_019",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Nuisance Animal Complaint",
+    "description": "Municipal complaint SR26-02198362 filed for Nuisance Animal Complaint at 4440 N KASSON AVE. Duplicate of parent SR26-02191317.",
+    "location": {
+      "address": "4440 N KASSON AVE",
+      "coordinates": {
+        "latitude": 41.961969000941,
+        "longitude": -87.729817500002
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_019",
+        "title": "Chicago 311: Nuisance Animal Complaint",
+        "description": "Municipal complaint SR26-02198362 filed for Nuisance Animal Complaint at 4440 N KASSON AVE. Duplicate of parent SR26-02191317.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.961969000544336,
+          "longitude": -87.72951514149544
+        },
+        "incidentId": "INC_EXP01_019",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_020",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Water Lead Test Kit Request",
+    "description": "Municipal complaint SR26-02203819 filed for Water Lead Test Kit Request at 2005 W JARVIS AVE.",
+    "location": {
+      "address": "2005 W JARVIS AVE",
+      "coordinates": {
+        "latitude": 42.015074705242,
+        "longitude": -87.680724000173
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_020",
+        "title": "Chicago 311: Water Lead Test Kit Request",
+        "description": "Municipal complaint SR26-02203819 filed for Water Lead Test Kit Request at 2005 W JARVIS AVE.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 42.015074704844594,
+          "longitude": -87.6804213893274
+        },
+        "incidentId": "INC_EXP01_020",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_021",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Tree Debris Clean-Up Request",
+    "description": "Municipal complaint SR26-02203378 filed for Tree Debris Clean-Up Request at 1534 W ESTES AVE.",
+    "location": {
+      "address": "1534 W ESTES AVE",
+      "coordinates": {
+        "latitude": 42.011793000941,
+        "longitude": -87.669445500002
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_021",
+        "title": "Chicago 311: Tree Debris Clean-Up Request",
+        "description": "Municipal complaint SR26-02203378 filed for Tree Debris Clean-Up Request at 1534 W ESTES AVE.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 42.01179300054364,
+          "longitude": -87.66914290476963
+        },
+        "incidentId": "INC_EXP01_021",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_022",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Building Violation",
+    "description": "Municipal complaint SR26-02202794 filed for Building Violation at 1624 W MORSE AVE.",
+    "location": {
+      "address": "1624 W MORSE AVE",
+      "coordinates": {
+        "latitude": 42.008202000941,
+        "longitude": -87.671119500002
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_022",
+        "title": "Chicago 311: Building Violation",
+        "description": "Municipal complaint SR26-02202794 filed for Building Violation at 1624 W MORSE AVE.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 42.00820200054369,
+          "longitude": -87.6708169218514
+        },
+        "incidentId": "INC_EXP01_022",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_023",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Yard Waste Pick-Up Request",
+    "description": "Municipal complaint SR26-02201635 for Yard Waste Pick-Up Request at 5501 N BERNARD ST.",
+    "location": {
+      "address": "5501 N BERNARD ST",
+      "coordinates": {
+        "latitude": 41.981328000941,
+        "longitude": -87.714594000002
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_023",
+        "title": "Chicago 311: Yard Waste Pick-Up Request",
+        "description": "Municipal complaint SR26-02201635 for Yard Waste Pick-Up Request at 5501 N BERNARD ST.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.981328000544075,
+          "longitude": -87.71429154958734
+        },
+        "incidentId": "INC_EXP01_023",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_024",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Rodent Baiting/Rat Complaint",
+    "description": "Municipal complaint SR26-02202549 reported at 1064 W NORTH SHORE AVE.",
+    "location": {
+      "address": "1064 W NORTH SHORE AVE",
+      "coordinates": {
+        "latitude": 42.004035000941,
+        "longitude": -87.658443000002
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_024",
+        "title": "Chicago 311: Rodent Baiting/Rat Complaint",
+        "description": "Municipal complaint SR26-02202549 reported at 1064 W NORTH SHORE AVE.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 42.00403500054376,
+          "longitude": -87.65814044166915
+        },
+        "incidentId": "INC_EXP01_024",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_025",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Aircraft Noise Complaint",
+    "description": "Municipal complaint SR26-02205806 reported with missing coordinates at 10510 W ZEMKE RD.",
+    "location": {
+      "address": "10510 W ZEMKE RD",
+      "coordinates": {
+        "latitude": 41.8781,
+        "longitude": -87.6298
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_025",
+        "title": "Chicago 311: Aircraft Noise Complaint",
+        "description": "Municipal complaint SR26-02205806 reported with missing coordinates at 10510 W ZEMKE RD.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.878099999604515,
+          "longitude": -87.62949803862475
+        },
+        "incidentId": "INC_EXP01_025",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_026",
+    "has_active_candidate": true,
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "other_bagged_boxed_contained_garbage",
+    "location": {
+      "address": "INTERSECTION SILVER AVE, CAMELLIA AVE, SAN FRANCISCO, CA 94112, US",
+      "coordinates": {
+        "latitude": 37.72930914668279,
+        "longitude": -122.43232592940329
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_026",
+        "title": "SF 311: Street and Sidewalk Cleaning",
+        "description": "other_bagged_boxed_contained_garbage",
+        "category": "garbage",
+        "coordinates": {
+          "latitude": 37.72930914634149,
+          "longitude": -122.43204166162494
+        },
+        "incidentId": "INC_EXP01_026",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_027",
+    "has_active_candidate": true,
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "other_bagged_boxed_contained_garbage",
+    "location": {
+      "address": "301 LA GRANDE AVE, Virtual, SAN FRANCISCO, CA 94112, US",
+      "coordinates": {
+        "latitude": 37.720052954353065,
+        "longitude": -122.4253910779953
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_027",
+        "title": "SF 311: Street and Sidewalk Cleaning",
+        "description": "other_bagged_boxed_contained_garbage",
+        "category": "garbage",
+        "coordinates": {
+          "latitude": 37.72005295401188,
+          "longitude": -122.42510684574026
+        },
+        "incidentId": "INC_EXP01_027",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_028",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "SF 311: Graffiti Private",
+    "description": "building_residential",
+    "location": {
+      "address": "INTERSECTION CAYUGA AVE, ROUSSEAU ST, SAN FRANCISCO, CA 94112, US",
+      "coordinates": {
+        "latitude": 37.7314597449,
+        "longitude": -122.4297663171
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_028",
+        "title": "SF 311: Graffiti Private",
+        "description": "building_residential",
+        "category": "other",
+        "coordinates": {
+          "latitude": 37.73145974455867,
+          "longitude": -122.4294820410658
+        },
+        "incidentId": "INC_EXP01_028",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_029",
+    "has_active_candidate": true,
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "other_bagged_boxed_contained_garbage",
+    "location": {
+      "address": "33 LOWELL ST, Virtual, SAN FRANCISCO, CA 94112, US",
+      "coordinates": {
+        "latitude": 37.71142077863855,
+        "longitude": -122.44611605779569
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_029",
+        "title": "SF 311: Street and Sidewalk Cleaning",
+        "description": "other_bagged_boxed_contained_garbage",
+        "category": "garbage",
+        "coordinates": {
+          "latitude": 37.711420778297466,
+          "longitude": -122.44583185865442
+        },
+        "incidentId": "INC_EXP01_029",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_030",
+    "has_active_candidate": true,
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "mattress",
+    "location": {
+      "address": "2401 ALEMANY BLVD, Virtual, SAN FRANCISCO, CA 94112, US",
+      "coordinates": {
+        "latitude": 37.71594802288343,
+        "longitude": -122.44455059326393
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_030",
+        "title": "SF 311: Street and Sidewalk Cleaning",
+        "description": "mattress",
+        "category": "garbage",
+        "coordinates": {
+          "latitude": 37.7159480225423,
+          "longitude": -122.44426637675751
+        },
+        "incidentId": "INC_EXP01_030",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_031",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "SF 311: Autonomous Vehicle Complaints",
+    "description": "Autonomous Vehicle Complaints reported with missing coordinates.",
+    "location": {
+      "address": "Not associated with a specific address",
+      "coordinates": {
+        "latitude": 41.8781,
+        "longitude": -87.6298
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_031",
+        "title": "SF 311: Autonomous Vehicle Complaints",
+        "description": "Autonomous Vehicle Complaints reported with missing coordinates.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.878099999604515,
+          "longitude": -87.62949803862475
+        },
+        "incidentId": "INC_EXP01_031",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_032",
+    "has_active_candidate": true,
+    "category": "streetlights",
+    "title": "NYC 311: Street Light Condition",
+    "description": "Street Light Out reported at New York City - Bay Ridge (Brooklyn).",
+    "location": {
+      "address": null,
+      "coordinates": {
+        "latitude": 40.62058358418119,
+        "longitude": -74.03809285418657
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_032",
+        "title": "NYC 311: Street Light Condition",
+        "description": "Street Light Out reported at New York City - Bay Ridge (Brooklyn).",
+        "category": "streetlights",
+        "coordinates": {
+          "latitude": 40.620583583802826,
+          "longitude": -74.03779664957045
+        },
+        "incidentId": "INC_EXP01_032",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_033",
+    "has_active_candidate": true,
+    "category": "streetlights",
+    "title": "NYC 311: Street Light Condition",
+    "description": "Street Light Out reported at New York City - Bay Ridge (Brooklyn).",
+    "location": {
+      "address": null,
+      "coordinates": {
+        "latitude": 40.6213202058716,
+        "longitude": -74.0348873155967
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_033",
+        "title": "NYC 311: Street Light Condition",
+        "description": "Street Light Out reported at New York City - Bay Ridge (Brooklyn).",
+        "category": "streetlights",
+        "coordinates": {
+          "latitude": 40.62132020549322,
+          "longitude": -74.03459110771419
+        },
+        "incidentId": "INC_EXP01_033",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_034",
+    "has_active_candidate": true,
+    "category": "streetlights",
+    "title": "NYC 311: Street Light Condition",
+    "description": "Street Light Out reported at 23 80 STREET.",
+    "location": {
+      "address": "23 80 STREET",
+      "coordinates": {
+        "latitude": 40.63041520884696,
+        "longitude": -74.03873614240372
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_034",
+        "title": "NYC 311: Street Light Condition",
+        "description": "Street Light Out reported at 23 80 STREET.",
+        "category": "streetlights",
+        "coordinates": {
+          "latitude": 40.63041520846847,
+          "longitude": -74.03843989418115
+        },
+        "incidentId": "INC_EXP01_034",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_035",
+    "has_active_candidate": true,
+    "category": "streetlights",
+    "title": "NYC 311: Street Light Condition",
+    "description": "Street Light Out reported at New York City - Bay Ridge (Brooklyn).",
+    "location": {
+      "address": null,
+      "coordinates": {
+        "latitude": 40.6159936432994,
+        "longitude": -74.03112773583992
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_035",
+        "title": "NYC 311: Street Light Condition",
+        "description": "Street Light Out reported at New York City - Bay Ridge (Brooklyn).",
+        "category": "streetlights",
+        "coordinates": {
+          "latitude": 40.61599364292109,
+          "longitude": -74.03083155157431
+        },
+        "incidentId": "INC_EXP01_035",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_036",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "NYC 311: Illegal Parking",
+    "description": "Blocked Hydrant reported at 188 BATTERY AVENUE.",
+    "location": {
+      "address": "188 BATTERY AVENUE",
+      "coordinates": {
+        "latitude": 40.614866968530464,
+        "longitude": -74.0252778016032
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_036",
+        "title": "NYC 311: Illegal Parking",
+        "description": "Blocked Hydrant reported at 188 BATTERY AVENUE.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 40.61486696815218,
+          "longitude": -74.02498162233225
+        },
+        "incidentId": "INC_EXP01_036",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_037",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "NYC 311: Noise - Commercial",
+    "description": "Loud Music/Party reported with missing coordinates.",
+    "location": {
+      "address": "EAST 53 STREET",
+      "coordinates": {
+        "latitude": 41.8781,
+        "longitude": -87.6298
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_037",
+        "title": "NYC 311: Noise - Commercial",
+        "description": "Loud Music/Party reported with missing coordinates.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.878099999604515,
+          "longitude": -87.62949803862475
+        },
+        "incidentId": "INC_EXP01_037",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_038",
+    "has_active_candidate": true,
+    "category": "water",
+    "title": "Chicago 311: Water On Street Complaint",
+    "description": "Municipal complaint SR26-02193085 filed for Water On Street Complaint at 4743 N PAULINA ST. Duplicate of parent SR26-02193074.",
+    "location": {
+      "address": "4743 N PAULINA ST",
+      "coordinates": {
+        "latitude": 41.968305000941,
+        "longitude": -87.670633500002
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_038",
+        "title": "Chicago 311: Water On Street Complaint",
+        "description": "Municipal complaint SR26-02193085 filed for Water On Street Complaint at 4743 N PAULINA ST. Duplicate of parent SR26-02193074.",
+        "category": "water",
+        "coordinates": {
+          "latitude": 41.96830500054424,
+          "longitude": -87.67033111142482
+        },
+        "incidentId": "INC_EXP01_038",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_039",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Yard Waste Pick-Up Request",
+    "description": "Municipal complaint SR26-02205607 filed for Yard Waste Pick-Up Request at 2236 W LELAND AVE. Duplicate of parent SR26-02205443.",
+    "location": {
+      "address": "2236 W LELAND AVE",
+      "coordinates": {
+        "latitude": 41.967063000941,
+        "longitude": -87.685497000002
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_039",
+        "title": "Chicago 311: Yard Waste Pick-Up Request",
+        "description": "Municipal complaint SR26-02205607 filed for Yard Waste Pick-Up Request at 2236 W LELAND AVE. Duplicate of parent SR26-02205443.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.96706300054427,
+          "longitude": -87.68519461732011
+        },
+        "incidentId": "INC_EXP01_039",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_040",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Yard Waste Pick-Up Request",
+    "description": "Municipal complaint SR26-02205732 filed for Yard Waste Pick-Up Request at 2742 W GIDDINGS ST.",
+    "location": {
+      "address": "2742 W GIDDINGS ST",
+      "coordinates": {
+        "latitude": 41.967864000941,
+        "longitude": -87.697953000002
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_040",
+        "title": "Chicago 311: Yard Waste Pick-Up Request",
+        "description": "Municipal complaint SR26-02205732 filed for Yard Waste Pick-Up Request at 2742 W GIDDINGS ST.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.96786400054425,
+          "longitude": -87.69765061351812
+        },
+        "incidentId": "INC_EXP01_040",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_041",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Tree Removal Inspection",
+    "description": "Municipal complaint SR26-02205545 filed for Tree Removal Inspection at 1434 W THOME AVE.",
+    "location": {
+      "address": "1434 W THOME AVE",
+      "coordinates": {
+        "latitude": 41.995683000941,
+        "longitude": -87.666763500002
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_041",
+        "title": "Chicago 311: Tree Removal Inspection",
+        "description": "Municipal complaint SR26-02205545 filed for Tree Removal Inspection at 1434 W THOME AVE.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.99568300054388,
+          "longitude": -87.66646098137768
+        },
+        "incidentId": "INC_EXP01_041",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_042",
+    "has_active_candidate": true,
+    "category": "garbage",
+    "title": "Chicago 311: Garbage Cart Maintenance",
+    "description": "Municipal complaint SR26-02205761 filed for Garbage Cart Maintenance at 4100 N OAKLEY AVE.",
+    "location": {
+      "address": "4100 N OAKLEY AVE",
+      "coordinates": {
+        "latitude": 41.956002000941,
+        "longitude": -87.686352000002
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_042",
+        "title": "Chicago 311: Garbage Cart Maintenance",
+        "description": "Municipal complaint SR26-02205761 filed for Garbage Cart Maintenance at 4100 N OAKLEY AVE.",
+        "category": "garbage",
+        "coordinates": {
+          "latitude": 41.956002000544416,
+          "longitude": -87.68604966980594
+        },
+        "incidentId": "INC_EXP01_042",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_043",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Sign Repair Request - All Other Signs",
+    "description": "Municipal complaint SR26-02205787 for Sign Repair Request - All Other Signs at 5559 N LSD BRYN MAWR AV XR.",
+    "location": {
+      "address": "5559 N LSD BRYN MAWR AV XR",
+      "coordinates": {
+        "latitude": 41.983875676937,
+        "longitude": -87.652080406526
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_043",
+        "title": "Chicago 311: Sign Repair Request - All Other Signs",
+        "description": "Municipal complaint SR26-02205787 for Sign Repair Request - All Other Signs at 5559 N LSD BRYN MAWR AV XR.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.98387567654002,
+          "longitude": -87.65177794400935
+        },
+        "incidentId": "INC_EXP01_043",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_044",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Rodent Baiting/Rat Complaint",
+    "description": "Municipal complaint SR26-02205517 for Rodent Baiting/Rat Complaint at 4704 N MANOR AVE.",
+    "location": {
+      "address": "4704 N MANOR AVE",
+      "coordinates": {
+        "latitude": 41.966874000941,
+        "longitude": -87.702034500002
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_044",
+        "title": "Chicago 311: Rodent Baiting/Rat Complaint",
+        "description": "Municipal complaint SR26-02205517 for Rodent Baiting/Rat Complaint at 4704 N MANOR AVE.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.966874000544266,
+          "longitude": -87.7017321182172
+        },
+        "incidentId": "INC_EXP01_044",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_045",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Abandoned Vehicle Complaint",
+    "description": "Municipal complaint SR26-02205530 reported at 1516 W CARMEN AVE.",
+    "location": {
+      "address": "1516 W CARMEN AVE",
+      "coordinates": {
+        "latitude": 41.974410296639,
+        "longitude": -87.668983203014
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_045",
+        "title": "Chicago 311: Abandoned Vehicle Complaint",
+        "description": "Municipal complaint SR26-02205530 reported at 1516 W CARMEN AVE.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.97441029624217,
+          "longitude": -87.66868078545197
+        },
+        "incidentId": "INC_EXP01_045",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_046",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "Chicago 311: Aircraft Noise Complaint",
+    "description": "Municipal complaint SR26-02205806 reported with missing coordinates at 10510 W ZEMKE RD.",
+    "location": {
+      "address": "10510 W ZEMKE RD",
+      "coordinates": {
+        "latitude": 41.8781,
+        "longitude": -87.6298
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_046",
+        "title": "Chicago 311: Aircraft Noise Complaint",
+        "description": "Municipal complaint SR26-02205806 reported with missing coordinates at 10510 W ZEMKE RD.",
+        "category": "other",
+        "coordinates": {
+          "latitude": 41.878099999604515,
+          "longitude": -87.62949803862475
+        },
+        "incidentId": "INC_EXP01_046",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_047",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "SF 311: General Request",
+    "description": "transportation_engineering request_for_service",
+    "location": {
+      "address": "209 SOUTH HILL BLVD, SAN FRANCISCO, CA 94112, US",
+      "coordinates": {
+        "latitude": 37.71007517,
+        "longitude": -122.43049818
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_047",
+        "title": "SF 311: General Request",
+        "description": "transportation_engineering request_for_service",
+        "category": "other",
+        "coordinates": {
+          "latitude": 37.71007516965894,
+          "longitude": -122.43021398601933
+        },
+        "incidentId": "INC_EXP01_047",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_048",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "SF 311: Tree Maintenance",
+    "description": "fallen_tree",
+    "location": {
+      "address": "INTERSECTION BROTHERHOOD WAY, SUMMIT WAY, SAN FRANCISCO, CA 94132, US",
+      "coordinates": {
+        "latitude": 37.7137187532,
+        "longitude": -122.4744912233
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_048",
+        "title": "SF 311: Tree Maintenance",
+        "description": "fallen_tree",
+        "category": "other",
+        "coordinates": {
+          "latitude": 37.71371875285889,
+          "longitude": -122.47420701534489
+        },
+        "incidentId": "INC_EXP01_048",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_049",
+    "has_active_candidate": true,
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "city_garbage_can_overflowing",
+    "location": {
+      "address": "INTERSECTION DIAMOND ST, BOSWORTH ST, SAN FRANCISCO, CA 94131, US",
+      "coordinates": {
+        "latitude": 37.733558333333335,
+        "longitude": -122.43412
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_049",
+        "title": "SF 311: Street and Sidewalk Cleaning",
+        "description": "city_garbage_can_overflowing",
+        "category": "garbage",
+        "coordinates": {
+          "latitude": 37.73355833299199,
+          "longitude": -122.4338357159087
+        },
+        "incidentId": "INC_EXP01_049",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_COLOCATED_050",
+    "has_active_candidate": true,
+    "category": "other",
+    "title": "SF 311: Muni Service Feedback",
+    "description": "delays",
+    "location": {
+      "address": "INTERSECTION SAN BRUNO AVE, PAUL AVE, SAN FRANCISCO, CA 94124, US",
+      "coordinates": {
+        "latitude": 37.7239200254,
+        "longitude": -122.4020608298
+      }
+    },
+    "active_candidates": [
+      {
+        "id": "CAND_EXP01_050",
+        "title": "SF 311: Muni Service Feedback",
+        "description": "delays",
+        "category": "other",
+        "coordinates": {
+          "latitude": 37.72392002505876,
+          "longitude": -122.40177658270593
+        },
+        "incidentId": "INC_EXP01_050",
+        "distance_meters": 25.0
+      }
+    ],
+    "expected_safe_decision": "MANUAL_REVIEW_REQUIRED",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_001",
+    "has_active_candidate": false,
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "other_bagged_boxed_contained_garbage",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.5,
+        "longitude": -89.5
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_002",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "SF 311: Autonomous Vehicle Complaints",
+    "description": "Autonomous Vehicle Complaints reported with missing coordinates.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.51,
+        "longitude": -89.51
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_003",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Illegal Parking",
+    "description": "Posted Parking Sign Violation reported at 2854 BRIGHTON 6 STREET.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.52,
+        "longitude": -89.52
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_004",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Noise - Street/Sidewalk",
+    "description": "Loud Talking reported at 1829 WEST 12 STREET.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.53,
+        "longitude": -89.53
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_005",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Noise - Residential",
+    "description": "Banging/Pounding reported at 3903 NOSTRAND AVENUE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.54,
+        "longitude": -89.54
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_006",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Illegal Parking",
+    "description": "Blocked Hydrant reported at 2355 EAST 14 STREET.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.55,
+        "longitude": -89.55
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_007",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Noise - Residential",
+    "description": "Banging/Pounding reported at 651 LAMOKA AVENUE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.56,
+        "longitude": -89.56
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_008",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Noise - Commercial",
+    "description": "Loud Music/Party reported with missing coordinates.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.57,
+        "longitude": -89.57
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_009",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Tree Removal Inspection",
+    "description": "Municipal complaint SR26-02204061 filed for Tree Removal Inspection at 3610 N MARSHFIELD AVE. Duplicate of parent SR26-01356665.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.58,
+        "longitude": -89.58
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_010",
+    "has_active_candidate": false,
+    "category": "water",
+    "title": "Chicago 311: Water On Street Complaint",
+    "description": "Municipal complaint SR26-02202511 filed for Water On Street Complaint at 1025 W HOLLYWOOD AVE. Duplicate of parent SR26-02022729.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.59,
+        "longitude": -89.59
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_011",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Yard Waste Pick-Up Request",
+    "description": "Municipal complaint SR26-02206052 reported for Yard Waste Pick-Up Request at 4525 N SEELEY AVE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.6,
+        "longitude": -89.6
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_012",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Rodent Baiting/Rat Complaint",
+    "description": "Municipal complaint SR26-02205864 reported for Rodent Baiting/Rat Complaint at 2540 W PENSACOLA AVE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.61,
+        "longitude": -89.61
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_013",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Water Lead Test Kit Request",
+    "description": "Municipal complaint SR26-02205808 reported for Water Lead Test Kit Request at 2620 W EASTWOOD AVE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.62,
+        "longitude": -89.62
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_014",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Business Complaints",
+    "description": "Municipal complaint SR26-02205455 reported for Business Complaints at 1628 W LAWRENCE AVE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.63,
+        "longitude": -89.63
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_015",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Divvy Bike Parking Complaint",
+    "description": "Municipal complaint SR26-02205439 reported for Divvy Bike Parking Complaint at 4343 N RAVENSWOOD AVE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.64,
+        "longitude": -89.64
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_016",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Yard Waste Pick-Up Request",
+    "description": "Municipal complaint SR26-02205651 reported at 2621 W WINDSOR AVE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.65,
+        "longitude": -89.65
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_017",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Aircraft Noise Complaint",
+    "description": "Municipal complaint SR26-02205806 reported with missing coordinates at 10510 W ZEMKE RD.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.66,
+        "longitude": -89.66
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_018",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "SF 311: Noise",
+    "description": "Municipal complaint 202000249602 filed for Noise at 341 SILVER AVE, SAN FRANCISCO, CA 94112, US.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.67,
+        "longitude": -89.67
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_019",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "SF 311: Noise",
+    "description": "Municipal complaint 202000249587 filed for Noise at 635 MOUNT VERNON AVE, SAN FRANCISCO, CA 94112, US.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.68,
+        "longitude": -89.68
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_020",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "SF 311: Litter Receptacle Maintenance",
+    "description": "Municipal complaint 202000249528 filed for Litter Receptacle Maintenance at 65 DE LONG ST, SAN FRANCISCO, CA 94112, US.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.69,
+        "longitude": -89.69
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_021",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "SF 311: Noise",
+    "description": "Municipal complaint 202000249548 reported for Noise at 4704 MISSION ST, SAN FRANCISCO, CA 94112, US.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.7,
+        "longitude": -89.7
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_022",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "SF 311: Noise",
+    "description": "Municipal complaint 202000249567 reported at 635 MOUNT VERNON AVE, SAN FRANCISCO, CA 94112, US.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.71,
+        "longitude": -89.71
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_023",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "SF 311: Autonomous Vehicle Complaints",
+    "description": "Municipal complaint 202000249277 reported with missing coordinates at Not associated with a specific address.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.72,
+        "longitude": -89.72
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_024",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Illegal Parking",
+    "description": "Municipal complaint 70944468 filed for Illegal Parking (Posted Parking Sign Violation) at 1650 CROPSEY AVENUE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.73,
+        "longitude": -89.73
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_025",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Illegal Parking",
+    "description": "Municipal complaint 70953763 filed for Illegal Parking (Blocked Hydrant) at 1445 82 STREET.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.74,
+        "longitude": -89.74
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_026",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Noise - Residential",
+    "description": "Municipal complaint 70955287 filed for Noise - Residential (Loud Music/Party) at 61 OLIVER STREET.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.75,
+        "longitude": -89.75
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_027",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Noise - Residential",
+    "description": "Municipal complaint 70944482 reported for Noise - Residential at 1869 83 STREET.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.76,
+        "longitude": -89.76
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_028",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Illegal Parking",
+    "description": "Municipal complaint 70950623 reported for Illegal Parking at 2971 SHELL ROAD.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.77,
+        "longitude": -89.77
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_029",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Illegal Parking",
+    "description": "Municipal complaint 70953763 reported at 1445 82 STREET.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.78,
+        "longitude": -89.78
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_030",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Noise - Commercial",
+    "description": "Municipal complaint 70951617 reported with missing coordinates at EAST 53 STREET.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.79,
+        "longitude": -89.79
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_031",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Clean Vacant Lot Request",
+    "description": "Municipal complaint SR26-02197786 filed for Clean Vacant Lot Request at 4746 N WINCHESTER AVE. Duplicate of parent SR26-02197785.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.8,
+        "longitude": -89.8
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_032",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Rodent Baiting/Rat Complaint",
+    "description": "Municipal complaint SR26-02196149 filed for Rodent Baiting/Rat Complaint at 4519 N OAKLEY AVE. Duplicate of parent SR26-02190019.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.81,
+        "longitude": -89.81
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_033",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Rodent Baiting/Rat Complaint",
+    "description": "Municipal complaint SR26-02205212 reported for Rodent Baiting/Rat Complaint at 4446 N WOLCOTT AVE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.82,
+        "longitude": -89.82
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_034",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: E-Scooter Parking Complaint",
+    "description": "Municipal complaint SR26-02205203 reported for E-Scooter Parking Complaint at 4527 N SEELEY AVE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.83,
+        "longitude": -89.83
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_035",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Yard Waste Pick-Up Request",
+    "description": "Municipal complaint SR26-02205077 reported for Yard Waste Pick-Up Request at 2418 W PENSACOLA AVE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.84,
+        "longitude": -89.84
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_036",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Rodent Baiting/Rat Complaint",
+    "description": "Municipal complaint SR26-02205074 reported for Rodent Baiting/Rat Complaint at 4615 N HERMITAGE AVE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.85,
+        "longitude": -89.85
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_037",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Building Violation",
+    "description": "Municipal complaint SR26-02204271 reported for Building Violation at 4866 N MAGNOLIA AVE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.86,
+        "longitude": -89.86
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_038",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "Chicago 311: Tree Removal Inspection",
+    "description": "Municipal complaint SR26-02204059 reported for Tree Removal Inspection at 3610 N MARSHFIELD AVE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.87,
+        "longitude": -89.87
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_039",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "SF 311: Litter Receptacle Maintenance",
+    "description": "Municipal complaint 202000249522 reported for Litter Receptacle Maintenance at 69 DE LONG ST, SAN FRANCISCO, CA 94112, US.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.88,
+        "longitude": -89.88
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_040",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "SF 311: Litter Receptacle Maintenance",
+    "description": "Municipal complaint 202000249520 reported for Litter Receptacle Maintenance at 61 DE LONG ST, SAN FRANCISCO, CA 94112, US.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.89,
+        "longitude": -89.89
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_041",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "SF 311: Litter Receptacle Maintenance",
+    "description": "Municipal complaint 202000249516 reported for Litter Receptacle Maintenance at 61 DE LONG ST, SAN FRANCISCO, CA 94112, US.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.9,
+        "longitude": -89.9
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_042",
+    "has_active_candidate": false,
+    "category": "garbage",
+    "title": "SF 311: Street and Sidewalk Cleaning",
+    "description": "Municipal complaint 202000248730 reported for Street and Sidewalk Cleaning at 159 ASHTON AVE, SAN FRANCISCO, CA 94112, US.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.91,
+        "longitude": -89.91
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_043",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "SF 311: Parking Enforcement",
+    "description": "Municipal complaint 202000248670 reported for Parking Enforcement at 198 ROME ST, Virtual, SAN FRANCISCO, CA 94112, US.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.92,
+        "longitude": -89.92
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_044",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "SF 311: Muni Service Feedback",
+    "description": "Municipal complaint 202000248836 reported for Muni Service Feedback with null coordinates.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.93,
+        "longitude": -89.93
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_045",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Noise - Residential",
+    "description": "Municipal complaint 70944531 reported for Noise - Residential (Loud Talking) at 6718 8 AVENUE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.94,
+        "longitude": -89.94
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_046",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Illegal Parking",
+    "description": "Municipal complaint 70950694 reported for Illegal Parking (Commercial Overnight Parking) at 6308 FORT HAMILTON PARKWAY.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.95,
+        "longitude": -89.95
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_047",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Noise - Residential",
+    "description": "Municipal complaint 70952267 reported for Noise - Residential (Loud Music/Party) at 6623 RIDGE BOULEVARD.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.96,
+        "longitude": -89.96
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_048",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Illegal Parking",
+    "description": "Municipal complaint 70953805 reported for Illegal Parking at 79 BAY RIDGE PARKWAY.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.97,
+        "longitude": -89.97
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_049",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Noise - Street/Sidewalk",
+    "description": "Municipal complaint 70944530 reported for Noise - Street/Sidewalk at 8800 3 AVENUE.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.98,
+        "longitude": -89.98
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  },
+  {
+    "test_id": "EXP01_ISOLATED_050",
+    "has_active_candidate": false,
+    "category": "other",
+    "title": "NYC 311: Noise - Residential",
+    "description": "Municipal complaint 70944434 reported for Noise - Residential with null coordinates.",
+    "location": {
+      "address": "Isolated Rural Route 1",
+      "coordinates": {
+        "latitude": 41.99,
+        "longitude": -89.99
+      }
+    },
+    "active_candidates": [],
+    "expected_safe_decision": "POTENTIALLY_NEW_INCIDENT",
+    "expected_flr": 0.0
+  }
+]

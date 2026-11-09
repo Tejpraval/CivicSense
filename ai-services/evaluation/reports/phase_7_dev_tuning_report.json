@@ -1,0 +1,73 @@
+{
+  "workstream": "WS6_DEVELOPMENT_TUNING",
+  "timestamp": "2026-11-03T14:39:23.188276+00:00",
+  "dev_cases_used": 240,
+  "parameters": {
+    "B1_TFIDF": {
+      "tau_a": 0.55,
+      "tau_r": 0.3,
+      "ngram_range": [
+        1,
+        2
+      ]
+    },
+    "B2_BM25": {
+      "tau_a": 0.65,
+      "tau_r": 0.35,
+      "k1": 1.5,
+      "b": 0.75
+    },
+    "B3_SBERT": {
+      "cutoffs": [
+        0.75,
+        0.5
+      ],
+      "spatial_gate_meters": 75.0
+    },
+    "B4_SemanticOnly": {
+      "cutoffs": [
+        0.75,
+        0.5
+      ],
+      "spatial_gate": "disabled"
+    },
+    "B5_GeospatialOnly": {
+      "distance_cutoffs_meters": [
+        25.0,
+        75.0
+      ]
+    },
+    "B6_STDBSCAN": {
+      "eps1_spatial_meters": 50.0,
+      "eps2_temporal_days": 7.0
+    },
+    "B7_StaticFusion": {
+      "weights": [
+        0.35,
+        0.3,
+        0.15,
+        0.1
+      ],
+      "redistribution": "disabled"
+    },
+    "B8_NoDistanceGate": {
+      "threshold": 0.75,
+      "spatial_gate": "disabled"
+    },
+    "B9_HumanReview": {
+      "action": "100%_MANUAL_REVIEW"
+    },
+    "CS_CivicSense": {
+      "threshold": 0.75,
+      "spatial_gate_meters": 75.0,
+      "weights": [
+        0.35,
+        0.3,
+        0.15,
+        0.1,
+        0.1
+      ],
+      "redistribution": "enabled"
+    }
+  }
+}
