@@ -1,0 +1,5 @@
+# Deterministic byte-for-byte benchmark dataset preservation across all OS platforms
+ai-services/evaluation/dataset/*.json text eol=crlf
+ai-services/evaluation/dataset/civic_eval_ii/*.json text eol=crlf
+ai-services/evaluation/dataset/civic_eval_iii/*.json text eol=crlf
+ai-services/evaluation/dataset/raw_cache/*.json text eol=crlf
