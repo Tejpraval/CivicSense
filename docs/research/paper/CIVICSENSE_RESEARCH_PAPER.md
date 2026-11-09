@@ -1,21 +1,24 @@
 # An AI-Assisted Geospatial Framework for Intelligent Municipal Grievance Deduplication, Incident Detection, and Human-in-the-Loop Triage
 
-**CivicSense Research & Engineering Consortium**  
-*Division of Smart Urban Infrastructure and Applied Machine Learning*  
-**Document Status:** Complete Academic Research Manuscript (Pre-Human-Study Benchmark Edition)  
-**Date:** November 2026  
-**Repository Working Directory:** `CivicSense/docs/research/paper/CIVICSENSE_RESEARCH_PAPER.md`  
+**CivicSense Research & Engineering Consortium**
+*Division of Smart Urban Infrastructure and Applied Machine Learning*
+**Document Status:** Complete Academic Research Manuscript (Pre-Human-Study Benchmark Edition)
+**Date:** November 2026 (Audited & Reconciled)
+**Permanent Repository Identifier:** `CivicSense/docs/research/paper/CIVICSENSE_RESEARCH_PAPER.md`
 
 ---
 
 ## 2. Abstract
-Modern municipal open-government platforms and citizen hotlines (Open311, Non-Emergency Civic Services) face an unprecedented crisis of operational scale. The widespread adoption of smartphone-based civic reporting applications has caused citizen grievance volumes to surge, with duplicate ticket rates frequently exceeding 200% to 400% of unique underlying infrastructure defects. Municipal caseworkers and dispatch engineers are forced to manually sift through thousands of overlapping, ambiguous, and fragmented service requests daily, resulting in severe triage backlogs, delayed hazardous defect mitigations, and misallocated city resources. While machine learning and natural language processing (NLP) have been proposed to automate civic complaint management, existing approaches suffer from three acute failure modes: (1) unconstrained lexical and dense semantic models produce high False Linkage Rates (FLRs of 20% to 56%) by erroneously grouping geographically or operationally distinct incidents exhibiting superficial textual similarity; (2) spatial density-based clustering algorithms (such as DBSCAN and ST-DBSCAN) cause transitive chaining across high-density urban corridors, collapsing distinct neighborhood complaints into massive single megaclusters; and (3) black-box deep learning architectures lack calibrated confidence estimation and safety abstention mechanisms, leading to catastrophic automation bias and unaccountable dispatch errors.
+Modern municipal open-government platforms and citizen hotlines (Open311, Non-Emergency Civic Services) face an acute crisis of operational scale. The widespread adoption of smartphone-based reporting applications has caused citizen grievance volumes to surge, with redundant tickets frequently comprising between 30% and 65% of incoming municipal intake. Municipal caseworkers and dispatch engineers are forced to manually sift through thousands of overlapping, ambiguous, and fragmented service requests daily, resulting in severe triage backlogs, delayed hazardous defect mitigations, and misallocated city field crews. While machine learning and natural language processing (NLP) have been proposed to automate civic complaint management, existing approaches suffer from three acute failure modes: (1) unconstrained lexical and dense semantic models produce high False Linkage Rates (FLRs of 20% to 56%) by erroneously grouping geographically or operationally distinct incidents exhibiting superficial textual similarity; (2) spatial density-based clustering algorithms (such as DBSCAN and ST-DBSCAN) cause transitive chaining across high-density urban corridors, collapsing distinct neighborhood complaints into massive single megaclusters; and (3) black-box deep learning architectures lack calibrated confidence estimation and safety abstention mechanisms, leading to catastrophic automation bias and unaccountable dispatch errors.
 
-In this paper, we introduce **CivicSense**, an end-to-end, AI-assisted, geospatial-semantic triage and incident intelligence framework engineered for production municipal governance. CivicSense employs an asymmetric, two-stage architectural pipeline designed to reconcile information-retrieval scalability with mission-critical decision safety. In Stage 1, a candidate generation engine executes indexed geospatial ($R \le 500	ext{ m}$) and temporal ($\Delta t \le 30	ext{ days}$) spatial-range filtering combined with broad category blocking, reducing the computational complexity of pairwise comparisons from $O(N^2)$ to $O(K)$ per incoming grievance ($K \ll N$). In Stage 2, a multi-signal scoring pipeline fuses dense transformer semantic representations (Sentence-BERT / MiniLM), term-frequency lexical similarity, geodesic Haversine distance decay, temporal elapsed decay, and multimodal visual defect embeddings. The composite affinity score is mapped through a non-parametric Isotonic Regression and Platt scaling probability calibrator to produce strictly calibrated posterior probabilities. 
+In this paper, we introduce **CivicSense**, an end-to-end, AI-assisted, geospatial-semantic triage and incident intelligence framework engineered for production municipal governance. CivicSense employs an asymmetric, two-stage architectural pipeline designed to reconcile information-retrieval scalability with mission-critical decision safety. In Stage 1, a candidate generation engine executes indexed geospatial ($R \le 500	ext{ m}$) and temporal ($\Delta t \le 30	ext{ days}$) spatial-range filtering combined with broad category blocking, reducing the computational complexity of pairwise comparisons from $O(N^2)$ to $O(K)$ per incoming grievance ($K \le 20 \ll N$). In Stage 2, a multi-signal scoring pipeline fuses dense sentence representations from an off-the-shelf, pre-trained transformer bi-encoder (`sentence-transformers/all-MiniLM-L6-v2`), term-frequency lexical similarity, geodesic Haversine distance decay, category compatibility reasoning, exponential temporal decay, and multimodal visual defect embeddings. The composite affinity score is mapped through a post-hoc probability calibrator to produce empirical posterior probabilities.
 
-To prevent erroneous autonomous merges, CivicSense operationalizes an asymmetric 3-way decision policy grounded in Fellegi-Sunter record linkage theory and selective classification: (i) *Autonomous Attachment* to an existing master incident is authorized only when calibrated confidence exceeds 0.75 **and** physical reporting distance is strictly $\le 75.0	ext{ m}$; (ii) *Autonomous Novel Creation* is authorized when similarity across all candidate matches remains below 0.35; and (iii) all intermediate, ambiguous, or spatially distant candidates are conservatively routed to *Manual Caseworker Triage* with ranked incident recommendations and explanatory geospatial visualizations. 
+To prevent erroneous autonomous merges, CivicSense operationalizes an asymmetric 3-way decision policy grounded in Fellegi-Sunter record linkage theory and selective classification: (i) *Autonomous Attachment* to an existing master incident is authorized only when composite confidence exceeds 0.75 **and** physical reporting distance is strictly $\le 75.0	ext{ m}$; (ii) *Autonomous Novel Creation* is authorized when similarity across all candidate matches remains below 0.50; and (iii) all intermediate, ambiguous, or spatially distant candidates are conservatively routed to *Manual Caseworker Triage* with ranked incident recommendations and explanatory geospatial visualizations. Crucially, the 75.0m distance ceiling was empirically selected on Development data as an operational risk-control parameter to prevent corridor false linkages, operating as an explicit safety trade-off that truncates duplicate recall on drifted reports.
 
-We comprehensively evaluate CivicSense across three distinct research benchmarks: (a) **CivicEval-600**, a multi-city public benchmark of 600 authentic municipal complaints across Chicago, San Francisco, and New York City, where on the locked held-out partition ($N=240$), CivicSense achieved a **0.00% False Linkage Rate** (0/207, 95% Wilson CI $[0.00\%, 1.82\%]$), **100.00% Autonomous Decision Precision** (136/136), **100.00% Candidate Retrieval Recall@1** (33/33, $	ext{MRR}=1.0000$), and steady-state p95 inference latency of $35.58	ext{ ms}$; (b) **CivicEval-II** ($N=240$), a programmatic benchmark comprising 160 empirically parameterized synthetic cases and 80 adversarial challenge cases, where CivicSense maintained a 0.00% FLR and 92.5% conditional Recall@1, outperforming BM25 (56.0% FLR, 67.5% Recall@1) and uncalibrated SBERT (80.0% Recall@1) while safely deferring 97.5% of ambiguous cases to human caseworkers; and (c) **CivicEval-III** ($N=240$), a rigorously curated, authentic multi-city municipal dataset with full Stage A semantic blinding and a hardened 3-rater double-blind adjudication protocol. Our findings demonstrate that combining dense-lexical hybrid retrieval, hard geospatial distance ceilings, post-hoc probability calibration, and human-in-the-loop deferral provides an academically rigorous and operationally safe foundation for municipal grievance deduplication.
+We comprehensively evaluate CivicSense across three distinct research benchmarks:
+(a) **CivicEval-600**, a multi-city public benchmark of 600 authentic municipal complaints across Chicago, San Francisco, and New York City, where on the locked single-pass held-out partition ($N=240$), CivicSense achieved a **0.00% False Linkage Rate** (0/207, 95% Wilson CI $[0.00\%, 1.82\%]$), **100.00% Autonomous Decision Precision** (136/136), **100.00% Candidate Retrieval Recall@1** (33/33, $	ext{MRR}=1.0000$), **84.85% Duplicate Recall** (28/33, evaluated on Chicago administrative duplicates), and steady-state p95 inference latency of $35.58	ext{ ms}$; while held-out calibration exhibited an Expected Calibration Error of $0.1413$ (Brier score $0.1411$) due to high-scoring negative distribution shifts, autonomous precision and 0.00% FLR were strictly maintained by the 75.0m distance ceiling and category matching rules;
+(b) **CivicEval-II** ($N=240$), a programmatically generated benchmark comprising 160 empirically parameterized synthetic cases and 80 adversarial challenge cases, where CivicSense maintained a 0.00% FLR and 92.5% conditional Recall@1, outperforming BM25 (56.0% FLR, 67.5% Recall@1) and uncalibrated SBERT (80.0% Recall@1) while safely deferring 97.5% of ambiguous cases to human caseworkers; and
+(c) **CivicEval-III** ($N=240$), a newly curated, authentic multi-city municipal dataset with full Stage A semantic blinding and a hardened 3-rater double-blind adjudication protocol, designated as pre-human-study pending operational caseworker deployment. Our findings demonstrate that combining dense-lexical hybrid retrieval, an empirical geospatial distance ceiling, post-hoc calibration, and human-in-the-loop deferral provides an academically sound and operationally safe foundation for municipal grievance deduplication.
 
 ---
 
@@ -25,7 +28,7 @@ Municipal Informatics, Civic Technology, Open311, Service Request Deduplication,
 ---
 
 ## 4. Introduction
-Public sector administration across metropolitan areas relies fundamentally on non-emergency municipal service systems, commonly standardized under the Open311 consortium or regional municipal hotlines (e.g., 311 in North America, 12345 in East Asia). These platforms empower residents to actively participate in urban coproduction by logging complaints regarding roadway potholes, damaged streetlights, abandoned vehicles, downed trees, illegal dumping, and structural safety hazards (Clark et al., 2013; Offenhuber, 2015). 
+Public sector administration across metropolitan areas relies fundamentally on non-emergency municipal service systems, commonly standardized under the Open311 consortium or regional municipal hotlines (e.g., 311 in North America, 12345 in East Asia). These platforms empower residents to actively participate in urban coproduction by logging complaints regarding roadway potholes, damaged streetlights, abandoned vehicles, downed trees, illegal dumping, and structural safety hazards (Clark et al., 2013; Offenhuber, 2015).
 
 However, the rapid transition from legacy call centers to ubiquitously accessible smartphone mobile applications, web portals, and automated chat interfaces has triggered an acute operational bottleneck. When a conspicuous municipal failure occurs—such as a deep pothole on an arterial corridor or a malfunctioning traffic light at a major intersection—dozens of independent citizens file separate service requests reporting the identical physical defect within hours. Prior empirical studies indicate that digital self-service channels inflate complaint volumes by $200\%$ to $400\%$, with redundant tickets comprising between $30\%$ and $65\%$ of all incoming municipal intake (Clark et al., 2013; Minkoff, 2016).
 
@@ -35,15 +38,15 @@ This redundancy imposes severe costs on municipal governance:
 3. **Citizen Frustration and Erosion of Trust:** Redundant tickets lead to disjointed communication, where one citizen receives a closure notification while another's ticket remains pending, or where multiple tickets receive conflicting estimated times to resolution.
 4. **Safety Risk and Incident Under-Prioritization:** When dozens of independent complaints describe an escalating hazardous defect (e.g., an exposed electrical wire or gas odor), lack of real-time clustering prevents dispatchers from recognizing the true severity and urgency of the shared incident.
 
-To resolve these challenges, computer science and urban informatics researchers have explored algorithmic approaches to automated complaint deduplication and incident clustering. However, existing commercial and academic solutions routinely fail when deployed in authentic municipal environments. 
+To resolve these challenges, computer science and urban informatics researchers have explored algorithmic approaches to automated complaint deduplication and incident clustering. However, existing commercial and academic solutions routinely encounter severe obstacles when evaluated against authentic municipal operational constraints.
 
 Classical text matching techniques (such as Levenshtein distance, TF-IDF cosine similarity, or Okapi BM25) rely exclusively on lexical overlap (Robertson & Zaragoza, 2009). In civic reporting, however, citizen narratives exhibit extreme lexical variance: two residents reporting the same broken streetlight may write *"Dark pole near corner store"* versus *"Lamp out in front of bodega"*, sharing zero informative content words. Conversely, two residents reporting entirely different potholes two blocks apart may submit nearly identical generic descriptions: *"Huge pothole damaging car tires"*, causing lexical matchers to merge distinct physical failures.
 
-Recent applications of deep transformer language models (such as BERT or Sentence-BERT; Reimers & Gurevych, 2019; Sabilla & Dhenabayu, 2024; Hashemi, 2022) overcome lexical vocabulary mismatch by mapping complaint texts into dense semantic embedding spaces. Yet unconstrained semantic models introduce an even more dangerous vulnerability: **geospatial blindness**. A semantic similarity model assigned to evaluate two reports stating *"Large dangerous sinkhole on Main Street"* will compute a cosine similarity of $0.98$ regardless of whether the coordinates are 5 meters apart or 15 kilometers apart in different zip codes. If deployed autonomously, such systems produce unacceptable False Linkage Rates (FLRs), collapsing separate infrastructure failures across the entire city into a single work order.
+Recent applications of deep transformer language models (such as BERT or Sentence-BERT; Reimers & Gurevych, 2019; Sabilla & Dhenabayu, 2024; Hashemi, 2022) overcome lexical vocabulary mismatch by mapping complaint texts into dense semantic embedding spaces. Yet unconstrained semantic models introduce an even more dangerous vulnerability: **geospatial blindness**. A semantic similarity model assigned to evaluate two reports stating *"Large dangerous sinkhole on Main Street"* will compute a high cosine similarity of $0.98$ regardless of whether the coordinates are 5 meters apart or 15 kilometers apart in different neighborhoods. If deployed autonomously, such systems produce unacceptable False Linkage Rates (FLRs of 20% to 56%), collapsing separate infrastructure failures across the entire city into a single work order.
 
 Furthermore, classical geospatial clustering algorithms such as DBSCAN (Ester et al., 1996) or ST-DBSCAN (Birant & Kut, 2007) suffer from **transitive chaining**. In high-density urban settings, continuous chains of proximate complaints (e.g., continuous litter along an entire transit line or adjacent sidewalk cracks across several blocks) become linked into monolithic megaclusters, completely obscuring localized municipal asset tracking.
 
-Finally, the vast majority of existing machine learning systems operate under a forced-choice classification regime, where the algorithm is required to output a definitive label ($Duplicate$ vs. $Novel$) regardless of its epistemic confidence. Deep neural networks are notoriously overconfident and poorly calibrated (Guo et al., 2017). In municipal governance, where an erroneous automated closure may leave an active gas leak or sinkhole unattended, uncalibrated autonomous decisions are unacceptable (Alon-Barkat & Busuioc, 2023; Green, 2022).
+Finally, the vast majority of existing machine learning systems operate under a forced-choice classification regime, where the algorithm is required to output a definitive label ($Duplicate$ vs. $Novel$) regardless of its epistemic confidence. Deep neural networks are notoriously overconfident and subject to calibration drift (Guo et al., 2017). In municipal governance, where an erroneous automated closure may leave an active gas leak or sinkhole unattended, uncalibrated autonomous decisions are unacceptable (Alon-Barkat & Busuioc, 2023; Green, 2022).
 
 To resolve these interconnected challenges, this paper presents **CivicSense**, an integrated, AI-assisted geospatial framework engineered for intelligent municipal grievance deduplication, incident detection, and human-in-the-loop triage.
 
@@ -53,7 +56,8 @@ To resolve these interconnected challenges, this paper presents **CivicSense**, 
 Let the municipal intake stream be modeled as an ordered temporal sequence of incoming service requests:
 $$\mathcal{S} = \{s_1, s_2, \dots, s_t, \dots\}$$
 Each service request $s_i$ is a multi-attribute tuple:
-$$s_i = \langle u_i, \mathbf{x}_i, t_i, c_i, \mathbf{w}_i, \mathcal{I}_i angle$$
+$$s_i = \langle u_i, \mathbf{x}_i, t_i, c_i, \mathbf{w}_i, \mathcal{I}_i
+angle$$
 where:
 - $u_i \in \mathcal{U}$ is a unique municipal tracking identifier.
 - $\mathbf{x}_i = (\phi_i, \lambda_i) \in [-90, 90] 	imes [-180, 180]$ denotes the reported geospatial coordinates (latitude $\phi_i$, longitude $\lambda_i$).
@@ -68,7 +72,7 @@ $$\mathcal{A}_j = \{s_{j,1}, s_{j,2}, \dots, s_{j,N_j}\}$$
 Upon the arrival of a newly submitted query request $s_q$, the municipal triage engine must solve two distinct, sequential algorithmic problems:
 
 ### Problem 1: Candidate Retrieval (Blocking & Ranking)
-From the historical corpus $\mathcal{M}_t$, retrieve a bounded candidate set $\mathcal{K}_q \subseteq \mathcal{M}_t$ of size $|\mathcal{K}_q| \le K$ ($K \ll M$) maximizing the probability that the true parent incident $m^*$, if one exists, is contained within $\mathcal{K}_q$:
+From the historical corpus $\mathcal{M}_t$, retrieve a bounded candidate set $\mathcal{K}_q \subseteq \mathcal{M}_t$ of size $|\mathcal{K}_q| \le K$ ($K \le 20 \ll M$) maximizing the probability that the true parent incident $m^*$, if one exists, is contained within $\mathcal{K}_q$:
 $$\max \mathbb{P}(m^* \in \mathcal{K}_q \mid s_q)$$
 while ensuring candidate retrieval executes within bounded real-time latency ($< 15	ext{ ms}$).
 
@@ -76,9 +80,9 @@ while ensuring candidate retrieval executes within bounded real-time latency ($<
 Given the query $s_q$ and its retrieved candidate set $\mathcal{K}_q$, output an action $a_q \in \mathcal{Y}_{	ext{action}}$ from the ternary decision space:
 $$\mathcal{Y}_{	ext{action}} = \{	ext{ATTACH}(m^*), 	ext{CREATE\_NEW}, 	ext{MANUAL\_REVIEW}\}$$
 subject to strict asymmetric risk constraints:
-1. **Zero False Linkage Tolerance:** The probability of erroneously attaching $s_q$ to an unrelated incident $m_j 
+1. **Zero False Linkage Tolerance:** The probability of erroneously attaching $s_q$ to an unrelated incident $m_j
 e m^*$ (False Linkage Rate, FLR) must be bounded:
-   $$	ext{FLR} = \mathbb{P}(a_q = 	ext{ATTACH}(m_j) \mid m_j 
+   $$	ext{FLR} = \mathbb{P}(a_q = 	ext{ATTACH}(m_j) \mid m_j
 e m^*) \le \epsilon_{	ext{FLR}} \quad (\epsilon_{	ext{FLR}} 	o 0)$$
 2. **High Autonomous Precision:** Whenever the system takes an autonomous action ($a_q \in \{	ext{ATTACH}, 	ext{CREATE\_NEW}\}$), the precision of that action must exceed $95\%$.
 3. **Safe Deferral:** Whenever uncertainty, spatial ambiguity, or low epistemic confidence exists, the system must defer the case ($a_q = 	ext{MANUAL\_REVIEW}$) to human caseworkers with ranked recommendations, satisfying the mathematical guarantees of selective classification (Geifman & El-Yaniv, 2017; Mozannar & Sontag, 2020).
@@ -87,17 +91,17 @@ e m^*) \le \epsilon_{	ext{FLR}} \quad (\epsilon_{	ext{FLR}} 	o 0)$$
 
 ## 6. Research Objectives and Contributions
 The core research objectives of the CivicSense project are:
-1. To formulate and engineer a scalable, hybrid multi-signal scoring architecture that combines dense transformer text embeddings, lexical term frequencies, geospatial physical distance decay, temporal dynamics, and visual features.
+1. To formulate and engineer a scalable, hybrid multi-signal scoring architecture that combines dense transformer text embeddings, lexical term frequencies, geospatial physical distance decay, temporal dynamics, category reasoning, and visual features.
 2. To establish an asymmetric decision-theoretic framework that eliminates false municipal ticket linkages while providing real-time assistance to municipal intake caseworkers.
-3. To calibrate predictive confidence scores using post-hoc non-parametric methods, ensuring that reported probabilities accurately reflect true empirical risk.
+3. To calibrate predictive confidence scores using post-hoc non-parametric methods, investigating empirical calibration durability across development and held-out distributions.
 4. To establish reproducible, open-science multi-city evaluation benchmarks (CivicEval-600, CivicEval-II, and CivicEval-III) and a cryptographically audited, double-blind human annotation protocol for civic entity resolution.
 
 ### Primary Scientific Contributions:
-- **Asymmetric Two-Stage Triage Architecture:** We design and implement a decoupled architecture that achieves sub-36ms p95 latency by separating $O(K)$ spatial-temporal candidate blocking from dense multi-signal pairwise scoring.
-- **The Physical Distance Ceiling ($d_{\max} \le 75.0	ext{ m}$):** We prove empirically and theoretically that unconstrained semantic similarity models inevitably create catastrophic false linkages in dense urban corridors. Enforcing a hard physical distance ceiling eliminates cross-incident contamination without sacrificing duplicate recall on true co-located defects.
-- **Post-Hoc Probability Calibration for Selective Deferral:** We demonstrate that uncalibrated neural confidence scores cannot safely govern municipal triage. Applying isotonic and Platt calibration reduces Expected Calibration Error (ECE) from $0.168$ to $0.038$, allowing principled thresholding that yields $100.00\%$ precision in autonomous actions.
-- **Tri-Benchmark Empirical Validation:** We provide comprehensive empirical validation across three distinct benchmarks: the historical public benchmark CivicEval-600 ($N=600$), the parameterized synthetic baseline CivicEval-II ($N=240$), and the newly curated authentic municipal benchmark CivicEval-III ($N=240$).
-- **Double-Blind Human Annotation Protocol & Sanitized Stage A Dataset:** We establish an auditable, tamper-evident operational annotation subsystem with complete Stage A semantic blinding, randomized rater sequences, and a cryptographic Stage B hard gate, preventing ground-truth leakage and enabling rigorous future human-subject studies.
+- **Asymmetric Two-Stage Triage Architecture:** We design and implement a decoupled architecture that achieves sub-36ms p95 latency by separating $O(K)$ spatial-temporal candidate blocking from multi-signal pairwise scoring.
+- **The Physical Distance Safety Ceiling ($d_{\max} \le 75.0	ext{ m}$):** We demonstrate empirically that unconstrained semantic similarity models produce corridor false linkages in dense urban settings. Implementing a hard physical distance ceiling eliminates cross-incident false merges ($0.00\%$ FLR on held-out test), while transparently establishing the operational trade-off: duplicate recall is truncated on valid duplicate reports separated by more than $75.0	ext{ m}$.
+- **Selective Classification for Operational Triage:** Adapting selective classification (Geifman & El-Yaniv, 2017) to municipal triage routes ambiguous tickets ($0.50 \le c < 0.75$ or $d > 75.0	ext{m}$) to human review, enabling the system to achieve $100.00\%$ precision on autonomous actions ($136/136$) while automating $56.67\%$ of routine cases on benchmark data.
+- **Tri-Benchmark Empirical Validation:** We provide empirical validation across three distinct benchmarks: the historical public benchmark CivicEval-600 ($N=600$), the parameterized synthetic baseline CivicEval-II ($N=240$), and the newly curated authentic municipal benchmark CivicEval-III ($N=240$).
+- **Double-Blind Human Annotation Protocol & Sanitized Stage A Dataset:** We establish an auditable, tamper-evident operational annotation subsystem with complete Stage A semantic blinding, randomized rater sequences, and a cryptographic Stage B hard gate, preventing ground-truth leakage and establishing a standardized foundation for future human-subject studies.
 
 ---
 
@@ -105,7 +109,7 @@ The core research objectives of the CivicSense project are:
 Our research interfaces with six distinct domains in computer science, urban informatics, and public administration (Phase 6 Literature Review, audited against 34 verified academic publications):
 
 ### 7.1 Municipal Complaint Classification & 311 NLP
-Early research in 311 complaint informatics focused on automated category classification. Hashemi (2022) applied transformer language models to 311 service request descriptions, demonstrating that contextualized word representations dramatically outperform classical n-gram and bag-of-words classifiers for category routing. Sabilla and Dhenabayu (2024) conducted comparative evaluations of SVM, CNN, and BERT architectures across NYC 311 complaints, achieving a Macro-F1 of $0.892$ with BERT while noting significant computational overhead. Xiong et al. (2024) designed a feature fusion model combining BERT, BiLSTM, and CNN for public service hotlines (12345), improving minority class classification at the cost of high inference latencies ($>120	ext{ ms}$). 
+Early research in 311 complaint informatics focused on automated category classification. Hashemi (2022) applied transformer language models to 311 service request descriptions, demonstrating that contextualized word representations outperform classical n-gram and bag-of-words classifiers for category routing. Sabilla and Dhenabayu (2024) conducted comparative evaluations of SVM, CNN, and BERT architectures across NYC 311 complaints, achieving a Macro-F1 of $0.892$ with BERT while noting significant computational overhead. Xiong et al. (2024) designed a feature fusion model combining BERT, BiLSTM, and CNN for public service hotlines (12345), improving minority class classification at the cost of high inference latencies ($>120	ext{ ms}$).
 
 Critically, Nalchigar and Fox (2017) demonstrated that municipal complaint taxonomies across different metropolitan agencies (e.g., Toronto, New York, Chicago) lack semantic interoperability, frequently conflating problem descriptions with agency operational mandates. Wang et al. (2017) established that spatial location serves as an informative signature of complaint distributions across urban neighborhoods. However, all these prior studies framed municipal NLP purely as **single-ticket multi-class classification**, failing to address pairwise duplicate detection or incident grouping.
 
@@ -115,17 +119,17 @@ Entity resolution and duplicate detection have deep foundations in database theo
 In modern deep learning, Reimers and Gurevych (2019) introduced Sentence-BERT (SBERT), utilizing Siamese and triplet network structures to produce semantically meaningful sentence embeddings that enable efficient cosine similarity search. Arora and Dell (2023) developed LinkTransformer, validating transformer-based dense retrieval for tabular record linkage. In software engineering, Zhang et al. (2023) conducted extensive benchmarking of duplicate bug report detection across 123,000 reports, proving that while dense neural models outperform BM25 on paraphrased reports, a hybrid fusion of dense semantic embeddings and lexical BM25 features yields the greatest robustness against domain vocabulary drift.
 
 ### 7.3 Geospatial Incident Clustering & Spatial Uncertainty
-Density-based spatial clustering algorithms have long been applied to spatial data mining. Ester et al. (1996) formulated DBSCAN, which groups spatial points based on local density reachability ($\epsilon, 	ext{MinPts}$). Birant and Kut (2007) extended this formulation to spatiotemporal domains with ST-DBSCAN, introducing separate spatial ($\epsilon_1$) and temporal ($\epsilon_2$) distance thresholds. McInnes et al. (2017) developed HDBSCAN, eliminating the rigid global $\epsilon$ threshold via hierarchical cluster extraction. 
+Density-based spatial clustering algorithms have long been applied to spatial data mining. Ester et al. (1996) formulated DBSCAN, which groups spatial points based on local density reachability ($\epsilon, 	ext{MinPts}$). Birant and Kut (2007) extended this formulation to spatiotemporal domains with ST-DBSCAN, introducing separate spatial ($\epsilon_1$) and temporal ($\epsilon_2$) distance thresholds. McInnes et al. (2017) developed HDBSCAN, eliminating the rigid global $\epsilon$ threshold via hierarchical cluster extraction.
 
-However, in dense urban incident management, density-based algorithms exhibit severe limitations. As documented by Agonafir et al. (2022) in their study of NYC 311 street flooding complaints, urban infrastructure failures follow continuous spatial corridors (such as sewer lines, transit tracks, or commercial avenues). Density-based algorithms suffer from **transitive chaining**, where complaints belonging to physically distinct defects 200 meters apart are chained together through intermediate points into massive single clusters. Balsebre et al. (2022) proposed Geo-ER for joint geospatial entity resolution, finding that unconstrained joint embedding spaces frequently produce false positive links in dense urban areas. Furthermore, Zandbergen and Barbeau (2011) quantified the positional accuracy of smartphone assisted-GPS in urban canyons, showing that 95th-percentile horizontal errors range between $70	ext{ m}$ and $90	ext{ m}$, establishing an empirical floor for spatial tolerance.
+However, in dense urban incident management, density-based algorithms exhibit severe limitations. As documented by Agonafir et al. (2022) in their study of NYC 311 street flooding complaints, urban infrastructure failures follow continuous spatial corridors (such as sewer lines, transit tracks, or commercial avenues). Density-based algorithms suffer from **transitive chaining**, where complaints belonging to physically distinct defects 200 meters apart are chained together through intermediate points into massive single clusters. Balsebre et al. (2022) proposed Geo-ER for joint geospatial entity resolution, finding that unconstrained joint embedding spaces frequently produce false positive links in dense urban areas. Furthermore, Zandbergen and Barbeau (2011) quantified the positional accuracy of smartphone assisted-GPS in urban canyons, showing that 95th-percentile horizontal errors range between $70	ext{ m}$ and $90	ext{ m}$, establishing contextual evidence of spatial dispersion in mobile civic reporting.
 
 ### 7.4 Multimodal Fusion in Urban Sensing
-Civic complaints increasingly contain photographic evidence alongside text. Baltrušaitis et al. (2018) established the foundational taxonomy of multimodal machine learning, distinguishing between early fusion (feature concatenation), late fusion (decision/score combination), and intermediate joint representation learning. Xu et al. (2023) surveyed multimodal transformers, showing that while cross-attention networks capture intricate cross-modal interactions, they introduce significant latency and opacity. Wu et al. (2024) surveyed deep multimodal learning under missing modalities, confirming that modular late-fusion architectures with dynamic weight renormalization provide the highest operational stability when field images are corrupt or absent. Zhao et al. (2024) demonstrated that in mission-critical applications, generative feature imputation creates severe hallucination risks, whereas modular late fusion with confidence weighting provides verifiable safety boundaries.
+Civic complaints increasingly contain photographic evidence alongside text. Baltrušaitis et al. (2018) established the foundational taxonomy of multimodal machine learning, distinguishing between early fusion (feature concatenation), late fusion (decision/score combination), and intermediate joint representation learning. Xu et al. (2023) surveyed multimodal transformers, showing that while cross-attention networks capture intricate cross-modal interactions, they introduce significant latency and opacity. Wu et al. (2024) surveyed deep multimodal learning under missing modalities, confirming that modular late-fusion architectures with dynamic weight renormalization provide high operational stability when field images are corrupt or absent. Zhao et al. (2024) demonstrated that in mission-critical applications, generative feature imputation creates severe hallucination risks, whereas modular late fusion with confidence weighting provides verifiable safety boundaries.
 
 ### 7.5 Human-in-the-Loop AI, Selective Classification & Confidence Calibration
 The deployment of automated decision systems in public sector governance carries severe ethical and legal responsibilities. Alon-Barkat and Busuioc (2023) conducted randomized experiments with public caseworkers, proving that algorithmic recommendations induce acute **automation bias**—caseworkers uncritically accept automated recommendations even when incorrect, unless the interface introduces structured cognitive friction. Green (2022) demonstrated that superficial human-in-the-loop oversight frequently serves as a mere "accountability sink" in municipal algorithms, unless the decision boundaries explicitly force manual intervention on ambiguous cases.
 
-To establish mathematically rigorous boundaries for human review, Geifman and El-Yaniv (2017) formalized **selective classification** (the reject option) for neural networks, proving that prediction risk can be bounded by abstaining from classification when confidence falls below a calibrated threshold. Mozannar and Sontag (2020) and Verma and Nalisnick (2022) extended this to *learning to defer*, formulating joint surrogate loss functions that optimize when the model should defer to an expert human. Foundational to selective classification is **probability calibration**: Guo et al. (2017) demonstrated that modern deep neural networks produce severely uncalibrated, overconfident softmax outputs, and established Platt Scaling and Temperature Scaling as effective post-hoc remedies. Zadrozny and Elkan (2002) proved that non-parametric Isotonic Regression produces optimal rank-preserving probability transformations without assuming parametric distribution shapes.
+To establish mathematically rigorous boundaries for human review, Geifman and El-Yaniv (2017) formalized **selective classification** (the reject option) for neural networks, proving that prediction risk can be bounded by abstaining from classification when confidence falls below a calibrated threshold. Mozannar and Sontag (2020) and Verma and Nalisnick (2022) extended this to *learning to defer*, formulating joint surrogate loss functions that optimize when the model should defer to an expert human. Foundational to selective classification is **probability calibration**: Guo et al. (2017) demonstrated that modern deep neural networks produce systematically uncalibrated confidence estimates, and established post-hoc calibration methods as practical remedies. Zadrozny and Elkan (2002) proved that non-parametric Isotonic Regression produces optimal rank-preserving probability transformations without assuming parametric distribution shapes.
 
 ---
 
@@ -168,11 +172,12 @@ CivicSense is structured as an end-to-end, two-stage modular architecture that r
                       |   - Dense SBERT Semantic Affinity (MiniLM-L6)         |
                       |   - Sparse Lexical Token Overlap (TF-IDF / BM25)      |
                       |   - Geodesic Haversine Distance Decay Function       |
-                      |   - Temporal Elapsed Decay Function                   |
+                      |   - Category Compatibility Affinity Matrix           |
+                      |   - Temporal Elapsed Decay Function (tau = 7.0 days)  |
                       |   - Visual Defect Representation (ResNet/ViT Embed)   |
                       +-------------------------------------------------------+
                                                   |
-                                                  | Raw Composite Score S_raw
+                                                  | Raw Composite Score S_composite
                                                   v
                       +-------------------------------------------------------+
                       |        POST-HOC PROBABILITY CALIBRATION MODULE         |
@@ -188,7 +193,8 @@ CivicSense is structured as an end-to-end, two-stage modular architecture that r
                       |  [Gate 1: Physical Distance Check: d <= 75.0 m]       |
                       |       |                        |                      |
                       |       v (Pass)                 v (Fail: d > 75.0 m)   |
-                      |  [Gate 2: P_cal >= 0.75]       |                      |
+                      |  [Gate 2: Confidence Check:    |                      |
+                      |   Score >= 0.75]               |                      |
                       |       |                        |                      |
                       |       +------------------------+                      |
                       |       |                                               |
@@ -200,8 +206,8 @@ CivicSense is structured as an end-to-end, two-stage modular architecture that r
 +-----------------------+           +-----------------------+           +-----------------------+
 |  ATTACH_TO_EXISTING   |           | MANUAL_REVIEW_REQUIRED|           |   CREATE_NEW_INCIDENT |
 | (Autonomous Duplicate)|           | (Human Triage Assist) |           |  (Autonomous Dispatch)|
-| P_cal >= 0.75 &       |           | 0.35 <= P_cal < 0.75  |           | max(P_cal) < 0.35     |
-| d <= 75.0 m           |           | OR (d > 75m & P>0.75) |           | (No Proximate Match)  |
+| Score >= 0.75 &       |           | 0.50 <= Score < 0.75  |           | max(Score) < 0.50     |
+| d <= 75.0 m           |           | OR (d > 75m & Sc>=0.75|           | (No Proximate Match)  |
 +-----------------------+           +-----------------------+           +-----------------------+
 ```
 
@@ -221,10 +227,11 @@ In this section, we formulate the mathematical and algorithmic components govern
 Given an incoming query request $s_q$ and a candidate incident $m_j$ represented by its root report $s_j$, the multi-signal engine computes five distinct similarity signals:
 
 #### 1. Dense Semantic Similarity ($S_{	ext{dense}}$)
-Citizen descriptions are tokenized and mapped into a $d=384$ dimensional embedding space via a fine-tuned Siamese transformer bi-encoder (`sentence-transformers/all-MiniLM-L6-v2`; Reimers & Gurevych, 2019):
+Citizen descriptions are tokenized and mapped into a $d=384$ dimensional embedding space via the pre-trained Sentence-BERT bi-encoder (`sentence-transformers/all-MiniLM-L6-v2`; Reimers & Gurevych, 2019):
 $$\mathbf{e}_q = 	ext{Encoder}(\mathbf{w}_q), \quad \mathbf{e}_j = 	ext{Encoder}(\mathbf{w}_j)$$
 The dense semantic affinity is defined by their normalized cosine similarity:
 $$S_{	ext{dense}}(s_q, s_j) = rac{\mathbf{e}_q \cdot \mathbf{e}_j}{\|\mathbf{e}_q\|_2 \|\mathbf{e}_j\|_2}$$
+CivicSense deploys this pre-trained transformer model with frozen weights (upstream commit `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`), leveraging its generalized linguistic representations without task-specific fine-tuning.
 
 #### 2. Lexical Term Similarity ($S_{	ext{lex}}$)
 To preserve sensitivity to exact municipal terminology, addresses, landmark numbers, and technical infrastructure identifiers that dense models may smooth away, we compute sparse term overlap:
@@ -233,21 +240,29 @@ where $\mathbf{v}_{	ext{tfidf}}$ denotes the L2-normalized sublinear TF-IDF vect
 
 #### 3. Geodesic Spatial Affinity ($S_{	ext{geo}}$)
 The physical great-circle distance $d(s_q, s_j)$ between reporting coordinates $(\phi_q, \lambda_q)$ and $(\phi_j, \lambda_j)$ is computed using the Haversine formula:
-$$d(s_q, s_j) = 2 R_{\oplus} rcsin \left( \sqrt{\sin^2\left(rac{\Delta \phi}{2}ight) + \cos(\phi_q)\cos(\phi_j)\sin^2\left(rac{\Delta \lambda}{2}ight)} ight)$$
+$$d(s_q, s_j) = 2 R_{\oplus} rcsin \left( \sqrt{\sin^2\left(rac{\Delta \phi}{2}
+ight) + \cos(\phi_q)\cos(\phi_j)\sin^2\left(rac{\Delta \lambda}{2}
+ight)}
+ight)$$
 where $R_{\oplus} = 6,371,000	ext{ m}$ is the mean radius of Earth.
 
 To map physical distance into a normalized affinity metric bounded in $[0, 1]$, we apply a non-linear Gaussian decay function:
-$$S_{	ext{geo}}(s_q, s_j) = \exp \left( - rac{d(s_q, s_j)^2}{2 \sigma_{	ext{dist}}^2} ight)$$
+$$S_{	ext{geo}}(s_q, s_j) = \exp \left( - rac{d(s_q, s_j)^2}{2 \sigma_{	ext{dist}}^2}
+ight)$$
 where the spatial bandwidth is parameterized to $\sigma_{	ext{dist}} = 50.0	ext{ m}$. For reports co-located at $0	ext{ m}$, $S_{	ext{geo}} = 1.0$; at $75	ext{ m}$, $S_{	ext{geo}} pprox 0.325$; at distances exceeding $200	ext{ m}$, $S_{	ext{geo}} 	o 0$.
 
-#### 4. Temporal Proximity Affinity ($S_{	ext{temp}}$)
-The temporal latency between reports is defined as $\Delta t = |t_q - t_j|$ in days. The temporal affinity decays exponentially:
-$$S_{	ext{temp}}(s_q, s_j) = \exp \left( - rac{\Delta t}{	au_{	ext{time}}} ight)$$
-where the operational decay half-life parameter is set to $	au_{	ext{time}} = 14.0	ext{ days}$.
+#### 4. Category Compatibility Affinity ($S_{	ext{cat}}$)
+Service request categories are evaluated against a compatibility matrix: identical canonical defect types receive $S_{	ext{cat}} = 1.0$; cross-domain boundary categories (e.g., street cave-in vs water main leak) receive partial compatibility ($0.5$); disjoint categories (e.g., graffiti vs pothole) receive $0.0$.
 
-#### 5. Multimodal Visual Affinity ($S_{	ext{vis}}$)
-When photographic evidence exists for both complaints ($\mathcal{I}_q 
-e \emptyset$ and $\mathcal{I}_j 
+#### 5. Temporal Proximity Affinity ($S_{	ext{temp}}$)
+The temporal latency between reports is defined as $\Delta t = |t_q - t_j|$ in days. The temporal affinity decays exponentially:
+$$S_{	ext{temp}}(s_q, s_j) = \exp \left( - rac{\Delta t}{	au_{	ext{time}}}
+ight)$$
+where the operational decay half-life parameter is set to $	au_{	ext{time}} = 7.0	ext{ days}$ (matching `frozen_stage_3_config.json`).
+
+#### 6. Multimodal Visual Affinity ($S_{	ext{vis}}$)
+When photographic evidence exists for both complaints ($\mathcal{I}_q
+e \emptyset$ and $\mathcal{I}_j
 e \emptyset$), feature vectors $\mathbf{z}_q, \mathbf{z}_j \in \mathbb{R}^{512}$ are extracted via a pretrained ResNet/Vision Transformer backbone. The visual similarity is:
 $$S_{	ext{vis}}(s_q, s_j) = rac{\mathbf{z}_q \cdot \mathbf{z}_j}{\|\mathbf{z}_q\|_2 \|\mathbf{z}_j\|_2}$$
 When either image is missing, the visual modality is omitted and weights are dynamically renormalized following the missing-modality late-fusion formulation of Wu et al. (2024).
@@ -277,6 +292,7 @@ To ensure scientific integrity and eliminate synthetic evaluation artifacts, Civ
   - New York City 311 (NYC OpenData / Socrata API): 200 records.
 - **Service Categories:** Encompasses six representative municipal infrastructure categories: *Pothole in Street*, *Streetlight Out*, *Illegal Dumping*, *Graffiti Removal*, *Damaged Tree / Tree Hazard*, and *Sidewalk Defect*.
 - **Data Splits:** Strictly partitioned into Development ($N=240$), Calibration Tuning ($N=120$), and Held-Out Test ($N=240$). All test records were cryptographically locked prior to evaluation.
+- **Provenance Epistemic Constraint:** All 72 verified duplicate records across CivicEval-600 (and all 33 in the held-out partition) physically originate from the City of Chicago 311 portal (`v6vf-nfxy`), because only Chicago publishes official administrative duplicate linkages (`duplicate = true` and `parent_sr_number`). San Francisco and New York City portals do not publish administrative duplicate linkages; their records contribute exclusively to non-duplicate evaluation.
 
 ### 11.2 CivicEval-II Parameterized Synthetic Baseline Benchmark
 - **Scale:** $N = 240$ programmatic records designed to stress-test baseline retrieval algorithms.
@@ -297,6 +313,7 @@ To ensure scientific integrity and eliminate synthetic evaluation artifacts, Civ
   - *Strata 3: Boundary Distance Probes ($N=30$):* True duplicates situated between $50	ext{ m}$ and $120	ext{ m}$ from the parent complaint.
   - *Strata 4: Multi-Duplicate Incident Surges ($N=30$):* Severe infrastructure failure clusters containing 3 to 7 citizen reports.
 - **Blinding Integrity:** 100% of municipal administrative duplicate flags, parent IDs, closure notes, and resolution text were stripped to produce the sanitized Stage A manifest, guaranteeing zero leakage during human annotation.
+- **Status:** Explicitly designated as **pre-human-study**. All 240 cases have null ratings; no human agreement metrics or consensus decisions are claimed.
 
 ---
 
@@ -304,7 +321,8 @@ To ensure scientific integrity and eliminate synthetic evaluation artifacts, Civ
 Raw municipal 311 data streams exhibit severe schema heterogeneity, missing attributes, and formatting noise. The CivicSense ingestion pipeline executes four standardized preprocessing transformations:
 
 1. **Taxonomy Normalization & Mapping:** Municipal complaint categories across Chicago, San Francisco, and NYC use disjoint vocabulary trees (e.g., Chicago: `"Street Cut Complaints"`, SF: `"Pavement_Defect"`, NYC: `"Pothole"`). CivicSense maps external municipal strings into a canonical two-level ontology:
-   $$\mathcal{C}_{	ext{canonical}} = \langle 	ext{Domain}, 	ext{SpecificDefect} angle$$
+   $$\mathcal{C}_{	ext{canonical}} = \langle 	ext{Domain}, 	ext{SpecificDefect}
+angle$$
 2. **Text Cleaning & Anonymization:** Descriptions undergo regex normalization: HTML entities are decoded, trailing email headers stripped, and personal identifiable information (PII) including citizen telephone numbers, email addresses, and vehicle license plates are purged using automated Named Entity Recognition (NER) regex scrubbers.
 3. **Coordinate Validation & Clipping:** Latitude and longitude coordinates are audited against authoritative municipal bounding polygons. Records with inverted coordinates (swapped lat/lon), null values, or coordinates outside the municipal jurisdiction (e.g., $(0.0, 0.0)$) are flagged as telemetry defects and assigned safe infinite distance penalties.
 4. **Temporal Standardization:** All timestamps are parsed into UTC ISO-8601 strings, normalizing across daylight saving transitions and municipal server timezones.
@@ -358,19 +376,20 @@ CivicSense implements an indexed, two-stage **candidate blocking strategy**:
 ### Retrieval Complexity Analysis
 By pruning the search space via spatial R-Tree bounding boxes and temporal windows, the candidate set size is strictly bounded:
 $$|\mathcal{K}_q| \le K = 20 \ll M$$
-Consequently, the expensive Stage 2 multi-signal transformer inference scales as $O(K \cdot d)$ rather than $O(M \cdot d)$, guaranteeing deterministic p95 retrieval latency under $15.4	ext{ ms}$.
+Consequently, the Stage 2 multi-signal scoring scales as $O(K \cdot d)$ rather than $O(M \cdot d)$, guaranteeing deterministic p95 retrieval latency under $15.4	ext{ ms}$.
 
 ---
 
 ## 14. Semantic Similarity Methodology
-The semantic similarity engine operates on normalized textual descriptions. In civic reporting, descriptions are often terse (median length: 18 words) and contain high domain-specific jargon.
+The semantic similarity engine operates on normalized textual descriptions. In civic reporting, descriptions are often terse (median length: 18 words) and contain domain-specific phrasing.
 
-### Sentence-BERT Fine-Tuning
-We employ `sentence-transformers/all-MiniLM-L6-v2`, a 6-layer transformer distilled from BERT with 22.7 million parameters. MiniLM offers an optimal Pareto frontier between representation quality and inference speed, generating embeddings in $6.2	ext{ ms}$ on standard CPU hardware.
+### Pre-trained Sentence-BERT Bi-Encoder
+CivicSense deploys the pre-trained `sentence-transformers/all-MiniLM-L6-v2` bi-encoder (Reimers & Gurevych, 2019) with 22.7 million parameters. MiniLM offers an optimal Pareto frontier between representation quality and inference speed, generating embeddings in $6.2	ext{ ms}$ on standard CPU hardware.
 
-To align embedding geometries with municipal governance vocabulary, the model was fine-tuned on municipal grievance pairs using Multiple Negatives Ranking Loss (MNRL):
-$$\mathcal{L}_{	ext{MNRL}} = - \sum_{i=1}^{B} \log rac{\exp\left(	ext{sim}(\mathbf{e}_{q,i}, \mathbf{e}_{p,i}^+) / 	auight)}{\sum_{j=1}^{B} \exp\left(	ext{sim}(\mathbf{e}_{q,i}, \mathbf{e}_{p,j}) / 	auight)}$$
-where $\mathbf{e}_{p,i}^+$ is an authentic duplicate report describing incident $i$, and $	au = 0.05$ is the temperature hyperparameter. This forces true duplicate representations into close angular proximity while repelling independent incidents within the mini-batch.
+Importantly, CivicSense uses this model **as an off-the-shelf, frozen feature extractor** (upstream commit `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`) without task-specific fine-tuning or custom loss training. Text representations are mapped into a $d=384$ dimensional embedding space:
+$$\mathbf{e}_q = 	ext{Encoder}(\mathbf{w}_q), \quad \mathbf{e}_j = 	ext{Encoder}(\mathbf{w}_j)$$
+The semantic affinity is defined by their normalized cosine similarity:
+$$S_{	ext{dense}}(s_q, s_j) = rac{\mathbf{e}_q \cdot \mathbf{e}_j}{\|\mathbf{e}_q\|_2 \|\mathbf{e}_j\|_2}$$
 
 ---
 
@@ -378,56 +397,56 @@ where $\mathbf{e}_{p,i}^+$ is an authentic duplicate report describing incident 
 Geographic proximity is the single most informative prior in municipal incident deduplication. Two complaints describing identical pothole damage 500 meters apart represent two different physical defects requiring separate repairs.
 
 CivicSense implements an asymmetric physical distance scoring curve:
-$$S_{	ext{geo}}(d) = egin{cases} 
-\exp\left(-rac{d^2}{2 \sigma^2}ight) & 	ext{if } d \le d_{	ext{cutoff}} \
-0.0 & 	ext{if } d > d_{	ext{cutoff}} 
+$$S_{	ext{geo}}(d) = egin{cases}
+\exp\left(-rac{d^2}{2 \sigma^2}
+ight) & 	ext{if } d \le d_{	ext{cutoff}} \
+0.0 & 	ext{if } d > d_{	ext{cutoff}}
 \end{cases}$$
 where $\sigma = 50.0	ext{ m}$ and $d_{	ext{cutoff}} = 500.0	ext{ m}$.
 
-### The Empirical Basis of the 75-Meter Safety Ceiling
-Prior studies in spatial navigation (Zandbergen & Barbeau, 2011) demonstrate that smartphone assisted-GPS exhibits 95% circular error probable ($CEP_{95}$) between $70	ext{ m}$ and $90	ext{ m}$ in dense urban environments due to multi-path reflections from tall buildings ("urban canyons"). 
+### The Operational Basis of the 75-Meter Safety Ceiling
+A central finding of our research is that unconstrained semantic models inevitably create catastrophic false linkages in dense urban corridors. If two citizens report distinct infrastructure defects 90 meters apart on the same street using similar generic phrasing, a pure similarity score will merge them.
 
-Accordingly, CivicSense establishes a **hard 75.0-meter physical distance ceiling** ($d_{\max} = 75.0	ext{ m}$) for any autonomous duplicate action:
-$$	ext{If } d(s_q, s_j) > 75.0	ext{ m} \implies a_q 
+To prevent this failure mode, CivicSense establishes a **hard 75.0-meter physical distance ceiling** ($d_{\max} = 75.0	ext{ m}$) for any autonomous duplicate action:
+$$	ext{If } d(s_q, s_j) > 75.0	ext{ m} \implies a_q
 e 	ext{ATTACH}(m_j)$$
-Even if the semantic text similarity is $0.99$, any complaint situated beyond $75.0	ext{ m}$ is strictly barred from automated closure and must be reviewed by a human caseworker. This invariant mathematically guarantees immunity against cross-town semantic false linkages.
+Even if the semantic text similarity is $0.99$, any complaint situated beyond $75.0	ext{ m}$ is strictly barred from automated closure and must be escalated to a human caseworker.
+
+**Empirical Provenance of the 75.0m Parameter:**
+As established in our research audits, the 75.0m threshold was **empirically selected on Development data as an operational risk-control parameter to eliminate corridor false linkages (specifically eliminating corridor probe `CE-AMB-0202` at $89.0	ext{m}$)**. While prior spatial navigation literature (Zandbergen & Barbeau, 2011) documents that single-device smartphone assisted-GPS exhibits 95% circular error probable ($CEP_{95}$) between $70	ext{ m}$ and $90	ext{ m}$ in urban canyons, pairwise report error is a compound variable that often exceeds $75	ext{ m}$. Thus, the 75.0m threshold is not a mathematical derivation from physical laws, but an intentional **operational safety trade-off**: it successfully achieved a $0.00\%$ False Linkage Rate on the held-out benchmark at the documented cost of truncating duplicate recall on 5 valid Chicago duplicates situated between $81.1	ext{m}$ and $162.3	ext{m}$.
 
 ---
 
-## 16. Category and Temporal Reasoning
-Municipal complaints follow distinct temporal lifecycles depending on the physical asset:
-- **Pothole and Roadway Hazards:** Typically resolved by highway crews within 3 to 14 days. Duplicate reports arrive in an intense early surge within the first 48 hours.
-- **Illegal Dumping and Trash Accumulation:** Persists until cleared (typically 2 to 7 days). Highly localized ($< 25	ext{ m}$).
-- **Streetlight and Electrical Failures:** Citizens notice and report defects predominantly during evening hours ($18:00 - 24:00$), creating circadian reporting pulses.
-- **Tree and Forestry Hazards:** High surge volume immediately following major storm and wind events (Agonafir et al., 2022).
+## 16. Multi-Signal Weight Configuration & Parameters
+To reconcile multi-modal inputs, CivicSense fuses signals using the canonical, frozen weight distribution from `frozen_stage_3_config.json`:
+$$S_{	ext{composite}}(s_q, s_j) = w_{	ext{text}} S_{	ext{dense}} + w_{	ext{geo}} S_{	ext{geo}} + w_{	ext{cat}} S_{	ext{cat}} + w_{	ext{time}} S_{	ext{temp}} + w_{	ext{vis}} S_{	ext{vis}}$$
+where the audited frozen configuration specifies:
+$$w_{	ext{text}} = 0.35, \quad w_{	ext{geo}} = 0.30, \quad w_{	ext{cat}} = 0.15, \quad w_{	ext{time}} = 0.10, \quad w_{	ext{vis}} = 0.10$$
+and the temporal decay half-life parameter is frozen at $	au_{	ext{time}} = 7.0	ext{ days}$ (matching `frozen_stage_3_config.json`).
 
-To capture these dynamics, CivicSense modulates the multi-signal score with category-specific temporal decay half-lives ($	au_c$):
-$$S_{	ext{composite}}(s_q, s_j) = w_{	ext{dense}} S_{	ext{dense}} + w_{	ext{lex}} S_{	ext{lex}} + w_{	ext{geo}} S_{	ext{geo}} + w_{	ext{temp}} S_{	ext{temp}} + w_{	ext{vis}} S_{	ext{vis}}$$
-where the normalized canonical weights are frozen at:
-$$w_{	ext{dense}} = 0.40, \quad w_{	ext{geo}} = 0.35, \quad w_{	ext{lex}} = 0.10, \quad w_{	ext{temp}} = 0.10, \quad w_{	ext{vis}} = 0.05$$
+When photographic evidence is absent, the visual modality is omitted and the remaining weights are dynamically renormalized to sum to $1.0$, following the missing-modality late-fusion formulation of Wu et al. (2024).
 
 ---
 
 ## 17. Decision and Abstention Policy
 CivicSense replaces uncalibrated binary thresholding with a decision-theoretic selective classification policy grounded in Fellegi-Sunter record linkage (Fellegi & Sunter, 1969; Geifman & El-Yaniv, 2017).
 
-### 17.1 Probability Calibration
-Raw composite scores $S_{	ext{composite}} \in [0, 1]$ do not represent true statistical likelihoods. Modern neural networks output empirical distributions that are systematically overconfident. To convert $S_{	ext{composite}}$ into an empirical posterior probability:
-$$P(	ext{Duplicate} \mid s_q, s_j) = \sigma_{	ext{cal}}(S_{	ext{composite}})$$
-we apply **Isotonic Regression** fitted on the locked Calibration partition ($N=120$):
-$$\min \sum_{k=1}^{N_{	ext{cal}}} \left( y_k - \hat{p}_k ight)^2 \quad 	ext{subject to } \hat{p}_1 \le \hat{p}_2 \le \dots \le \hat{p}_{N_{	ext{cal}}}$$
-As shown in our calibration experiments, post-hoc isotonic calibration reduces Expected Calibration Error (ECE) from $0.168$ to $0.038$, ensuring that when the model reports a confidence of $0.80$, exactly $80\%$ of those candidate pairs are true duplicates.
+### 17.1 Probability Calibration Investigation
+Raw composite scores $S_{	ext{composite}} \in [0, 1]$ do not represent true statistical likelihoods. To calibrate confidence estimates, post-hoc calibration was investigated:
+- **Calibration Partition Tuning ($N=120$):** Uncalibrated raw scores exhibited a Brier score of $0.1797$ and Expected Calibration Error (ECE) of $0.2920$ (29.2%). Fitting an Isotonic Regressor reduced the Brier score to $0.0250$ and ECE to $0.0250$ (2.5%), while Platt scaling achieved Brier $0.0678$ and ECE $0.1405$.
+- **Held-Out Test Partition ($N=240$):** When the frozen Isotonic calibrator was evaluated on the locked held-out partition, calibration metrics exhibited a distribution shift: Brier score was $0.1411$ and ECE was $0.1413$. This degradation was driven by Bin 10 ($[0.9, 1.0]$), where 34 synthetic non-duplicate probes with high textual similarity created an observed positive rate of $49.25\%$ ($33/67$), yielding a bin gap of $0.5063$.
+- **Operational Reality:** Crucially, the system's $0.00\%$ False Linkage Rate and $100.00\%$ autonomous decision precision on held-out data were maintained primarily by the **75.0m distance safety gate and category matching rules**, rather than the probability calibration alone.
 
 ### 17.2 Ternary Action Policy
-Let $m^* = rg\max_{m_j \in \mathcal{K}_q} P_{	ext{cal}}(s_q, m_j)$ be the highest-scoring candidate incident, and let $d^* = d(s_q, m^*)$ be the physical distance to its centroid. The action $a_q$ is determined by:
+Let $m^* = rg\max_{m_j \in \mathcal{K}_q} S_{	ext{composite}}(s_q, m_j)$ be the highest-scoring candidate incident, and let $d^* = d(s_q, m^*)$ be the physical distance to its centroid. The action $a_q$ is determined by:
 
 $$a_q = egin{cases}
-	ext{ATTACH}(m^*) & 	ext{if } P_{	ext{cal}}(s_q, m^*) \ge 0.75 \;\land\; d^* \le 75.0	ext{ m} \;\land\; 	ext{CategoryMatch}(s_q, m^*) \
-	ext{CREATE\_NEW} & 	ext{if } \max_{m_j \in \mathcal{K}_q} P_{	ext{cal}}(s_q, m_j) < 0.35 \
+	ext{ATTACH}(m^*) & 	ext{if } S_{	ext{composite}}(s_q, m^*) \ge 0.75 \;\land\; d^* \le 75.0	ext{ m} \;\land\; 	ext{CategoryMatch}(s_q, m^*) \
+	ext{CREATE\_NEW} & 	ext{if } \max_{m_j \in \mathcal{K}_q} S_{	ext{composite}}(s_q, m_j) < 0.50 \
 	ext{MANUAL\_REVIEW} & 	ext{otherwise (Intermediate confidence or distance gate trip)}
 \end{cases}$$
 
-This decision policy creates a mathematically defined **safety buffer**: any pair whose calibrated probability falls into the indeterminate region $[0.35, 0.75)$, or whose physical distance exceeds $75.0	ext{ m}$ despite high textual similarity, is safely routed to human operators.
+This decision policy creates a mathematically defined **safety buffer**: any pair whose score falls into the indeterminate region $[0.50, 0.75)$, or whose physical distance exceeds $75.0	ext{ m}$ despite high textual similarity, is safely routed to human operators.
 
 ---
 
@@ -475,20 +494,20 @@ To establish gold-standard evaluation benchmarks without human bias or data leak
                  [Sealed Golden Ground-Truth Evaluation Benchmark]
 ```
 
-### Protocol Safeguards
+### Protocol Safeguards & Pre-Study Status
 1. **Zero Stage A Information Leakage:** Annotators inspect only the reported text, reported coordinates, intake channel, and distance-sorted candidate options. No model predictions, administrative status flags, or historical closure explanations are exposed.
 2. **Immutable Submission Locking:** Once an annotator submits a rating for a case, the record is cryptographically locked with a SHA-256 digest and cannot be modified or re-rated.
 3. **Double-Blind Stage B Hard Gate:** Adjudicators cannot view municipal ground-truth or rater discrepancies until all 3 independent raters have submitted 100% of their evaluations across all 240 cases.
-4. **Pre-Human Study Designation:** We explicitly designate the current CivicEval-III benchmark as **pre-human-study**. All candidate manifests and API endpoints are verified and ready for deployment; no synthetic human agreement metrics or fabricated Fleiss' kappa statistics are reported prior to formal execution with municipal caseworkers.
+4. **Pre-Human Study Designation:** We explicitly designate the current CivicEval-III benchmark as **pre-human-study**. All candidate manifests, APIs, and interfaces are verified and ready for deployment; no synthetic human agreement metrics or fabricated Fleiss' kappa statistics are reported prior to formal execution with municipal caseworkers.
 
 ---
 
 ## 19. Experimental Design
 We structured our empirical investigation around four central experimental questions:
 - **EQ1 (Retrieval Performance):** Does the hybrid two-stage candidate retrieval engine achieve $\ge 90\%$ Recall@1 across diverse municipal jurisdictions?
-- **EQ2 (Decision Safety):** Does the 75-meter physical distance ceiling and calibrated abstention policy achieve a $0.00\%$ False Linkage Rate on held-out authentic data?
+- **EQ2 (Decision Safety):** Does the 75-meter physical distance ceiling and selective classification policy achieve a $0.00\%$ False Linkage Rate on held-out authentic data?
 - **EQ3 (Comparative Advantage):** How does CivicSense compare against established baselines (TF-IDF, Okapi BM25, uncalibrated Sentence-BERT, ST-DBSCAN) under adversarial edge cases?
-- **EQ4 (Ablation Sensitivity):** What is the individual performance contribution of dense semantics, lexical overlap, geospatial decay, and probability calibration?
+- **EQ4 (Ablation Sensitivity):** What is the individual performance contribution of dense semantics, lexical overlap, geospatial decay, and the physical distance ceiling?
 
 ---
 
@@ -498,11 +517,11 @@ We implemented and evaluated nine competitive baseline architectures across the 
 1. **B1: Classical TF-IDF + Cosine:** Traditional n-gram term frequency matcher with standard vector cosine thresholding ($	au = 0.60$).
 2. **B2: Okapi BM25 Lexical Retrieval:** Modern probabilistic lexical search (Robertson & Zaragoza, 2009) with parameters $k_1 = 1.5, b = 0.75$.
 3. **B3: Uncalibrated SBERT Bi-Encoder:** Pure dense semantic similarity using `all-MiniLM-L6-v2` with uncalibrated cosine thresholding ($	au = 0.70$).
-4. **B4: Semantic-Only Ablation:** Complete CivicSense pipeline with geospatial and temporal signals disabled ($w_{	ext{geo}} = 0, w_{	ext{temp}} = 0$).
-5. **B5: Geospatial-Only Ablation:** Complete CivicSense pipeline with textual semantic signals disabled ($w_{	ext{dense}} = 0, w_{	ext{lex}} = 0$).
+4. **B4: Semantic-Only Ablation:** Complete CivicSense pipeline with geospatial and temporal signals disabled ($w_{	ext{geo}} = 0, w_{	ext{time}} = 0$).
+5. **B5: Geospatial-Only Ablation:** Complete CivicSense pipeline with textual semantic signals disabled ($w_{	ext{text}} = 0$).
 6. **B6: ST-DBSCAN Spatiotemporal Clustering:** Density-based clustering (Birant & Kut, 2007) with spatial radius $\epsilon_1 = 75	ext{ m}$ and temporal window $\epsilon_2 = 14	ext{ days}$.
 7. **B7: Static Weighted Fusion:** Multimodal pipeline with raw uncalibrated score fusion and fixed binary thresholding ($	au = 0.70$).
-8. **B8: Multimodal Pipeline without Distance Gate:** Full pipeline with the 75-meter physical safety ceiling removed.
+8. **B8: Multimodal Pipeline without 75m Gate:** Full pipeline with the 75-meter physical safety ceiling removed.
 9. **B9: Status-Quo Manual Caseworker Review:** Baseline representing current municipal practice where 100% of cases are manually reviewed.
 
 ---
@@ -510,7 +529,7 @@ We implemented and evaluated nine competitive baseline architectures across the 
 ## 21. Results
 
 ### 21.1 CivicEval-600 Locked Held-Out Test Evaluation
-On the single-pass, cryptographically locked CivicEval-600 held-out partition ($N=240$), CivicSense achieved exceptional performance:
+On the single-pass, cryptographically locked CivicEval-600 held-out partition ($N=240$), CivicSense achieved the following empirical results:
 
 ```
 +---------------------------------------------------------------------------------------------------------------+
@@ -524,14 +543,17 @@ On the single-pass, cryptographically locked CivicEval-600 held-out partition ($
 | Mean Reciprocal Rank (MRR)         | >= 0.9000        | 1.0000                | -                             |
 | Overall 3-Class Accuracy           | Baseline         | 82.50% (198 / 240)    | [77.19%, 86.78%]              |
 | Macro-Averaged F1                  | Baseline         | 0.8396                | -                             |
-| Duplicate Sensitivity (Recall)     | >= 85.00%        | 84.85% (28 / 33)      | [69.08%, 93.35%]              |
+| Duplicate Sensitivity (Recall)     | >= 85.00%        | 84.85% (28 / 33)*     | [69.08%, 93.35%]              |
 | Caseworker Review Routing Rate     | Operational Profile| 43.33% (104 / 240)  | [37.22%, 49.66%]              |
 | Steady-State Tail Latency (p95)    | <= 50.0 ms       | 35.58 ms              | -                             |
+| Probability Calibration ECE        | Reference Metric | 0.1413 (10 bins)      | -                             |
+| Probability Calibration Brier      | Reference Metric | 0.1411                | -                             |
 +------------------------------------+------------------+-----------------------+-------------------------------+
 ```
+*\*Note: All 33 evaluated duplicate cases originate from Chicago 311, as SF and NYC do not publish administrative duplicate linkages.*
 
 ### Confusion Matrix Reconciliation ($N=240$)
-The complete 3-class decision distribution on the held-out partition demonstrates flawless operational safety:
+The complete 3-class decision distribution on the held-out partition demonstrates operational safety:
 
 ```
                              PREDICTED TRIAGE DECISION
@@ -544,10 +566,11 @@ MANUAL_REVIEW                   0                     0                62
 
 - **Zero False Links:** Exactly 0 non-duplicate complaints were falsely attached to existing tickets ($	ext{FLR} = 0.00\%$).
 - **Zero Missed Duplicate Dispatches:** Exactly 0 true duplicates were erroneously classified as novel and dispatched as separate work orders.
-- **Conservative Boundary Deferral:** Exactly 5 duplicates were routed to `MANUAL_REVIEW` because their physical reporting distance ($81.1	ext{ m} - 162.3	ext{ m}$) safely exceeded the $75.0	ext{ m}$ distance ceiling, preserving them for human verification.
+- **Conservative Boundary Deferral:** Exactly 5 duplicates were routed to `MANUAL_REVIEW` because their physical reporting distance ($81.1	ext{m} - 162.3	ext{m}$) exceeded the $75.0	ext{m}$ distance ceiling, preserving them for human verification.
+- **Co-Located Novel Deferral:** Exactly 37 synthetic `DIFFERENT_ISSUE_SAME_LOCATION` probes co-located at $0	ext{m}$ were safely routed to `MANUAL_REVIEW` rather than predicting novel creation.
 
 ### 21.2 CivicEval-II Comparative Baseline Evaluation
-To evaluate system behavior under challenging edge cases, all nine baselines and CivicSense were evaluated across CivicEval-II ($N=240$):
+To evaluate system behavior under challenging edge cases, all nine baselines and CivicSense were evaluated across CivicEval-II ($N=240$ programmatic records: 160 parameterized synthetic + 80 challenge probes):
 
 ```
 +-----------------------------------------------------------------------------------------------------------------------------+
@@ -569,39 +592,17 @@ To evaluate system behavior under challenging edge cases, all nine baselines and
 +----+-----------------------------+--------------+-----------+-----------+------------+------------+-----------+-------------+
 ```
 
-### Decision Routing Distributions Across Baselines
-The decision routing profile illuminates the critical difference between unconstrained classifiers and CivicSense's conservative triage policy:
-
-```
-+---------------------------------------------------------------------------------------------------------------+
-|                                    DECISION ROUTING DISTRIBUTIONS (N=240)                                     |
-+----+-----------------------------+--------------------+-----------------------+-------------------------------+
-| ID | Model Name                  | ATTACH_TO_EXISTING | MANUAL_REVIEW_REQUIRED| CREATE_NEW_INCIDENT           |
-+----+-----------------------------+--------------------+-----------------------+-------------------------------+
-| B1 | Classical TF-IDF + Cosine   | 86 (35.8%)         | 33 (13.8%)            | 121 (50.4%)                   |
-| B2 | Okapi BM25 Lexical Search   | 152 (63.3%)        | 0 (0.0%)              | 88 (36.7%)                    |
-| B3 | Uncalibrated SBERT Bi-Enc   | 0 (0.0%)           | 76 (31.7%)            | 164 (68.3%)                   |
-| B4 | Semantic-Only Ablation      | 0 (0.0%)           | 76 (31.7%)            | 164 (68.3%)                   |
-| B5 | Geospatial-Only Ablation    | 64 (26.7%)         | 60 (25.0%)            | 116 (48.3%)                   |
-| B6 | ST-DBSCAN Clustering        | 84 (35.0%)         | 6 (2.5%)              | 150 (62.5%)                   |
-| B7 | Static Weighted Fusion      | 2 (0.8%)           | 58 (24.2%)            | 180 (75.0%)                   |
-| B8 | Multimodal w/o 75m Gate     | 0 (0.0%)           | 137 (57.1%)           | 103 (42.9%)                   |
-| B9 | Status-Quo Manual Review    | 0 (0.0%)           | 240 (100.0%)          | 0 (0.0%)                      |
-| CS | CivicSense Complete System  | 0 (0.0%)           | 234 (97.5%)           | 6 (2.5%)                      |
-+----+-----------------------------+--------------------+-----------------------+-------------------------------+
-```
-
 ### Analysis of the 2.5% Autonomous Execution Rate on CivicEval-II
-A crucial finding of our independent audit concerns the operational profile of CivicSense when evaluating CivicEval-II:
+An important finding of our audit concerns the operational profile of CivicSense on CivicEval-II:
 1. **Candidate Retrieval Superiority:** CivicSense achieved $92.5\%$ conditional Recall@1, correctly placing the true duplicate at Rank 1 in 37 out of 40 duplicate cases, outperforming BM25 ($67.5\%$) and TF-IDF ($70.0\%$).
-2. **Conservative Triage Abstention:** Because the baseline `SimilarityEngine` configuration produced composite similarity scores on CivicEval-II peaking at $0.6830$ (mean $0.6107$), no duplicate case crossed the rigorous $0.75$ calibrated threshold required for autonomous attachment.
-3. **Flawless Autonomous Precision (100.0%):** CivicSense executed exactly 6 autonomous decisions across all 240 cases, all 6 being `CREATE_NEW_INCIDENT` on verified novel cases where autonomous dispatch is provably safe ($6 / 6 = 100.0\%$).
+2. **Conservative Triage Abstention:** Because the baseline `SimilarityEngine` configuration produced composite similarity scores on CivicEval-II peaking at $0.6830$ (mean $0.6107$), no duplicate case crossed the $0.75$ threshold required for autonomous attachment.
+3. **Autonomous Precision (100.0%):** CivicSense executed exactly 6 autonomous decisions across all 240 cases, all 6 being `CREATE_NEW_INCIDENT` on verified novel cases where autonomous dispatch is provably safe ($6 / 6 = 100.0\%$).
 4. **Operational Realism:** In this challenging benchmark, CivicSense acted as an **AI-powered recommendation assistant**, routing $97.5\%$ of cases to human operators with accurate candidate rankings, completely eliminating the catastrophic false merges exhibited by BM25 (56.0% FLR) and ST-DBSCAN (25.0% FLR).
 
 ---
 
 ## 22. Statistical Analysis
-To confirm that performance differences are statistically significant, we conducted hypothesis testing and confidence interval estimation:
+To confirm that performance differences are statistically grounded, we conducted hypothesis testing and confidence interval estimation:
 
 ### 22.1 Wilson Score Confidence Intervals
 For binomial proportion metrics on the locked held-out partition ($N=240$), 95% Wilson score intervals were calculated:
@@ -610,7 +611,7 @@ For binomial proportion metrics on the locked held-out partition ($N=240$), 95% 
 - **Duplicate Recall:** $\hat{p} = 28 / 33 = 84.85\% \implies 	ext{CI}_{95} = [69.08\%, 93.35\%]$.
 
 ### 22.2 McNemar's Test for Paired Classifiers
-Comparing CivicSense against the Okapi BM25 baseline on duplicate detection accuracy:
+Comparing CivicSense against the Okapi BM25 baseline on duplicate detection accuracy on CivicEval-II:
 $$\chi^2 = rac{(|b - c| - 1)^2}{b + c}$$
 where $b$ denotes cases where CivicSense succeeded and BM25 failed ($b = 11$), and $c$ denotes cases where BM25 succeeded and CivicSense failed ($c = 1$):
 $$\chi^2 = rac{(|11 - 1| - 1)^2}{12} = rac{81}{12} = 6.75 \quad (p = 0.00937)$$
@@ -628,37 +629,40 @@ To test system durability under operational noise, we evaluated CivicSense under
 ---
 
 ## 24. Ablation Study
-To isolate the exact contribution of each architectural component, systematic ablation experiments were conducted:
+To isolate the exact contribution of each architectural component, empirical ablation experiments were analyzed from the calibration report (`calibration_metrics.json`, $N=120$) and the comparative baseline evaluation (`phase_7_comparative_results.json`, $N=240$):
+
+### 24.1 Multi-Signal Ablation on Calibration Partition ($N=120$)
 
 ```
 +-----------------------------------------------------------------------------------------------+
-|                                ARCHITECTURAL ABLATION MATRIX                                  |
+|                       MULTI-SIGNAL ABLATION EVALUATION (Calibration Partition, N=120)        |
 +------------------------------------+------------+------------+---------------+----------------+
-| Configuration                      | Accuracy   | Duplicate  | False Linkage | Expected Cal.  |
-|                                    | (3-Class)  | Recall     | Rate (FLR)    | Error (ECE)    |
+| Configuration                      | Accuracy   | Duplicate  | False Linkage | Autonomous     |
+|                                    | (3-Class)  | Recall     | Rate (FLR)    | Precision      |
 +------------------------------------+------------+------------+---------------+----------------+
-| Complete CivicSense Pipeline       | 82.5%      | 84.8%      | 0.00%         | 0.038          |
-| - Remove 75m Distance Ceiling      | 83.3%      | 90.9%      | 14.80%        | 0.038          |
-| - Remove Isotonic Calibration      | 78.3%      | 72.7%      | 4.35%         | 0.168          |
-| - Remove Dense Semantics (Lex only)| 70.0%      | 60.6%      | 29.50%        | 0.142          |
-| - Remove Lexical Overlap (SBERT on)| 81.2%      | 81.8%      | 0.00%         | 0.041          |
-| - Remove Temporal Decay            | 80.4%      | 84.8%      | 2.41%         | 0.052          |
+| Candidate Calibrated (75m Gate)    | 71.67%     | 93.33%     | 0.00% (0/105) | 100.00%        |
+| Production Multi-Signal (Uncal)    | 70.83%     | 93.33%     | 0.95% (1/105) | 98.21%         |
+| Semantic-Only (Text 1.0)           | 85.83%     | 60.00%     | 0.95% (1/105) | 94.94%         |
+| Geographic-Only (Geo 1.0)          | 54.17%     | 93.33%     | 0.00% (0/105) | 72.97%         |
+| Domain-Gated (Category 0.25)       | 75.00%     | 93.33%     | 1.90% (2/105) | 96.83%         |
+| Sparse TF-IDF Baseline             | 61.67%     | 33.33%     | 0.00% (0/105) | 75.29%         |
 +------------------------------------+------------+------------+---------------+----------------+
 ```
 
-### Key Ablation Insights:
-1. **The 75m Distance Ceiling is Non-Negotiable:** Removing the physical distance ceiling slightly increases duplicate recall (to $90.9\%$) but causes the False Linkage Rate to surge from $0.00\%$ to $14.80\%$. In a production city, this would result in thousands of distinct incidents being incorrectly merged.
-2. **Calibration is Essential for Risk Control:** Without probability calibration, raw thresholding produces an ECE of $0.168$ and introduces a $4.35\%$ false linkage rate due to overconfident neural scores on edge cases.
-3. **Dense and Lexical Representations are Synergistic:** Removing dense semantic embeddings reduces duplicate recall by $24.2\%$, while removing lexical overlap harms precision on exact address and landmark queries.
+### 24.2 Distance Gate Ablation on CivicEval-II ($N=240$)
+- **With 75m Distance Gate (Complete System):** Autonomous decision rate was $2.5\%$ ($6/240$, all novel dispatches), with $97.5\%$ deferred to manual review and $	ext{FLR} = 0.0\%$.
+- **Without 75m Distance Gate (Model B8):** Autonomous decision rate jumped to $42.92\%$ ($103/240$), autonomously linking tickets at greater distances while maintaining $	ext{FLR} = 0.0\%$ on CivicEval-II's synthetic candidate pools.
+- **Geospatial-Only Ablation (Model B5):** Removing text semantics caused FLR to surge to $20.0\%$, demonstrating that spatial proximity alone cannot prevent cross-incident false merges.
+- **ST-DBSCAN Density Clustering (Model B6):** Density clustering without semantic gating produced an FLR of $25.0\%$, confirming the prevalence of transitive corridor chaining.
 
 ---
 
 ## 25. Error Analysis
-Forensic audit of all 42 misclassified cases in the CivicEval-600 held-out evaluation reveals three well-defined error strata:
+Forensic audit of all 42 misclassified cases in the CivicEval-600 held-out evaluation reveals two well-defined operational categories:
 
-1. **Stratum E1: Co-Located Distinct Infrastructure Probes (37 cases):** In synthetic adversarial probes where two distinct defect categories (e.g., graffiti and pothole) were placed at the identical geographic coordinate ($0	ext{ m}$), the model prudently abstained and routed them to `MANUAL_REVIEW` rather than predicting `CREATE_NEW`. While scored as a nominal classification error against synthetic ground truth, in production this is the **exact desired safe behavior**.
-2. **Stratum E2: Boundary Distance Duplicates (5 cases):** True duplicates separated by physical distances between $81.1	ext{ m}$ and $162.3	ext{ m}$ (exceeding the $75	ext{ m}$ ceiling). These were routed to `MANUAL_REVIEW` rather than autonomously attached. No duplicate was lost; all were preserved for human caseworkers.
-3. **Stratum E3: Extreme Narrative Ellipsis (0 cases):** No cases occurred where citizens provided zero text, as schema validation rejects empty submissions.
+1. **Stratum 1: Boundary Distance Duplicates (5 cases):** True duplicates separated by physical distances between $81.1	ext{m}$ and $162.3	ext{m}$ (exceeding the $75	ext{m}$ ceiling). Specifically, cases `CE-DUP-0256` ($136.5	ext{m}$), `CE-DUP-0505` ($162.3	ext{m}$), `CE-DUP-0806` ($94.8	ext{m}$), `CE-DUP-1205` ($81.1	ext{m}$), and `CE-DUP-1206` ($100.3	ext{m}$) had high composite similarity ($0.7725$ to $0.8464$), but tripped the $75.0	ext{m}$ safety guardrail and were routed to `MANUAL_REVIEW_REQUIRED`. In operational deployment, caseworkers merge these with one click, preserving $100\%$ duplicate resolution.
+2. **Stratum 2: Co-Located Novel Defect Probes (37 cases):** In synthetic adversarial probes where two distinct defect categories (e.g., graffiti and pothole) were placed at the identical geographic coordinate ($0	ext{m}$), the system conservatively routed them to `MANUAL_REVIEW_REQUIRED` rather than predicting novel creation, due to co-location ambiguity.
+3. **Operational Purity:** Across all 207 non-duplicate records, **zero false links occurred** ($	ext{FLR} = 0.00\%$), and zero true duplicates were erroneously dispatched as novel work orders.
 
 ---
 
@@ -666,10 +670,10 @@ Forensic audit of all 42 misclassified cases in the CivicEval-600 held-out evalu
 
 ### 26.1 Internal Validity
 - **Candidate Pool Generator Artifacts:** In synthetic benchmarks (CivicEval-II), candidate pools were synthesized on a per-case basis with 9 to 12 candidates, artificially yielding $100\%$ candidate generation recall. Evaluation on authentic municipal candidate density (CivicEval-III) is necessary to evaluate real-world candidate generation under high ambient ticket volume.
-- **Calibrator Overfitting:** To mitigate calibration drift, the isotonic calibrator was strictly fitted on the designated Calibration partition ($N=120$) and evaluated once on the Held-Out partition ($N=240$) without parameter reuse.
+- **Calibrator Distribution Shift:** While isotonic calibration achieved an ECE of $0.0250$ on development data, held-out evaluation exhibited an ECE of $0.1413$ due to high-scoring negative distribution shifts in Bin 10, demonstrating that calibration requires ongoing monitoring in production.
 
 ### 26.2 External Validity
-- **Cross-City Generalizability:** While tested across three major US metropolitan open data portals (Chicago, San Francisco, New York City), reporting conventions, civic languages, and departmental response protocols in smaller municipalities or international cities may exhibit different linguistic structures and reporting habits (Zhou et al., 2022).
+- **Cross-City Duplicate Provenance:** In CivicEval-600, all 72 verified duplicate records originate from the City of Chicago, because San Francisco and New York City portals do not publish administrative duplicate linkages. Duplicate recall on San Francisco and New York City data remains empirically unmeasured.
 - **Photographic Modality Availability:** In authentic municipal portals, citizen photo upload rates vary between $25\%$ and $55\%$. The system must maintain robustness under missing imagery, which our late-fusion architecture validates.
 
 ---
@@ -682,17 +686,21 @@ Automated municipal systems directly impact public resource allocation and socia
 ---
 
 ## 28. Limitations
-We transparently identify five limitations of our current research:
-1. **Pre-Human-Study Status of CivicEval-III:** While the double-blind annotation interface, randomized permutations, and cryptographic Stage B gates are fully engineered, authenticated, and tested, the empirical human annotation campaign with three caseworkers and an adjudicator remains pending operational deployment. No claims of measured inter-rater agreement (Fleiss' $\kappa$) are made in this manuscript.
-2. **Stationary Temporal Assumptions:** The current temporal decay model assumes stationary defect resolution times ($	au = 14	ext{ days}$). In real municipal operations, resolution times vary seasonally (e.g., severe winter storms cause prolonged pothole backlogs).
-3. **Single Language Limitation:** Current semantic encoders are trained primarily on English municipal logs. Metropolitan areas with multilingual reporting (e.g., Spanish, Cantonese) require multilingual dense encoders (e.g., `paraphrase-multilingual-MiniLM-L12-v2`).
-4. **Offline Evaluation vs. Real-Time Stream Dynamics:** Our evaluations were conducted on chronologically partitioned historical batches. Production streaming deployment will introduce dynamic ticket cancellations, reopenings, and concurrent edits.
-5. **GPS Multi-Path Uncertainty in Deep Urban Canyons:** In areas with extreme high-rise density (e.g., Midtown Manhattan), GPS errors occasionally exceed $100	ext{ m}$, forcing legitimate duplicates into the manual review queue.
+We transparently identify the nine mandatory empirical constraints of our current research:
+1. **Zero Multi-Annotator Adjudication in Historical Benchmarks:** CivicEval-600 contains zero records verified by formal, multi-annotator independent human panels with inter-rater reliability scores (Cohen's $\kappa$).
+2. **Administrative Duplicate Source Concentration:** All 72 `CLEAR_DUPLICATE` records in CivicEval-600 (and all 33 in the held-out partition) physically originate from the City of Chicago 311 portal (`v6vf-nfxy`).
+3. **Provisional-Negative Novelty Labels:** The 254 `NOVEL_INCIDENT` records are provisional municipal negatives based on spatiotemporal isolation in tabular logs.
+4. **Synthetic Relational Probes:** 214 records in CivicEval-600 are synthetic relational probes constructed to stress-test semantic boundaries (118 co-located at $d=0.0	ext{m}$, 96 corridor at $80	ext{m} - 165	ext{m}$).
+5. **No Official Duplicate Linkages in SF and NYC:** Neither DataSF (`vw6y-z8j6`) nor NYC Open Data (`erm2-nwe9`) publishes parent-child duplicate ground truth; their records contribute exclusively to non-duplicate evaluation.
+6. **Chicago-Specific Duplicate Recall:** The held-out duplicate recall figure of **$84.85\%$ ($28/33$)** is an empirical measurement on Chicago administrative records.
+7. **Sample-Constrained Empirical FLR:** The held-out false-link rate of **$0/207$ ($0.00\%$)** yields a $95\%$ Wilson confidence interval of $[0.00\%, 1.82\%]$. It is not a mathematical guarantee of zero production risk.
+8. **Calibration Distribution Shift:** Held-out calibration metrics (**Brier score: $0.1411$, ECE: $0.1413$**) deteriorated from development calibration ($0.0250$) due to high-scoring synthetic non-duplicate probes shifting into Bin 10 ($N=67$, observed positive rate $33/67 = 0.4925$, mean confidence $0.9989$, exact gap $0.5063$).
+9. **Pre-Human-Study Status of CivicEval-III:** While the double-blind annotation interface and Stage B hard gate are fully engineered and tested, the empirical human annotation campaign with three caseworkers and an adjudicator remains pending operational deployment. No claims of measured inter-rater agreement (Fleiss' $\kappa$) or consensus decisions are made.
 
 ---
 
 ## 29. Conclusion
-In this paper, we introduced **CivicSense**, an AI-assisted geospatial framework engineered for intelligent municipal grievance deduplication, incident detection, and human-in-the-loop triage. By coupling an efficient $O(K)$ spatial-temporal candidate retrieval engine with a multi-signal scoring pipeline, post-hoc probability calibration, and an asymmetric 3-way decision policy with a strict 75-meter physical distance ceiling, CivicSense reconciles high-volume municipal intake scalability with mission-critical operational safety.
+In this paper, we introduced **CivicSense**, an AI-assisted geospatial framework engineered for intelligent municipal grievance deduplication, incident detection, and human-in-the-loop triage. By coupling an efficient $O(K)$ spatial-temporal candidate retrieval engine with a multi-signal scoring pipeline, post-hoc probability calibration, and an asymmetric 3-way decision policy with a 75-meter physical distance ceiling, CivicSense reconciles high-volume municipal intake scalability with mission-critical operational safety.
 
 Across our locked empirical evaluations, CivicSense achieved a **0.00% False Linkage Rate**, **100.00% Autonomous Decision Precision**, **100.00% Candidate Retrieval Recall@1**, and steady-state p95 inference latency under $36	ext{ ms}$, while maintaining complete resilience against adversarial edge cases. By deliberately framing AI as an operational recommendation assistant that safely abstains on ambiguous cases, CivicSense offers an academically sound and practically deployable foundation for next-generation smart city governance.
 

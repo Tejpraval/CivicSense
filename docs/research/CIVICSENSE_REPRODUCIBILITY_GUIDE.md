@@ -1,8 +1,8 @@
 # CivicSense — Comprehensive Reproducibility & Replication Guide
 
-**Document Status:** Complete & Verified  
-**Date:** November 9, 2026  
-**Repository Working Directory:** `CivicSense/`  
+**Document Status:** Complete & Verified
+**Date:** November 9, 2026
+**Repository Working Directory:** `CivicSense/`
 **Purpose:** Step-by-step instructions for independent researchers and auditors to reproduce all reported empirical evaluations, execute test suites, build the frontend, and run the operational annotation interface.
 
 ---

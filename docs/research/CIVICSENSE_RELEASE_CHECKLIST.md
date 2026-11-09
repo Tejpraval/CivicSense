@@ -1,9 +1,9 @@
 # CivicSense — GitHub Release Gate Checklist & Audit Certification
 
-**Document Status:** Complete & Officially Certified  
-**Date:** November 9, 2026  
-**Final Release Gate Verdict:** `READY_FOR_GITHUB_PUSH_WITH_RESEARCH_LIMITATIONS`  
-**Repository Working Directory:** `CivicSense/docs/research/`  
+**Document Status:** Complete & Officially Certified
+**Date:** November 9, 2026
+**Final Release Gate Verdict:** `READY_FOR_GITHUB_PUSH_WITH_RESEARCH_LIMITATIONS`
+**Repository Working Directory:** `CivicSense/docs/research/`
 **Allowlist Reference:** `RELEASE_MANIFEST_PHASE_7_3.json` (SHA-256: `5c424e03867195ec0ceead46a41fdbc7b17c6d473ddcdaebe747146275ee7998`)
 
 ---
@@ -62,7 +62,7 @@ The following 90 files are strictly quarantined:
 ## 4. Final Certification & Authorization
 The CivicSense repository has satisfied all release criteria with zero security exceptions.
 
-**Authorized Release State:** `READY_FOR_GITHUB_PUSH_WITH_RESEARCH_LIMITATIONS`  
+**Authorized Release State:** `READY_FOR_GITHUB_PUSH_WITH_RESEARCH_LIMITATIONS`
 **Execution Directives:**
 1. Stage verified Milestone 1 and Milestone 2 files.
 2. Confirm with `git status --short` and `git diff --cached --stat` that 0 quarantined files are staged.

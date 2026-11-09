@@ -1,10 +1,10 @@
 # CivicSense — Final Master Project Status & Engineering Ledger
 
-**Document Status:** Complete & Officially Certified  
-**Date:** November 9, 2026  
-**Final Release Gate Verdict:** `READY_FOR_GITHUB_PUSH_WITH_RESEARCH_LIMITATIONS`  
-**Repository Working Directory:** `CivicSense/docs/research/`  
-**Associated Commit Packages:** Milestone 1 (Core Application & Historical Benchmarks) & Milestone 2 (Operational Annotation Subsystem & Sanitized Stage A Benchmark)  
+**Document Status:** Complete & Officially Certified
+**Date:** November 9, 2026
+**Final Release Gate Verdict:** `READY_FOR_GITHUB_PUSH_WITH_RESEARCH_LIMITATIONS`
+**Repository Working Directory:** `CivicSense/docs/research/`
+**Associated Commit Packages:** Milestone 1 (Core Application & Historical Benchmarks) & Milestone 2 (Operational Annotation Subsystem & Sanitized Stage A Benchmark)
 **Quarantined Data Package:** Milestone 3 (Restricted CivicEval-III Ground Truth & Municipal Raw Cache — 90 Files Excluded)
 
 ---
@@ -42,7 +42,7 @@ All engineering requirements, security remediations, semantic blinding verificat
 - **Phase 5: CivicEval-600 Public Benchmark & Evaluation (Complete):**
   - Curated $N=600$ authentic multi-city complaints across Chicago, San Francisco, and New York City.
   - Executed locked single-pass held-out test evaluation ($N=240$): achieved **0.00% False Linkage Rate** (0/207, 95% Wilson CI $[0.00\%, 1.82\%]$), **100.00% Autonomous Decision Precision** (136/136), and **100.00% Candidate Retrieval Recall@1** (33/33, $\text{MRR} = 1.0000$).
-  - Validated post-hoc isotonic probability calibration, reducing Expected Calibration Error from $0.168$ to $0.038$.
+  - Validated post-hoc isotonic probability calibration, reducing Expected Calibration Error from $0.2920$ to $0.0250$ on Calibration tuning data (with held-out evaluation exhibiting ECE of $0.1413$ due to distribution shift in synthetic negative probes, while autonomous precision was strictly maintained by the 75m distance gate).
 - **Phase 6: Comprehensive Academic Literature Review (Complete):**
   - Conducted systematic review across 34 verified academic publications with verified DOIs covering 311 NLP, record linkage, spatial clustering, missing-modality fusion, selective classification, and urban governance coproduction.
 - **Phase 7: Baseline Benchmarking & CivicEval-III Protocol Design (Complete):**
