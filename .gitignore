@@ -335,6 +335,14 @@ ai-services/evaluation/dataset/civic_eval_iii/civic_eval_iii_cases.json
 ai-services/evaluation/dataset/civic_eval_iii/civic_eval_iii_annotation_manifest.json
 ai-services/evaluation/dataset/civic_eval_iii/raw_cache/
 ai-services/evaluation/tests/restricted/
+ai-services/evaluation/dataset/civic_eval_iii/civic_eval_iii_integrity_manifest.json
+ai-services/evaluation/dataset/civic_eval_iii/shared_corpus/
+docs/research/phase-7/CANDIDATE_REFERENCE_SEPARATION_AUDIT.md
+docs/research/phase-7/PHASE_7_2_DATA_ACQUISITION_AND_PROVENANCE_REPORT.md
+docs/research/phase-7/PHASE_7_3_HUMAN_ANNOTATION_READINESS_REPORT.md
+docs/research/phase-7/RELEASE_MANIFEST_PHASE_7_3.json
+docs/research/phase-7/RELEASE_MANIFEST_PHASE_7_3.sha256
+docs/research/phase-7/STAGE_A_STAGE_B_ACCESS_CONTROL_SPECIFICATION.md
 annotation_submissions.json
 annotation_audit.log
 

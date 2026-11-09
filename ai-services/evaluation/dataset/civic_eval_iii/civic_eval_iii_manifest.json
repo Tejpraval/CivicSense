@@ -1,0 +1,36 @@
+{
+  "manifest_name": "CivicEval-III-Acquisition-Manifest",
+  "generated_timestamp": "2026-11-03T16:02:44.511553+00:00",
+  "total_evaluation_cases": 240,
+  "total_shared_corpus_records": 7508,
+  "files": {
+    "cases_file": "dataset/civic_eval_iii/civic_eval_iii_cases.json",
+    "schema_file": "dataset/civic_eval_iii/civic_eval_iii_schema.json",
+    "annotation_manifest_file": "dataset/civic_eval_iii/civic_eval_iii_annotation_manifest.json",
+    "corpus_file": "dataset/civic_eval_iii/shared_corpus/shared_candidate_corpus.json",
+    "raw_cache_directory": "dataset/civic_eval_iii/raw_cache"
+  },
+  "portal_provenance": {
+    "chicago_311": {
+      "portal_id": "v6vf-nfxy",
+      "base_url": "https://data.cityofchicago.org/resource/v6vf-nfxy.json",
+      "sample_count": 96,
+      "administrative_linkage_field": "parent_sr_number",
+      "evidence_status": "CONFIRMED_PARENT_LINK"
+    },
+    "san_francisco_311": {
+      "portal_id": "vw6y-z8j6",
+      "base_url": "https://data.sfgov.org/resource/vw6y-z8j6.json",
+      "sample_count": 72,
+      "administrative_linkage_field": "status_notes",
+      "evidence_status": "UNLINKED_DUPLICATE_CLOSURE"
+    },
+    "nyc_311": {
+      "portal_id": "erm2-nwe9",
+      "base_url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json",
+      "sample_count": 72,
+      "administrative_linkage_field": "resolution_description",
+      "evidence_status": "UNLINKED_DUPLICATE_RESOLUTION"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CivicEvalIIICasesSchema",
+  "type": "object",
+  "required": [
+    "dataset_name",
+    "total_cases",
+    "cases"
+  ],
+  "properties": {
+    "dataset_name": {
+      "type": "string",
+      "const": "CivicEval-III"
+    },
+    "total_cases": {
+      "type": "integer",
+      "const": 240
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 240,
+      "maxItems": 240,
+      "items": {
+        "type": "object",
+        "required": [
+          "case_id",
+          "dataset_partition",
+          "primary_cohort",
+          "source_portal",
+          "urban_locality",
+          "epistemic_ground_truth",
+          "administrative_evidence_tier",
+          "subtype",
+          "target_report",
+          "candidate_generation_stage_a",
+          "frozen_candidate_pool",
+          "ground_truth",
+          "metadata"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^CE3-[0-9]{4}$"
+          },
+          "dataset_partition": {
+            "type": "string",
+            "const": "civic_eval_iii"
+          },
+          "primary_cohort": {
+            "type": "string",
+            "const": "NATURAL_MUNICIPAL"
+          },
+          "source_portal": {
+            "type": "string",
+            "enum": [
+              "v6vf-nfxy",
+              "vw6y-z8j6",
+              "erm2-nwe9"
+            ]
+          },
+          "epistemic_ground_truth": {
+            "type": "string",
+            "enum": [
+              "SAME_INCIDENT",
+              "DIFFERENT_INCIDENT",
+              "INSUFFICIENT_EVIDENCE",
+              "ADMIN_UNLINKED_DUPLICATE_CLOSURE"
+            ]
+          },
+          "administrative_evidence_tier": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED_PARENT_LINK",
+              "UNLINKED_DUPLICATE_CLOSURE",
+              "PROVISIONAL_NEGATIVE",
+              "TELEMETRY_DEFECT"
+            ]
+          },
+          "frozen_candidate_pool": {
+            "type": "array",
+            "maxItems": 20
+          }
+        }
+      }
+    }
+  }
+}
