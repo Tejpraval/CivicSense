@@ -240,7 +240,9 @@ class OperationalAnnotationController(AnnotationAccessController):
         """Return list of all 240 cases with Stage A completion status and adjudication status."""
         case_list = []
         for cid, case in self.stage_b_cases.items():
-            stage_a_c = self.stage_a_cases[cid]
+            stage_a_c = self.stage_a_cases.get(cid)
+            if not stage_a_c:
+                continue
             locked = stage_a_c["locked_status"]
             is_ready = self.is_case_stage_a_locked(cid)
             consensus = case.get("adjudication_panel_consensus", {})

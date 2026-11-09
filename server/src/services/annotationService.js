@@ -64,7 +64,8 @@ function getJwtSecret() {
 function callPythonBridge(command, params = {}) {
   return new Promise((resolve, reject) => {
     const payload = { command, params };
-    const py = spawn('python', [BRIDGE_SCRIPT_PATH], {
+    const pythonBin = process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3');
+    const py = spawn(pythonBin, [BRIDGE_SCRIPT_PATH], {
       env: {
         ...process.env,
         PYTHONIOENCODING: 'utf-8'
@@ -249,13 +250,17 @@ class AnnotationService {
 
     // Immediately reject compromised legacy passwords
     if (COMPROMISED_PASSWORDS.has(password.trim())) {
-      await this.logEvent(
-        'AUTH_LOGIN_REJECTED_COMPROMISED_CREDENTIAL',
-        normUsername,
-        null,
-        'BLOCKED',
-        { reason: 'Exposed legacy credential blocked' }
-      );
+      try {
+        await this.logEvent(
+          'AUTH_LOGIN_REJECTED_COMPROMISED_CREDENTIAL',
+          normUsername,
+          null,
+          'BLOCKED',
+          { reason: 'Exposed legacy credential blocked' }
+        );
+      } catch (logErr) {
+        console.warn('[AnnotationService] Failed to log compromised credential event:', logErr.message);
+      }
       this._recordFailedAttempt(normUsername);
       return null;
     }
@@ -292,13 +297,17 @@ class AnnotationService {
       }
     );
 
-    await this.logEvent(
-      'AUTH_LOGIN',
-      account.raterId,
-      null,
-      'SUCCESS',
-      { role: account.role }
-    );
+    try {
+      await this.logEvent(
+        'AUTH_LOGIN',
+        account.raterId,
+        null,
+        'SUCCESS',
+        { role: account.role }
+      );
+    } catch (logErr) {
+      console.warn('[AnnotationService] Failed to log AUTH_LOGIN event:', logErr.message);
+    }
 
     return {
       token,
@@ -318,13 +327,17 @@ class AnnotationService {
     current.count += 1;
     if (current.count >= this.MAX_FAILED_ATTEMPTS) {
       current.lockedUntil = now + this.LOCKOUT_DURATION_MS;
-      this.logEvent(
-        'AUTH_LOCKOUT_TRIGGERED',
-        username,
-        null,
-        'LOCKED_OUT',
-        { attempts: current.count, durationMinutes: 15 }
-      );
+      try {
+        this.logEvent(
+          'AUTH_LOCKOUT_TRIGGERED',
+          username,
+          null,
+          'LOCKED_OUT',
+          { attempts: current.count, durationMinutes: 15 }
+        );
+      } catch (logErr) {
+        console.warn('[AnnotationService] Failed to log AUTH_LOCKOUT_TRIGGERED event:', logErr.message);
+      }
     }
     this.failedAttempts.set(username, current);
   }

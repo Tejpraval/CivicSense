@@ -13,8 +13,8 @@ import os
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATASET_DIR = os.path.join(BASE_DIR, "dataset", "civic_eval_iii")
 
-STAGE_A_PATH = os.path.join(DATASET_DIR, "civic_eval_iii_stage_a_manifest.json")
-STAGE_B_PATH = os.path.join(DATASET_DIR, "civic_eval_iii_stage_b_reference_manifest.json")
+STAGE_A_PATH = os.environ.get("ANNOTATION_STAGE_A_PATH", os.path.join(DATASET_DIR, "civic_eval_iii_stage_a_manifest.json"))
+STAGE_B_PATH = os.environ.get("ANNOTATION_STAGE_B_PATH", os.path.join(DATASET_DIR, "civic_eval_iii_stage_b_reference_manifest.json"))
 
 
 class AnnotationSecurityError(Exception):
@@ -50,12 +50,42 @@ class AnnotationAccessController:
         with open(self.stage_a_path, "r", encoding="utf-8") as f:
             self.stage_a_data = json.load(f)
 
-        assert os.path.exists(self.stage_b_path), f"Stage B manifest missing: {self.stage_b_path}"
-        with open(self.stage_b_path, "r", encoding="utf-8") as f:
-            self.stage_b_data = json.load(f)
-
         self.stage_a_cases = {c["case_id"]: c for c in self.stage_a_data["cases"]}
-        self.stage_b_cases = {c["case_id"]: c for c in self.stage_b_data["cases"]}
+
+        if os.path.exists(self.stage_b_path):
+            with open(self.stage_b_path, "r", encoding="utf-8") as f:
+                self.stage_b_data = json.load(f)
+            self.stage_b_cases = {c["case_id"]: c for c in self.stage_b_data["cases"]}
+        else:
+            self.stage_b_data = {"cases": []}
+            self.stage_b_cases = {}
+            # In test/CI mode without quarantined Stage B reference manifest,
+            # provide isolated synthetic stubs to validate gate enforcement and RBAC without leaking ground truth
+            is_test_env = (
+                os.environ.get("NODE_ENV") == "test"
+                or os.environ.get("CIVICSENSE_TEST_MODE") == "1"
+            )
+            if is_test_env:
+                for cid, case in self.stage_a_cases.items():
+                    self.stage_b_cases[cid] = {
+                        "case_id": cid,
+                        "urban_locality": case.get("urban_locality", "City of Chicago"),
+                        "source_portal": "test_portal",
+                        "evidence_stratum": "STRATUM_TEST_FIXTURE",
+                        "administrative_evidence_type": "ADMINISTRATIVE_LINKED_PARENT",
+                        "true_parent_retrieved_in_candidate_pool": True,
+                        "verified_administrative_parent": None,
+                        "closure_resolution_text": None,
+                        "adjudication_guidance": "Automated test fixture without ground-truth disclosure.",
+                        "adjudication_panel_consensus": {
+                            "consensus_decision": None,
+                            "matched_candidate_id": None,
+                            "agreement_type": None,
+                            "disagreement_reason_logged": None,
+                            "adjudicated_at": None,
+                            "panel_notes": None,
+                        },
+                    }
 
     def get_rater_sequence(self, rater_id: str) -> list:
         """Return the registered randomized case sequence for a specific rater."""
@@ -208,6 +238,10 @@ class AnnotationAccessController:
 
         # Stage A ratings are locked; now reveal reference evidence
         stage_a_case = self.stage_a_cases[case_id]
+        if case_id not in self.stage_b_cases:
+            raise StageBNotPermittedError(
+                f"Stage B activation refused: Reference data for case {case_id} is quarantined or not available."
+            )
         stage_b_case = self.stage_b_cases[case_id]
 
         # Calculate agreement pattern among the 3 raters
