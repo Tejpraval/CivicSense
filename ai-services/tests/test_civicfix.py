@@ -591,7 +591,8 @@ def test_civicfix_llm_client_ollama_configured_but_unreachable():
         client = CivicFixLLMClient(custom_client=mock_gemini)
         with pytest.raises(RuntimeError) as exc_info:
             client.generate_response("System prompt", "User prompt")
-        assert "CivicFix LLM inference failed" in str(exc_info.value)        assert "HTTP 503" in str(exc_info.value)
+        assert "CivicFix LLM inference failed" in str(exc_info.value)
+        assert "HTTP 503" in str(exc_info.value)
 
 
 def test_civicfix_llm_client_ollama_not_configured():
