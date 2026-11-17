@@ -160,8 +160,8 @@ describe('Milestone 4.8B - Metadata Lifecycle & Invariants Testing', () => {
     const report = await Report.findById(testReportWithImage._id);
     const runId = report.aiMetadata.analysisRunId;
 
-    // Overall analysis succeeded
-    expect(report.aiMetadata.status).toBe('completed');
+    // Overall analysis succeeded with partial_success (Vision unavailable, CivicFix completed)
+    expect(report.aiMetadata.status).toBe('partial_success');
 
     // Vision recorded as failed but with current runId
     expect(report.aiMetadata.vision.status).toBe('failed');

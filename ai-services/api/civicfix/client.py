@@ -5,10 +5,18 @@ Provides a provider-agnostic LLM interface for the CivicFix workflow intelligenc
 Reuses CivicSense's OllamaClient and environment configuration (OLLAMA_BASE_URL, OLLAMA_MODEL).
 """
 
+import os
+import logging
 from typing import Optional, Protocol, Any
-from api.clients.ollama_client import ProductionOllamaClient as OllamaClient
+from api.clients.ollama_client import ProductionOllamaClient
+from api.clients.gemini_client import ProductionGeminiClient
 from api.clients.factory import get_inference_client
 from api.config import OLLAMA_BASE_URL, OLLAMA_MODEL, CIVICFIX_OLLAMA_CALL_TIMEOUT
+
+# Expose OllamaClient alias for backward compatibility with existing tests
+OllamaClient = ProductionOllamaClient
+
+logger = logging.getLogger(__name__)
 
 
 class LLMClientProtocol(Protocol):
@@ -59,8 +67,10 @@ class CivicFixLLMClient:
 
     def generate_response(self, system_prompt: str, user_prompt: str, temperature: float = 0.0) -> str:
         """
-        Executes non-streaming generation request via OllamaClient.
-        Raises RuntimeError if client connection fails or status is non-200.
+        Executes non-streaming generation request via primary client (Gemini or Ollama).
+        If primary Gemini client fails due to transient outage, circuit breaker, or quota,
+        attempts independent local provider (Ollama) if configured and reachable.
+        Raises RuntimeError if both providers fail. Never reports success if no analysis occurred.
         """
         options = {"temperature": temperature}
         result = self.client.generate(
@@ -70,6 +80,30 @@ class CivicFixLLMClient:
             format_type="json",
             options=options
         )
+
+        # If primary client is Gemini and failed, try independent local Ollama provider if configured
+        if not result.success and isinstance(self.client, ProductionGeminiClient):
+            ollama_url = os.getenv("OLLAMA_BASE_URL", OLLAMA_BASE_URL).strip()
+            if ollama_url:
+                try:
+                    logger.info("Primary Gemini provider unavailable for CivicFix; trying local Ollama: %s", ollama_url)
+                    ollama_client = ProductionOllamaClient(
+                        base_url=ollama_url,
+                        timeout=self.timeout
+                    )
+                    local_model = os.getenv("OLLAMA_MODEL", OLLAMA_MODEL)
+                    fallback_result = ollama_client.generate(
+                        model=local_model,
+                        prompt=user_prompt,
+                        system_prompt=system_prompt,
+                        format_type="json",
+                        options=options
+                    )
+                    if fallback_result.success:
+                        logger.info("CivicFix completed via independent local provider (%s)", local_model)
+                        return fallback_result.raw_text
+                except Exception as fb_err:
+                    logger.debug("Local Ollama fallback unavailable: %s", fb_err)
 
         if not result.success:
             raise RuntimeError(

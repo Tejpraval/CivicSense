@@ -37,14 +37,17 @@ export default function AiAnalysisSection({
   const analysisMode = aiMetadata?.analysisMode;
 
   const hasCivicfix = Boolean(civicfix && civicfix.recommendation);
-  const hasVision = Boolean(vision && (vision.status === 'completed' || vision.status === 'failed'));
-  const isFailed = statusKey === 'failed' || Boolean(analysisError);
+  const hasVision = Boolean(vision && (vision.status === 'completed' || vision.status === 'failed' || vision.status === 'unavailable'));
+  const isPartialSuccess = statusKey === 'partial_success' || (hasCivicfix && (vision?.status === 'failed' || vision?.status === 'unavailable')) || (!hasCivicfix && vision?.status === 'completed');
+  const isFailed = (statusKey === 'failed' || Boolean(analysisError)) && !hasCivicfix && !(vision?.status === 'completed');
   const isNotAnalyzed = statusKey === 'not_analyzed' && !isAnalyzing && !isFailed && !hasVision && !hasCivicfix;
   const hasImages = Boolean(report?.images && report?.images.length > 0);
 
   // Failure & Degradation state detection
-  const isDegraded = civicfix?.executionMetadata?.visualEvidenceMode === 'degraded_text_only' ||
-    (vision?.status === 'failed' && hasCivicfix);
+  const isDegraded = !isPartialSuccess && (
+    civicfix?.executionMetadata?.visualEvidenceMode === 'degraded_text_only' ||
+    ((vision?.status === 'failed' || vision?.status === 'unavailable') && hasCivicfix)
+  );
 
   // Existing contradiction fields detection:
   // - vision.contradictionDetected
@@ -161,6 +164,55 @@ export default function AiAnalysisSection({
         </div>
       </div>
 
+      {/* Independent Component Status Bar */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '1.5rem',
+          flexWrap: 'wrap',
+          padding: '0.75rem 1rem',
+          backgroundColor: 'var(--color-surface-muted, #f8fafc)',
+          borderRadius: 'var(--radius-md)',
+          marginTop: '1rem',
+          marginBottom: '0.75rem',
+          border: '1px solid var(--color-border)',
+          fontSize: '0.8rem'
+        }}
+      >
+        <span style={{ fontWeight: 700, color: 'var(--color-text-secondary)' }}>Component Status:</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <span style={{ color: 'var(--color-text-muted)' }}>Vision Perception:</span>
+          {!hasImages ? (
+            <span className="badge badge-neutral" style={{ fontSize: '0.7rem' }}>N/A (No Photos)</span>
+          ) : vision?.status === 'completed' ? (
+            <span className="badge badge-success" style={{ fontSize: '0.7rem' }}>Completed</span>
+          ) : vision?.status === 'unavailable' ? (
+            <span className="badge badge-warning" style={{ fontSize: '0.7rem' }}>Temporarily Unavailable</span>
+          ) : vision?.status === 'failed' ? (
+            <span className="badge badge-warning" style={{ fontSize: '0.7rem' }}>Unavailable</span>
+          ) : isAnalyzing && activeAnalysisType !== 'civicfix' ? (
+            <span className="badge badge-warning" style={{ fontSize: '0.7rem' }}>Processing...</span>
+          ) : (
+            <span className="badge badge-neutral" style={{ fontSize: '0.7rem' }}>Not Analyzed</span>
+          )}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <span style={{ color: 'var(--color-text-muted)' }}>CivicFix Policy Decision:</span>
+          {hasCivicfix ? (
+            <span className="badge badge-success" style={{ fontSize: '0.7rem' }}>Completed</span>
+          ) : isAnalyzing && activeAnalysisType !== 'vision' ? (
+            <span className="badge badge-warning" style={{ fontSize: '0.7rem' }}>Processing...</span>
+          ) : statusKey === 'failed' && !hasCivicfix ? (
+            <span className="badge badge-danger" style={{ fontSize: '0.7rem' }}>Failed</span>
+          ) : statusKey === 'partial_success' && !hasCivicfix ? (
+            <span className="badge badge-warning" style={{ fontSize: '0.7rem' }}>Unavailable</span>
+          ) : (
+            <span className="badge badge-neutral" style={{ fontSize: '0.7rem' }}>Not Analyzed</span>
+          )}
+        </div>
+      </div>
+
       {/* Prominent Human Review Disclaimer Banner */}
       <div
         style={{
@@ -220,6 +272,40 @@ export default function AiAnalysisSection({
           <span>Visual evidence + CivicFix workflow analysis</span>
         </div>
       </div>
+
+      {/* Partial Success Alert Banner */}
+      {isPartialSuccess && (
+        <div
+          role="status"
+          style={{
+            marginBottom: '1.25rem',
+            padding: '0.85rem 1.25rem',
+            borderRadius: 'var(--radius-md)',
+            backgroundColor: '#fffbeb',
+            border: '1px solid #fde68a',
+            borderLeft: '4px solid #d97706',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '0.75rem'
+          }}
+        >
+          <AlertTriangle size={18} style={{ color: '#d97706', flexShrink: 0, marginTop: '2px' }} />
+          <div style={{ fontSize: 'var(--font-size-sm)' }}>
+            <strong style={{ color: '#92400e', display: 'block', marginBottom: '0.15rem' }}>
+              Partial AI Intelligence Available
+            </strong>
+            <span style={{ color: '#78350f', fontSize: 'var(--font-size-xs)', lineHeight: 1.5 }}>
+              {hasCivicfix && (vision?.status === 'failed' || vision?.status === 'unavailable') ? (
+                <>Vision AI service was temporarily unavailable or busy. CivicSense successfully completed full CivicFix policy and workflow recommendations. All citizen evidence photos remain intact for manual review. <strong>Citizen report status is unaffected.</strong></>
+              ) : vision?.status === 'completed' && !hasCivicfix ? (
+                <>Photographic evidence analysis completed successfully. CivicFix policy workflow was temporarily unavailable. <strong>Citizen report status is unaffected.</strong></>
+              ) : (
+                <>One or more intelligence components completed while others were unavailable. Citizen report submission remains fully active.</>
+              )}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Graceful Degradation Warning Banner */}
       {isDegraded && (

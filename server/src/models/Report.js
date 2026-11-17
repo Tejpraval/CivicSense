@@ -124,7 +124,7 @@ const reportSchema = new mongoose.Schema(
     aiMetadata: {
       status: {
         type: String,
-        enum: ['not_analyzed', 'processing', 'completed', 'failed'],
+        enum: ['not_analyzed', 'processing', 'completed', 'partial_success', 'failed'],
         default: 'not_analyzed',
         index: true
       },
@@ -226,7 +226,7 @@ const reportSchema = new mongoose.Schema(
       vision: {
         status: {
           type: String,
-          enum: ['not_analyzed', 'processing', 'completed', 'failed'],
+          enum: ['not_analyzed', 'processing', 'completed', 'failed', 'unavailable'],
           default: 'not_analyzed',
           index: true
         },

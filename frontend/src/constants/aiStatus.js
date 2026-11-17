@@ -21,6 +21,12 @@ export const AI_STATUSES = {
     badgeVariant: 'success',
     description: 'CivicFix AI intelligence evaluation is complete.'
   },
+  PARTIAL_SUCCESS: {
+    key: 'partial_success',
+    label: 'Partial Success',
+    badgeVariant: 'warning',
+    description: 'One or more AI intelligence components completed successfully while others were unavailable.'
+  },
   FAILED: {
     key: 'failed',
     label: 'Analysis Failed',

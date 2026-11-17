@@ -13,6 +13,8 @@ Validates:
 """
 
 import sys
+import time
+import threading
 from pathlib import Path
 import pytest
 from unittest.mock import patch, MagicMock
@@ -27,6 +29,8 @@ from fastapi.testclient import TestClient
 from api.main import app
 from api.clients.gemini_client import (
     ProductionGeminiClient,
+    GeminiCircuitBreaker,
+    parse_retry_after,
     detect_image_mime_type,
     sanitize_gemini_error_message,
     extract_gemini_error_details,
@@ -215,7 +219,7 @@ def test_gemini_client_auth_failure_401_403(mock_post):
     mock_resp.text = "PERMISSION_DENIED"
     mock_post.return_value = mock_resp
 
-    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite")
+    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite", sleep_fn=lambda s: None)
     result = client.generate(prompt="Test prompt")
 
     assert result.success is False
@@ -226,7 +230,7 @@ def test_gemini_client_auth_failure_401_403(mock_post):
 @patch("requests.post", side_effect=requests.exceptions.Timeout("Request timed out"))
 def test_gemini_client_timeout(mock_post):
     """Verifies client timeout exception handling."""
-    client = ProductionGeminiClient(api_key="test-key", timeout=10)
+    client = ProductionGeminiClient(api_key="test-key", timeout=10, sleep_fn=lambda s: None)
     result = client.generate(prompt="Test timeout")
 
     assert result.success is False
@@ -236,7 +240,7 @@ def test_gemini_client_timeout(mock_post):
 @patch("requests.post", side_effect=requests.exceptions.ConnectionError("Failed to resolve"))
 def test_gemini_client_connection_error(mock_post):
     """Verifies connection failure handling."""
-    client = ProductionGeminiClient(api_key="test-key")
+    client = ProductionGeminiClient(api_key="test-key", sleep_fn=lambda s: None)
     result = client.generate(prompt="Test connection error")
 
     assert result.success is False
@@ -339,7 +343,7 @@ def test_gemini_client_logging_429(mock_post, caplog):
 
     secret_key = "my-gemini-secret-token"
     sensitive_prompt = "Citizen complaint: secret road breakdown at private coordinates"
-    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite")
+    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite", sleep_fn=lambda s: None)
 
     with caplog.at_level(logging.WARNING):
         result = client.generate(prompt=sensitive_prompt)
@@ -398,7 +402,7 @@ def test_gemini_client_logging_timeout(mock_post, caplog):
     """Verifies network timeout logs exception class and model without sensitive request payloads."""
     secret_key = "top-secret-api-key"
     sensitive_prompt = "Citizen private grievance details: confidential location"
-    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite", timeout=30)
+    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite", timeout=30, sleep_fn=lambda s: None)
 
     with caplog.at_level(logging.WARNING):
         result = client.generate(prompt=sensitive_prompt)
@@ -422,7 +426,7 @@ def test_gemini_client_logging_timeout(mock_post, caplog):
 def test_gemini_client_logging_connection_error(mock_post, caplog):
     """Verifies connection error logs exception class and model without sensitive headers or data."""
     secret_key = "secret-gemini-key"
-    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite")
+    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite", sleep_fn=lambda s: None)
 
     with caplog.at_level(logging.WARNING):
         result = client.generate(prompt="Some prompt")
@@ -534,7 +538,7 @@ def test_gemini_client_connection_error_diagnostic_logging(mock_post, caplog):
 
     secret_key = "super-secret-key-12345"
     sensitive_prompt = "Citizen private complaint at secret coordinates"
-    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite")
+    client = ProductionGeminiClient(api_key=secret_key, model="gemini-3.1-flash-lite", sleep_fn=lambda s: None)
 
     with caplog.at_level(logging.WARNING):
         result = client.generate(prompt=sensitive_prompt)
@@ -553,4 +557,593 @@ def test_gemini_client_connection_error_diagnostic_logging(mock_post, caplog):
     assert sensitive_prompt not in caplog.text
     assert "secret coordinates" not in caplog.text
 
+
+# =====================================================================
+# Phase 2 Resilience & Error Handling Tests
+# =====================================================================
+
+def test_parse_retry_after():
+    """Verifies parsing of numeric seconds and HTTP-date strings in Retry-After."""
+    assert parse_retry_after("15") == 15.0
+    assert parse_retry_after("2.5") == 2.5
+    assert parse_retry_after("") is None
+    assert parse_retry_after(None) is None
+    assert parse_retry_after("invalid-format") is None
+    assert parse_retry_after("-5") == 0.0
+
+
+@patch("requests.post")
+def test_gemini_client_503_retry_and_recovery(mock_post):
+    """Verifies bounded retry on HTTP 503 (high demand) with backoff and eventual success."""
+    sleep_calls = []
+
+    resp_503 = MagicMock()
+    resp_503.status_code = 503
+    resp_503.headers = {"content-type": "application/json"}
+    resp_503.json.return_value = {
+        "error": {
+            "code": 503,
+            "status": "UNAVAILABLE",
+            "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+        }
+    }
+
+    resp_200 = MagicMock()
+    resp_200.status_code = 200
+    resp_200.json.return_value = {
+        "candidates": [{"content": {"parts": [{"text": '{"result": "success"}'}]}}],
+        "usageMetadata": {"promptTokenCount": 10, "candidatesTokenCount": 5},
+    }
+
+    # Fails twice with 503, then succeeds on attempt 3
+    mock_post.side_effect = [resp_503, resp_503, resp_200]
+
+    cb = GeminiCircuitBreaker(failure_threshold=5)
+    client = ProductionGeminiClient(
+        api_key="valid-key",
+        max_retries=3,
+        base_delay=1.0,
+        max_delay=8.0,
+        circuit_breaker=cb,
+        sleep_fn=lambda s: sleep_calls.append(s),
+    )
+
+    result = client.generate(prompt="Analyze test")
+
+    assert result.success is True
+    assert result.raw_text == '{"result": "success"}'
+    assert mock_post.call_count == 3
+    assert len(sleep_calls) == 2
+    assert sleep_calls[1] >= sleep_calls[0]
+    assert cb.state == "CLOSED"
+    assert cb.consecutive_failures == 0
+
+
+@patch("requests.post")
+def test_gemini_client_503_retry_exhaustion(mock_post):
+    """Verifies retry exhaustion when HTTP 503 persists across all attempts."""
+    sleep_calls = []
+    resp_503 = MagicMock()
+    resp_503.status_code = 503
+    resp_503.headers = {"content-type": "application/json"}
+    resp_503.json.return_value = {
+        "error": {
+            "code": 503,
+            "status": "UNAVAILABLE",
+            "message": "High demand spike",
+        }
+    }
+    mock_post.return_value = resp_503
+
+    cb = GeminiCircuitBreaker(failure_threshold=2)
+    client = ProductionGeminiClient(
+        api_key="valid-key",
+        max_retries=2,
+        base_delay=1.0,
+        circuit_breaker=cb,
+        sleep_fn=lambda s: sleep_calls.append(s),
+    )
+
+    result = client.generate(prompt="Analyze test")
+
+    assert result.success is False
+    assert "Gemini API error (HTTP 503)" in result.error_message
+    assert mock_post.call_count == 3  # 1 initial + 2 retries
+    assert len(sleep_calls) == 2
+    assert cb.consecutive_failures == 1
+
+
+@patch("requests.post")
+def test_gemini_client_respects_retry_after(mock_post):
+    """Verifies that Retry-After header overrides default exponential backoff delay."""
+    sleep_calls = []
+    resp_503 = MagicMock()
+    resp_503.status_code = 503
+    resp_503.headers = {"content-type": "application/json", "Retry-After": "4.5"}
+    resp_503.json.return_value = {"error": {"code": 503, "message": "Temporarily overloaded"}}
+
+    resp_200 = MagicMock()
+    resp_200.status_code = 200
+    resp_200.json.return_value = {
+        "candidates": [{"content": {"parts": [{"text": '{"ok": true}'}]}}],
+    }
+
+    mock_post.side_effect = [resp_503, resp_200]
+
+    client = ProductionGeminiClient(
+        api_key="valid-key",
+        max_retries=2,
+        max_delay=10.0,
+        sleep_fn=lambda s: sleep_calls.append(s),
+    )
+
+    result = client.generate(prompt="Analyze test")
+
+    assert result.success is True
+    assert len(sleep_calls) == 1
+    assert sleep_calls[0] == 4.5
+
+
+@patch("requests.post")
+def test_gemini_client_401_no_retry(mock_post):
+    """Verifies that invalid API key (HTTP 401) fails immediately with zero retries."""
+    sleep_calls = []
+    resp_401 = MagicMock()
+    resp_401.status_code = 401
+    resp_401.headers = {"content-type": "application/json"}
+    resp_401.json.return_value = {"error": {"code": 401, "message": "API_KEY_INVALID"}}
+    mock_post.return_value = resp_401
+
+    client = ProductionGeminiClient(
+        api_key="bad-key",
+        max_retries=3,
+        sleep_fn=lambda s: sleep_calls.append(s),
+    )
+
+    result = client.generate(prompt="Analyze test")
+
+    assert result.success is False
+    assert "authentication failed (HTTP 401)" in result.error_message
+    assert mock_post.call_count == 1
+    assert len(sleep_calls) == 0
+
+
+@patch("requests.post")
+def test_gemini_client_404_unsupported_model(mock_post):
+    """Verifies that an unsupported model (HTTP 404) fails immediately with zero retries."""
+    sleep_calls = []
+    resp_404 = MagicMock()
+    resp_404.status_code = 404
+    resp_404.headers = {"content-type": "application/json"}
+    resp_404.json.return_value = {"error": {"code": 404, "message": "models/non-existent-model is not found"}}
+    mock_post.return_value = resp_404
+
+    client = ProductionGeminiClient(
+        api_key="valid-key",
+        model="non-existent-model",
+        max_retries=3,
+        sleep_fn=lambda s: sleep_calls.append(s),
+    )
+
+    result = client.generate(prompt="Analyze test")
+
+    assert result.success is False
+    assert "not found or unsupported (HTTP 404)" in result.error_message
+    assert mock_post.call_count == 1
+    assert len(sleep_calls) == 0
+
+
+@patch("requests.post")
+def test_gemini_client_429_with_retry_after_succeeds(mock_post):
+    """Verifies HTTP 429 with short Retry-After retries once and can recover."""
+    sleep_calls = []
+    resp_429 = MagicMock()
+    resp_429.status_code = 429
+    resp_429.headers = {"content-type": "application/json", "Retry-After": "2"}
+    resp_429.json.return_value = {"error": {"code": 429, "message": "Rate limit exceeded"}}
+
+    resp_200 = MagicMock()
+    resp_200.status_code = 200
+    resp_200.json.return_value = {
+        "candidates": [{"content": {"parts": [{"text": '{"recovered": true}'}]}}],
+    }
+
+    mock_post.side_effect = [resp_429, resp_200]
+
+    client = ProductionGeminiClient(
+        api_key="valid-key",
+        max_retries=3,
+        sleep_fn=lambda s: sleep_calls.append(s),
+    )
+
+    result = client.generate(prompt="Analyze test")
+
+    assert result.success is True
+    assert mock_post.call_count == 2
+    assert len(sleep_calls) == 1
+    assert sleep_calls[0] == 2.0
+
+
+def test_gemini_circuit_breaker_transitions():
+    """Verifies complete state machine transitions of GeminiCircuitBreaker."""
+    cb = GeminiCircuitBreaker(failure_threshold=3, recovery_timeout=0.2)
+    assert cb.state == "CLOSED"
+    assert cb.can_execute() is True
+
+    # 1. Record 2 failures (below threshold)
+    cb.record_failure(503)
+    cb.record_failure(503)
+    assert cb.state == "CLOSED"
+    assert cb.consecutive_failures == 2
+    assert cb.can_execute() is True
+
+    # 2. 3rd failure trips to OPEN
+    cb.record_failure(503)
+    assert cb.state == "OPEN"
+    assert cb.consecutive_failures == 3
+    assert cb.can_execute() is False
+
+    # 3. Fast-fail behavior while OPEN
+    client = ProductionGeminiClient(api_key="key", circuit_breaker=cb)
+    result = client.generate(prompt="Test while open")
+    assert result.success is False
+    assert "circuit breaker is OPEN" in result.error_message
+
+    # 4. Wait for recovery timeout to transition to HALF_OPEN
+    time.sleep(0.25)
+    assert cb.can_execute() is True
+    assert cb.state == "HALF_OPEN"
+
+    # 5. Success in HALF_OPEN resets to CLOSED
+    cb.record_success()
+    assert cb.state == "CLOSED"
+    assert cb.consecutive_failures == 0
+
+
+@patch("requests.post")
+def test_gemini_overall_retry_deadline_exhaustion(mock_post):
+    """8. Verifies that overall retry deadline stops attempts and returns structured transient error."""
+    resp_503 = MagicMock()
+    resp_503.status_code = 503
+    resp_503.headers = {"content-type": "application/json"}
+    resp_503.json.return_value = {"error": {"code": 503, "message": "High demand"}}
+    mock_post.return_value = resp_503
+
+    sleep_calls = []
+    cb = GeminiCircuitBreaker(failure_threshold=5)
+
+    client = ProductionGeminiClient(
+        api_key="valid-key",
+        max_retries=3,
+        total_deadline=0.0,  # 0 second deadline immediately exhausts budget
+        circuit_breaker=cb,
+        sleep_fn=lambda s: sleep_calls.append(s),
+    )
+
+    result = client.generate(prompt="Analyze test")
+
+    assert result.success is False
+    assert "deadline exceeded" in result.error_message
+    # Circuit breaker recorded the deadline failure
+    assert cb.consecutive_failures == 1
+
+
+@patch("requests.post")
+def test_gemini_deadline_exhaustion_during_connection(mock_post):
+    """Verifies deadline exhaustion when connection establishment times out."""
+    mock_post.side_effect = requests.exceptions.ConnectTimeout("Connection establishment timed out")
+    cb = GeminiCircuitBreaker(failure_threshold=5)
+
+    with patch("time.monotonic", side_effect=[100.0, 100.0, 102.5, 102.5]):
+        client = ProductionGeminiClient(
+            api_key="valid-key",
+            max_retries=3,
+            total_deadline=2.0,
+            circuit_breaker=cb,
+            sleep_fn=lambda s: None,
+        )
+        result = client.generate(prompt="Test connection timeout")
+
+    assert result.success is False
+    assert "deadline exceeded" in result.error_message.lower()
+    assert "connection" in result.error_message.lower()
+    assert cb.consecutive_failures == 1
+
+
+@patch("requests.post")
+def test_gemini_deadline_exhaustion_during_response_reading(mock_post):
+    """Verifies deadline exhaustion when response reading exceeds the total deadline."""
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.close = MagicMock()
+
+    def chunk_generator():
+        yield b'{"candidates": ['
+        yield b'{"content": {"parts": [{"text": "Late"}]}}]}'
+
+    mock_resp.iter_content.return_value = chunk_generator()
+    mock_post.return_value = mock_resp
+
+    cb = GeminiCircuitBreaker(failure_threshold=5)
+
+    with patch("time.monotonic", side_effect=[100.0, 100.0, 103.0, 103.0, 103.0]):
+        client = ProductionGeminiClient(
+            api_key="valid-key",
+            max_retries=2,
+            total_deadline=2.0,
+            circuit_breaker=cb,
+            sleep_fn=lambda s: None,
+        )
+        result = client.generate(prompt="Test response reading deadline")
+
+    assert result.success is False
+    assert "deadline exceeded" in result.error_message.lower()
+    assert "response reading" in result.error_message.lower()
+    assert mock_resp.close.called
+    assert cb.consecutive_failures == 1
+
+
+@patch("requests.post")
+def test_gemini_deadline_exhaustion_during_backoff(mock_post):
+    """Verifies that if backoff delay exceeds remaining deadline budget, request aborts without sleeping."""
+    mock_resp = MagicMock()
+    mock_resp.status_code = 503
+    mock_resp.headers = {"content-type": "application/json", "Retry-After": "10"}
+    mock_resp.json.return_value = {"error": {"code": 503, "message": "High demand"}}
+    mock_post.return_value = mock_resp
+
+    sleep_calls = []
+    cb = GeminiCircuitBreaker(failure_threshold=5)
+
+    client = ProductionGeminiClient(
+        api_key="valid-key",
+        max_retries=3,
+        total_deadline=2.0,  # 2.0s deadline is less than 10.0s backoff delay
+        circuit_breaker=cb,
+        sleep_fn=lambda s: sleep_calls.append(s),
+    )
+
+    result = client.generate(prompt="Test backoff deadline")
+
+    assert result.success is False
+    assert "deadline exceeded" in result.error_message.lower()
+    assert "backoff" in result.error_message.lower()
+    assert len(sleep_calls) == 0  # Did not waste time sleeping
+    assert cb.consecutive_failures == 1
+
+
+@patch("requests.post")
+def test_gemini_slow_response_behaviour(mock_post):
+    """Verifies slow response streaming behavior terminates cleanly and caps latency."""
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.close = MagicMock()
+
+    def slow_stream():
+        for i in range(100):
+            yield b" "
+
+    mock_resp.iter_content.return_value = slow_stream()
+    mock_post.return_value = mock_resp
+
+    cb = GeminiCircuitBreaker(failure_threshold=5)
+
+    times = [100.0, 100.0, 100.2, 100.5, 101.8, 101.8, 101.8]
+    with patch("time.monotonic", side_effect=times):
+        client = ProductionGeminiClient(
+            api_key="valid-key",
+            max_retries=1,
+            total_deadline=1.5,
+            circuit_breaker=cb,
+            sleep_fn=lambda s: None,
+        )
+        result = client.generate(prompt="Test slow response")
+
+    assert result.success is False
+    assert "deadline exceeded" in result.error_message.lower()
+    assert mock_resp.close.called
+    assert cb.consecutive_failures == 1
+
+
+def test_gemini_circuit_breaker_recovery_timing():
+    """Verifies the actual configured 30.0s recovery window and state transitions."""
+    from api.config import GEMINI_CIRCUIT_BREAKER_FAILURES, GEMINI_CIRCUIT_BREAKER_RECOVERY_SECONDS
+
+    # 1. Verify configured defaults agree
+    assert GEMINI_CIRCUIT_BREAKER_FAILURES == 5
+    assert GEMINI_CIRCUIT_BREAKER_RECOVERY_SECONDS == 30.0
+
+    cb = GeminiCircuitBreaker()
+    assert cb.failure_threshold == 5
+    assert cb.recovery_timeout == 30.0
+    assert cb.state == "CLOSED"
+
+    start_time = 1000.0
+    with patch("time.monotonic", return_value=start_time):
+        # 4 failures: still CLOSED
+        for _ in range(4):
+            cb.record_failure(503)
+        assert cb.state == "CLOSED"
+        assert cb.can_execute() is True
+
+        # 5th failure: trips to OPEN
+        cb.record_failure(503)
+        assert cb.state == "OPEN"
+        assert cb.consecutive_failures == 5
+        assert cb.can_execute() is False
+
+    # At 15.0s elapsed (halfway through recovery window): still OPEN
+    with patch("time.monotonic", return_value=start_time + 15.0):
+        assert cb.state == "OPEN"
+        assert cb.can_execute() is False
+
+    # At 29.9s elapsed (just before recovery window): still OPEN
+    with patch("time.monotonic", return_value=start_time + 29.9):
+        assert cb.state == "OPEN"
+        assert cb.can_execute() is False
+
+    # At 30.1s elapsed (recovery window elapsed): transitions to HALF_OPEN
+    with patch("time.monotonic", return_value=start_time + 30.1):
+        assert cb.can_execute() is True
+        assert cb.state == "HALF_OPEN"
+
+    # Canary success in HALF_OPEN resets to CLOSED
+    cb.record_success()
+    assert cb.state == "CLOSED"
+    assert cb.consecutive_failures == 0
+
+
+def test_gemini_concurrent_half_open_single_probe_acquisition():
+    """
+    Verifies that under concurrent multithreaded requests in HALF_OPEN,
+    exactly one probe is granted permission, and all other concurrent requests fail fast.
+    """
+    cb = GeminiCircuitBreaker(failure_threshold=3, recovery_timeout=0.15)
+    # Trip breaker to OPEN
+    for _ in range(3):
+        cb.record_failure(503)
+    assert cb.state == "OPEN"
+    assert cb.consecutive_failures == 3
+
+    # Wait for recovery timeout to elapse
+    time.sleep(0.18)
+
+    num_threads = 20
+    barrier = threading.Barrier(num_threads)
+    results = []
+    lock = threading.Lock()
+
+    def worker():
+        barrier.wait()
+        allowed = cb.can_execute()
+        with lock:
+            results.append(allowed)
+
+    threads = [threading.Thread(target=worker) for _ in range(num_threads)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=2.0)
+
+    # Exactly 1 request acquired probe; exactly 19 failed fast
+    assert len(results) == num_threads
+    assert results.count(True) == 1
+    assert results.count(False) == 19
+    assert cb.state == "HALF_OPEN"
+    assert cb.probe_in_progress is True
+
+
+def test_gemini_concurrent_successful_probe_recovery():
+    """
+    Verifies that a successful canary probe in HALF_OPEN closes the circuit,
+    resets the failure counter, and enables subsequent requests to execute.
+    """
+    cb = GeminiCircuitBreaker(failure_threshold=3, recovery_timeout=0.15)
+    for _ in range(3):
+        cb.record_failure(503)
+    assert cb.state == "OPEN"
+
+    time.sleep(0.18)
+
+    num_threads = 10
+    barrier = threading.Barrier(num_threads)
+    probe_winners = []
+    lock = threading.Lock()
+
+    def worker(tid):
+        barrier.wait()
+        if cb.can_execute():
+            with lock:
+                probe_winners.append(tid)
+
+    threads = [threading.Thread(target=worker, args=(i,)) for i in range(num_threads)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=2.0)
+
+    assert len(probe_winners) == 1
+    assert cb.probe_in_progress is True
+
+    # Winning probe succeeds
+    cb.record_success()
+    assert cb.state == "CLOSED"
+    assert cb.consecutive_failures == 0
+    assert cb.probe_in_progress is False
+
+    # Now all subsequent requests are allowed
+    assert cb.can_execute() is True
+
+
+def test_gemini_concurrent_failed_probe_recovery():
+    """
+    Verifies that a failed canary probe in HALF_OPEN reopens the circuit to OPEN
+    for the full recovery interval and immediately rejects concurrent requests.
+    """
+    cb = GeminiCircuitBreaker(failure_threshold=3, recovery_timeout=0.15)
+    for _ in range(3):
+        cb.record_failure(503)
+    assert cb.state == "OPEN"
+
+    time.sleep(0.18)
+
+    # Acquire the single probe
+    assert cb.can_execute() is True
+    assert cb.probe_in_progress is True
+    assert cb.state == "HALF_OPEN"
+
+    # All concurrent requests fail fast
+    for _ in range(5):
+        assert cb.can_execute() is False
+
+    # Canary probe fails
+    cb.record_failure(503)
+
+    # Circuit breaker is immediately reopened to OPEN
+    assert cb.state == "OPEN"
+    assert cb.probe_in_progress is False
+    assert cb.consecutive_failures == 4
+    # All subsequent requests are rejected
+    assert cb.can_execute() is False
+
+    # Wait for the new recovery timeout
+    time.sleep(0.18)
+    # New probe can be acquired
+    assert cb.can_execute() is True
+    assert cb.probe_in_progress is True
+
+
+def test_gemini_circuit_breaker_high_concurrency_no_deadlocks():
+    """
+    Stress-tests GeminiCircuitBreaker under heavy multithreaded contention
+    to verify strict thread-safety and absence of deadlocks.
+    """
+    cb = GeminiCircuitBreaker(failure_threshold=5, recovery_timeout=0.02)
+    num_threads = 25
+    iterations = 40
+    deadlock_detected = False
+
+    def stress_worker():
+        for i in range(iterations):
+            # Mix of operations
+            if cb.can_execute():
+                if i % 3 == 0:
+                    cb.record_failure(503)
+                else:
+                    cb.record_success()
+            else:
+                _ = cb.state
+                _ = cb.consecutive_failures
+
+    threads = [threading.Thread(target=stress_worker) for _ in range(num_threads)]
+    for t in threads:
+        t.start()
+
+    for t in threads:
+        t.join(timeout=3.0)
+        if t.is_alive():
+            deadlock_detected = True
+
+    assert not deadlock_detected, "Deadlock occurred during concurrent circuit breaker operations!"
+    assert cb.state in ("CLOSED", "OPEN", "HALF_OPEN")
 

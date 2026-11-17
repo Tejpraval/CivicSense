@@ -540,3 +540,75 @@ def test_taxonomy_mapping_cases():
 
     m_other = map_civicfix_to_civicsense("Other")
     assert m_other.civicsense_category == "other"
+
+
+# =====================================================================
+# 11. Ollama Fallback Independence Regression Tests
+# =====================================================================
+
+def test_civicfix_llm_client_ollama_configured_and_reachable():
+    """1. Verifies CivicFix successfully uses local Ollama fallback when Gemini fails."""
+    from api.civicfix.client import CivicFixLLMClient
+    from api.clients.gemini_client import ProductionGeminiClient
+
+    mock_gemini = MagicMock(spec=ProductionGeminiClient)
+    mock_gemini.generate.return_value = GenerationResult(
+        success=False,
+        model="gemini-3.1-flash-lite",
+        error_message="Gemini HTTP 503 high demand"
+    )
+
+    valid_json = '{"category_hint": "Roads/Potholes", "complaint_summary": "Pothole crater"}'
+
+    with patch("api.civicfix.client.ProductionOllamaClient.generate", return_value=GenerationResult(
+        success=True,
+        model="llama3.2:3b",
+        raw_text=valid_json
+    )):
+        client = CivicFixLLMClient(custom_client=mock_gemini)
+        response_text = client.generate_response("System prompt", "User prompt")
+        assert response_text == valid_json
+        assert mock_gemini.generate.called
+
+
+def test_civicfix_llm_client_ollama_configured_but_unreachable():
+    """2. Verifies CivicFix raises RuntimeError without fabricating when Ollama is unreachable."""
+    from api.civicfix.client import CivicFixLLMClient
+    from api.clients.gemini_client import ProductionGeminiClient
+
+    mock_gemini = MagicMock(spec=ProductionGeminiClient)
+    mock_gemini.generate.return_value = GenerationResult(
+        success=False,
+        model="gemini-3.1-flash-lite",
+        error_message="Gemini HTTP 503 high demand"
+    )
+
+    with patch("api.civicfix.client.ProductionOllamaClient.generate", return_value=GenerationResult(
+        success=False,
+        model="llama3.2:3b",
+        error_message="Connection refused to http://localhost:11434"
+    )):
+        client = CivicFixLLMClient(custom_client=mock_gemini)
+        with pytest.raises(RuntimeError) as exc_info:
+            client.generate_response("System prompt", "User prompt")
+        assert "CivicFix LLM inference failed" in str(exc_info.value)        assert "HTTP 503" in str(exc_info.value)
+
+
+def test_civicfix_llm_client_ollama_not_configured():
+    """3. Verifies CivicFix raises RuntimeError immediately when Ollama is unconfigured."""
+    import os
+    from api.civicfix.client import CivicFixLLMClient
+    from api.clients.gemini_client import ProductionGeminiClient
+
+    mock_gemini = MagicMock(spec=ProductionGeminiClient)
+    mock_gemini.generate.return_value = GenerationResult(
+        success=False,
+        model="gemini-3.1-flash-lite",
+        error_message="Gemini HTTP 503 high demand"
+    )
+
+    with patch.dict(os.environ, {"OLLAMA_BASE_URL": ""}):
+        client = CivicFixLLMClient(custom_client=mock_gemini)
+        with pytest.raises(RuntimeError) as exc_info:
+            client.generate_response("System prompt", "User prompt")
+        assert "CivicFix LLM inference failed" in str(exc_info.value)

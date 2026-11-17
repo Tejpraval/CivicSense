@@ -96,4 +96,54 @@ describe('Milestone 4.8B - Timeout & Failure Isolation Verification', () => {
     expect(reportInDb.category).toBe('water');
     expect(reportInDb.status).toBe('submitted');
   });
+
+  it('9. Scenario 9: Report metadata recovers cleanly after timeout without stuck locks', async () => {
+    // Attempt 1: Times out after 30 seconds
+    const timeoutErr = new Error('Gateway timeout after 30 seconds');
+    timeoutErr.statusCode = 504;
+    jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockRejectedValueOnce(timeoutErr);
+
+    const res1 = await request(app)
+      .post(`/api/reports/${testReport._id}/analyze`)
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({ analysisType: 'civicfix' });
+
+    expect(res1.statusCode).toBe(504);
+    const afterTimeout = await Report.findById(testReport._id);
+    expect(afterTimeout.aiMetadata.status).toBe('failed');
+    expect(afterTimeout.aiMetadata.errorMessage).toMatch(/Gateway timeout/i);
+
+    // Attempt 2: Immediate retry recovers report metadata successfully
+    const mockSuccessResponse = {
+      success: true,
+      classification: {
+        category: 'water',
+        confidence: 0.96,
+        normalizedDescription: 'Water pipe leak repaired',
+        attributes: { civicfix_recommendation: 'PROCEED' },
+        model: 'llama3.2:3b',
+        promptVersion: 'civicfix-v1'
+      },
+      analysis: {
+        recommendation: 'PROCEED',
+        final_reason: 'Resolved cleanly',
+        category: 'Water/Sewerage'
+      }
+    };
+    jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockResolvedValueOnce(mockSuccessResponse);
+
+    const res2 = await request(app)
+      .post(`/api/reports/${testReport._id}/analyze`)
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({ analysisType: 'civicfix' });
+
+    expect(res2.statusCode).toBe(200);
+    expect(res2.body.success).toBe(true);
+    expect(res2.body.data.report.aiMetadata.status).toBe('completed');
+
+    const recovered = await Report.findById(testReport._id);
+    expect(recovered.aiMetadata.status).toBe('completed');
+    expect(recovered.aiMetadata.civicfix.recommendation).toBe('PROCEED');
+    expect(recovered.aiMetadata.errorMessage).toBeNull();
+  });
 });

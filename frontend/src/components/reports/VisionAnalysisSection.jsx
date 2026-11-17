@@ -30,15 +30,16 @@ export default function VisionAnalysisSection({
   onImageClick = null
 }) {
   const vision = visionData || report?.aiMetadata?.vision;
-  const isFailed = vision?.status === 'failed';
+  const isFailed = vision?.status === 'failed' || vision?.status === 'unavailable';
   const isCompleted = vision?.status === 'completed';
 
   if (!vision || (!isCompleted && !isFailed)) {
     return null;
   }
 
-  // Vision Failure State: Clearly show visual analysis failed without invalidating report
+  // Vision Failure/Unavailable State: Clearly show visual analysis failed without invalidating report
   if (isFailed) {
+    const isUnavailable = vision?.status === 'unavailable';
     return (
       <div
         className="card vision-analysis-card vision-failure-card"
@@ -57,14 +58,14 @@ export default function VisionAnalysisSection({
           <div style={{ flex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
               <h4 style={{ fontSize: 'var(--font-size-base, 1rem)', fontWeight: 700, margin: 0, color: '#92400e' }}>
-                Visual Evidence Analysis Could Not Complete
+                {isUnavailable ? 'Visual Evidence Analysis Temporarily Unavailable' : 'Visual Evidence Analysis Could Not Complete'}
               </h4>
               <span className="badge badge-warning" style={{ fontSize: '0.7rem' }}>
-                Vision Perception Failed
+                {isUnavailable ? 'Vision Perception Unavailable' : 'Vision Perception Failed'}
               </span>
             </div>
             <p style={{ fontSize: 'var(--font-size-sm, 0.875rem)', color: '#78350f', margin: '0.4rem 0 0.75rem 0', lineHeight: 1.5 }}>
-              {vision.errorMessage || 'The visual perception model encountered an error while processing the uploaded evidence photos.'}
+              {vision.errorMessage || (isUnavailable ? 'The visual perception service is temporarily busy or experiencing high demand.' : 'The visual perception model encountered an error while processing the uploaded evidence photos.')}
             </p>
             <div
               style={{
@@ -79,6 +80,40 @@ export default function VisionAnalysisSection({
             >
               <strong>Citizen Report Remains Active & Valid:</strong> Photographic perception failure does not invalidate the citizen submission or reported issue. Municipal authorities may inspect attached images manually or evaluate the complaint using text/policy workflow analysis.
             </div>
+
+            {/* Clearly identifies previously stored analysis if one exists */}
+            {vision.summary && (
+              <div
+                style={{
+                  marginTop: '0.75rem',
+                  padding: '0.65rem 0.85rem',
+                  borderRadius: 'var(--radius-sm, 6px)',
+                  backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                  border: '1px solid #e2e8f0',
+                  fontSize: 'var(--font-size-xs, 0.75rem)',
+                  color: 'var(--color-text-secondary)'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.25rem' }}>
+                  <span className="badge badge-warning" style={{ fontSize: '0.65rem', textTransform: 'uppercase' }}>
+                    Previously Stored Analysis (Pre-dates Latest Attempt)
+                  </span>
+                  {vision.analyzedAt && (
+                    <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>
+                      {new Date(vision.analyzedAt).toLocaleString()}
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <strong>Previous Observation:</strong> {vision.summary}
+                </div>
+                {vision.detectedIssue && (
+                  <div style={{ marginTop: '0.2rem' }}>
+                    <strong>Previous Detected Issue:</strong> {vision.detectedIssue}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

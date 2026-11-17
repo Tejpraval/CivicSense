@@ -230,7 +230,7 @@ describe('Comprehensive AI Report Analysis API - POST /api/reports/:id/analyze w
     expect(updated.status).toBe('submitted');
   });
 
-  it('3. Gracefully degrades to text-only CivicFix when Vision AI fails', async () => {
+  it('3. Gracefully degrades to text-only CivicFix when Vision AI fails and returns partial_success', async () => {
     jest.spyOn(aiService, 'analyzeReportVision').mockRejectedValue(new Error('Vision microservice timeout (504)'));
     const civicfixSpy = jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockResolvedValue(mockCivicFixResponse);
 
@@ -239,9 +239,11 @@ describe('Comprehensive AI Report Analysis API - POST /api/reports/:id/analyze w
       .set('Authorization', `Bearer ${citizenToken}`)
       .send({ analysisType: 'comprehensive' });
 
-    // Request succeeds because CivicFix took over in text-only mode!
+    // Request succeeds with partial_success because CivicFix succeeded in text-only mode
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
+    expect(res.body.status).toBe('partial_success');
+    expect(res.body.message).toContain('partial success');
 
     // Vision is recorded as failed, but CivicFix still received null visualEvidence and succeeded
     expect(civicfixSpy).toHaveBeenCalledWith(expect.anything(), null);
@@ -250,10 +252,11 @@ describe('Comprehensive AI Report Analysis API - POST /api/reports/:id/analyze w
     expect(updated.aiMetadata.vision.status).toBe('failed');
     expect(updated.aiMetadata.vision.errorMessage).toContain('timeout');
     expect(updated.aiMetadata.civicfix.recommendation).toBe('PROCEED');
-    expect(updated.aiMetadata.status).toBe('completed');
+    expect(updated.aiMetadata.status).toBe('partial_success');
+    expect(updated.status).toBe('submitted');
   });
 
-  it('4. Preserves already completed Vision results when CivicFix reasoning fails', async () => {
+  it('4. Preserves completed Vision results and returns partial_success when CivicFix reasoning fails', async () => {
     jest.spyOn(aiService, 'analyzeReportVision').mockResolvedValue(mockVisionAnalysis);
     const err = new Error('CivicFix service unavailable');
     err.statusCode = 503;
@@ -264,17 +267,46 @@ describe('Comprehensive AI Report Analysis API - POST /api/reports/:id/analyze w
       .set('Authorization', `Bearer ${citizenToken}`)
       .send({ analysisType: 'comprehensive' });
 
-    expect(res.status).toBe(503);
-    expect(res.body.success).toBe(false);
+    // Valid partial result exists (Vision completed), so response is partial_success
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.status).toBe('partial_success');
+    expect(res.body.message).toContain('partial success');
 
     // Vision metadata remains intact with completed status!
     const updated = await Report.findById(reportWithImageId);
     expect(updated.aiMetadata.vision.status).toBe('completed');
     expect(updated.aiMetadata.vision.summary).toBe(mockVisionAnalysis.summary);
-    expect(updated.aiMetadata.status).toBe('failed');
+    expect(updated.aiMetadata.status).toBe('partial_success');
+    expect(updated.status).toBe('submitted');
   });
 
-  it('5. Verifies existing text-only {} and { analysisType: "civicfix" } remain intact', async () => {
+  it('5. Returns genuine failure (503) when both Vision AI and CivicFix fail in comprehensive mode', async () => {
+    const visionErr = new Error('Gemini Vision 503 service unavailable');
+    visionErr.statusCode = 503;
+    jest.spyOn(aiService, 'analyzeReportVision').mockRejectedValue(visionErr);
+
+    const civicfixErr = new Error('CivicFix LLM provider 503 service unavailable');
+    civicfixErr.statusCode = 503;
+    jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockRejectedValue(civicfixErr);
+
+    const res = await request(app)
+      .post(`/api/reports/${reportWithImageId}/analyze`)
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({ analysisType: 'comprehensive' });
+
+    expect(res.status).toBe(503);
+    expect(res.body.success).toBe(false);
+    expect(res.body.status).toBe('failed');
+    expect(res.body.error).toContain('Comprehensive AI Analysis Failed');
+
+    const updated = await Report.findById(reportWithImageId);
+    expect(updated.aiMetadata.status).toBe('failed');
+    // Citizen report status remains completely unaltered
+    expect(updated.status).toBe('submitted');
+  });
+
+  it('6. Verifies existing text-only {} and { analysisType: "civicfix" } remain intact', async () => {
     const civicfixSpy = jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockResolvedValue(mockCivicFixResponse);
     const visionSpy = jest.spyOn(aiService, 'analyzeReportVision');
 
@@ -297,5 +329,125 @@ describe('Comprehensive AI Report Analysis API - POST /api/reports/:id/analyze w
     expect(resExplicit.status).toBe(200);
     expect(visionSpy).not.toHaveBeenCalled();
     expect(civicfixSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('7. Scenario 10: Preserves previously stored vision result as stale when current vision attempt fails', async () => {
+    // 1. Seed report with a previously successful vision analysis
+    const previousDate = new Date(Date.now() - 3600000);
+    await Report.findByIdAndUpdate(reportWithImageId, {
+      $set: {
+        'aiMetadata.status': 'completed',
+        'aiMetadata.vision': {
+          status: 'completed',
+          summary: 'Previous pothole observation: deep crater in roadway',
+          detectedIssue: 'pothole',
+          confidence: 0.89,
+          analyzedAt: previousDate,
+          isStale: false
+        }
+      }
+    });
+
+    // 2. Current vision inference fails with 503, CivicFix succeeds
+    const visionErr = new Error('Gemini Vision 503 Service Unavailable');
+    visionErr.statusCode = 503;
+    jest.spyOn(aiService, 'analyzeReportVision').mockRejectedValue(visionErr);
+    jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockResolvedValue(mockCivicFixResponse);
+
+    const res = await request(app)
+      .post(`/api/reports/${reportWithImageId}/analyze`)
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({ analysisType: 'comprehensive' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.status).toBe('partial_success');
+
+    // 3. Verify in database: previous analysis is preserved, but marked stale!
+    const updated = await Report.findById(reportWithImageId);
+    expect(updated.aiMetadata.vision.status).toBe('failed');
+    expect(updated.aiMetadata.vision.isStale).toBe(true);
+    expect(updated.aiMetadata.vision.summary).toBe('Previous pothole observation: deep crater in roadway');
+    expect(updated.aiMetadata.vision.detectedIssue).toBe('pothole');
+    expect(updated.aiMetadata.status).toBe('partial_success');
+    expect(updated.aiMetadata.civicfix.recommendation).toBe('PROCEED');
+
+    // Invariants: Citizen report status and evidence remain untouched
+    expect(updated.status).toBe('submitted');
+    expect(updated.images).toHaveLength(1);
+    expect(updated.images[0].url).toContain('test_pothole_evidence.jpg');
+  });
+
+  it('8. Scenario 4: Vision-only partial success returns HTTP 200 when CivicFix analysis pre-exists', async () => {
+    // Seed report with a pre-existing valid CivicFix analysis
+    await Report.findByIdAndUpdate(reportWithImageId, {
+      $set: {
+        'aiMetadata.status': 'completed',
+        'aiMetadata.civicfix': {
+          recommendation: 'PROCEED',
+          finalReason: 'Verified from text complaint',
+          category: 'Roads/Potholes',
+          isStale: false
+        }
+      }
+    });
+
+    const visionErr = new Error('Gemini Vision 503 Service Unavailable');
+    visionErr.statusCode = 503;
+    jest.spyOn(aiService, 'analyzeReportVision').mockRejectedValue(visionErr);
+
+    const res = await request(app)
+      .post(`/api/reports/${reportWithImageId}/analyze`)
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({ analysisType: 'vision' });
+
+    // Must return HTTP 200 with partial_success because CivicFix is valid
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.status).toBe('partial_success');
+    expect(res.body.message).toContain('Vision AI analysis unavailable; retained valid CivicFix analysis');
+
+    const updated = await Report.findById(reportWithImageId);
+    expect(updated.aiMetadata.status).toBe('partial_success');
+    expect(updated.aiMetadata.vision.status).toBe('failed');
+    expect(updated.aiMetadata.civicfix.recommendation).toBe('PROCEED');
+    expect(updated.status).toBe('submitted');
+  });
+
+  it('9. Scenario 5: CivicFix-only partial success returns HTTP 200 when Vision analysis pre-exists', async () => {
+    // Seed report with a pre-existing valid Vision analysis
+    await Report.findByIdAndUpdate(reportWithImageId, {
+      $set: {
+        'aiMetadata.status': 'completed',
+        'aiMetadata.vision': {
+          status: 'completed',
+          summary: 'Road crater verified in lane',
+          detectedIssue: 'pothole',
+          confidence: 0.94,
+          isStale: false
+        }
+      }
+    });
+
+    const civicfixErr = new Error('CivicFix LLM 503 Service Unavailable');
+    civicfixErr.statusCode = 503;
+    jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockRejectedValue(civicfixErr);
+
+    const res = await request(app)
+      .post(`/api/reports/${reportWithImageId}/analyze`)
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({ analysisType: 'civicfix' });
+
+    // Must return HTTP 200 with partial_success because Vision is valid
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.status).toBe('partial_success');
+    expect(res.body.message).toContain('CivicFix analysis unavailable; retained valid Vision analysis');
+
+    const updated = await Report.findById(reportWithImageId);
+    expect(updated.aiMetadata.status).toBe('partial_success');
+    expect(updated.aiMetadata.vision.status).toBe('completed');
+    expect(updated.aiMetadata.vision.summary).toBe('Road crater verified in lane');
+    expect(updated.status).toBe('submitted');
   });
 });

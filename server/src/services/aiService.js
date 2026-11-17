@@ -474,7 +474,10 @@ const analyzeReportVision = async (report) => {
     } else if (error.statusCode === 503) {
       error.failureCategory = 'upstream_unavailable';
       error.isRetryable = true;
-      error.sanitizedMessage = 'Vision AI inference microservice is currently overloaded or starting up (HTTP 503).';
+      const rawDetail = (error.message || '').replace(/^Vision Service Unavailable:\s*/i, '').trim();
+      error.sanitizedMessage = rawDetail && !rawDetail.includes('Vision AI Service HTTP 503')
+        ? `Vision perception provider temporarily unavailable: ${rawDetail}`
+        : 'Vision AI inference service is currently experiencing high demand or temporarily unavailable (HTTP 503). Uploaded photos remain valid for manual review.';
     } else if (error.statusCode === 504) {
       error.failureCategory = 'upstream_timeout';
       error.isRetryable = true;

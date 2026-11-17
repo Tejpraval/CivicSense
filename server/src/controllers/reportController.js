@@ -562,12 +562,29 @@ const analyzeReport = async (req, res, next) => {
           });
         } catch (visionError) {
           const sanitizedErr = visionError.sanitizedMessage || visionError.message || 'Vision AI analysis failed';
+          const hadPreviousAnalysis = Boolean(report.aiMetadata.vision && report.aiMetadata.vision.summary);
           report.aiMetadata.vision = report.aiMetadata.vision || {};
           report.aiMetadata.vision.status = 'failed';
           report.aiMetadata.vision.runId = runId;
+          report.aiMetadata.vision.isStale = hadPreviousAnalysis;
           report.aiMetadata.vision.failureCategory = visionError.failureCategory || 'transient_service_error';
           report.aiMetadata.vision.isRetryable = visionError.isRetryable !== undefined ? visionError.isRetryable : true;
           report.aiMetadata.vision.errorMessage = sanitizedErr;
+          if (report.aiMetadata.civicfix && report.aiMetadata.civicfix.recommendation) {
+            report.aiMetadata.status = 'partial_success';
+            report.aiMetadata.errorMessage = sanitizedErr;
+            await report.save();
+
+            return res.status(200).json({
+              success: true,
+              status: 'partial_success',
+              message: 'Vision AI analysis unavailable; retained valid CivicFix analysis',
+              data: {
+                report
+              }
+            });
+          }
+
           report.aiMetadata.status = 'failed';
           report.aiMetadata.errorMessage = sanitizedErr;
           await report.save();
@@ -575,6 +592,7 @@ const analyzeReport = async (req, res, next) => {
           const statusCode = visionError.statusCode || 503;
           return res.status(statusCode).json({
             success: false,
+            status: 'failed',
             error: 'Vision AI Analysis Failed',
             details: sanitizedErr,
             data: {
@@ -590,8 +608,11 @@ const analyzeReport = async (req, res, next) => {
       if (analysisType === 'comprehensive') {
         let visionAnalysis = null;
         let visualEvidenceMode = 'text_only';
+        let visionAttempted = false;
+        let visionFailed = false;
 
         if (report.images && report.images.length > 0) {
+          visionAttempted = true;
           report.aiMetadata.vision = report.aiMetadata.vision || {};
           report.aiMetadata.vision.status = 'processing';
           report.aiMetadata.vision.runId = runId;
@@ -632,13 +653,15 @@ const analyzeReport = async (req, res, next) => {
             visualEvidenceMode = 'consumed';
             await report.save();
           } catch (visionError) {
+            visionFailed = true;
             // Graceful degradation: log warning, mark vision failed, degrade to text-only CivicFix!
             const sanitizedErr = visionError.sanitizedMessage || visionError.message || 'Vision AI analysis failed';
             console.warn('[ReportController] Vision analysis failed in comprehensive mode, degrading to text-only:', visionError.message);
+            const hadPreviousAnalysis = Boolean(report.aiMetadata.vision && report.aiMetadata.vision.summary);
             report.aiMetadata.vision = report.aiMetadata.vision || {};
             report.aiMetadata.vision.status = 'failed';
             report.aiMetadata.vision.runId = runId;
-            report.aiMetadata.vision.isStale = false;
+            report.aiMetadata.vision.isStale = hadPreviousAnalysis;
             report.aiMetadata.vision.failureCategory = visionError.failureCategory || 'transient_service_error';
             report.aiMetadata.vision.isRetryable = visionError.isRetryable !== undefined ? visionError.isRetryable : true;
             report.aiMetadata.vision.errorMessage = sanitizedErr;
@@ -652,7 +675,8 @@ const analyzeReport = async (req, res, next) => {
           const aiResponse = await aiService.analyzeReportWithCivicFix(report, visionAnalysis);
           const { analysis: civicfix, classification } = aiResponse;
 
-          report.aiMetadata.status = 'completed';
+          const overallStatus = visionFailed ? 'partial_success' : 'completed';
+          report.aiMetadata.status = overallStatus;
           report.aiMetadata.classification = {
             category: classification.category,
             confidence: classification.confidence,
@@ -727,17 +751,40 @@ const analyzeReport = async (req, res, next) => {
           };
 
           report.aiMetadata.analyzedAt = new Date();
-          report.aiMetadata.errorMessage = null;
+          report.aiMetadata.errorMessage = visionFailed ? (report.aiMetadata.vision?.errorMessage || 'Vision perception unavailable') : null;
           await report.save();
+
+          const message = visionFailed
+            ? 'Comprehensive AI analysis completed with partial success (Vision analysis unavailable; CivicFix policy analysis completed)'
+            : 'Comprehensive AI analysis completed successfully';
 
           return res.status(200).json({
             success: true,
-            message: 'Comprehensive AI analysis completed successfully',
+            status: overallStatus,
+            message,
             data: {
               report
             }
           });
         } catch (civicfixError) {
+          const visionSucceeded = Boolean(visionAnalysis && report.aiMetadata.vision?.status === 'completed');
+
+          if (visionSucceeded) {
+            report.aiMetadata.status = 'partial_success';
+            report.aiMetadata.errorMessage = civicfixError.message || 'CivicFix policy analysis unavailable';
+            report.aiMetadata.analyzedAt = new Date();
+            await report.save();
+
+            return res.status(200).json({
+              success: true,
+              status: 'partial_success',
+              message: 'Comprehensive AI analysis completed with partial success (Vision analysis completed; CivicFix reasoning unavailable)',
+              data: {
+                report
+              }
+            });
+          }
+
           report.aiMetadata.status = 'failed';
           report.aiMetadata.errorMessage = civicfixError.message || 'CivicFix analysis failed';
           await report.save();
@@ -745,7 +792,10 @@ const analyzeReport = async (req, res, next) => {
           const statusCode = civicfixError.statusCode || 503;
           return res.status(statusCode).json({
             success: false,
-            error: 'Comprehensive AI Analysis Failed in CivicFix Reasoning',
+            status: 'failed',
+            error: visionAttempted
+              ? 'Comprehensive AI Analysis Failed: Both Vision Perception and CivicFix reasoning failed'
+              : 'Comprehensive AI Analysis Failed in CivicFix Reasoning',
             details: civicfixError.message,
             data: {
               report
@@ -854,6 +904,21 @@ const analyzeReport = async (req, res, next) => {
           }
         });
       } catch (aiError) {
+        if (report.aiMetadata.vision && report.aiMetadata.vision.status === 'completed') {
+          report.aiMetadata.status = 'partial_success';
+          report.aiMetadata.errorMessage = aiError.message || 'CivicFix analysis failed';
+          await report.save();
+
+          return res.status(200).json({
+            success: true,
+            status: 'partial_success',
+            message: 'CivicFix analysis unavailable; retained valid Vision analysis',
+            data: {
+              report
+            }
+          });
+        }
+
         report.aiMetadata.status = 'failed';
         report.aiMetadata.errorMessage = aiError.message || 'AI Classification failed';
         await report.save();
@@ -861,6 +926,7 @@ const analyzeReport = async (req, res, next) => {
         const statusCode = aiError.statusCode || 503;
         return res.status(statusCode).json({
           success: false,
+          status: 'failed',
           error: 'AI Analysis Failed',
           details: aiError.message,
           data: {
