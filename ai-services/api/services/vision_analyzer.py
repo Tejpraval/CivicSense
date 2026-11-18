@@ -186,8 +186,9 @@ class ProductionVisionAnalyzer:
 
         if not gen_result.success:
             err_msg = gen_result.error_message or "Unknown inference error"
-            if "timed out" in err_msg.lower():
-                raise TimeoutError(f"Vision model inference timed out after {self.timeout}s")
+            timeout_val = getattr(self.client, "total_deadline", getattr(self.client, "timeout", self.timeout))
+            if "timed out" in err_msg.lower() or "deadline exceeded" in err_msg.lower():
+                raise TimeoutError(f"Vision model inference timed out after {int(timeout_val)}s")
             raise RuntimeError(f"Vision model inference failed: {err_msg}")
 
         # Parse JSON output
@@ -350,8 +351,9 @@ class ProductionVisionAnalyzer:
 
         if not gen_result.success:
             err_msg = gen_result.error_message or "Unknown inference error"
-            if "timed out" in err_msg.lower():
-                raise TimeoutError(f"Resolution vision inference timed out after {self.timeout}s")
+            timeout_val = getattr(self.client, "total_deadline", getattr(self.client, "timeout", self.timeout))
+            if "timed out" in err_msg.lower() or "deadline exceeded" in err_msg.lower():
+                raise TimeoutError(f"Resolution vision inference timed out after {int(timeout_val)}s")
             raise RuntimeError(f"Resolution vision inference failed: {err_msg}")
 
         # Parse JSON output

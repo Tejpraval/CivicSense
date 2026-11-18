@@ -450,4 +450,68 @@ describe('Comprehensive AI Report Analysis API - POST /api/reports/:id/analyze w
     expect(updated.aiMetadata.vision.summary).toBe('Road crater verified in lane');
     expect(updated.status).toBe('submitted');
   });
+
+  it('10. Vision fails with HTTP 429 rate limit, CivicFix succeeds -> returns HTTP 200 partial_success with upstream_rate_limited metadata', async () => {
+    const visionRateLimitErr = new Error('Vision AI Service HTTP 429: Too Many Requests');
+    visionRateLimitErr.statusCode = 429;
+    visionRateLimitErr.failureCategory = 'upstream_rate_limited';
+    visionRateLimitErr.isRetryable = false;
+    visionRateLimitErr.sanitizedMessage = 'Vision AI perception service rate limit reached. Please wait a moment before retrying.';
+
+    jest.spyOn(aiService, 'analyzeReportVision').mockRejectedValue(visionRateLimitErr);
+    jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockResolvedValue(mockCivicFixResponse);
+
+    const res = await request(app)
+      .post(`/api/reports/${reportWithImageId}/analyze`)
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({ analysisType: 'comprehensive' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.status).toBe('partial_success');
+    expect(res.body.message).toContain('partial success');
+
+    const updated = await Report.findById(reportWithImageId);
+    expect(updated.aiMetadata.status).toBe('partial_success');
+    expect(updated.aiMetadata.vision.status).toBe('failed');
+    expect(updated.aiMetadata.vision.failureCategory).toBe('upstream_rate_limited');
+    expect(updated.aiMetadata.vision.isRetryable).toBe(false);
+    expect(updated.aiMetadata.vision.errorMessage).toContain('rate limit reached');
+    expect(updated.aiMetadata.civicfix.recommendation).toBe('PROCEED');
+    expect(updated.status).toBe('submitted');
+  });
+
+  it('11. Vision fails with HTTP 503 wrapping provider RESOURCE_EXHAUSTED -> Express classifies as upstream_rate_limited and preserves partial_success', async () => {
+    // Simulates upstream proxy/FastAPI returning 503 while wrapping provider-level RESOURCE_EXHAUSTED
+    const wrappedRateLimitErr = new Error(
+      'Vision Service Unavailable: Vision model inference failed: Gemini API rate limit exceeded (HTTP 429). Free Tier quota may be temporarily exhausted. [RESOURCE_EXHAUSTED]'
+    );
+    wrappedRateLimitErr.statusCode = 503;
+    wrappedRateLimitErr.failureCategory = 'upstream_rate_limited';
+    wrappedRateLimitErr.isRetryable = false;
+    wrappedRateLimitErr.sanitizedMessage = 'Vision AI perception service rate limit reached. Please wait a moment before retrying.';
+
+    jest.spyOn(aiService, 'analyzeReportVision').mockRejectedValue(wrappedRateLimitErr);
+    jest.spyOn(aiService, 'analyzeReportWithCivicFix').mockResolvedValue(mockCivicFixResponse);
+
+    const res = await request(app)
+      .post(`/api/reports/${reportWithImageId}/analyze`)
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({ analysisType: 'comprehensive' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.status).toBe('partial_success');
+    expect(res.body.message).toContain('partial success');
+
+    const updated = await Report.findById(reportWithImageId);
+    expect(updated.aiMetadata.status).toBe('partial_success');
+    expect(updated.aiMetadata.vision.status).toBe('failed');
+    // Provider-level 429 remains identifiable as upstream_rate_limited even when wrapped in HTTP 503
+    expect(updated.aiMetadata.vision.failureCategory).toBe('upstream_rate_limited');
+    expect(updated.aiMetadata.vision.isRetryable).toBe(false);
+    expect(updated.aiMetadata.vision.errorMessage).toContain('rate limit reached');
+    expect(updated.aiMetadata.civicfix.recommendation).toBe('PROCEED');
+    expect(updated.status).toBe('submitted');
+  });
 });

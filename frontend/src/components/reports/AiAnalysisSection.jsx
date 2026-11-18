@@ -26,6 +26,7 @@ export default function AiAnalysisSection({
   isAnalyzing,
   activeAnalysisType = 'comprehensive',
   analysisError,
+  rateLimitCooldown = 0,
   onAnalyze,
   onImageClick = null
 }) {
@@ -129,9 +130,9 @@ export default function AiAnalysisSection({
             size="sm"
             onClick={() => onAnalyze('comprehensive')}
             loading={isAnalyzing && activeAnalysisType === 'comprehensive'}
-            disabled={isAnalyzing}
+            disabled={isAnalyzing || rateLimitCooldown > 0}
             icon={Sparkles}
-            title="Comprehensive Analysis: Visual evidence + CivicFix workflow analysis"
+            title={rateLimitCooldown > 0 ? `Rate limit cooldown: ${rateLimitCooldown}s remaining` : 'Comprehensive Analysis: Visual evidence + CivicFix workflow analysis'}
           >
             Comprehensive
           </Button>
@@ -142,9 +143,9 @@ export default function AiAnalysisSection({
             size="sm"
             onClick={() => onAnalyze('vision')}
             loading={isAnalyzing && activeAnalysisType === 'vision'}
-            disabled={isAnalyzing || !hasImages}
+            disabled={isAnalyzing || rateLimitCooldown > 0 || !hasImages}
             icon={Eye}
-            title={hasImages ? 'Vision: Visual evidence analysis' : 'Report contains no image evidence'}
+            title={rateLimitCooldown > 0 ? `Rate limit cooldown: ${rateLimitCooldown}s remaining` : (hasImages ? 'Vision: Visual evidence analysis' : 'Report contains no image evidence')}
           >
             Vision Evidence
           </Button>
@@ -155,14 +156,41 @@ export default function AiAnalysisSection({
             size="sm"
             onClick={() => onAnalyze('civicfix')}
             loading={isAnalyzing && activeAnalysisType === 'civicfix'}
-            disabled={isAnalyzing}
+            disabled={isAnalyzing || rateLimitCooldown > 0}
             icon={FileText}
-            title="CivicFix: Text/policy workflow analysis"
+            title={rateLimitCooldown > 0 ? `Rate limit cooldown: ${rateLimitCooldown}s remaining` : 'CivicFix: Text/policy workflow analysis'}
           >
             CivicFix Workflow
           </Button>
         </div>
       </div>
+
+      {/* Rate Limit Cooldown Active Banner */}
+      {rateLimitCooldown > 0 && (
+        <div
+          data-testid="ai-ratelimit-banner"
+          style={{
+            marginTop: '0.75rem',
+            marginBottom: '0.75rem',
+            padding: '0.75rem 1rem',
+            backgroundColor: '#fffbeb',
+            border: '1px solid #fde68a',
+            borderRadius: 'var(--radius-md)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.75rem',
+            color: '#92400e',
+            fontSize: 'var(--font-size-xs)',
+            fontWeight: 500
+          }}
+        >
+          <Clock size={16} style={{ color: '#d97706', flexShrink: 0 }} />
+          <div>
+            <strong>AI Rate Limit Active:</strong> Upstream AI service quota cooldown in progress. Please wait{' '}
+            <strong>{rateLimitCooldown}s</strong> before initiating another analysis.
+          </div>
+        </div>
+      )}
 
       {/* Independent Component Status Bar */}
       <div
@@ -406,7 +434,7 @@ export default function AiAnalysisSection({
               aiMetadata?.errorMessage ||
               'Processing failed or timed out. Authorities may review the report directly.'
             }
-            onRetry={() => onAnalyze('comprehensive')}
+            onRetry={rateLimitCooldown > 0 ? null : () => onAnalyze('comprehensive')}
           />
         </div>
       )}
@@ -477,7 +505,7 @@ export default function AiAnalysisSection({
                   size="md"
                   onClick={() => onAnalyze('comprehensive')}
                   loading={isAnalyzing}
-                  disabled={isAnalyzing}
+                  disabled={isAnalyzing || rateLimitCooldown > 0}
                   icon={Sparkles}
                   style={{ width: '100%' }}
                 >
@@ -519,7 +547,7 @@ export default function AiAnalysisSection({
                   size="md"
                   onClick={() => onAnalyze('vision')}
                   loading={isAnalyzing}
-                  disabled={isAnalyzing || !hasImages}
+                  disabled={isAnalyzing || rateLimitCooldown > 0 || !hasImages}
                   icon={Eye}
                   style={{ width: '100%' }}
                   title={hasImages ? 'Analyze visual evidence' : 'Report contains no image evidence'}
@@ -567,7 +595,7 @@ export default function AiAnalysisSection({
                   size="md"
                   onClick={() => onAnalyze('civicfix')}
                   loading={isAnalyzing}
-                  disabled={isAnalyzing}
+                  disabled={isAnalyzing || rateLimitCooldown > 0}
                   icon={FileText}
                   style={{ width: '100%' }}
                 >

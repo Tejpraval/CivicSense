@@ -170,6 +170,132 @@ def parse_retry_after(header_val: Optional[str]) -> Optional[float]:
         return None
 
 
+def parse_delay_value(val: Any) -> Optional[float]:
+    """
+    Parses a retryDelay field from string ('2.5s'), dict ({'seconds': 2, 'nanos': 500000000}), or numeric.
+    Returns non-negative float seconds if valid, or None.
+    """
+    if val is None:
+        return None
+    if isinstance(val, (int, float)):
+        return max(0.0, float(val))
+    if isinstance(val, str):
+        val_str = val.strip().lower()
+        if val_str.endswith("s"):
+            val_str = val_str[:-1].strip()
+        try:
+            return max(0.0, float(val_str))
+        except ValueError:
+            return None
+    if isinstance(val, dict):
+        try:
+            secs = float(val.get("seconds", 0))
+            nanos = float(val.get("nanos", 0))
+            return max(0.0, secs + (nanos / 1e9))
+        except (ValueError, TypeError):
+            return None
+    return None
+
+
+def parse_delay_from_text(text: str) -> Optional[float]:
+    """
+    Extracts retry delay in seconds from text patterns like 'retry after 2.5s' or 'try again in 3s'.
+    """
+    if not text or not isinstance(text, str):
+        return None
+    m = re.search(r"(?:retry|backoff|wait|available)\s+(?:after|in)\s+([0-9]+(?:\.[0-9]+)?)\s*s", text, re.IGNORECASE)
+    if m:
+        try:
+            return float(m.group(1))
+        except ValueError:
+            pass
+    m2 = re.search(r"try again in\s+([0-9]+(?:\.[0-9]+)?)\s*s", text, re.IGNORECASE)
+    if m2:
+        try:
+            return float(m2.group(1))
+        except ValueError:
+            pass
+    m3 = re.search(r"reset\s+(?:after|in)\s+([0-9]+(?:\.[0-9]+)?)\s*s", text, re.IGNORECASE)
+    if m3:
+        try:
+            return float(m3.group(1))
+        except ValueError:
+            pass
+    return None
+
+
+def extract_retry_guidance(response: Any) -> Optional[float]:
+    """
+    Extracts explicit retry delay guidance (in seconds) from an HTTP 429 response.
+    Checks:
+    1. HTTP 'Retry-After' header (delta-seconds or RFC 2822 HTTP-date)
+    2. Google RPC RetryInfo in JSON body: error.details[].retryDelay (string e.g. '2.5s' or {seconds, nanos})
+    3. Retry delay patterns in error message text (e.g. 'retry after 2.5s')
+    Returns non-negative float seconds if explicit guidance exists, or None.
+    """
+    if response is None:
+        return None
+
+    # 1. Header check
+    retry_after_hdr = None
+    if hasattr(response, "headers") and response.headers:
+        if isinstance(response.headers, dict):
+            retry_after_hdr = response.headers.get("Retry-After") or response.headers.get("retry-after")
+        elif hasattr(response.headers, "get"):
+            retry_after_hdr = response.headers.get("Retry-After")
+    parsed_header = parse_retry_after(retry_after_hdr)
+    if parsed_header is not None and parsed_header > 0.0:
+        return parsed_header
+
+    # 2. JSON body check
+    data = None
+    try:
+        if hasattr(response, "json") and callable(response.json):
+            data = response.json()
+        elif hasattr(response, "text") and isinstance(response.text, str) and response.text.strip().startswith("{"):
+            data = json.loads(response.text)
+    except Exception:
+        data = None
+
+    if isinstance(data, dict):
+        error_obj = data.get("error", {})
+        if isinstance(error_obj, dict):
+            # 2a. Check details array for google.rpc.RetryInfo
+            details = error_obj.get("details")
+            if isinstance(details, list):
+                for item in details:
+                    if isinstance(item, dict):
+                        delay_val = item.get("retryDelay")
+                        if delay_val is not None:
+                            parsed_delay = parse_delay_value(delay_val)
+                            if parsed_delay is not None and parsed_delay > 0.0:
+                                return parsed_delay
+
+            # 2b. Direct retryDelay on error object
+            if "retryDelay" in error_obj:
+                parsed_delay = parse_delay_value(error_obj["retryDelay"])
+                if parsed_delay is not None and parsed_delay > 0.0:
+                    return parsed_delay
+
+            # 2c. Check message in error object
+            msg = str(error_obj.get("message", ""))
+            regex_delay = parse_delay_from_text(msg)
+            if regex_delay is not None and regex_delay > 0.0:
+                return regex_delay
+
+    # 3. Check raw response text if body wasn't JSON or message wasn't in error dict
+    try:
+        raw_text = getattr(response, "text", "")
+        if raw_text and isinstance(raw_text, str):
+            regex_delay = parse_delay_from_text(raw_text)
+            if regex_delay is not None and regex_delay > 0.0:
+                return regex_delay
+    except Exception:
+        pass
+
+    return None
+
+
 def detect_image_mime_type(b64_str: str) -> str:
     """
     Detects image MIME type from Base64 image data without loading image libraries.
@@ -704,12 +830,11 @@ class ProductionGeminiClient:
 
                 # Category 2: HTTP 429 Rate Limit (Handled separately from 503)
                 if response.status_code == 429:
-                    retry_after_hdr = response.headers.get("Retry-After")
-                    parsed_retry_after = parse_retry_after(retry_after_hdr)
+                    parsed_retry_delay = extract_retry_guidance(response)
 
-                    # Only retry if Retry-After is explicit and short (<= 10s) on first attempt
-                    if attempt == 0 and parsed_retry_after is not None and parsed_retry_after <= 10.0:
-                        delay = max(0.5, min(parsed_retry_after, self.max_delay))
+                    # Only retry if explicit retry guidance exists and is short (<= 10s) on first attempt
+                    if attempt == 0 and parsed_retry_delay is not None and parsed_retry_delay <= 10.0:
+                        delay = max(0.5, min(parsed_retry_delay, self.max_delay))
                         elapsed_overall = time.monotonic() - overall_start_monotonic
                         remaining_budget = self.total_deadline - elapsed_overall
                         if remaining_budget <= 1.0 or remaining_budget <= delay:
@@ -721,8 +846,8 @@ class ProductionGeminiClient:
                                 error_message=f"Gemini API request deadline exceeded ({self.total_deadline:.1f}s budget exhausted during backoff for 429 retry)",
                             )
                         logger.warning(
-                            "Gemini rate limit 429 with Retry-After=%.1fs (attempt %d/%d). Retrying in %.2fs...",
-                            parsed_retry_after,
+                            "Gemini rate limit 429 with explicit retry guidance=%.1fs (attempt %d/%d). Retrying in %.2fs...",
+                            parsed_retry_delay,
                             attempt + 1,
                             total_attempts,
                             delay,
@@ -730,6 +855,10 @@ class ProductionGeminiClient:
                         self.sleep_fn(delay)
                         attempt += 1
                         continue
+
+                    # If canary probe in HALF_OPEN encounters an unretryable 429, reopen circuit to avoid deadlock
+                    if self.circuit_breaker.state == "HALF_OPEN":
+                        self.circuit_breaker.record_failure(response.status_code)
 
                     status_suffix = f" [{err_status}]" if err_status else ""
                     logger.warning(

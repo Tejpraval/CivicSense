@@ -31,6 +31,7 @@ from api.clients.gemini_client import (
     ProductionGeminiClient,
     GeminiCircuitBreaker,
     parse_retry_after,
+    extract_retry_guidance,
     detect_image_mime_type,
     sanitize_gemini_error_message,
     extract_gemini_error_details,
@@ -468,6 +469,30 @@ def test_vision_router_logging_503(caplog):
         assert mock_b64 not in caplog.text
 
 
+def test_vision_router_rate_limit_429(caplog):
+    """Verifies FastAPI vision router returns HTTP 429 when VLM inference fails due to rate limiting."""
+    fastapi_client = TestClient(app)
+    mock_b64 = VALID_PNG_BASE64
+
+    with patch(
+        "api.routers.vision.analyzer.analyze",
+        side_effect=RuntimeError("Vision model inference failed: Gemini API rate limit exceeded (HTTP 429). Free Tier quota may be temporarily exhausted. [RESOURCE_EXHAUSTED]")
+    ):
+        payload = {
+            "title": "Road damage",
+            "description": "Crater in the road",
+            "category": "roads",
+            "images": [{"data": mock_b64, "mime_type": "image/png"}]
+        }
+        with caplog.at_level(logging.WARNING):
+            response = fastapi_client.post("/api/v1/vision/analyze", json=payload)
+
+        assert response.status_code == 429
+        assert "Vision Service Rate Limited" in response.json()["detail"]
+        assert "RESOURCE_EXHAUSTED" in response.json()["detail"]
+        assert "Vision service rate limit (429)" in caplog.text
+
+
 def test_civicfix_router_logging_503(caplog):
     """Verifies FastAPI CivicFix router logs concise failure reason on 503 without leaking complaint text."""
     fastapi_client = TestClient(app)
@@ -762,6 +787,210 @@ def test_gemini_client_429_with_retry_after_succeeds(mock_post):
     assert mock_post.call_count == 2
     assert len(sleep_calls) == 1
     assert sleep_calls[0] == 2.0
+
+
+def test_extract_retry_guidance_variations():
+    """Verifies that extract_retry_guidance parses headers, JSON RetryInfo, and regex text."""
+    # 1. Header with delta seconds
+    resp1 = MagicMock()
+    resp1.headers = {"Retry-After": "3.5"}
+    resp1.json.return_value = {}
+    assert extract_retry_guidance(resp1) == 3.5
+
+    # 2. JSON details with string retryDelay
+    resp2 = MagicMock()
+    resp2.headers = {}
+    resp2.json.return_value = {
+        "error": {
+            "code": 429,
+            "message": "Resource has been exhausted",
+            "details": [
+                {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "2.5s"}
+            ]
+        }
+    }
+    assert extract_retry_guidance(resp2) == 2.5
+
+    # 3. JSON details with dict retryDelay
+    resp3 = MagicMock()
+    resp3.headers = {}
+    resp3.json.return_value = {
+        "error": {
+            "code": 429,
+            "details": [
+                {"retryDelay": {"seconds": 4, "nanos": 250000000}}
+            ]
+        }
+    }
+    assert extract_retry_guidance(resp3) == 4.25
+
+    # 4. Direct retryDelay on error object
+    resp4 = MagicMock()
+    resp4.headers = {}
+    resp4.json.return_value = {"error": {"retryDelay": "1.8s"}}
+    assert extract_retry_guidance(resp4) == 1.8
+
+    # 5. Regex in error message
+    resp5 = MagicMock()
+    resp5.headers = {}
+    resp5.json.return_value = {
+        "error": {"message": "Resource has been exhausted (e.g. check quota). Please retry after 2.1s."}
+    }
+    assert extract_retry_guidance(resp5) == 2.1
+
+    # 6. Regex in error message (alternative pattern)
+    resp6 = MagicMock()
+    resp6.headers = {}
+    resp6.json.return_value = {
+        "error": {"message": "Quota limit reached. Please try again in 5s."}
+    }
+    assert extract_retry_guidance(resp6) == 5.0
+
+    # 7. No guidance available
+    resp7 = MagicMock()
+    resp7.headers = {}
+    resp7.json.return_value = {"error": {"message": "Quota exceeded"}}
+    resp7.text = "Quota exceeded"
+    assert extract_retry_guidance(resp7) is None
+
+    # 8. None or empty response
+    assert extract_retry_guidance(None) is None
+
+
+@patch("requests.post")
+def test_gemini_client_429_with_json_retry_info_succeeds(mock_post):
+    """Verifies HTTP 429 with JSON google.rpc.RetryInfo retries once and recovers."""
+    sleep_calls = []
+    resp_429 = MagicMock()
+    resp_429.status_code = 429
+    resp_429.headers = {"content-type": "application/json"}
+    resp_429.json.return_value = {
+        "error": {
+            "code": 429,
+            "status": "RESOURCE_EXHAUSTED",
+            "message": "Quota exceeded",
+            "details": [{"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "1.5s"}]
+        }
+    }
+
+    resp_200 = MagicMock()
+    resp_200.status_code = 200
+    resp_200.json.return_value = {
+        "candidates": [{"content": {"parts": [{"text": '{"recovered_from_json_retry": true}'}]}}],
+    }
+
+    mock_post.side_effect = [resp_429, resp_200]
+
+    client = ProductionGeminiClient(
+        api_key="valid-key",
+        max_retries=3,
+        sleep_fn=lambda s: sleep_calls.append(s),
+    )
+
+    result = client.generate(prompt="Analyze test JSON retry")
+
+    assert result.success is True
+    assert mock_post.call_count == 2
+    assert len(sleep_calls) == 1
+    assert sleep_calls[0] == 1.5
+
+
+@patch("requests.post")
+def test_gemini_client_429_without_guidance_fails_fast_without_sleep(mock_post):
+    """Verifies HTTP 429 without explicit retry guidance fails fast without sleeping or retrying."""
+    sleep_calls = []
+    resp_429 = MagicMock()
+    resp_429.status_code = 429
+    resp_429.headers = {"content-type": "application/json"}
+    resp_429.json.return_value = {
+        "error": {
+            "code": 429,
+            "status": "RESOURCE_EXHAUSTED",
+            "message": "Resource has been exhausted (check quota)."
+        }
+    }
+    mock_post.return_value = resp_429
+
+    client = ProductionGeminiClient(
+        api_key="valid-key",
+        max_retries=3,
+        sleep_fn=lambda s: sleep_calls.append(s),
+    )
+
+    result = client.generate(prompt="Analyze test no retry")
+
+    assert result.success is False
+    assert mock_post.call_count == 1
+    assert len(sleep_calls) == 0
+    assert "rate limit exceeded" in result.error_message
+    assert client.circuit_breaker.consecutive_failures == 0
+
+
+@patch("requests.post")
+def test_gemini_client_429_with_delay_exceeding_10s_fails_fast(mock_post):
+    """Verifies HTTP 429 with retry delay > 10.0s fails fast without sleeping."""
+    sleep_calls = []
+    resp_429 = MagicMock()
+    resp_429.status_code = 429
+    resp_429.headers = {"content-type": "application/json", "Retry-After": "30"}
+    resp_429.json.return_value = {"error": {"code": 429, "message": "Quota exhausted"}}
+    mock_post.return_value = resp_429
+
+    client = ProductionGeminiClient(
+        api_key="valid-key",
+        max_retries=3,
+        sleep_fn=lambda s: sleep_calls.append(s),
+    )
+
+    result = client.generate(prompt="Analyze test large delay")
+
+    assert result.success is False
+    assert mock_post.call_count == 1
+    assert len(sleep_calls) == 0
+
+
+@patch("requests.post")
+def test_gemini_client_429_budget_exhaustion_trips_deadline(mock_post):
+    """Verifies HTTP 429 whose retry delay exceeds deadline triggers deadline exceeded error."""
+    resp_429 = MagicMock()
+    resp_429.status_code = 429
+    resp_429.headers = {"content-type": "application/json", "Retry-After": "5"}
+    resp_429.json.return_value = {"error": {"code": 429, "message": "Quota exhausted"}}
+    mock_post.return_value = resp_429
+
+    client = ProductionGeminiClient(
+        api_key="valid-key",
+        max_retries=3,
+        total_deadline=3.0,
+        sleep_fn=lambda s: None,
+    )
+
+    result = client.generate(prompt="Analyze test deadline")
+
+    assert result.success is False
+    assert "deadline exceeded" in result.error_message
+
+
+@patch("requests.post")
+def test_gemini_client_429_half_open_probe_reopens_circuit(mock_post):
+    """Verifies that an unretryable 429 on a HALF_OPEN canary probe reopens the circuit to OPEN."""
+    resp_429 = MagicMock()
+    resp_429.status_code = 429
+    resp_429.headers = {"content-type": "application/json"}
+    resp_429.json.return_value = {"error": {"code": 429, "message": "Quota exhausted"}}
+    mock_post.return_value = resp_429
+
+    client = ProductionGeminiClient(api_key="valid-key", max_retries=1, sleep_fn=lambda s: None)
+    # Put circuit breaker into HALF_OPEN ready for canary probe acquisition
+    client.circuit_breaker._state = "HALF_OPEN"
+    client.circuit_breaker._probe_in_progress = False
+
+    result = client.generate(prompt="Analyze probe")
+
+    assert result.success is False
+    assert mock_post.call_count == 1
+    assert client.circuit_breaker.state == "OPEN"
+    assert client.circuit_breaker.probe_in_progress is False
 
 
 def test_gemini_circuit_breaker_transitions():

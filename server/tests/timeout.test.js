@@ -146,4 +146,39 @@ describe('Milestone 4.8B - Timeout & Failure Isolation Verification', () => {
     expect(recovered.aiMetadata.civicfix.recommendation).toBe('PROCEED');
     expect(recovered.aiMetadata.errorMessage).toBeNull();
   });
+
+  describe('Timeout Alignment & Request Budget Contract', () => {
+    const originalEnv = process.env.AI_VISION_TIMEOUT_MS;
+
+    afterEach(() => {
+      if (originalEnv !== undefined) {
+        process.env.AI_VISION_TIMEOUT_MS = originalEnv;
+      } else {
+        delete process.env.AI_VISION_TIMEOUT_MS;
+      }
+    });
+
+    it('should default getVisionTimeoutMs to 50000ms (50s) and exceed FastAPI 45s Gemini deadline', () => {
+      delete process.env.AI_VISION_TIMEOUT_MS;
+      const timeoutMs = aiService.getVisionTimeoutMs();
+      expect(timeoutMs).toBe(50000);
+      // Cooperative deadline contract: Express (50s) must never abort before FastAPI Gemini deadline (45s)
+      const FASTAPI_GEMINI_DEADLINE_MS = 45000;
+      expect(timeoutMs).toBeGreaterThanOrEqual(FASTAPI_GEMINI_DEADLINE_MS);
+      const networkBufferMs = timeoutMs - FASTAPI_GEMINI_DEADLINE_MS;
+      expect(networkBufferMs).toBeGreaterThanOrEqual(5000);
+    });
+
+    it('should respect AI_VISION_TIMEOUT_MS environment override', () => {
+      process.env.AI_VISION_TIMEOUT_MS = '65000';
+      expect(aiService.getVisionTimeoutMs()).toBe(65000);
+
+      // Falls back to 50000ms on invalid/negative values
+      process.env.AI_VISION_TIMEOUT_MS = '-1000';
+      expect(aiService.getVisionTimeoutMs()).toBe(50000);
+
+      process.env.AI_VISION_TIMEOUT_MS = 'not-a-number';
+      expect(aiService.getVisionTimeoutMs()).toBe(50000);
+    });
+  });
 });

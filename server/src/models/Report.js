@@ -263,6 +263,8 @@ const reportSchema = new mongoose.Schema(
         uncertaintyNotes: { type: String, default: null },
         model: { type: String, default: null },
         promptVersion: { type: String, default: null },
+        failureCategory: { type: String, default: null },
+        isRetryable: { type: Boolean, default: null },
         analyzedAt: { type: Date, default: null },
         errorMessage: { type: String, default: null }
       },

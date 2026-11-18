@@ -88,21 +88,44 @@ export default function ReportDetail() {
     }
   }, [id]);
 
+  const [rateLimitCooldown, setRateLimitCooldown] = useState(0);
+
   useEffect(() => {
     fetchReport();
   }, [fetchReport]);
 
+  useEffect(() => {
+    if (rateLimitCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setRateLimitCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [rateLimitCooldown]);
+
   const handleAnalyze = async (analysisType = 'comprehensive') => {
-    if (isAnalyzing || !report?._id) return;
+    if (isAnalyzing || rateLimitCooldown > 0 || !report?._id) return;
     setIsAnalyzing(true);
     setActiveAnalysisType(analysisType);
     setAnalysisError(null);
     try {
       const updatedReport = await reportService.analyzeReport(report._id, analysisType);
       setReport(updatedReport);
+      if (updatedReport?.aiMetadata?.vision?.failureCategory === 'upstream_rate_limited') {
+        setRateLimitCooldown(10);
+      }
     } catch (err) {
       console.error(`Failed to analyze report with AI (${analysisType})`, err);
       setAnalysisError(err);
+      const fullErrorText = `${err?.message || ''} ${err?.details || ''} ${JSON.stringify(err?.data || '')}`;
+      const is429 =
+        err?.status === 429 ||
+        err?.statusCode === 429 ||
+        err?.response?.status === 429 ||
+        err?.data?.report?.aiMetadata?.vision?.failureCategory === 'upstream_rate_limited' ||
+        /429|rate[ _-]?limit|too many requests|resource[ _-]?exhausted|quota/i.test(fullErrorText);
+      if (is429) {
+        setRateLimitCooldown(10);
+      }
     } finally {
       setIsAnalyzing(false);
       setActiveAnalysisType(null);
@@ -756,6 +779,7 @@ export default function ReportDetail() {
         isAnalyzing={isAnalyzing}
         activeAnalysisType={activeAnalysisType}
         analysisError={analysisError}
+        rateLimitCooldown={rateLimitCooldown}
         onAnalyze={handleAnalyze}
         onImageClick={(img) => setSelectedImage(img)}
       />

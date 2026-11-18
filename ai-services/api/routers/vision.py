@@ -33,6 +33,7 @@ logger = logging.getLogger(__name__)
         401: {"model": ErrorResponse, "description": "Missing authorization token"},
         403: {"model": ErrorResponse, "description": "Invalid service token"},
         422: {"model": ErrorResponse, "description": "AI output schema validation failure"},
+        429: {"model": ErrorResponse, "description": "Vision inference provider rate limit exceeded"},
         503: {"model": ErrorResponse, "description": "Ollama or VLM inference service unavailable"},
         504: {"model": ErrorResponse, "description": "VLM inference request timed out"},
     },
@@ -66,10 +67,17 @@ async def analyze_report_vision(request: VisionAnalysisRequest):
             detail=f"Vision Service Timeout: {str(time_err)}",
         )
     except RuntimeError as run_err:
-        logger.error("Vision service unavailable (503): %s", str(run_err)[:250])
+        err_msg = str(run_err)
+        if "429" in err_msg or "rate limit" in err_msg.lower() or "resource_exhausted" in err_msg.lower():
+            logger.warning("Vision service rate limit (429): %s", err_msg[:250])
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Vision Service Rate Limited: {err_msg}",
+            )
+        logger.error("Vision service unavailable (503): %s", err_msg[:250])
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"Vision Service Unavailable: {str(run_err)}",
+            detail=f"Vision Service Unavailable: {err_msg}",
         )
     except Exception as err:
         logger.error("Vision service unexpected error (500): %s", type(err).__name__)
@@ -88,6 +96,7 @@ async def analyze_report_vision(request: VisionAnalysisRequest):
         401: {"model": ErrorResponse, "description": "Missing authorization token"},
         403: {"model": ErrorResponse, "description": "Invalid service token"},
         422: {"model": ErrorResponse, "description": "AI output schema validation failure"},
+        429: {"model": ErrorResponse, "description": "Vision inference provider rate limit exceeded"},
         503: {"model": ErrorResponse, "description": "Ollama or VLM inference service unavailable"},
         504: {"model": ErrorResponse, "description": "VLM inference request timed out"},
     },
@@ -119,10 +128,17 @@ async def compare_resolution_vision(request: ResolutionVisionRequest):
             detail=f"Vision Service Timeout: {str(time_err)}",
         )
     except RuntimeError as run_err:
-        logger.error("Resolution vision service unavailable (503): %s", str(run_err)[:250])
+        err_msg = str(run_err)
+        if "429" in err_msg or "rate limit" in err_msg.lower() or "resource_exhausted" in err_msg.lower():
+            logger.warning("Resolution vision rate limit (429): %s", err_msg[:250])
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Resolution Vision Rate Limited: {err_msg}",
+            )
+        logger.error("Resolution vision service unavailable (503): %s", err_msg[:250])
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"Vision Service Unavailable: {str(run_err)}",
+            detail=f"Vision Service Unavailable: {err_msg}",
         )
     except Exception as err:
         logger.error("Resolution vision unexpected error (500): %s", type(err).__name__)

@@ -155,4 +155,130 @@ describe('Phase 4 — Frontend AI Analysis Status & Component Independence Test 
       assert.equal(presentation.previousSummaryText, 'Deep asphalt pothole observed on main road');
     });
   });
+
+  describe('3. Rate Limit Cooldown & Client Protection Invariants', () => {
+    it('should detect HTTP 429 and rate-limit error signatures across direct and wrapped paths', () => {
+      const isRateLimitError = (err) => {
+        const fullErrorText = `${err?.message || ''} ${err?.details || ''} ${JSON.stringify(err?.data || '')}`;
+        return (
+          err?.status === 429 ||
+          err?.statusCode === 429 ||
+          err?.response?.status === 429 ||
+          err?.data?.report?.aiMetadata?.vision?.failureCategory === 'upstream_rate_limited' ||
+          /429|rate[ _-]?limit|too many requests|resource[ _-]?exhausted|quota/i.test(fullErrorText)
+        );
+      };
+
+      // Path 1: Direct HTTP 429 status
+      assert.equal(isRateLimitError({ status: 429 }), true);
+      assert.equal(isRateLimitError({ statusCode: 429 }), true);
+      assert.equal(isRateLimitError({ response: { status: 429 } }), true);
+      assert.equal(isRateLimitError(new Error('Vision AI Service HTTP 429: Too Many Requests')), true);
+      assert.equal(isRateLimitError(new Error('Gemini API rate limit exceeded (HTTP 429). Free Tier quota may be temporarily exhausted.')), true);
+
+      // Path 2: Wrapped HTTP 503 error containing provider-level RESOURCE_EXHAUSTED in details/message
+      const wrapped503Error = {
+        status: 503,
+        message: 'Vision AI Analysis Failed',
+        details: 'Vision Service Unavailable: Vision model inference failed: Gemini API rate limit exceeded (HTTP 429). [RESOURCE_EXHAUSTED]'
+      };
+      assert.equal(isRateLimitError(wrapped503Error), true, 'Must identify provider-level RESOURCE_EXHAUSTED in wrapped 503 error');
+
+      // Path 3: Error containing upstream_rate_limited metadata in response data
+      const metadataError = {
+        status: 503,
+        message: 'Vision AI Analysis Failed',
+        data: { report: { aiMetadata: { vision: { failureCategory: 'upstream_rate_limited' } } } }
+      };
+      assert.equal(isRateLimitError(metadataError), true, 'Must identify upstream_rate_limited in error data');
+
+      // Non-429 errors must not trigger cooldown
+      assert.equal(isRateLimitError({ status: 503, message: 'Vision AI Service HTTP 503: Service Unavailable' }), false);
+      assert.equal(isRateLimitError(new Error('Vision AI Service HTTP 503: Service Unavailable')), false);
+      assert.equal(isRateLimitError(new Error('Network connection timeout')), false);
+    });
+
+    it('should activate cooldown upon partial-success with upstream_rate_limited vision metadata', () => {
+      let cooldown = 0;
+      const processAnalysisResult = (updatedReport) => {
+        if (updatedReport?.aiMetadata?.vision?.failureCategory === 'upstream_rate_limited') {
+          cooldown = 10;
+        }
+      };
+
+      const partialSuccessReport = {
+        _id: 'report_456',
+        aiMetadata: {
+          status: 'partial_success',
+          vision: {
+            status: 'failed',
+            failureCategory: 'upstream_rate_limited',
+            errorMessage: 'Vision AI perception service rate limit reached.'
+          },
+          civicfix: {
+            recommendation: 'PROCEED'
+          }
+        }
+      };
+
+      processAnalysisResult(partialSuccessReport);
+      assert.equal(cooldown, 10, 'Cooldown must be set to 10s on partial_success with upstream_rate_limited');
+
+      // Normal completed report does not trigger cooldown
+      cooldown = 0;
+      processAnalysisResult({
+        _id: 'report_789',
+        aiMetadata: { status: 'completed', vision: { status: 'completed' }, civicfix: { recommendation: 'PROCEED' } }
+      });
+      assert.equal(cooldown, 0);
+    });
+
+    it('should calculate cooldown state and guard analysis execution', () => {
+      let isAnalyzing = false;
+      let rateLimitCooldown = 10;
+      let callCount = 0;
+
+      const triggerAnalyze = (reportId) => {
+        if (isAnalyzing || rateLimitCooldown > 0 || !reportId) return false;
+        callCount++;
+        return true;
+      };
+
+      // During cooldown, analyze calls must be rejected
+      assert.equal(triggerAnalyze('report_123'), false);
+      assert.equal(callCount, 0);
+
+      // Other actions (e.g. status update, viewing) remain unblocked
+      const updateReportStatus = (newStatus) => ({ success: true, status: newStatus });
+      assert.deepEqual(updateReportStatus('in_progress'), { success: true, status: 'in_progress' });
+
+      // After cooldown expires, analyze calls are permitted
+      rateLimitCooldown = 0;
+      assert.equal(triggerAnalyze('report_123'), true);
+      assert.equal(callCount, 1);
+    });
+
+    it('should suppress ErrorAlert retry and disable buttons during active cooldown', () => {
+      const getActionStates = (isAnalyzing, rateLimitCooldown, hasImages) => ({
+        comprehensiveDisabled: isAnalyzing || rateLimitCooldown > 0,
+        visionDisabled: isAnalyzing || rateLimitCooldown > 0 || !hasImages,
+        civicfixDisabled: isAnalyzing || rateLimitCooldown > 0,
+        retryHandler: rateLimitCooldown > 0 ? null : 'onRetryCallback'
+      });
+
+      // Active cooldown with 7s remaining
+      const cooldownState = getActionStates(false, 7, true);
+      assert.equal(cooldownState.comprehensiveDisabled, true);
+      assert.equal(cooldownState.visionDisabled, true);
+      assert.equal(cooldownState.civicfixDisabled, true);
+      assert.equal(cooldownState.retryHandler, null, 'Retry callback must be nullified during cooldown');
+
+      // Normal state with no cooldown
+      const normalState = getActionStates(false, 0, true);
+      assert.equal(normalState.comprehensiveDisabled, false);
+      assert.equal(normalState.visionDisabled, false);
+      assert.equal(normalState.civicfixDisabled, false);
+      assert.equal(normalState.retryHandler, 'onRetryCallback');
+    });
+  });
 });
