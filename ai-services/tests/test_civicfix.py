@@ -515,6 +515,40 @@ def test_api_civicfix_ollama_offline_handling():
         assert "AI Service Error" in data["detail"]
 
 
+def test_api_civicfix_rate_limit_429_handling():
+    """Stage 2 Regression Test: CivicFix router maps Gemini 429 / RESOURCE_EXHAUSTED to HTTP 429."""
+    with patch(
+        "api.civicfix.pipeline.orchestrator.CivicFixPipeline.analyze_complaint",
+        side_effect=RuntimeError("CivicFix LLM inference failed: Gemini API rate limit exceeded (HTTP 429). Free Tier quota may be temporarily exhausted. [RESOURCE_EXHAUSTED]")
+    ):
+        payload = {
+            "title": "Overfilled Trash Bin",
+            "description": "Garbage has not been collected for a week."
+        }
+        response = client.post("/api/v1/civicfix/analyze", json=payload)
+        assert response.status_code == 429
+        data = response.json()
+        assert "CivicFix Service Rate Limited" in data["detail"]
+        assert "RESOURCE_EXHAUSTED" in data["detail"]
+
+
+def test_api_civicfix_deadline_exceeded_504_handling():
+    """Stage 2 Regression Test: CivicFix router maps deadline exceeded / timeout to HTTP 504."""
+    with patch(
+        "api.civicfix.pipeline.orchestrator.CivicFixPipeline.analyze_complaint",
+        side_effect=RuntimeError("Gemini API request deadline exceeded (45.0s budget exhausted during backoff)")
+    ):
+        payload = {
+            "title": "Broken Water Main",
+            "description": "Massive leak near the market."
+        }
+        response = client.post("/api/v1/civicfix/analyze", json=payload)
+        assert response.status_code == 504
+        data = response.json()
+        assert "CivicFix Service Timeout" in data["detail"]
+
+
+
 # =====================================================================
 # 10. Taxonomy Mapping Tests
 # =====================================================================

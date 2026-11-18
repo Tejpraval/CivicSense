@@ -123,12 +123,41 @@ const classifyReport = async (report) => {
 
     clearTimeout(timeoutId);
 
-    const data = await response.json().catch(() => null);
+    const contentType = (response.headers && typeof response.headers.get === 'function')
+      ? (response.headers.get('content-type') || '')
+      : '';
+    const isHtml = contentType.includes('text/html');
+    const isExplicitJson = contentType.includes('application/json');
+    const data = !isHtml ? await response.json().catch(() => null) : null;
+    const isJson = isExplicitJson || Boolean(data);
 
     if (!response.ok) {
-      const errorMsg = data?.detail || data?.error || `AI Service HTTP ${response.status}: ${response.statusText}`;
+      let errorMsg = data?.detail || data?.error;
+      const isGatewayHtml = isHtml || (!isJson && !data);
+
+      if (!errorMsg) {
+        if (response.status === 429 && isGatewayHtml) {
+          errorMsg = 'CivicFix AI microservice edge gateway rate limit (hosting platform cold-start or concurrency limit)';
+        } else if (response.status === 502 && isGatewayHtml) {
+          errorMsg = 'CivicFix AI microservice edge gateway Bad Gateway (service unreachable or spinning up)';
+        } else if (response.status === 504 && isGatewayHtml) {
+          errorMsg = 'CivicFix AI microservice edge gateway Timeout (upstream service failed to respond in time)';
+        } else {
+          errorMsg = `AI Service HTTP ${response.status}: ${response.statusText || 'Error'}`;
+        }
+      }
+
+      const isRateLimit =
+        response.status === 429 ||
+        /429|rate[ _-]?limit|too many requests|resource[ _-]?exhausted|quota/i.test(errorMsg);
+
       const err = new Error(errorMsg);
       err.statusCode = response.status;
+      err.isGatewayError = isGatewayHtml;
+      if (isRateLimit) {
+        err.failureCategory = 'upstream_rate_limited';
+        err.isRetryable = false;
+      }
       throw err;
     }
 
@@ -227,12 +256,41 @@ const analyzeReportWithCivicFix = async (report, visualEvidence = null) => {
 
     clearTimeout(timeoutId);
 
-    const data = await response.json().catch(() => null);
+    const contentType = (response.headers && typeof response.headers.get === 'function')
+      ? (response.headers.get('content-type') || '')
+      : '';
+    const isHtml = contentType.includes('text/html');
+    const isExplicitJson = contentType.includes('application/json');
+    const data = !isHtml ? await response.json().catch(() => null) : null;
+    const isJson = isExplicitJson || Boolean(data);
 
     if (!response.ok) {
-      const errorMsg = data?.detail || data?.error || `AI Service HTTP ${response.status}: ${response.statusText}`;
+      let errorMsg = data?.detail || data?.error;
+      const isGatewayHtml = isHtml || (!isJson && !data);
+
+      if (!errorMsg) {
+        if (response.status === 429 && isGatewayHtml) {
+          errorMsg = 'CivicFix AI microservice edge gateway rate limit (hosting platform cold-start or concurrency limit)';
+        } else if (response.status === 502 && isGatewayHtml) {
+          errorMsg = 'CivicFix AI microservice edge gateway Bad Gateway (service unreachable or spinning up)';
+        } else if (response.status === 504 && isGatewayHtml) {
+          errorMsg = 'CivicFix AI microservice edge gateway Timeout (upstream service failed to respond in time)';
+        } else {
+          errorMsg = `AI Service HTTP ${response.status}: ${response.statusText || 'Error'}`;
+        }
+      }
+
+      const isRateLimit =
+        response.status === 429 ||
+        /429|rate[ _-]?limit|too many requests|resource[ _-]?exhausted|quota/i.test(errorMsg);
+
       const err = new Error(errorMsg);
       err.statusCode = response.status;
+      err.isGatewayError = isGatewayHtml;
+      if (isRateLimit) {
+        err.failureCategory = 'upstream_rate_limited';
+        err.isRetryable = false;
+      }
       throw err;
     }
 
@@ -435,16 +493,37 @@ const analyzeReportVision = async (report) => {
       timeoutMs: getVisionTimeoutMs()
     });
 
-    const data = await response.json().catch(() => null);
+    const contentType = (response.headers && typeof response.headers.get === 'function')
+      ? (response.headers.get('content-type') || '')
+      : '';
+    const isHtml = contentType.includes('text/html');
+    const isExplicitJson = contentType.includes('application/json');
+    const data = !isHtml ? await response.json().catch(() => null) : null;
+    const isJson = isExplicitJson || Boolean(data);
 
     if (!response.ok) {
-      const rawErrorMsg = data?.detail || data?.error || `Vision AI Service HTTP ${response.status}: ${response.statusText}`;
+      let rawErrorMsg = data?.detail || data?.error;
+      const isGatewayHtml = isHtml || (!isJson && !data);
+
+      if (!rawErrorMsg) {
+        if (response.status === 429 && isGatewayHtml) {
+          rawErrorMsg = 'AI microservice edge gateway rate limit (hosting platform cold-start or concurrency limit)';
+        } else if (response.status === 502 && isGatewayHtml) {
+          rawErrorMsg = 'AI microservice edge gateway Bad Gateway (service unreachable or spinning up)';
+        } else if (response.status === 504 && isGatewayHtml) {
+          rawErrorMsg = 'AI microservice edge gateway Timeout (upstream service failed to respond in time)';
+        } else {
+          rawErrorMsg = `Vision AI Service HTTP ${response.status}: ${response.statusText || 'Error'}`;
+        }
+      }
+
       const isRateLimit =
         response.status === 429 ||
         /429|rate[ _-]?limit|too many requests|resource[ _-]?exhausted|quota/i.test(rawErrorMsg);
 
       const err = new Error(rawErrorMsg);
-      err.statusCode = isRateLimit ? 429 : response.status;
+      err.statusCode = response.status;
+      err.isGatewayError = isGatewayHtml;
       err.latencyMs = latencyMs;
       throw err;
     }
@@ -480,11 +559,15 @@ const analyzeReportVision = async (report) => {
       error.statusCode = 429;
       error.failureCategory = 'upstream_rate_limited';
       error.isRetryable = false;
-      error.sanitizedMessage = 'Vision AI perception service rate limit reached. Please wait a moment before retrying.';
+      error.sanitizedMessage = error.isGatewayError
+        ? 'AI microservice edge gateway rate limit reached. The service container may be spinning up; please wait a moment before retrying.'
+        : 'Vision AI perception service rate limit reached. Please wait a moment before retrying.';
     } else if (error.statusCode === 502) {
       error.failureCategory = 'upstream_bad_gateway';
       error.isRetryable = true;
-      error.sanitizedMessage = 'Vision AI Service temporarily unreachable (HTTP 502 Bad Gateway). Uploaded photos remain valid for manual review.';
+      error.sanitizedMessage = error.isGatewayError
+        ? 'AI microservice edge gateway Bad Gateway (service unreachable or spinning up). Uploaded photos remain valid for manual review.'
+        : 'Vision AI Service temporarily unreachable (HTTP 502 Bad Gateway). Uploaded photos remain valid for manual review.';
     } else if (error.statusCode === 503) {
       error.failureCategory = 'upstream_unavailable';
       error.isRetryable = true;
@@ -495,7 +578,9 @@ const analyzeReportVision = async (report) => {
     } else if (error.statusCode === 504) {
       error.failureCategory = 'upstream_timeout';
       error.isRetryable = true;
-      error.sanitizedMessage = `Vision AI perception request timed out after ${timeoutSecs} seconds.`;
+      error.sanitizedMessage = error.isGatewayError
+        ? `AI microservice edge gateway request timed out after ${timeoutSecs} seconds.`
+        : `Vision AI perception request timed out after ${timeoutSecs} seconds.`;
     }
     throw error;
   }

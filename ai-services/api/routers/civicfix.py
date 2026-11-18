@@ -105,11 +105,17 @@ async def analyze_report(
         )
     except RuntimeError as run_err:
         err_str = str(run_err)
-        if "timed out" in err_str.lower() or "timeout" in err_str.lower():
+        if "timed out" in err_str.lower() or "timeout" in err_str.lower() or "deadline exceeded" in err_str.lower():
             logger.warning("CivicFix pipeline timeout (504): %s", err_str[:250])
             raise HTTPException(
                 status_code=status.HTTP_504_GATEWAY_TIMEOUT,
                 detail=f"CivicFix Service Timeout: {err_str}"
+            )
+        if "429" in err_str or "rate limit" in err_str.lower() or "resource_exhausted" in err_str.lower() or "quota" in err_str.lower():
+            logger.warning("CivicFix pipeline rate limit (429): %s", err_str[:250])
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"CivicFix Service Rate Limited: {err_str}"
             )
         logger.error("CivicFix service unavailable (503): %s", err_str[:250])
         raise HTTPException(

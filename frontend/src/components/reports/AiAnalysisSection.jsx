@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { getAiStatusMeta } from '../../constants/aiStatus';
 import AiRecommendationBadge from '../common/AiRecommendationBadge';
 import CategoryBadge from '../common/CategoryBadge';
@@ -1163,27 +1163,11 @@ function CheckItem({ label, flag, positiveWhenFalse = false, truthyLabel = 'Yes'
 
 /**
  * StagedAnalysisLoading Component
- * Communicates the staged process of the sequential comprehensive pipeline:
- * Step 1 — Analyzing evidence images
- * Step 2 — Normalizing visual evidence
- * Step 3 — Running CivicFix workflow analysis
- * Note: Clearly framed as a UI staged indicator based on known sequential workflow.
+ * Communicates the active pipeline execution state honestly without synthetic client timers.
+ * In the absence of server-sent stage progression events, a unified in-progress state is
+ * displayed with full pipeline stage context, avoiding simulated "completed" assertions.
  */
 function StagedAnalysisLoading({ activeAnalysisType }) {
-  const [currentStep, setCurrentStep] = useState(1);
-
-  useEffect(() => {
-    if (activeAnalysisType !== 'comprehensive') return;
-
-    const timer1 = setTimeout(() => setCurrentStep(2), 1800);
-    const timer2 = setTimeout(() => setCurrentStep(3), 3600);
-
-    return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-    };
-  }, [activeAnalysisType]);
-
   if (activeAnalysisType === 'vision') {
     return (
       <div style={{ padding: '3rem 1.5rem', textAlign: 'center' }}>
@@ -1206,28 +1190,28 @@ function StagedAnalysisLoading({ activeAnalysisType }) {
     );
   }
 
-  // Comprehensive staged process
-  const STAGES = [
+  // Comprehensive staged pipeline: honest unified in-flight state without synthetic timer transitions
+  const PIPELINE_STAGES = [
     {
       step: 1,
-      title: 'Step 1 — Analyzing evidence images',
+      title: 'Step 1 — Vision Perception Analysis',
       desc: 'Extracting visual summary, detected defects, and image quality metrics'
     },
     {
       step: 2,
-      title: 'Step 2 — Normalizing visual evidence',
+      title: 'Step 2 — Evidence Normalization & Alignment',
       desc: 'Structuring perceptual observations and category alignment for workflow engine'
     },
     {
       step: 3,
-      title: 'Step 3 — Running CivicFix workflow analysis',
+      title: 'Step 3 — CivicFix Policy Decision Pipeline',
       desc: 'Retrieving SOPs, evaluating jurisdiction boundaries, and synthesizing dispatch recommendation'
     }
   ];
 
   return (
-    <div className="staged-loading-container">
-      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+    <div className="staged-loading-container" style={{ padding: '2rem 1rem' }}>
+      <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
         <div
           style={{
             display: 'inline-flex',
@@ -1245,120 +1229,64 @@ function StagedAnalysisLoading({ activeAnalysisType }) {
           <Sparkles size={14} />
           <span>Sequential Comprehensive Pipeline</span>
         </div>
-        <h3 style={{ fontSize: 'var(--font-size-lg, 1.125rem)', fontWeight: 800, margin: '0 0 0.35rem 0' }}>
+        <h3 style={{ fontSize: 'var(--font-size-lg, 1.125rem)', fontWeight: 800, margin: '0 0 0.75rem 0' }}>
           Comprehensive AI Analysis in Progress
         </h3>
-        <p className="text-xs text-muted" style={{ maxWidth: '560px', margin: '0 auto' }}>
+        <LoadingSpinner text="Executing sequential analysis pipeline..." size={28} />
+        <p className="text-xs text-muted" style={{ maxWidth: '560px', margin: '0.75rem auto 0 auto' }}>
           Executing sequential multi-stage evaluation (Vision Perception → Evidence Normalization → CivicFix Policy Workflow).
         </p>
       </div>
 
-      {/* Sequential Stages List */}
-      <div style={{ maxWidth: '580px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        {STAGES.map((s) => {
-          const isDone = currentStep > s.step;
-          const isActive = currentStep === s.step;
-
-          return (
+      {/* Sequential Stages List (Honest Static Workflow Overview) */}
+      <div style={{ maxWidth: '580px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        {PIPELINE_STAGES.map((s) => (
+          <div
+            key={s.step}
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '1rem',
+              padding: '0.85rem 1.15rem',
+              borderRadius: 'var(--radius-md, 8px)',
+              backgroundColor: 'var(--color-surface-muted, #f8fafc)',
+              border: '1px solid var(--color-border)',
+              transition: 'all 0.2s ease'
+            }}
+          >
             <div
-              key={s.step}
               style={{
+                width: '26px',
+                height: '26px',
+                borderRadius: '50%',
+                backgroundColor: 'var(--color-primary-light)',
+                color: 'var(--color-primary)',
                 display: 'flex',
-                alignItems: 'flex-start',
-                gap: '1rem',
-                padding: '1rem 1.25rem',
-                borderRadius: 'var(--radius-md, 8px)',
-                backgroundColor: isActive
-                  ? '#ffffff'
-                  : isDone
-                  ? 'rgba(236, 253, 245, 0.6)'
-                  : 'transparent',
-                border: isActive
-                  ? '2px solid var(--color-primary)'
-                  : isDone
-                  ? '1px solid #a7f3d0'
-                  : '1px solid var(--color-border)',
-                boxShadow: isActive ? 'var(--shadow-md)' : 'none',
-                transition: 'all 0.3s ease'
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 700,
+                fontSize: 'var(--font-size-xs)',
+                flexShrink: 0,
+                marginTop: '1px'
               }}
             >
-              <div
-                style={{
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '50%',
-                  backgroundColor: isDone
-                    ? 'var(--color-success)'
-                    : isActive
-                    ? 'var(--color-primary)'
-                    : 'var(--color-surface-muted)',
-                  color: isDone || isActive ? '#ffffff' : 'var(--color-text-muted)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 700,
-                  fontSize: 'var(--font-size-xs)',
-                  flexShrink: 0,
-                  marginTop: '2px'
-                }}
-              >
-                {isDone ? <CheckCircle2 size={16} /> : s.step}
-              </div>
+              {s.step}
+            </div>
 
-              <div style={{ flex: 1 }}>
-                <div
-                  className="staged-step-header"
-                  style={{
-                    color: isActive
-                      ? 'var(--color-primary)'
-                      : isDone
-                      ? 'var(--color-text-primary)'
-                      : 'var(--color-text-muted)'
-                  }}
-                >
-                  <span>{s.title}</span>
-                  {isActive && (
-                    <span
-                      style={{
-                        fontSize: '0.65rem',
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        color: 'var(--color-primary)',
-                        backgroundColor: 'var(--color-primary-light)',
-                        padding: '0.15rem 0.45rem',
-                        borderRadius: 'var(--radius-sm)'
-                      }}
-                    >
-                      In Progress...
-                    </span>
-                  )}
-                  {isDone && (
-                    <span
-                      style={{
-                        fontSize: '0.65rem',
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        color: 'var(--color-success)',
-                        backgroundColor: '#ecfdf5',
-                        padding: '0.15rem 0.45rem',
-                        borderRadius: 'var(--radius-sm)'
-                      }}
-                    >
-                      Completed
-                    </span>
-                  )}
-                </div>
-                <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', marginTop: '0.2rem' }}>
-                  {s.desc}
-                </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--color-text-primary)' }}>
+                {s.title}
+              </div>
+              <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', marginTop: '0.2rem' }}>
+                {s.desc}
               </div>
             </div>
-          );
-        })}
+          </div>
+        ))}
       </div>
 
       <div style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>
-        <em>Staged UI indicator based on known sequential workflow.</em>
+        <em>Awaiting single atomic completion response from backend. No simulated stage completion is displayed.</em>
       </div>
     </div>
   );

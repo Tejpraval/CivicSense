@@ -500,7 +500,7 @@ def test_civicfix_router_logging_503(caplog):
 
     with patch(
         "api.routers.civicfix.pipeline_instance.analyze_complaint",
-        side_effect=RuntimeError("CivicFix LLM inference failed (model: gemini-3.1-flash-lite): Gemini API rate limit exceeded")
+        side_effect=RuntimeError("CivicFix LLM inference failed (model: gemini-3.1-flash-lite): Gemini API service unavailable (HTTP 503)")
     ):
         payload = {
             "title": sensitive_complaint,
@@ -515,6 +515,30 @@ def test_civicfix_router_logging_503(caplog):
         # Verify router logs the failure reason
         assert "CivicFix service unavailable (503): CivicFix LLM inference failed" in caplog.text
         # Verify the sensitive citizen complaint text is NOT logged in the router error message
+        assert sensitive_complaint not in caplog.text
+
+
+def test_civicfix_router_logging_429(caplog):
+    """Verifies FastAPI CivicFix router maps rate limit to HTTP 429 without leaking complaint text."""
+    fastapi_client = TestClient(app)
+    sensitive_complaint = "Secret citizen report at specific location 456"
+
+    with patch(
+        "api.routers.civicfix.pipeline_instance.analyze_complaint",
+        side_effect=RuntimeError("CivicFix LLM inference failed (model: gemini-3.1-flash-lite): Gemini API rate limit exceeded (HTTP 429) [RESOURCE_EXHAUSTED]")
+    ):
+        payload = {
+            "title": sensitive_complaint,
+            "description": "Urgent attention required"
+        }
+        with caplog.at_level(logging.WARNING):
+            response = fastapi_client.post("/api/v1/civicfix/analyze", json=payload)
+
+        assert response.status_code == 429
+        assert "CivicFix Service Rate Limited" in response.json()["detail"]
+
+        # Verify router logs warning for 429
+        assert "CivicFix pipeline rate limit (429)" in caplog.text
         assert sensitive_complaint not in caplog.text
 
 

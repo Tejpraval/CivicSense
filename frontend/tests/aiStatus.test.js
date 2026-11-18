@@ -281,4 +281,19 @@ describe('Phase 4 — Frontend AI Analysis Status & Component Independence Test 
       assert.equal(normalState.retryHandler, 'onRetryCallback');
     });
   });
+
+  describe('4. Frontend Progress Accuracy & Honest Loading Invariants (Stage 1 Remediation)', () => {
+    it('should ensure AiAnalysisSection does not contain synthetic timer progression (1800ms / 3600ms)', async () => {
+      const fs = await import('node:fs');
+      const path = await import('node:path');
+      const componentPath = path.resolve(process.cwd(), 'src/components/reports/AiAnalysisSection.jsx');
+      const content = fs.readFileSync(componentPath, 'utf8');
+
+      // Assert absence of simulated step advancement timers
+      assert.equal(content.includes('setTimeout(() => setCurrentStep(2), 1800)'), false, 'Synthetic 1.8s timer must be removed');
+      assert.equal(content.includes('setTimeout(() => setCurrentStep(3), 3600)'), false, 'Synthetic 3.6s timer must be removed');
+      assert.equal(content.includes('currentStep > s.step'), false, 'Simulated step completion must not be derived from client timers');
+      assert.ok(content.includes('Awaiting single atomic completion response'), 'Honest loading disclaimer must be present');
+    });
+  });
 });

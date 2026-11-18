@@ -571,4 +571,123 @@ describe('Vision AI — Private S3 Image Retrieval Suite', () => {
       expect(updatedReport.aiMetadata.vision.errorMessage).toContain('Failed to retrieve report image from storage');
     });
   });
+
+  // =========================================================================
+  // 8. Edge Gateway Diagnostics & Content-Type Error Handling (Stage 3 Remediation)
+  // =========================================================================
+  describe('8. Edge Gateway Diagnostics & Content-Type Error Handling (Stage 3 Remediation)', () => {
+    const filename = 'evidence-edge-diagnostic.webp';
+    const s3Key = `private/reports/${filename}`;
+
+    let testReport;
+
+    beforeEach(() => {
+      mockS3Client.store.set(`${testBucket}/${s3Key}`, {
+        body: sampleImageBuffer,
+        contentType: 'image/webp'
+      });
+
+      testReport = {
+        _id: '660000000000000000000099',
+        title: 'Edge Diagnostic Report',
+        description: 'Testing gateway diagnostics under rate limits.',
+        category: 'roads',
+        images: [
+          {
+            url: `/api/reports/660000000000000000000099/images/${filename}`,
+            originalName: 'diag.webp',
+            mimeType: 'image/webp',
+            size: sampleImageBuffer ? sampleImageBuffer.length : 1024
+          }
+        ]
+      };
+    });
+
+    it('distinguishes HTML edge gateway 429 from FastAPI structured JSON 429 and preserves statusCode', async () => {
+      global.fetch = jest.fn(async () => ({
+        ok: false,
+        status: 429,
+        statusText: 'Too Many Requests',
+        headers: {
+          get: (headerName) => (headerName.toLowerCase() === 'content-type' ? 'text/html; charset=utf-8' : null)
+        },
+        json: async () => {
+          throw new SyntaxError('Unexpected token < in JSON at position 0');
+        }
+      }));
+
+      await expect(aiService.analyzeReportVision(testReport)).rejects.toMatchObject({
+        statusCode: 429,
+        isGatewayError: true,
+        failureCategory: 'upstream_rate_limited',
+        isRetryable: false,
+        sanitizedMessage: expect.stringContaining('AI microservice edge gateway rate limit')
+      });
+    });
+
+    it('classifies structured JSON 429 as provider rate limit and preserves statusCode', async () => {
+      global.fetch = jest.fn(async () => ({
+        ok: false,
+        status: 429,
+        statusText: 'Too Many Requests',
+        headers: {
+          get: (headerName) => (headerName.toLowerCase() === 'content-type' ? 'application/json' : null)
+        },
+        json: async () => ({
+          detail: 'Vision Service Rate Limited: Gemini quota exceeded'
+        })
+      }));
+
+      await expect(aiService.analyzeReportVision(testReport)).rejects.toMatchObject({
+        statusCode: 429,
+        isGatewayError: false,
+        failureCategory: 'upstream_rate_limited',
+        isRetryable: false,
+        sanitizedMessage: expect.stringContaining('Vision AI perception service rate limit reached')
+      });
+    });
+
+    it('distinguishes HTML edge gateway 502 Bad Gateway response', async () => {
+      global.fetch = jest.fn(async () => ({
+        ok: false,
+        status: 502,
+        statusText: 'Bad Gateway',
+        headers: {
+          get: (headerName) => (headerName.toLowerCase() === 'content-type' ? 'text/html' : null)
+        },
+        json: async () => {
+          throw new SyntaxError('Unexpected token < in JSON at position 0');
+        }
+      }));
+
+      await expect(aiService.analyzeReportVision(testReport)).rejects.toMatchObject({
+        statusCode: 502,
+        isGatewayError: true,
+        failureCategory: 'upstream_bad_gateway',
+        isRetryable: true,
+        sanitizedMessage: expect.stringContaining('AI microservice edge gateway Bad Gateway')
+      });
+    });
+
+    it('distinguishes HTML edge gateway 429 in analyzeReportWithCivicFix and preserves statusCode', async () => {
+      global.fetch = jest.fn(async () => ({
+        ok: false,
+        status: 429,
+        statusText: 'Too Many Requests',
+        headers: {
+          get: (headerName) => (headerName.toLowerCase() === 'content-type' ? 'text/html' : null)
+        },
+        json: async () => {
+          throw new SyntaxError('Unexpected token < in JSON at position 0');
+        }
+      }));
+
+      await expect(aiService.analyzeReportWithCivicFix(testReport)).rejects.toMatchObject({
+        statusCode: 429,
+        isGatewayError: true,
+        failureCategory: 'upstream_rate_limited',
+        message: expect.stringContaining('CivicFix AI microservice edge gateway rate limit')
+      });
+    });
+  });
 });
