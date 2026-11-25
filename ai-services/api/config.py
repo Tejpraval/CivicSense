@@ -37,6 +37,14 @@ GEMINI_CIRCUIT_BREAKER_FAILURES = int(os.getenv("GEMINI_CIRCUIT_BREAKER_FAILURES
 GEMINI_CIRCUIT_BREAKER_RECOVERY_SECONDS = float(os.getenv("GEMINI_CIRCUIT_BREAKER_RECOVERY_SECONDS", "30.0"))
 GEMINI_TOTAL_DEADLINE_SECONDS = float(os.getenv("GEMINI_TOTAL_DEADLINE_SECONDS", "45.0"))
 
+# OpenAI-Compatible Provider Configuration (Groq, xAI Grok, OpenRouter, OpenAI)
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "llama-3.3-70b-versatile").strip()
+OPENAI_VISION_MODEL = os.getenv("OPENAI_VISION_MODEL", "meta-llama/llama-4-scout-17b-16e-instruct").strip()
+OPENAI_TIMEOUT_SECONDS = int(os.getenv("OPENAI_TIMEOUT_SECONDS", "30"))
+
 # Canonical 6 production categories (matching backend validation & frontend constants)
 CANONICAL_CATEGORIES = [
     "roads",

@@ -456,3 +456,53 @@ def test_auto_provider_base_url_resolution():
         assert civicfix.client.base_url == OLLAMA_BASE_URL
 
 
+def test_groq_provider_resolution_and_factory():
+    """Verifies Groq / OpenAI-compatible provider resolution and model selection."""
+    from api.clients.openai_compat_client import ProductionOpenAICompatibleClient
+
+    with patch.dict(os.environ, {"AI_PROVIDER": "groq", "GROQ_API_KEY": "gsk_test_123"}):
+        assert resolve_active_provider() == "groq"
+        text_client = get_inference_client(client_type="text")
+        vision_client = get_inference_client(client_type="vision")
+        assert isinstance(text_client, ProductionOpenAICompatibleClient)
+        assert text_client.api_key == "gsk_test_123"
+        assert text_client.base_url == "https://api.groq.com/openai/v1"
+        assert text_client.model == "llama-3.3-70b-versatile"
+        assert vision_client.model == "meta-llama/llama-4-scout-17b-16e-instruct"
+
+    # Auto mode selects groq when GEMINI_API_KEY is empty and GROQ_API_KEY is present
+    with patch.dict(os.environ, {"AI_PROVIDER": "auto", "GEMINI_API_KEY": "", "GROQ_API_KEY": "gsk_auto"}):
+        assert resolve_active_provider() == "groq"
+
+
+def test_groq_readiness_and_generation():
+    """Verifies /health/ready and ProductionOpenAICompatibleClient.generate (text + vision)."""
+    from api.clients.openai_compat_client import ProductionOpenAICompatibleClient
+
+    with patch.dict(os.environ, {"AI_PROVIDER": "groq", "GROQ_API_KEY": "gsk_test"}), \
+         patch("api.clients.openai_compat_client.ProductionOpenAICompatibleClient.check_health", return_value=True):
+        res = client.get("/health/ready")
+        assert res.status_code == 200
+        data = res.json()
+        assert data["provider"] == "groq"
+        assert data["openaiConnected"] is True
+        assert data["ready"] is True
+
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.json.return_value = {
+        "choices": [{"message": {"content": '{"category": "roads"}'}}],
+        "usage": {"prompt_tokens": 12, "completion_tokens": 6},
+    }
+    with patch("api.clients.openai_compat_client.requests.post", return_value=mock_resp) as mock_post:
+        compat_client = ProductionOpenAICompatibleClient(api_key="gsk_test", model="llama-3.3-70b-versatile")
+        out = compat_client.generate(
+            prompt="Pothole on Main St",
+            system_prompt="Return JSON",
+            images=[VALID_PNG_BASE64],
+        )
+        assert out.success is True
+        assert out.raw_text == '{"category": "roads"}'
+        sent_payload = mock_post.call_args.kwargs["json"]
+        assert sent_payload["response_format"] == {"type": "json_object"}
+        assert sent_payload["messages"][1]["content"][1]["type"] == "image_url"

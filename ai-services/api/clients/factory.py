@@ -15,6 +15,12 @@ from api.config import (
     GEMINI_VISION_MODEL,
     GEMINI_TIMEOUT_SECONDS,
     GEMINI_BASE_URL,
+    GROQ_API_KEY,
+    OPENAI_API_KEY,
+    OPENAI_BASE_URL,
+    OPENAI_MODEL,
+    OPENAI_VISION_MODEL,
+    OPENAI_TIMEOUT_SECONDS,
     OLLAMA_BASE_URL,
     OLLAMA_MODEL,
     VISION_MODEL,
@@ -23,24 +29,34 @@ from api.config import (
 )
 from api.clients.ollama_client import ProductionOllamaClient
 from api.clients.gemini_client import ProductionGeminiClient
+from api.clients.openai_compat_client import ProductionOpenAICompatibleClient
 
 
 def resolve_active_provider() -> str:
     """
-    Resolves the active AI inference provider ('gemini' or 'ollama').
-    - 'gemini': Explicitly selected via AI_PROVIDER='gemini'. Requires GEMINI_API_KEY.
+    Resolves the active AI inference provider ('gemini', 'groq', 'openai', or 'ollama').
+    - 'gemini': Explicitly selected via AI_PROVIDER='gemini'.
+    - 'groq' / 'grok' / 'openai' / 'openrouter': OpenAI-compatible REST provider.
     - 'ollama': Explicitly selected via AI_PROVIDER='ollama'.
-    - 'auto': Automatically selects 'gemini' if GEMINI_API_KEY is configured, else 'ollama'.
+    - 'auto': Selects 'gemini' if GEMINI_API_KEY is set, else 'groq'/'openai' if key is set, else 'ollama'.
     """
     provider = os.getenv("AI_PROVIDER", AI_PROVIDER).lower().strip()
     if provider in ("gemini", "google"):
         return "gemini"
+    if provider == "groq":
+        return "groq"
+    if provider in ("openai", "grok", "openrouter"):
+        return "openai"
     if provider == "ollama":
         return "ollama"
     # auto fallback logic
     api_key = os.getenv("GEMINI_API_KEY", GEMINI_API_KEY).strip()
     if api_key:
         return "gemini"
+    if os.getenv("GROQ_API_KEY", GROQ_API_KEY).strip():
+        return "groq"
+    if os.getenv("OPENAI_API_KEY", OPENAI_API_KEY).strip():
+        return "openai"
     return "ollama"
 
 
@@ -49,15 +65,9 @@ def get_inference_client(
     timeout: Optional[int] = None,
     model_name: Optional[str] = None,
     base_url: Optional[str] = None,
-) -> Union[ProductionGeminiClient, ProductionOllamaClient]:
+) -> Union[ProductionGeminiClient, ProductionOpenAICompatibleClient, ProductionOllamaClient]:
     """
-    Factory function returning the configured inference client (Gemini or Ollama).
-
-    Args:
-        client_type: 'text', 'vision', or 'civicfix'
-        timeout: Optional override for request timeout in seconds
-        model_name: Optional override for model name
-        base_url: Optional override for API base URL
+    Factory function returning the configured inference client (Gemini, Groq/OpenAI-compatible, or Ollama).
     """
     provider = resolve_active_provider()
 
@@ -72,6 +82,29 @@ def get_inference_client(
             model=model,
             timeout=timeout or GEMINI_TIMEOUT_SECONDS,
             base_url=gemini_base_url,
+        )
+
+    if provider in ("groq", "openai"):
+        default_model = (
+            os.getenv("OPENAI_VISION_MODEL", OPENAI_VISION_MODEL)
+            if client_type == "vision"
+            else os.getenv("OPENAI_MODEL", OPENAI_MODEL)
+        )
+        model = model_name or default_model
+        api_key = (
+            os.getenv("GROQ_API_KEY", GROQ_API_KEY).strip()
+            or os.getenv("OPENAI_API_KEY", OPENAI_API_KEY).strip()
+        )
+        resolved_base = (
+            base_url.strip().rstrip("/")
+            if base_url and base_url.strip() and base_url.strip().rstrip("/") != OLLAMA_BASE_URL.strip().rstrip("/")
+            else os.getenv("OPENAI_BASE_URL", OPENAI_BASE_URL).rstrip("/")
+        )
+        return ProductionOpenAICompatibleClient(
+            api_key=api_key,
+            model=model,
+            base_url=resolved_base,
+            timeout=timeout or OPENAI_TIMEOUT_SECONDS,
         )
 
     # Provider is Ollama
