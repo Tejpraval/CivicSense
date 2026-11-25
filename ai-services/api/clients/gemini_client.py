@@ -28,6 +28,7 @@ from api.clients.ollama_client import GenerationResult
 from api.config import (
     GEMINI_API_KEY,
     GEMINI_MODEL,
+    GEMINI_FALLBACK_MODEL,
     GEMINI_TIMEOUT_SECONDS,
     GEMINI_CONNECT_TIMEOUT_SECONDS,
     GEMINI_BASE_URL,
@@ -497,9 +498,11 @@ class ProductionGeminiClient:
         total_deadline: Optional[float] = None,
         circuit_breaker: Optional[GeminiCircuitBreaker] = None,
         sleep_fn: Optional[Any] = None,
+        fallback_model: Optional[str] = None,
     ):
         self.api_key = (api_key if api_key is not None else GEMINI_API_KEY).strip()
         self.model = (model if model is not None else GEMINI_MODEL).strip()
+        self.fallback_model = (fallback_model if fallback_model is not None else GEMINI_FALLBACK_MODEL).strip()
         self.timeout = timeout if timeout is not None else GEMINI_TIMEOUT_SECONDS
         self.connect_timeout = (
             connect_timeout if connect_timeout is not None else GEMINI_CONNECT_TIMEOUT_SECONDS
@@ -544,8 +547,56 @@ class ProductionGeminiClient:
     ) -> GenerationResult:
         """
         Submits a non-streaming generation request to Google Gemini REST API.
-        Executes bounded retries with exponential backoff and jitter for transient failures.
-        Supports optional multimodal images list (base64-encoded strings).
+        If the primary model fails due to high demand (503), rate limit (429),
+        or transient outage and a distinct fallback_model is configured, fails over
+        automatically to the fallback model.
+        """
+        primary_model = (model or self.model).strip()
+        result = self._generate_single_model(
+            model=primary_model,
+            prompt=prompt,
+            system_prompt=system_prompt,
+            format_type=format_type,
+            options=options,
+            images=images,
+        )
+
+        if not result.success and self.fallback_model and self.fallback_model != primary_model:
+            err_lower = (result.error_message or "").lower()
+            is_failover_eligible = any(
+                k in err_lower
+                for k in ("http 503", "http 429", "http 500", "http 502", "http 504", "http 404", "timed out", "deadline")
+            )
+            if is_failover_eligible and self.circuit_breaker.can_execute():
+                logger.warning(
+                    "Primary Gemini model %s failed; failing over to fallback model %s",
+                    primary_model,
+                    self.fallback_model,
+                )
+                fallback_result = self._generate_single_model(
+                    model=self.fallback_model,
+                    prompt=prompt,
+                    system_prompt=system_prompt,
+                    format_type=format_type,
+                    options=options,
+                    images=images,
+                )
+                if fallback_result.success:
+                    return fallback_result
+
+        return result
+
+    def _generate_single_model(
+        self,
+        model: Optional[str] = None,
+        prompt: str = "",
+        system_prompt: Optional[str] = None,
+        format_type: str = "json",
+        options: Optional[Dict[str, Any]] = None,
+        images: Optional[List[str]] = None,
+    ) -> GenerationResult:
+        """
+        Executes a bounded-retry non-streaming generation request for a single Gemini model.
         """
         effective_model = model or self.model
 

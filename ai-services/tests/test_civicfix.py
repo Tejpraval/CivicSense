@@ -192,6 +192,15 @@ def test_rag_retrieval_documents_exist():
     assert results[0].score > 0.0
 
 
+def test_rag_retrieval_tfidf_lightweight_backend():
+    retriever = WorkflowRetriever(backend="tfidf")
+    assert len(retriever.documents) == 6
+    results = retriever.retrieve("Severe potholes causing traffic jam on sector road", top_k=1)
+    assert len(results) == 1
+    assert results[0].filename == "roads_potholes.md"
+    assert results[0].score > 0.0
+
+
 def test_rag_retrieval_missing_directory():
     non_existent = Path("C:/non/existent/workflows/path")
     with pytest.raises(FileNotFoundError):

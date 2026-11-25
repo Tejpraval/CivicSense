@@ -1400,3 +1400,40 @@ def test_gemini_circuit_breaker_high_concurrency_no_deadlocks():
     assert not deadlock_detected, "Deadlock occurred during concurrent circuit breaker operations!"
     assert cb.state in ("CLOSED", "OPEN", "HALF_OPEN")
 
+
+@patch("api.clients.gemini_client.requests.post")
+def test_gemini_client_fallback_model_on_503(mock_post):
+    """Verifies automatic failover to fallback_model when primary model exhausts 503 retries."""
+    resp_503 = MagicMock()
+    resp_503.status_code = 503
+    resp_503.headers = {"content-type": "application/json"}
+    resp_503.json.return_value = {"error": {"code": 503, "status": "UNAVAILABLE", "message": "Model overloaded"}}
+
+    resp_200 = MagicMock()
+    resp_200.status_code = 200
+    resp_200.headers = {"content-type": "application/json"}
+    resp_200.json.return_value = {
+        "candidates": [{"content": {"parts": [{"text": '{"category": "roads"}'}]}}]
+    }
+
+    # Primary model fails twice (initial + 1 retry), fallback model succeeds on first attempt
+    mock_post.side_effect = [resp_503, resp_503, resp_200]
+
+    cb = GeminiCircuitBreaker(failure_threshold=5, recovery_timeout=30.0)
+    client = ProductionGeminiClient(
+        api_key="test-key",
+        model="gemini-3.1-flash-lite",
+        fallback_model="gemini-2.5-flash",
+        max_retries=1,
+        base_delay=0.0,
+        circuit_breaker=cb,
+        sleep_fn=lambda _: None,
+    )
+
+    result = client.generate(prompt="Test pothole")
+    assert result.success is True
+    assert result.model == "gemini-2.5-flash"
+    assert mock_post.call_count == 3
+    assert "gemini-3.1-flash-lite" in mock_post.call_args_list[0].args[0]
+    assert "gemini-2.5-flash" in mock_post.call_args_list[2].args[0]
+

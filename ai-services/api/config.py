@@ -21,6 +21,12 @@ AI_PROVIDER = os.getenv("AI_PROVIDER", "auto").lower().strip()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite").strip()
 GEMINI_VISION_MODEL = os.getenv("GEMINI_VISION_MODEL", GEMINI_MODEL).strip()
+_default_fallback = (
+    ("gemini-2.5-flash" if GEMINI_MODEL != "gemini-2.5-flash" else "gemini-2.5-flash-lite")
+    if IS_PRODUCTION and not os.getenv("PYTEST_CURRENT_TEST")
+    else ""
+)
+GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", _default_fallback).strip()
 GEMINI_TIMEOUT_SECONDS = int(os.getenv("GEMINI_TIMEOUT_SECONDS", "30"))
 GEMINI_CONNECT_TIMEOUT_SECONDS = float(os.getenv("GEMINI_CONNECT_TIMEOUT_SECONDS", "5.0"))
 GEMINI_BASE_URL = os.getenv("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
@@ -54,10 +60,14 @@ VISION_OLLAMA_CALL_TIMEOUT = int(os.getenv("VISION_OLLAMA_CALL_TIMEOUT", "25"))
 VISION_PROMPT_VERSION = "vision-v1"
 VISION_ALLOWED_CATEGORIES = CANONICAL_CATEGORIES + ["other"]
 
-# CivicFix Pipeline Timeouts
+# CivicFix Pipeline Timeouts & RAG Backend
 CIVICFIX_OLLAMA_CALL_TIMEOUT = int(os.getenv("CIVICFIX_OLLAMA_CALL_TIMEOUT", "16"))
 CIVICFIX_PIPELINE_TIMEOUT_SECONDS = int(os.getenv("CIVICFIX_PIPELINE_TIMEOUT_SECONDS", "52"))
 CIVICFIX_TIMEOUT_SECONDS = int(os.getenv("CIVICFIX_TIMEOUT_SECONDS", "55"))
+CIVICFIX_RAG_BACKEND = os.getenv(
+    "CIVICFIX_RAG_BACKEND",
+    "tfidf" if IS_PRODUCTION and not os.getenv("PYTEST_CURRENT_TEST") else "sentence_transformers"
+).lower().strip()
 
 # Visual Evidence Fusion Trust Thresholds
 VISUAL_LOW_CONFIDENCE_THRESHOLD = float(os.getenv("VISUAL_LOW_CONFIDENCE_THRESHOLD", "0.60"))

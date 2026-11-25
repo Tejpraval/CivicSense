@@ -2,13 +2,15 @@
 CivicFix Production Workflow RAG Retriever
 
 Loads official municipal workflow documents strictly from ai-services/knowledge/workflows/
-and uses all-MiniLM-L6-v2 embeddings with cosine similarity to retrieve relevant workflow context.
+and supports both lightweight TF-IDF cosine similarity (default in memory-constrained
+production) and all-MiniLM-L6-v2 dense embeddings.
 """
 
 import threading
 from pathlib import Path
 from typing import List, Optional, Any
 from api.civicfix.schemas.models import RetrievedDocument
+from api.config import CIVICFIX_RAG_BACKEND
 
 # Resolve ai-services/knowledge/workflows dynamically
 DEFAULT_WORKFLOW_DIR = Path(__file__).resolve().parent.parent.parent.parent / "knowledge" / "workflows"
@@ -16,7 +18,7 @@ MODEL_NAME = "all-MiniLM-L6-v2"
 
 
 class WorkflowRetriever:
-    """Production workflow document retriever with lazy model initialization."""
+    """Production workflow document retriever with configurable lightweight TF-IDF or dense backend."""
 
     _cached_model = None
     _cached_embeddings = None
@@ -25,11 +27,19 @@ class WorkflowRetriever:
     _cached_dir = None
     _lock = threading.Lock()
 
-    def __init__(self, workflow_dir: Optional[Path] = None, model_instance: Optional[Any] = None):
+    def __init__(
+        self,
+        workflow_dir: Optional[Path] = None,
+        model_instance: Optional[Any] = None,
+        backend: Optional[str] = None,
+    ):
         self.workflow_dir = Path(workflow_dir) if workflow_dir else DEFAULT_WORKFLOW_DIR
         self.documents: List[str] = []
         self.filenames: List[str] = []
         self._custom_model = model_instance
+        self.backend = (backend or CIVICFIX_RAG_BACKEND or "sentence_transformers").lower().strip()
+        self._tfidf_vectorizer = None
+        self._tfidf_matrix = None
         self._load_documents()
 
     def _load_documents(self):
@@ -85,18 +95,26 @@ class WorkflowRetriever:
 
     def retrieve(self, query: str, top_k: int = 1) -> List[RetrievedDocument]:
         """
-        Encodes query, computes cosine similarity against document embeddings,
+        Encodes query, computes cosine similarity against workflow documents,
         and returns ranked top_k RetrievedDocument items.
         """
         if not query or not query.strip():
             raise ValueError("Query cannot be empty for retrieval")
 
-        model = self._get_model()
-        doc_embeddings = self._get_document_embeddings(model)
-
-        query_embedding = model.encode([query], normalize_embeddings=True)
         from sklearn.metrics.pairwise import cosine_similarity
-        similarities = cosine_similarity(query_embedding, doc_embeddings)[0]
+
+        if self.backend == "tfidf" and self._custom_model is None:
+            if self._tfidf_vectorizer is None or self._tfidf_matrix is None:
+                from sklearn.feature_extraction.text import TfidfVectorizer
+                self._tfidf_vectorizer = TfidfVectorizer(ngram_range=(1, 2), stop_words="english")
+                self._tfidf_matrix = self._tfidf_vectorizer.fit_transform(self.documents)
+            query_vec = self._tfidf_vectorizer.transform([query])
+            similarities = cosine_similarity(query_vec, self._tfidf_matrix)[0]
+        else:
+            model = self._get_model()
+            doc_embeddings = self._get_document_embeddings(model)
+            query_embedding = model.encode([query], normalize_embeddings=True)
+            similarities = cosine_similarity(query_embedding, doc_embeddings)[0]
 
         ranked_indices = similarities.argsort()[::-1]
 
