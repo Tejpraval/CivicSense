@@ -207,6 +207,11 @@ const getReportById = async (req, res, next) => {
       });
     }
 
+    // Pre-wake AI microservice in the background while user views the report
+    if (typeof aiService.warmAiService === 'function') {
+      aiService.warmAiService();
+    }
+
     // Security Ownership Check: Citizen can only access their own report
     if (
       req.user.role === 'citizen' &&

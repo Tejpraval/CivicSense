@@ -42,21 +42,30 @@ const getAiServiceUrl = () => {
 };
 
 /**
- * Resolves the request timeout for similarity microservice calls in milliseconds.
- * Configured via AI_SIMILARITY_TIMEOUT_MS with a resilient default of 45,000ms (45s).
- * Accommodates Render Free Tier cold starts (30-50s) while safely falling back on invalid values.
- * @returns {number} Timeout in milliseconds
+ * Parses a positive integer timeout value from an environment variable,
+ * falling back to defaultMs when unset or invalid.
+ * @param {string} envName
+ * @param {number} defaultMs
+ * @returns {number}
  */
-const getSimilarityTimeoutMs = () => {
-  const envVal = process.env.AI_SIMILARITY_TIMEOUT_MS;
+const parsePositiveIntEnv = (envName, defaultMs) => {
+  const envVal = process.env[envName];
   if (envVal !== undefined && envVal !== null && String(envVal).trim() !== '') {
     const parsed = parseInt(String(envVal).trim(), 10);
     if (Number.isInteger(parsed) && parsed > 0) {
       return parsed;
     }
   }
-  return 45000;
+  return defaultMs;
 };
+
+/**
+ * Resolves the request timeout for similarity microservice calls in milliseconds.
+ * Configured via AI_SIMILARITY_TIMEOUT_MS with a resilient default of 45,000ms (45s).
+ * Accommodates Render Free Tier cold starts (30-50s) while safely falling back on invalid values.
+ * @returns {number} Timeout in milliseconds
+ */
+const getSimilarityTimeoutMs = () => parsePositiveIntEnv('AI_SIMILARITY_TIMEOUT_MS', 45000);
 
 /**
  * Resolves the request timeout for Vision AI microservice calls in milliseconds.
@@ -65,15 +74,51 @@ const getSimilarityTimeoutMs = () => {
  * Ensures Express never aborts prematurely before FastAPI exhausts its cooperative deadline.
  * @returns {number} Timeout in milliseconds
  */
-const getVisionTimeoutMs = () => {
-  const envVal = process.env.AI_VISION_TIMEOUT_MS;
-  if (envVal !== undefined && envVal !== null && String(envVal).trim() !== '') {
-    const parsed = parseInt(String(envVal).trim(), 10);
-    if (Number.isInteger(parsed) && parsed > 0) {
-      return parsed;
-    }
+const getVisionTimeoutMs = () => parsePositiveIntEnv('AI_VISION_TIMEOUT_MS', 50000);
+
+/**
+ * Resolves the request timeout for CivicFix multi-agent pipeline calls in milliseconds.
+ * Configured via AI_CIVICFIX_TIMEOUT_MS with a resilient default of 90,000ms (90s).
+ * Accommodates Render cold starts, lazy SentenceTransformer model loading, and 3 sequential LLM stages.
+ * @returns {number} Timeout in milliseconds
+ */
+const getCivicFixTimeoutMs = () => parsePositiveIntEnv('AI_CIVICFIX_TIMEOUT_MS', 90000);
+
+let lastWarmupAtMs = 0;
+const WARMUP_THROTTLE_MS = 5 * 60 * 1000;
+
+/**
+ * Fires a non-blocking, throttled GET /health ping to wake the FastAPI microservice
+ * (e.g., when a user opens a report page) before inference is requested.
+ * Skipped in test environments and when AI_SERVICE_URL is unconfigured.
+ * @param {Object} [options]
+ * @param {boolean} [options.force=false] - Bypass throttle window (for testing)
+ * @returns {boolean} True if a warmup ping was initiated
+ */
+const warmAiService = (options = {}) => {
+  if (!options.force && process.env.NODE_ENV === 'test') {
+    return false;
   }
-  return 50000;
+  const serviceUrl = getAiServiceUrl();
+  if (!serviceUrl || typeof fetch !== 'function') {
+    return false;
+  }
+  const now = Date.now();
+  if (!options.force && now - lastWarmupAtMs < WARMUP_THROTTLE_MS) {
+    return false;
+  }
+  lastWarmupAtMs = now;
+
+  const healthUrl = serviceUrl.replace(/\/api\/v1$/, '') + '/health';
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+  Promise.resolve()
+    .then(() => fetch(healthUrl, { method: 'GET', signal: controller.signal }))
+    .catch(() => {})
+    .finally(() => clearTimeout(timeoutId));
+
+  return true;
 };
 
 /**
@@ -244,7 +289,8 @@ const analyzeReportWithCivicFix = async (report, visualEvidence = null) => {
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 60000); // 60s timeout for multi-agent pipeline
+  const timeoutMs = getCivicFixTimeoutMs();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(endpoint, {
@@ -302,8 +348,11 @@ const analyzeReportWithCivicFix = async (report, visualEvidence = null) => {
   } catch (error) {
     clearTimeout(timeoutId);
     if (error.name === 'AbortError') {
-      const timeoutErr = new Error('CivicFix AI Intelligence request timed out after 60 seconds');
+      const timeoutSecs = Math.round(timeoutMs / 1000);
+      const timeoutErr = new Error(`CivicFix AI Intelligence request timed out after ${timeoutSecs} seconds`);
       timeoutErr.statusCode = 504;
+      timeoutErr.failureCategory = 'upstream_timeout';
+      timeoutErr.isRetryable = true;
       throw timeoutErr;
     }
     if (error.cause && error.cause.code === 'ECONNREFUSED') {
@@ -1069,5 +1118,7 @@ module.exports = {
   isSimilarityServiceUnavailable,
   getAiServiceUrl,
   getSimilarityTimeoutMs,
-  getVisionTimeoutMs
+  getVisionTimeoutMs,
+  getCivicFixTimeoutMs,
+  warmAiService
 };

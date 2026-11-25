@@ -181,4 +181,81 @@ describe('Milestone 4.8B - Timeout & Failure Isolation Verification', () => {
       expect(aiService.getVisionTimeoutMs()).toBe(50000);
     });
   });
+
+  describe('Configurable CivicFix Timeout & Background Warmup', () => {
+    const originalCivicFixEnv = process.env.AI_CIVICFIX_TIMEOUT_MS;
+    const originalAiUrl = process.env.AI_SERVICE_URL;
+
+    afterEach(() => {
+      if (originalCivicFixEnv !== undefined) {
+        process.env.AI_CIVICFIX_TIMEOUT_MS = originalCivicFixEnv;
+      } else {
+        delete process.env.AI_CIVICFIX_TIMEOUT_MS;
+      }
+      if (originalAiUrl !== undefined) {
+        process.env.AI_SERVICE_URL = originalAiUrl;
+      } else {
+        delete process.env.AI_SERVICE_URL;
+      }
+    });
+
+    it('should default getCivicFixTimeoutMs to 90000ms (90s) and respect AI_CIVICFIX_TIMEOUT_MS override', () => {
+      delete process.env.AI_CIVICFIX_TIMEOUT_MS;
+      expect(aiService.getCivicFixTimeoutMs()).toBe(90000);
+
+      process.env.AI_CIVICFIX_TIMEOUT_MS = '120000';
+      expect(aiService.getCivicFixTimeoutMs()).toBe(120000);
+
+      process.env.AI_CIVICFIX_TIMEOUT_MS = '0';
+      expect(aiService.getCivicFixTimeoutMs()).toBe(90000);
+
+      process.env.AI_CIVICFIX_TIMEOUT_MS = 'invalid';
+      expect(aiService.getCivicFixTimeoutMs()).toBe(90000);
+    });
+
+    it('should throw structured 504 upstream_timeout with configured seconds when CivicFix aborts', async () => {
+      process.env.AI_SERVICE_URL = 'http://localhost:8000/api/v1';
+      process.env.AI_CIVICFIX_TIMEOUT_MS = '25';
+
+      jest.spyOn(global, 'fetch').mockImplementation((_url, opts) => new Promise((_resolve, reject) => {
+        if (opts && opts.signal) {
+          opts.signal.addEventListener('abort', () => {
+            const err = new Error('The operation was aborted');
+            err.name = 'AbortError';
+            reject(err);
+          });
+        }
+      }));
+
+      await expect(
+        aiService.analyzeReportWithCivicFix({
+          _id: '507f1f77bcf86cd799439011',
+          title: 'Broken street light',
+          description: 'Dark road near park',
+          category: 'streetlights',
+          location: { coordinates: { latitude: 12.97, longitude: 77.59 } }
+        })
+      ).rejects.toMatchObject({
+        statusCode: 504,
+        failureCategory: 'upstream_timeout',
+        isRetryable: true,
+        message: 'CivicFix AI Intelligence request timed out after 0 seconds'
+      });
+    });
+
+    it('should skip warmAiService in test mode by default and ping /health when forced', async () => {
+      process.env.AI_SERVICE_URL = 'http://localhost:8000/api/v1';
+      const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue({ ok: true, status: 200 });
+
+      expect(aiService.warmAiService()).toBe(false);
+      expect(fetchSpy).not.toHaveBeenCalled();
+
+      expect(aiService.warmAiService({ force: true })).toBe(true);
+      await new Promise((r) => setTimeout(r, 10));
+      expect(fetchSpy).toHaveBeenCalledWith(
+        'http://localhost:8000/health',
+        expect.objectContaining({ method: 'GET' })
+      );
+    });
+  });
 });
