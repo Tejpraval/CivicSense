@@ -564,4 +564,49 @@ describe('M4C.2 — Data Models & Core Schemas Suite', () => {
       ).rejects.toThrow();
     });
   });
+
+  describe('Department Alias Compatibility for Dispatch', () => {
+    it('should allow dispatching Electrical & Street Lighting worker to Electrical & Lighting incident without override', async () => {
+      const assignmentService = require('../src/services/assignmentService');
+
+      const elecIncident = await Incident.create({
+        referenceId: 'INC-ELEC-ALIAS-01',
+        title: 'Broken street light',
+        description: 'Street light out',
+        category: 'streetlights',
+        assignedDepartment: 'Electrical & Lighting',
+        location: { address: 'Main Gate' },
+        status: 'open',
+        priority: 'medium',
+        primaryReportId: testReport._id,
+        createdBy: authorityUser._id,
+        confirmedBy: authorityUser._id
+      });
+
+      const elecWorker = await User.create({
+        name: 'David Raman',
+        email: 'david.alias@example.com',
+        password: 'Password123',
+        role: 'field_worker',
+        department: 'Electrical & Street Lighting',
+        approvalStatus: 'approved',
+        isActive: true,
+        isMobileVerified: true
+      });
+
+      const created = await assignmentService.createAssignment(
+        elecIncident._id,
+        {
+          department: 'Electrical & Street Lighting',
+          assignedWorkerId: elecWorker._id,
+          priority: 'medium',
+          instructions: 'Inspect and repair streetlight fixture'
+        },
+        authorityUser
+      );
+
+      expect(created._id).toBeDefined();
+      expect(created.assignedWorkerId.toString()).toBe(elecWorker._id.toString());
+    });
+  });
 });

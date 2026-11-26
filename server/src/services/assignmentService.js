@@ -14,6 +14,24 @@ const {
   notifyResolutionSubmitted
 } = require('./notificationService');
 
+const DEPARTMENT_CANONICAL_ALIASES = {
+  'electrical & lighting': 'electrical_lighting',
+  'electrical & street lighting': 'electrical_lighting',
+  'water supply & sewage': 'water_drainage',
+  'water supply & drainage': 'water_drainage',
+  'general administration': 'general_works',
+  'general civic works': 'general_works'
+};
+
+const normalizeDepartmentKey = (dept) => {
+  const clean = (dept || '').trim().toLowerCase();
+  return DEPARTMENT_CANONICAL_ALIASES[clean] || clean;
+};
+
+const areDepartmentsCompatible = (deptA, deptB) => {
+  return normalizeDepartmentKey(deptA) === normalizeDepartmentKey(deptB);
+};
+
 /**
  * Helper to run an operation inside a MongoDB transaction when supported,
  * falling back to a compensating execution pattern for standalone MongoDB instances.
@@ -121,10 +139,7 @@ const createAssignment = async (incidentId, data, user) => {
   let normalizedOverrideReason = null;
 
   if (worker && worker.department) {
-    const workerDept = worker.department.trim().toLowerCase();
-    const targetDept = assignedDepartment.trim().toLowerCase();
-
-    if (workerDept !== targetDept) {
+    if (!areDepartmentsCompatible(worker.department, assignedDepartment)) {
       isCrossDepartment = true;
       if (!crossDepartmentOverride) {
         const err = new Error(
