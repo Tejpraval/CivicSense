@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { incidentService } from '../../services/incidentService';
+import { agentActionService } from '../../services/agentActionService';
 import { REPORT_CATEGORIES } from '../../constants/categories';
 import { INCIDENT_STATUSES, INCIDENT_PRIORITIES } from '../../constants/incidentStatus';
 import { ROUTES } from '../../constants/routes';
@@ -19,14 +21,31 @@ import {
   ChevronLeft,
   ChevronRight,
   Layers,
-  MapPin
+  MapPin,
+  Sparkles,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  Play
 } from 'lucide-react';
 
 export default function IncidentList() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const canExecuteTriage = user?.role === 'supervisor' || user?.role === 'admin';
+
   const [incidents, setIncidents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Triage & Action Proposals Queue
+  const [triageStatus, setTriageStatus] = useState(null);
+  const [pendingProposals, setPendingProposals] = useState([]);
+  const [manualReviewReports, setManualReviewReports] = useState([]);
+  const [triageRunning, setTriageRunning] = useState(false);
+  const [proposalActionId, setProposalActionId] = useState(null);
+  const [triageFeedback, setTriageFeedback] = useState(null);
+  const [triageError, setTriageError] = useState(null);
 
   // Filters
   const [statusFilter, setStatusFilter] = useState('');
@@ -65,6 +84,89 @@ export default function IncidentList() {
   useEffect(() => {
     fetchIncidents();
   }, [fetchIncidents]);
+
+  const fetchTriageQueue = useCallback(async () => {
+    try {
+      const [statusRes, proposalsRes, manualRes] = await Promise.allSettled([
+        agentActionService.getTriageStatus(),
+        agentActionService.listProposals({ status: 'pending_approval', limit: 20 }),
+        agentActionService.getManualReviewQueue({ limit: 10 })
+      ]);
+
+      if (statusRes.status === 'fulfilled' && statusRes.value?.data) {
+        setTriageStatus(statusRes.value.data);
+      }
+      if (proposalsRes.status === 'fulfilled') {
+        const list = proposalsRes.value?.data?.proposals || proposalsRes.value?.data || [];
+        setPendingProposals(Array.isArray(list) ? list : []);
+      }
+      if (manualRes.status === 'fulfilled') {
+        const reports = manualRes.value?.data?.reports || manualRes.value?.data || [];
+        setManualReviewReports(Array.isArray(reports) ? reports : []);
+      }
+    } catch (err) {
+      console.warn('Unable to load triage queue', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchTriageQueue();
+  }, [fetchTriageQueue]);
+
+  const handleRunTriage = async () => {
+    setTriageRunning(true);
+    setTriageError(null);
+    setTriageFeedback(null);
+    try {
+      const res = await agentActionService.triggerTriageRun({ batchSize: 20 });
+      const data = res?.data || {};
+      setTriageFeedback(
+        `Triage scanned ${data.scanned ?? 0} report(s): ${data.proposedNewIncidents ?? 0} new incident proposal(s), ${data.proposedLinks ?? 0} duplicate link proposal(s), ${data.ambiguous ?? 0} routed to manual review.`
+      );
+      await Promise.all([fetchTriageQueue(), fetchIncidents()]);
+    } catch (err) {
+      setTriageError(err.message || 'Failed to run autonomous triage cycle.');
+    } finally {
+      setTriageRunning(false);
+    }
+  };
+
+  const handleApproveAndExecute = async (proposal) => {
+    setProposalActionId(proposal._id);
+    setTriageError(null);
+    setTriageFeedback(null);
+    try {
+      await agentActionService.reviewProposal(proposal._id, {
+        decision: 'approved',
+        reason: 'Approved via Authority Incident Management desk'
+      });
+      await agentActionService.executeAction(proposal._id);
+      setTriageFeedback(`Executed proposal (${proposal.actionType.replace(/_/g, ' ')}) and updated incidents.`);
+      await Promise.all([fetchTriageQueue(), fetchIncidents()]);
+    } catch (err) {
+      setTriageError(err.message || 'Failed to approve and execute action proposal.');
+    } finally {
+      setProposalActionId(null);
+    }
+  };
+
+  const handleRejectProposal = async (proposal) => {
+    setProposalActionId(proposal._id);
+    setTriageError(null);
+    setTriageFeedback(null);
+    try {
+      await agentActionService.reviewProposal(proposal._id, {
+        decision: 'rejected',
+        reason: 'Rejected via Authority Incident Management desk'
+      });
+      setTriageFeedback('Action proposal rejected.');
+      await fetchTriageQueue();
+    } catch (err) {
+      setTriageError(err.message || 'Failed to reject action proposal.');
+    } finally {
+      setProposalActionId(null);
+    }
+  };
 
   const handleResetFilters = () => {
     setStatusFilter('');
@@ -142,6 +244,155 @@ export default function IncidentList() {
             {criticalCount}
           </div>
         </div>
+      </div>
+
+      {/* Autonomous Triage & Pending Action Proposals Desk */}
+      <div className="card" style={{ padding: '1.25rem', marginBottom: '1.5rem', borderLeft: '4px solid var(--color-primary)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Sparkles size={18} style={{ color: 'var(--color-primary)' }} />
+              <h2 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 700, margin: 0 }}>
+                Pending Triage & Action Proposals
+              </h2>
+            </div>
+            <p className="text-xs text-muted" style={{ margin: '0.25rem 0 0 0' }}>
+              Untriaged Reports: <strong>{triageStatus?.untriagedReportsCount ?? 0}</strong> &bull;{' '}
+              Pending Proposals: <strong>{pendingProposals.length}</strong> &bull;{' '}
+              Manual Review Queue: <strong>{manualReviewReports.length}</strong>
+            </p>
+          </div>
+
+          {canExecuteTriage && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleRunTriage}
+              disabled={triageRunning}
+            >
+              <Play size={14} style={{ marginRight: '0.35rem' }} />
+              {triageRunning ? 'Running Triage...' : 'Run AI Triage'}
+            </Button>
+          )}
+        </div>
+
+        {triageError && (
+          <div style={{ marginTop: '0.75rem' }}>
+            <ErrorAlert message={triageError} />
+          </div>
+        )}
+
+        {triageFeedback && (
+          <div
+            style={{
+              marginTop: '0.75rem',
+              padding: '0.65rem 0.9rem',
+              borderRadius: 'var(--radius-sm)',
+              backgroundColor: 'var(--color-primary-light)',
+              border: '1px solid var(--color-primary-border)',
+              fontSize: 'var(--font-size-sm)'
+            }}
+          >
+            {triageFeedback}
+          </div>
+        )}
+
+        {pendingProposals.length > 0 && (
+          <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            {pendingProposals.map((proposal) => {
+              const params = proposal.parameters || {};
+              const isBusy = proposalActionId === proposal._id;
+              return (
+                <div
+                  key={proposal._id}
+                  style={{
+                    padding: '0.85rem 1rem',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--color-border)',
+                    backgroundColor: 'var(--color-surface-muted, #f8fafc)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem'
+                  }}
+                >
+                  <div style={{ flex: '1 1 320px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <span className="badge badge-primary" style={{ textTransform: 'uppercase', fontSize: '0.7rem' }}>
+                        {proposal.actionType.replace(/_/g, ' ')}
+                      </span>
+                      {params.reportReferenceId && (
+                        <span className="text-xs font-mono text-muted">{params.reportReferenceId}</span>
+                      )}
+                      <strong style={{ fontSize: 'var(--font-size-sm)' }}>
+                        {params.reportTitle || params.targetIncidentTitle || 'Action Proposal'}
+                      </strong>
+                    </div>
+                    <p className="text-xs text-muted" style={{ margin: '0.35rem 0 0 0' }}>
+                      {proposal.reason}
+                    </p>
+                  </div>
+
+                  {canExecuteTriage && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => handleApproveAndExecute(proposal)}
+                        disabled={isBusy}
+                      >
+                        <CheckCircle2 size={14} style={{ marginRight: '0.3rem' }} />
+                        {isBusy ? 'Processing...' : 'Approve & Execute'}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleRejectProposal(proposal)}
+                        disabled={isBusy}
+                      >
+                        <XCircle size={14} style={{ marginRight: '0.3rem' }} />
+                        Reject
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {manualReviewReports.length > 0 && (
+          <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div className="text-xs text-muted" style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <AlertTriangle size={14} style={{ color: 'var(--color-warning)' }} />
+              Manual Review Required ({manualReviewReports.length})
+            </div>
+            {manualReviewReports.map((rep) => (
+              <div
+                key={rep._id}
+                style={{
+                  padding: '0.65rem 0.9rem',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--color-border)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '0.5rem'
+                }}
+              >
+                <div>
+                  <span className="text-xs font-mono text-muted" style={{ marginRight: '0.5rem' }}>{rep.referenceId}</span>
+                  <strong style={{ fontSize: 'var(--font-size-sm)' }}>{rep.title}</strong>
+                </div>
+                <Link to={ROUTES.REPORT_DETAIL(rep._id)} className="btn btn-outline btn-sm" style={{ textDecoration: 'none' }}>
+                  Review & Create Incident <ArrowRight size={13} style={{ marginLeft: '0.25rem' }} />
+                </Link>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Filters Bar */}

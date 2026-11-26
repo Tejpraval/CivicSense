@@ -4,7 +4,7 @@ const mongoose = require('mongoose');
 const app = require('./app');
 const connectDB = require('./config/db');
 const { validateEnv } = require('./config/validateEnv');
-const { startFollowUpScheduler, stopFollowUpScheduler } = require('./services/followUpEngine');
+const { startFollowUpScheduler, stopFollowUpScheduler, reconcileAllRules } = require('./services/followUpEngine');
 
 // Validate environment configuration before starting
 const envValidation = validateEnv();
@@ -26,6 +26,12 @@ const startServer = async () => {
   await connectDB();
   // Start unified follow-up engine scheduler (evaluates overdue work orders, evidence, backlogs, rework)
   startFollowUpScheduler();
+  // Run one initial non-blocking reconciliation/triage pass shortly after startup
+  setTimeout(() => {
+    reconcileAllRules().catch((err) => {
+      console.warn('[StartupReconcile] Initial follow-up/triage pass skipped:', err.message);
+    });
+  }, 15000).unref();
   const server = app.listen(PORT, () => {
     console.log(`CivicSense Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
   });
