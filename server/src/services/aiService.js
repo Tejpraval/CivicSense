@@ -759,7 +759,12 @@ const buildOfflineFallbackRanking = (formattedTarget, formattedCandidates, reaso
 const isSimilarityServiceUnavailable = (err) => {
   if (!err) return false;
 
-  // Client errors (4xx) must NOT trigger automatic fallback
+  // Upstream rate limit (HTTP 429) is transient availability degradation -> fall back to spatial ranking
+  if (err.statusCode === 429 || (err.message && /Similarity Service HTTP 429/.test(err.message))) {
+    return true;
+  }
+
+  // Client errors (4xx other than 429) must NOT trigger automatic fallback
   if (err.statusCode && err.statusCode >= 400 && err.statusCode < 500) {
     return false;
   }

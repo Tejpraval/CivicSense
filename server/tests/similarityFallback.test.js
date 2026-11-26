@@ -128,6 +128,21 @@ describe('AI Similarity Service Fallback & Error Handling', () => {
       expect(result.model).toBe('fallback-offline');
       expect(result.ranked_candidates[0].reasons[0]).toContain('HTTP 500');
     });
+
+    it('gracefully falls back on HTTP 429 Too Many Requests (e.g. edge proxy rate limit)', async () => {
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: false,
+        status: 429,
+        statusText: 'Too Many Requests',
+        json: async () => null
+      });
+
+      const result = await aiService.rankIncidentCandidates(mockTargetReport, [mockCandidateReport]);
+
+      expect(result.success).toBe(true);
+      expect(result.model).toBe('fallback-offline');
+      expect(result.ranked_candidates[0].reasons[0]).toContain('HTTP 429');
+    });
   });
 
   describe('Network Connection Failures and Timeouts', () => {
