@@ -787,6 +787,53 @@ describe('Phase C & D — CivicOps Agent & Controlled Actions Test Suite', () =>
         expect(resRetryFailed.status).toBe(400);
         expect(resRetryFailed.body.error).toContain('must be "approved"');
       });
+
+      it('should exclude expired proposals from pending_approval list and renew expired idempotencyKey on re-propose', async () => {
+        const actionProposalService = require('../src/services/actionProposalService');
+        const Report = require('../src/models/Report');
+
+        const rep = await Report.create({
+          userId: authorityUser._id,
+          referenceId: 'CS-EXP-RENEW-01',
+          title: 'Expired proposal test report',
+          description: 'Street light out near main gate',
+          category: 'streetlights',
+          location: { address: 'Main Gate', coordinates: { latitude: 12.97, longitude: 77.59 } },
+          status: 'submitted'
+        });
+
+        const key = `proposal:create_incident:report:${rep._id}`;
+        const expiredProp = await ActionProposal.create({
+          actionType: 'create_incident',
+          targetEntity: { entityType: 'report', entityId: rep._id },
+          parameters: { reportId: rep._id, title: rep.title, category: rep.category },
+          reason: 'Initial triage proposal',
+          origin: 'autonomous_agent',
+          status: 'pending_approval',
+          expiresAt: new Date(Date.now() - 60 * 1000),
+          idempotencyKey: key
+        });
+
+        const listRes = await request(app)
+          .get('/api/agent/actions?status=pending_approval')
+          .set('Authorization', `Bearer ${supervisorToken}`);
+
+        expect(listRes.status).toBe(200);
+        expect(listRes.body.data.proposals.some((p) => p._id === expiredProp._id.toString())).toBe(false);
+
+        const renewed = await actionProposalService.proposeAction({
+          actionType: 'create_incident',
+          targetEntity: { entityType: 'report', entityId: rep._id },
+          parameters: { reportId: rep._id, title: rep.title, category: rep.category },
+          reason: 'Renewed triage proposal after expiry',
+          origin: 'autonomous_agent',
+          idempotencyKey: key
+        });
+
+        expect(renewed._id.toString()).toBe(expiredProp._id.toString());
+        expect(renewed.status).toBe('pending_approval');
+        expect(renewed.expiresAt.getTime()).toBeGreaterThan(Date.now() + 24 * 60 * 60 * 1000);
+      });
     });
   });
 });

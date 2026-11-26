@@ -264,7 +264,33 @@ const proposeAction = async ({
   }
 
   const idempotencyKey = customKey || `proposal:${actionType}:${targetEntity.entityType}:${targetEntity.entityId}:${Date.now()}`;
-  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours expiry
+  const ttlMs = origin === 'manual' ? 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
+  const expiresAt = new Date(Date.now() + ttlMs);
+
+  if (customKey) {
+    const existingByKey = await ActionProposal.findOne({ idempotencyKey });
+    if (existingByKey) {
+      const now = new Date();
+      if (existingByKey.status === 'pending_approval' && existingByKey.expiresAt > now) {
+        return existingByKey;
+      }
+      if (
+        existingByKey.status === 'expired' ||
+        (existingByKey.status === 'pending_approval' && existingByKey.expiresAt <= now)
+      ) {
+        existingByKey.status = 'pending_approval';
+        existingByKey.parameters = parameters;
+        existingByKey.reason = reason.trim();
+        existingByKey.metadata = {
+          ...metadata,
+          ...(user ? { triggeredBy: user._id || user.id } : {})
+        };
+        existingByKey.expiresAt = expiresAt;
+        await existingByKey.save();
+        return existingByKey;
+      }
+    }
+  }
 
   const proposal = new ActionProposal({
     actionType,
@@ -769,6 +795,13 @@ const listProposals = async (query = {}, user) => {
   }
 
   const { status, actionType, page = 1, limit = 20 } = query;
+
+  // Reconcile any overdue pending_approval proposals so expired items are not surfaced as active
+  await ActionProposal.updateMany(
+    { status: 'pending_approval', expiresAt: { $lte: new Date() } },
+    { $set: { status: 'expired' } }
+  );
+
   const filter = {};
 
   if (status) filter.status = status;
