@@ -141,8 +141,8 @@ const getCandidatesForReport = async (reportId, options = {}) => {
       min_score_threshold: minScoreThreshold
     });
   } catch (error) {
-    // If it's a client error (e.g. 400, 401, 403), do not mask it
-    if (error.statusCode && error.statusCode >= 400 && error.statusCode < 500) {
+    // If it's a client error (e.g. 400, 401, 403) other than 429 rate-limit, do not mask it
+    if (error.statusCode && error.statusCode >= 400 && error.statusCode < 500 && error.statusCode !== 429) {
       throw error;
     }
     console.warn('[incidentService.getCandidatesForReport] AI similarity service ranking failed, applying deterministic fallback:', error.message);
